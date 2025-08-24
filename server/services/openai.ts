@@ -689,14 +689,121 @@ Provide a complete, professional template with realistic examples.`
 
   async searchJobs(query: string, location?: string, remote?: boolean) {
     try {
-      console.log(`Searching jobs for: ${query} in ${location || 'any location'} (remote: ${remote})`);
+      console.log(`Searching real jobs via Adzuna API for: ${query} in ${location || 'any location'} (remote: ${remote})`);
       
-      const response = await openai.chat.completions.create({
-        model: "gpt-4o",
-        messages: [
-          {
-            role: "system",
-            content: `You are a job search expert. Generate realistic job postings based on the search criteria. Create diverse, authentic job listings that represent current market opportunities.
+      // Use Adzuna API for real job data
+      const appId = process.env.ADZUNA_APP_ID;
+      const appKey = process.env.ADZUNA_APP_KEY;
+      
+      if (!appId || !appKey) {
+        console.log('Adzuna credentials not found, falling back to demo jobs');
+        return this.generateDemoJobs(query, location, remote);
+      }
+
+      // Map location to country code (simplified for demo)
+      const countryCode = this.getCountryCode(location);
+      
+      const adzunaUrl = `https://api.adzuna.com/v1/api/jobs/${countryCode}/search/1`;
+      const params = new URLSearchParams({
+        app_id: appId,
+        app_key: appKey,
+        what: query,
+        results_per_page: '10',
+        sort_by: 'date'
+      });
+
+      if (location) {
+        params.append('where', location);
+      }
+
+      const response = await fetch(`${adzunaUrl}?${params}`);
+      
+      if (!response.ok) {
+        console.error(`Adzuna API error: ${response.status} ${response.statusText}`);
+        return this.generateDemoJobs(query, location, remote);
+      }
+
+      const data = await response.json();
+      
+      // Transform Adzuna data to our format
+      const jobs = data.results?.map((job: any) => ({
+        id: job.id || Math.random().toString(36).substr(2, 9),
+        title: job.title,
+        company: job.company?.display_name || 'Company',
+        location: job.location?.display_name || location || 'Location not specified',
+        remote: job.title?.toLowerCase().includes('remote') || job.description?.toLowerCase().includes('remote') || false,
+        salary: job.salary_max ? `${job.salary_min || 'Competitive'} - ${job.salary_max}` : 'Competitive salary',
+        description: job.description || 'Job description not available',
+        requirements: this.extractRequirements(job.description || ''),
+        source: 'adzuna',
+        datePosted: job.created || new Date().toISOString(),
+        applicationUrl: job.redirect_url,
+        applicationDeadline: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString() // 30 days from now
+      })) || [];
+
+      console.log('Real job search results:', { count: jobs.length, source: 'adzuna' });
+      return jobs;
+      
+    } catch (error) {
+      console.error("Error searching real jobs:", error);
+      console.log('Falling back to demo jobs due to API error');
+      return this.generateDemoJobs(query, location, remote);
+    }
+  }
+
+  private getCountryCode(location?: string): string {
+    if (!location) return 'us';
+    
+    const locationLower = location.toLowerCase();
+    if (locationLower.includes('india') || locationLower.includes('bangalore') || locationLower.includes('mumbai') || locationLower.includes('delhi')) {
+      return 'in';
+    }
+    if (locationLower.includes('uk') || locationLower.includes('london') || locationLower.includes('manchester')) {
+      return 'gb';
+    }
+    if (locationLower.includes('canada') || locationLower.includes('toronto') || locationLower.includes('vancouver')) {
+      return 'ca';
+    }
+    if (locationLower.includes('australia') || locationLower.includes('sydney') || locationLower.includes('melbourne')) {
+      return 'au';
+    }
+    
+    return 'us'; // Default to US
+  }
+
+  private extractRequirements(description: string): string[] {
+    const requirements = [];
+    const text = description.toLowerCase();
+    
+    // Common technical skills
+    const skills = ['javascript', 'python', 'java', 'react', 'angular', 'vue', 'node.js', 'sql', 'aws', 'docker', 'kubernetes', 'git'];
+    
+    for (const skill of skills) {
+      if (text.includes(skill)) {
+        requirements.push(skill.charAt(0).toUpperCase() + skill.slice(1));
+      }
+    }
+    
+    // Add some generic requirements
+    if (text.includes('bachelor') || text.includes('degree')) {
+      requirements.push("Bachelor's degree");
+    }
+    if (text.includes('experience')) {
+      requirements.push("Relevant experience");
+    }
+    
+    return requirements.length > 0 ? requirements : ['Skills matching job description'];
+  }
+
+  private async generateDemoJobs(query: string, location?: string, remote?: boolean) {
+    console.log('Generating demo jobs as fallback');
+    
+    const response = await openai.chat.completions.create({
+      model: "gpt-4o",
+      messages: [
+        {
+          role: "system",
+          content: `You are a job search expert. Generate realistic job postings based on the search criteria. Create diverse, authentic job listings that represent current market opportunities.
 
 For each job posting, include:
 - title: Job title
@@ -706,34 +813,29 @@ For each job posting, include:
 - salary: Realistic salary range
 - description: Detailed job description
 - requirements: Array of required skills/qualifications
-- source: "ai_generated"
+- source: "demo"
 - datePosted: Recent date (within last 2 weeks)
 - applicationDeadline: Future date (2-8 weeks from now)
 
 Generate 8-12 diverse job postings that match the search criteria. Respond in JSON format with a "jobs" array containing the job postings.`
-          },
-          {
-            role: "user",
-            content: `SEARCH FOR JOBS MATCHING:
+        },
+        {
+          role: "user",
+          content: `SEARCH FOR JOBS MATCHING:
 
 QUERY: ${query}
 ${location ? `LOCATION: ${location}` : ''}
 ${remote !== undefined ? `REMOTE: ${remote}` : ''}
 
 Generate realistic job postings for these criteria.`
-          }
-        ],
-        response_format: { type: "json_object" },
-        temperature: 0.6
-      });
+        }
+      ],
+      response_format: { type: "json_object" },
+      temperature: 0.6
+    });
 
-      const result = JSON.parse(response.choices[0].message.content || '{}');
-      console.log('Job search results:', { count: result.jobs?.length || 0 });
-      return result.jobs || [];
-    } catch (error) {
-      console.error("Error searching jobs:", error);
-      throw new Error("Failed to search jobs");
-    }
+    const result = JSON.parse(response.choices[0].message.content || '{}');
+    return result.jobs || [];
   }
 
   async optimizeResumeForJob(resumeContent: string, jobDescription: string) {
