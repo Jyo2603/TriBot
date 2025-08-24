@@ -414,20 +414,40 @@ export default function CareerCoach() {
   const loadResumeDraft = (resumeBuild: any) => {
     try {
       console.log('Loading resume build:', resumeBuild);
-      setResumeData({
-        personalInfo: JSON.parse(resumeBuild.personalInfo || resumeBuild.personal_info || '{}'),
+      
+      // Handle data that might already be parsed objects vs JSON strings
+      const parseIfString = (data: any) => {
+        if (typeof data === 'string') {
+          return JSON.parse(data);
+        }
+        return data || [];
+      };
+      
+      const parseInfoIfString = (data: any) => {
+        if (typeof data === 'string') {
+          return JSON.parse(data);
+        }
+        return data || {};
+      };
+      
+      const loadedData = {
+        personalInfo: parseInfoIfString(resumeBuild.personalInfo || resumeBuild.personal_info),
         summary: resumeBuild.summary || '',
-        experience: JSON.parse(resumeBuild.experience || '[]'),
-        education: JSON.parse(resumeBuild.education || '[]'),
-        skills: JSON.parse(resumeBuild.skills || '[]'),
-        projects: JSON.parse(resumeBuild.projects || '[]'),
-        certifications: JSON.parse(resumeBuild.certifications || '[]')
-      });
+        experience: parseIfString(resumeBuild.experience),
+        education: parseIfString(resumeBuild.education),
+        skills: parseIfString(resumeBuild.skills),
+        projects: parseIfString(resumeBuild.projects),
+        certifications: parseIfString(resumeBuild.certifications)
+      };
+      
+      console.log('Parsed data:', loadedData);
+      setResumeData(loadedData);
       setIsBuilding(true);
       setCurrentStep(5); // Go to export step
+      
       toast({
-        title: "Draft loaded",
-        description: `Loaded ${JSON.parse(resumeBuild.education || '[]').length} education entries, ${JSON.parse(resumeBuild.projects || '[]').length} projects, and all other data.`
+        title: "✅ Draft loaded successfully!",
+        description: `Loaded ${loadedData.education.length} education entries, ${loadedData.projects.length} projects, and all other data.`
       });
     } catch (error) {
       console.error('Error loading draft:', error);
@@ -1170,7 +1190,7 @@ export default function CareerCoach() {
                 {/* BUILDER TAB */}
                 <TabsContent value="builder" className="p-6 space-y-6 m-0">
                   {/* SAVED DRAFTS SECTION */}
-                  {savedResumeBuilds && savedResumeBuilds.length > 0 && (
+                  {savedResumeBuilds && Array.isArray(savedResumeBuilds) && savedResumeBuilds.length > 0 && (
                     <Card className="mb-4 bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800">
                       <CardContent className="pt-4">
                         <div className="flex items-center justify-between">
@@ -1181,7 +1201,7 @@ export default function CareerCoach() {
                           <Button 
                             variant="outline" 
                             size="sm"
-                            onClick={() => loadResumeDraft(savedResumeBuilds[0])}
+                            onClick={() => savedResumeBuilds[0] && loadResumeDraft(savedResumeBuilds[0])}
                             className="border-blue-300 text-blue-700 hover:bg-blue-100 dark:border-blue-600 dark:text-blue-300"
                           >
                             💾 Load Complete Draft
