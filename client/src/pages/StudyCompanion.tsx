@@ -780,40 +780,60 @@ export default function StudyCompanion() {
                           )}
                         </div>
                         
-                        {((quizType === 'basic' && !currentStudySet?.basicQuiz) || 
-                          (quizType === 'advanced' && !currentStudySet?.advancedQuiz)) ? (
-                          <div className="text-center py-8">
-                            <p className="text-gray-600 dark:text-gray-400" data-testid="text-quiz-placeholder">
-                              {quizType === 'basic' 
-                                ? 'Test your foundational knowledge with basic questions.' 
-                                : 'Challenge yourself with advanced analytical questions.'}
-                            </p>
-                          </div>
-                        ) : quizState === 'idle' ? (
-                          // Quiz Ready to Start
-                          <div className="text-center py-8">
-                            <div className="mb-6">
-                              <h4 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
-                                Quiz Ready!
-                              </h4>
-                              <p className="text-gray-600 dark:text-gray-400 mb-2">
-                                {(quizType === 'basic' ? currentStudySet.basicQuiz : currentStudySet.advancedQuiz)?.questions.length} questions • 
-                                {quizType === 'basic' ? 'Foundational concepts' : 'Advanced analysis'}
-                              </p>
-                              <p className="text-sm text-gray-500 dark:text-gray-400">
-                                {quizType === 'basic' 
-                                  ? 'Test your basic understanding of "' + currentStudySet.title + '"'
-                                  : 'Challenge your advanced knowledge of "' + currentStudySet.title + '"'}
-                              </p>
-                            </div>
-                            <Button
-                              onClick={startQuiz}
-                              className="bg-green-600 hover:bg-green-700 text-white px-8 py-2"
-                            >
-                              🚀 Start Quiz
-                            </Button>
-                          </div>
-                        ) : quizState === 'taking' ? (
+                        {(() => {
+                          const hasBasicQuiz = currentStudySet?.basicQuiz;
+                          const hasAdvancedQuiz = currentStudySet?.advancedQuiz;
+                          const showPlaceholder = (quizType === 'basic' && !hasBasicQuiz) || 
+                                                 (quizType === 'advanced' && !hasAdvancedQuiz);
+                          
+                          if (showPlaceholder) {
+                            return (
+                              <div className="text-center py-8">
+                                <p className="text-gray-600 dark:text-gray-400" data-testid="text-quiz-placeholder">
+                                  {quizType === 'basic' 
+                                    ? 'Test your foundational knowledge with basic questions.' 
+                                    : 'Challenge yourself with advanced analytical questions.'}
+                                </p>
+                              </div>
+                            );
+                          }
+                          
+                          // Check if we have the current quiz
+                          const currentQuiz = quizType === 'basic' ? hasBasicQuiz : hasAdvancedQuiz;
+                          if (!currentQuiz) return null;
+                          
+                          if (quizState === 'idle') {
+                            return (
+                              <div className="text-center py-8">
+                                <div className="mb-6">
+                                  <h4 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+                                    Quiz Ready!
+                                  </h4>
+                                  <p className="text-gray-600 dark:text-gray-400 mb-2">
+                                    {currentQuiz?.questions.length} questions • 
+                                    {quizType === 'basic' ? 'Foundational concepts' : 'Advanced analysis'}
+                                  </p>
+                                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                                    {quizType === 'basic' 
+                                      ? 'Test your basic understanding of "' + currentStudySet.title + '"'
+                                      : 'Challenge your advanced knowledge of "' + currentStudySet.title + '"'}
+                                  </p>
+                                </div>
+                                <Button
+                                  onClick={startQuiz}
+                                  className="bg-green-600 hover:bg-green-700 text-white px-8 py-2"
+                                  data-testid="button-start-quiz"
+                                >
+                                  🚀 Start Quiz
+                                </Button>
+                              </div>
+                            );
+                          }
+                          
+                          return null;
+                        })()}
+                        
+                        {quizState === 'taking' && (
                           // Taking Quiz
                           <div className="space-y-6">
                             {/* Progress Bar */}
@@ -939,8 +959,8 @@ export default function StudyCompanion() {
                               );
                             })()}
                           </div>
-                        ) : (
-                          // Quiz Completed - Results
+                        
+                        {quizState === 'completed' && (
                           <div className="space-y-6">
                             <div className="text-center py-8">
                               <div className="mb-6">
