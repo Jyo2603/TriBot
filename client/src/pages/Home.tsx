@@ -101,7 +101,11 @@ export default function Home() {
   ];
 
   const getTimeOfDay = () => {
-    const hour = new Date().getHours();
+    // Get current time in Indian Standard Time (IST)
+    const now = new Date();
+    const istTime = new Date(now.toLocaleString("en-US", {timeZone: "Asia/Kolkata"}));
+    const hour = istTime.getHours();
+    
     if (hour < 12) return "Good morning";
     if (hour < 17) return "Good afternoon";
     return "Good evening";
@@ -301,33 +305,6 @@ export default function Home() {
             })}
           </div>
 
-          {/* Quick Actions */}
-          <div className="mb-12">
-            <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-6" data-testid="text-quick-actions-title">
-              Quick Actions
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              {quickActions.map((action, index) => {
-                const Icon = action.icon;
-                return (
-                  <Button
-                    key={index}
-                    variant="outline"
-                    className="h-auto p-6 flex flex-col items-center space-y-3 bg-white dark:bg-gray-800 hover:shadow-lg hover:scale-105 transition-all duration-200 border-gray-200 dark:border-gray-700"
-                    onClick={action.action}
-                    data-testid={action.testId}
-                  >
-                    <div className="w-12 h-12 bg-gray-50 dark:bg-gray-700 rounded-xl flex items-center justify-center">
-                      <Icon className={`w-6 h-6 ${action.iconColor}`} />
-                    </div>
-                    <span className="text-sm font-semibold text-gray-900 dark:text-white">
-                      {action.title}
-                    </span>
-                  </Button>
-                );
-              })}
-            </div>
-          </div>
 
           </div>
         </div>
