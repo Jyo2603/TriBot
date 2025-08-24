@@ -12,23 +12,23 @@ export default function Landing() {
     {
       icon: BookOpen,
       title: "Study Companion",
-      description: "Upload PDFs and notes to get summaries, flashcards, and personalized quizzes.",
-      bgColor: "bg-blue-100 dark:bg-blue-900/30",
+      description: "Transform documents into interactive learning experiences with AI-powered summaries, flashcards, and adaptive quizzes.",
+      bgColor: "bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-blue-900/40 dark:to-indigo-900/40",
       iconColor: "text-blue-600 dark:text-blue-400",
     },
     {
       icon: Briefcase,
       title: "Career Coach",
-      description: "Optimize your resume, match job descriptions, and prepare for interviews.",
-      bgColor: "bg-green-100 dark:bg-green-900/30",
-      iconColor: "text-green-600 dark:text-green-400",
+      description: "Accelerate your career with intelligent resume optimization, job matching, and interview preparation powered by AI.",
+      bgColor: "bg-gradient-to-br from-emerald-50 to-green-100 dark:from-emerald-900/40 dark:to-green-900/40",
+      iconColor: "text-emerald-600 dark:text-emerald-400",
     },
     {
       icon: Calendar,
       title: "Focus Planner",
-      description: "Plan your day with natural language and sync with your calendar.",
-      bgColor: "bg-purple-100 dark:bg-purple-900/30",
-      iconColor: "text-purple-600 dark:text-purple-400",
+      description: "Master your productivity with natural language planning, smart scheduling, and seamless calendar integration.",
+      bgColor: "bg-gradient-to-br from-violet-50 to-purple-100 dark:from-violet-900/40 dark:to-purple-900/40",
+      iconColor: "text-violet-600 dark:text-violet-400",
     },
   ];
 
@@ -85,11 +85,11 @@ export default function Landing() {
           <div className="w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-600 rounded-3xl mx-auto mb-6 flex items-center justify-center shadow-lg">
             <Lightbulb className="w-10 h-10 text-white" />
           </div>
-          <h1 className="text-4xl md:text-5xl font-bold text-gray-900 dark:text-white mb-4 tracking-tight" data-testid="text-welcome-title">
-            Welcome to TriBot
+          <h1 className="text-5xl md:text-6xl font-extrabold text-gray-900 dark:text-white mb-6 tracking-tight" data-testid="text-welcome-title">
+            Meet Your AI Companion
           </h1>
-          <p className="text-gray-600 dark:text-gray-300 text-xl md:text-2xl leading-relaxed max-w-3xl mx-auto font-light" data-testid="text-welcome-subtitle">
-            Your AI companion with three specialized brains to help you study, advance your career, and plan your day.
+          <p className="text-gray-600 dark:text-gray-300 text-xl md:text-2xl leading-relaxed max-w-4xl mx-auto font-light" data-testid="text-welcome-subtitle">
+            Three specialized AI brains working together to accelerate your learning, advance your career, and organize your life.
           </p>
         </div>
 
@@ -128,7 +128,7 @@ export default function Landing() {
             className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold py-6 px-8 rounded-2xl transition-all duration-300 shadow-xl hover:shadow-2xl hover:scale-105 text-lg"
             data-testid="button-get-started"
           >
-            Get Started with TriBot
+            Start Your AI Journey
           </Button>
           
           <div className="text-center">

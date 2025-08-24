@@ -46,30 +46,33 @@ export default function Home() {
   const brainCards = [
     {
       title: "Study Companion",
-      description: "Summaries, highlights, flashcards & quizzes",
+      description: "Transform documents into interactive learning with AI-powered summaries and quizzes",
       icon: BookOpen,
-      bgColor: "bg-blue-100 dark:bg-blue-900/30",
+      bgColor: "bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-blue-900/30 dark:to-indigo-900/30",
       iconColor: "text-blue-600 dark:text-blue-400",
       path: "/study",
-      testId: "card-study"
+      testId: "card-study",
+      gradient: "from-blue-500 to-indigo-600"
     },
     {
       title: "Career Coach", 
-      description: "Optimize resume and tailor to jobs",
+      description: "Accelerate your career with intelligent resume optimization and job matching",
       icon: Briefcase,
-      bgColor: "bg-green-100 dark:bg-green-900/30",
-      iconColor: "text-green-600 dark:text-green-400",
+      bgColor: "bg-gradient-to-br from-emerald-50 to-green-100 dark:from-emerald-900/30 dark:to-green-900/30",
+      iconColor: "text-emerald-600 dark:text-emerald-400",
       path: "/career",
-      testId: "card-career"
+      testId: "card-career",
+      gradient: "from-emerald-500 to-green-600"
     },
     {
       title: "Focus Planner",
-      description: "Plan your day and sync with calendar",
+      description: "Master productivity with natural language planning and smart scheduling",
       icon: Calendar,
-      bgColor: "bg-purple-100 dark:bg-purple-900/30",
-      iconColor: "text-purple-600 dark:text-purple-400",
+      bgColor: "bg-gradient-to-br from-violet-50 to-purple-100 dark:from-violet-900/30 dark:to-purple-900/30",
+      iconColor: "text-violet-600 dark:text-violet-400",
       path: "/planner",
-      testId: "card-planner"
+      testId: "card-planner",
+      gradient: "from-violet-500 to-purple-600"
     }
   ];
 
@@ -102,36 +105,43 @@ export default function Home() {
       <Layout
         title={`Good morning, ${user?.firstName || 'there'}`}
       >
-        <div className="flex-1 px-6 py-6 overflow-auto">
-          <p className="text-gray-600 dark:text-gray-400 text-sm mb-8" data-testid="text-greeting-subtitle">
-            How can I help you today?
-          </p>
+        <div className="flex-1 px-6 py-8 overflow-auto">
+          <div className="max-w-6xl mx-auto">
+            <p className="text-gray-600 dark:text-gray-400 text-lg mb-10 font-medium" data-testid="text-greeting-subtitle">
+              What would you like to accomplish today?
+            </p>
 
           {/* Brain Cards */}
-          <div className="space-y-4 mb-8">
+          <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-3 mb-12">
             {brainCards.map((brain, index) => {
               const Icon = brain.icon;
               return (
                 <Card 
                   key={index}
-                  className="cursor-pointer hover:shadow-md transition-shadow duration-200 border border-gray-200 dark:border-gray-700"
+                  className="cursor-pointer hover:shadow-xl hover:scale-[1.02] transition-all duration-300 border-0 bg-white dark:bg-gray-800 shadow-lg overflow-hidden group"
                   onClick={() => setLocation(brain.path)}
                   data-testid={brain.testId}
                 >
-                  <CardContent className="p-6">
-                    <div className="flex items-center space-x-4">
-                      <div className={`w-12 h-12 ${brain.bgColor} rounded-lg flex items-center justify-center`}>
-                        <Icon className={`w-6 h-6 ${brain.iconColor}`} />
+                  <div className={`h-1 bg-gradient-to-r ${brain.gradient}`} />
+                  <CardContent className="p-8">
+                    <div className="text-center space-y-4">
+                      <div className={`w-16 h-16 ${brain.bgColor} rounded-2xl mx-auto flex items-center justify-center shadow-sm group-hover:shadow-md transition-shadow`}>
+                        <Icon className={`w-8 h-8 ${brain.iconColor}`} />
                       </div>
-                      <div className="flex-1">
-                        <h3 className="font-semibold text-gray-900 dark:text-white mb-1" data-testid={`text-brain-title-${index}`}>
+                      <div>
+                        <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3" data-testid={`text-brain-title-${index}`}>
                           {brain.title}
                         </h3>
-                        <p className="text-gray-600 dark:text-gray-400 text-sm" data-testid={`text-brain-description-${index}`}>
+                        <p className="text-gray-600 dark:text-gray-400 leading-relaxed" data-testid={`text-brain-description-${index}`}>
                           {brain.description}
                         </p>
                       </div>
-                      <ArrowRight className="w-5 h-5 text-gray-400" />
+                      <div className="pt-4">
+                        <div className={`inline-flex items-center space-x-2 text-sm font-medium bg-gradient-to-r ${brain.gradient} bg-clip-text text-transparent`}>
+                          <span>Get Started</span>
+                          <ArrowRight className="w-4 h-4 text-gray-400 group-hover:translate-x-1 transition-transform" />
+                        </div>
+                      </div>
                     </div>
                   </CardContent>
                 </Card>
@@ -140,23 +150,25 @@ export default function Home() {
           </div>
 
           {/* Quick Actions */}
-          <div className="mb-8">
-            <h3 className="font-semibold text-gray-900 dark:text-white mb-4" data-testid="text-quick-actions-title">
+          <div className="mb-12">
+            <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-6" data-testid="text-quick-actions-title">
               Quick Actions
             </h3>
-            <div className="grid grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               {quickActions.map((action, index) => {
                 const Icon = action.icon;
                 return (
                   <Button
                     key={index}
                     variant="outline"
-                    className="h-auto p-4 flex flex-col items-center space-y-2 bg-white dark:bg-gray-800 hover:shadow-md transition-shadow"
+                    className="h-auto p-6 flex flex-col items-center space-y-3 bg-white dark:bg-gray-800 hover:shadow-lg hover:scale-105 transition-all duration-200 border-gray-200 dark:border-gray-700"
                     onClick={action.action}
                     data-testid={action.testId}
                   >
-                    <Icon className={`w-6 h-6 ${action.iconColor}`} />
-                    <span className="text-sm font-medium text-gray-900 dark:text-white">
+                    <div className="w-12 h-12 bg-gray-50 dark:bg-gray-700 rounded-xl flex items-center justify-center">
+                      <Icon className={`w-6 h-6 ${action.iconColor}`} />
+                    </div>
+                    <span className="text-sm font-semibold text-gray-900 dark:text-white">
                       {action.title}
                     </span>
                   </Button>
@@ -167,19 +179,21 @@ export default function Home() {
 
           {/* Recent Activity */}
           <div>
-            <h3 className="font-semibold text-gray-900 dark:text-white mb-4" data-testid="text-recent-activity-title">
+            <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-6" data-testid="text-recent-activity-title">
               Recent Activity
             </h3>
-            <div className="space-y-3">
-              {/* Empty state for now */}
-              <Card>
-                <CardContent className="p-6 text-center">
-                  <p className="text-gray-500 dark:text-gray-400 text-sm" data-testid="text-no-recent-activity">
-                    No recent activity yet. Start by uploading a document or creating a task!
-                  </p>
-                </CardContent>
-              </Card>
-            </div>
+            <Card className="bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900 border-gray-200 dark:border-gray-700">
+              <CardContent className="p-8 text-center">
+                <div className="w-16 h-16 bg-gray-200 dark:bg-gray-700 rounded-full mx-auto mb-4 flex items-center justify-center">
+                  <Calendar className="w-8 h-8 text-gray-400" />
+                </div>
+                <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Ready to get started?</h4>
+                <p className="text-gray-500 dark:text-gray-400" data-testid="text-no-recent-activity">
+                  Your activity will appear here as you begin using TriBot's AI capabilities.
+                </p>
+              </CardContent>
+            </Card>
+          </div>
           </div>
         </div>
       </Layout>

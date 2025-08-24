@@ -5,12 +5,14 @@ import type { User } from "@shared/schema";
 export function useAuth() {
   const queryClient = useQueryClient();
   
+  const hasToken = !!localStorage.getItem('auth_token');
+  
   const { data: user, isLoading, error } = useQuery<User>({
     queryKey: ["/api/auth/user"],
     queryFn: async () => {
       const token = localStorage.getItem('auth_token');
       if (!token) {
-        return null;
+        throw new Error('No token found');
       }
       
       return apiRequest('/api/auth/user', {
@@ -20,9 +22,9 @@ export function useAuth() {
       });
     },
     retry: false,
-    staleTime: 1 * 60 * 1000, // 1 minute (reduced for faster updates)
-    refetchOnWindowFocus: true, // Refetch when window regains focus
-    enabled: !!localStorage.getItem('auth_token'), // Only run query if token exists
+    staleTime: 1 * 60 * 1000, // 1 minute
+    refetchOnWindowFocus: true,
+    enabled: hasToken, // Only run if token exists
   });
 
   const logout = () => {
@@ -31,13 +33,13 @@ export function useAuth() {
     window.location.href = '/login';
   };
 
-  // More robust authentication check
-  const hasToken = !!localStorage.getItem('auth_token');
+  // Simplified and more reliable authentication logic
   const isAuthenticated = hasToken && !!user && !error;
+  const authLoading = hasToken && isLoading && !user && !error;
 
   return {
     user,
-    isLoading: hasToken ? isLoading : false, // Don't show loading if no token
+    isLoading: authLoading,
     isAuthenticated,
     logout,
   };

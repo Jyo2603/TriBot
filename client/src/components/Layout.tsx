@@ -25,16 +25,17 @@ export function Layout({ children, title, showBack = false, actions }: LayoutPro
   };
 
   return (
-    <div className="flex flex-col h-full bg-gray-50 dark:bg-gray-900">
+    <div className="flex flex-col h-full bg-gradient-to-br from-gray-50 via-white to-blue-50/30 dark:from-gray-900 dark:via-gray-900 dark:to-gray-800">
       {/* Header */}
-      <div className="bg-white dark:bg-gray-800 px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+      <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-lg px-6 py-5 border-b border-gray-200/50 dark:border-gray-700/50 shadow-sm">
         <div className="flex items-center justify-between">
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center space-x-4">
             {showBack && (
               <Button 
                 variant="ghost" 
                 size="sm" 
                 onClick={handleBack}
+                className="hover:bg-gray-100 dark:hover:bg-gray-700 rounded-xl"
                 data-testid="button-back"
               >
                 <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -43,33 +44,35 @@ export function Layout({ children, title, showBack = false, actions }: LayoutPro
               </Button>
             )}
             {title && (
-              <h1 className="text-xl font-bold text-gray-900 dark:text-white" data-testid="text-title">
+              <h1 className="text-2xl font-bold text-gray-900 dark:text-white" data-testid="text-title">
                 {title}
               </h1>
             )}
           </div>
           
-          <div className="flex items-center space-x-3">
+          <div className="flex items-center space-x-2">
             {actions}
             <Button 
               variant="ghost" 
               size="sm" 
               onClick={toggleTheme}
+              className="w-10 h-10 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700"
               data-testid="button-theme-toggle"
             >
               {theme === 'dark' ? (
-                <Sun className="w-5 h-5 text-gray-400" />
+                <Sun className="w-5 h-5 text-amber-500" />
               ) : (
-                <Moon className="w-5 h-5 text-gray-500" />
+                <Moon className="w-5 h-5 text-blue-600" />
               )}
             </Button>
             <Button 
               variant="ghost" 
               size="sm" 
               onClick={handleProfile}
+              className="w-10 h-10 rounded-xl hover:bg-gray-100 dark:hover:bg-gray-700"
               data-testid="button-profile"
             >
-              <User className="w-5 h-5 text-gray-500 dark:text-gray-400" />
+              <User className="w-5 h-5 text-gray-600 dark:text-gray-400" />
             </Button>
           </div>
         </div>

@@ -19,20 +19,31 @@ import VerifyEmail from "@/pages/VerifyEmail";
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
 
+  // Force a console log to debug
+  console.log('Router state:', { isAuthenticated, isLoading });
+
   return (
     <Switch>
-      {/* Public auth routes */}
+      {/* Public auth routes - always accessible */}
       <Route path="/register" component={Register} />
       <Route path="/login" component={Login} />
       <Route path="/verify-email" component={VerifyEmail} />
       <Route path="/landing" component={Landing} />
       
-      {/* Conditional routes based on auth status */}
-      {isLoading ? (
-        <Route path="/" component={() => <div className="min-h-screen flex items-center justify-center">Loading...</div>} />
-      ) : !isAuthenticated ? (
-        <Route path="/" component={Landing} />
-      ) : (
+      {/* Loading state */}
+      {isLoading && (
+        <Route path="/" component={() => 
+          <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
+            <div className="text-center">
+              <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+              <p className="text-gray-600 dark:text-gray-400">Loading your dashboard...</p>
+            </div>
+          </div>
+        } />
+      )}
+      
+      {/* Authenticated routes */}
+      {isAuthenticated && !isLoading && (
         <>
           <Route path="/" component={Home} />
           <Route path="/study" component={StudyCompanion} />
@@ -40,6 +51,11 @@ function Router() {
           <Route path="/planner" component={FocusPlanner} />
           <Route path="/profile" component={Profile} />
         </>
+      )}
+      
+      {/* Unauthenticated routes */}
+      {!isAuthenticated && !isLoading && (
+        <Route path="/" component={Landing} />
       )}
       
       <Route component={NotFound} />
