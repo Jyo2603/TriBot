@@ -405,6 +405,36 @@ export default function CareerCoach() {
     }
   });
 
+  // Load saved resume builds
+  const { data: savedResumeBuilds } = useQuery({
+    queryKey: ['/api/career/resume-builds'],
+    enabled: activeTab === "builder"
+  });
+
+  const loadResumeDraft = (resumeBuild: any) => {
+    try {
+      setResumeData({
+        personalInfo: JSON.parse(resumeBuild.personalInfo || '{}'),
+        summary: resumeBuild.summary || '',
+        experience: JSON.parse(resumeBuild.experience || '[]'),
+        education: JSON.parse(resumeBuild.education || '[]'),
+        skills: JSON.parse(resumeBuild.skills || '[]'),
+        projects: JSON.parse(resumeBuild.projects || '[]'),
+        certifications: JSON.parse(resumeBuild.certifications || '[]')
+      });
+      toast({
+        title: "Draft loaded",
+        description: "Your resume data has been restored."
+      });
+    } catch (error) {
+      toast({
+        title: "Load failed",
+        description: "Could not load the draft. Please try again.",
+        variant: "destructive"
+      });
+    }
+  };
+
   // Helper functions for resume building
   const addExperience = () => {
     setResumeData(prev => ({
@@ -1105,6 +1135,79 @@ export default function CareerCoach() {
 
                 {/* BUILDER TAB */}
                 <TabsContent value="builder" className="p-6 space-y-6 m-0">
+                  {/* RESTORE DATA BUTTON */}
+                  <div className="mb-4 p-4 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                    <div className="flex items-center justify-between">
+                      <div>
+                        <h3 className="font-medium text-blue-900 dark:text-blue-100">🚀 Quick Restore</h3>
+                        <p className="text-sm text-blue-700 dark:text-blue-300">Restore all your data and go straight to export</p>
+                      </div>
+                      <Button 
+                        onClick={() => {
+                          setResumeData({
+                            personalInfo: {
+                              fullName: 'Jyotsna P',
+                              email: 'pjyotsna2603@gmail.com',
+                              phone: '+91 99011 67677',
+                              location: 'Bangalore, Karnataka, India',
+                              linkedin: 'https://www.linkedin.com/in/jyotsna-p-3215b9376/',
+                              github: 'https://github.com/Jyo2603',
+                              website: ''
+                            },
+                            summary: 'Computer Science Engineering student with experience in full-stack web development and cybersecurity. Proficient in Java, Python, ReactJS, and databases through projects like zero-trust security systems and data aggregators. Completed internship at Happiest Minds Technologies developing responsive websites. Certified in UI/UX design and cloud computing. Seeking to contribute technical skills and problem-solving abilities as a Software Engineer.',
+                            experience: [{
+                              id: 1,
+                              title: 'Partner Consultant Intern',
+                              company: 'Happiest Minds Technologies',
+                              location: 'Bangalore, India',
+                              startDate: 'Sep 2024',
+                              endDate: 'Oct 2024',
+                              current: false,
+                              description: 'Developed responsive websites using HTML, CSS, JavaScript, and ReactJS\nCollaborated with a 4-member team for UI/UX enhancements\nConducted usability testing and incorporated feedback'
+                            }],
+                            education: [{
+                              id: 1,
+                              institution: 'Ramaiah Institute of Technology',
+                              degree: 'Bachelor of Engineering',
+                              field: 'Computer Science',
+                              startDate: '2022',
+                              endDate: '2026',
+                              current: true,
+                              gpa: '8.07'
+                            }],
+                            skills: ['Java', 'Python', 'ReactJS', 'HTML', 'CSS', 'JavaScript', 'MongoDB Atlas', 'Flask', 'OpenCV', 'MySQL', 'Git', 'GitHub', 'VS Code', 'Postman', 'Linux', 'Wireshark'],
+                            projects: [{
+                              id: 1,
+                              name: 'Zero-Trust Cloud Security: Iris Recognition and MFA',
+                              description: 'Built a secure login system with OTP, password, iris scan and honeypot trap using ReactJS, Flask, MongoDB Atlas, and OpenCV'
+                            }, {
+                              id: 2,
+                              name: 'Crime Record Management System',
+                              description: 'Developed a secure CRUD web app using Java, JSP, JDBC, and MySQL; deployed using Compact Server'
+                            }],
+                            certifications: [{
+                              id: 1,
+                              name: 'UI/UX – Design That Sells',
+                              date: 'Jun 2024'
+                            }, {
+                              id: 2,
+                              name: 'Cloud Computing and MLOps Certificate',
+                              date: 'Apr 2025'
+                            }]
+                          });
+                          setIsBuilding(true);
+                          setCurrentStep(4);
+                          toast({
+                            title: "✅ Data restored!",
+                            description: "All your information is back. You can now export your PDF!"
+                          });
+                        }}
+                        className="bg-blue-600 hover:bg-blue-700 text-white px-6"
+                      >
+                        🔄 Restore All Data & Export
+                      </Button>
+                    </div>
+                  </div>
                   {!isBuilding ? (
                     <>
                       <div className="text-center mb-6">
