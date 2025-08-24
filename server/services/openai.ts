@@ -208,22 +208,28 @@ Content: ${text}`;
 
   async analyzeResume(resumeContent: string) {
     try {
+      console.log('Analyzing resume with content length:', resumeContent.length);
+      console.log('Resume content preview:', resumeContent.substring(0, 200));
+      
       const response = await openai.chat.completions.create({
         model: "gpt-4o",
         messages: [
           {
             role: "system",
-            content: "You are a career coach. Analyze the resume and provide feedback including strengths, weaknesses, suggestions for improvement, and an overall score out of 10. Respond in JSON format with 'score', 'strengths', 'weaknesses', 'suggestions', and 'clarity' fields."
+            content: "You are a professional career coach with 10+ years of experience. Analyze the resume objectively and consistently. Provide a detailed analysis with a score out of 10 based on: content quality (3 pts), formatting/structure (2 pts), achievements quantification (2 pts), keywords relevance (2 pts), overall impact (1 pt). Be consistent in your scoring. Respond in JSON format with 'score', 'strengths', 'weaknesses', 'suggestions', and 'clarity' fields."
           },
           {
             role: "user",
-            content: `Please analyze this resume:\n\n${resumeContent}`
+            content: `RESUME CONTENT TO ANALYZE:\n\n${resumeContent}\n\nProvide a thorough analysis with specific feedback based on the actual content above.`
           }
         ],
-        response_format: { type: "json_object" }
+        response_format: { type: "json_object" },
+        temperature: 0.3 // Lower temperature for more consistent results
       });
 
-      return JSON.parse(response.choices[0].message.content || '{}');
+      const result = JSON.parse(response.choices[0].message.content || '{}');
+      console.log('Resume analysis result:', { score: result.score, strengthsCount: result.strengths?.length });
+      return result;
     } catch (error) {
       console.error("Error analyzing resume:", error);
       throw new Error("Failed to analyze resume");
@@ -232,22 +238,42 @@ Content: ${text}`;
 
   async performATSCheck(resumeContent: string, jobDescription: string) {
     try {
+      console.log('ATS Check - Resume content length:', resumeContent.length);
+      console.log('ATS Check - Job description length:', jobDescription.length);
+      console.log('Resume preview:', resumeContent.substring(0, 200));
+      console.log('Job desc preview:', jobDescription.substring(0, 200));
+      
       const response = await openai.chat.completions.create({
         model: "gpt-4o",
         messages: [
           {
             role: "system",
-            content: "You are an ATS (Applicant Tracking System) analyzer. Compare the resume against the job description and provide a match score, matched keywords, missing keywords, and suggestions. Respond in JSON format with 'matchScore' (0-100), 'matchedKeywords', 'missingKeywords', and 'suggestions' fields."
+            content: "You are an expert ATS (Applicant Tracking System) analyzer. Systematically compare the resume against the job description by: 1) Extracting key skills/keywords from job description 2) Finding exact and similar keyword matches in resume 3) Calculating precise match percentage 4) Identifying missing critical keywords. Be thorough and accurate. Respond in JSON format with 'matchScore' (0-100), 'matchedKeywords' (array), 'missingKeywords' (array), and 'suggestions' (array) fields."
           },
           {
             role: "user",
-            content: `Resume:\n${resumeContent}\n\nJob Description:\n${jobDescription}`
+            content: `ANALYZE KEYWORD MATCHING BETWEEN THESE TWO DOCUMENTS:
+
+RESUME CONTENT:
+${resumeContent}
+
+JOB DESCRIPTION:
+${jobDescription}
+
+Perform detailed keyword matching analysis and provide accurate results.`
           }
         ],
-        response_format: { type: "json_object" }
+        response_format: { type: "json_object" },
+        temperature: 0.2 // Very consistent results for ATS analysis
       });
 
-      return JSON.parse(response.choices[0].message.content || '{}');
+      const result = JSON.parse(response.choices[0].message.content || '{}');
+      console.log('ATS analysis result:', { 
+        matchScore: result.matchScore, 
+        matchedCount: result.matchedKeywords?.length,
+        missingCount: result.missingKeywords?.length 
+      });
+      return result;
     } catch (error) {
       console.error("Error performing ATS check:", error);
       throw new Error("Failed to perform ATS check");

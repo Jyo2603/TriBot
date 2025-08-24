@@ -320,6 +320,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Debug: Log extracted text
       console.log('Resume text preview:', extractedText.substring(0, 200) + '...');
       console.log('Resume text length:', extractedText.length);
+      console.log('File mimetype:', file.mimetype);
+      console.log('File size:', file.size);
       
       const resume = await storage.createResume({
         userId,

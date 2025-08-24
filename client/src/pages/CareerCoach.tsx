@@ -41,11 +41,16 @@ export default function CareerCoach() {
       return response.json();
     },
     onSuccess: (data) => {
-      setCurrentResume(data.resume);
+      // Ensure the resume has the extracted text
+      const resumeWithContent = {
+        ...data.resume,
+        content: data.extractedText || data.resume.content
+      };
+      setCurrentResume(resumeWithContent);
       setSelectedFile(null);
       toast({
-        title: "Resume uploaded successfully",
-        description: "Your resume has been processed and is ready for analysis."
+        title: "Resume uploaded successfully", 
+        description: `Content extracted: ${data.extractedText?.length || 0} characters`
       });
     },
     onError: (error: Error) => {
@@ -140,7 +145,7 @@ export default function CareerCoach() {
     if (currentResume) {
       analyzeResumeMutation.mutate({
         resumeId: currentResume.id,
-        content: currentResume.content || "Sample resume content"
+        content: currentResume.content || currentResume.extractedText || "No content extracted"
       });
     }
   };
