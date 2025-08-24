@@ -547,48 +547,49 @@ export default function StudyCompanion() {
                         </div>
                         
                         {currentStudySet?.flashcards && Array.isArray(currentStudySet.flashcards) ? (
-                          <div className="grid gap-6">
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             {currentStudySet.flashcards.map((card: any, index: number) => {
                               const cardId = card.id || `card-${index}`;
                               const isFlipped = flippedCards.has(cardId);
                               const hintShown = shownHints.has(cardId);
                               
                               return (
-                                <Card key={cardId} className="relative overflow-hidden">
-                                  <CardContent className="p-6">
+                                <Card key={cardId} className="relative overflow-hidden aspect-square">
+                                  <CardContent className="p-4 h-full">
                                     {/* Card Front */}
-                                    <div className={`transition-all duration-500 ${isFlipped ? 'opacity-0 absolute inset-0 pointer-events-none' : 'opacity-100'}`}>
-                                      <div className="min-h-[200px] flex flex-col justify-between">
+                                    <div className={`transition-all duration-500 ${isFlipped ? 'opacity-0 absolute inset-0 pointer-events-none' : 'opacity-100'} h-full`}>
+                                      <div className="h-full flex flex-col justify-between p-2">
                                         <div className="flex-1 flex items-center justify-center">
                                           <div className="text-center">
-                                            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Question {index + 1}</h3>
-                                            <p className="text-gray-700 dark:text-gray-300 text-lg leading-relaxed">{card.front}</p>
+                                            <h3 className="text-base font-semibold text-gray-900 dark:text-white mb-3">Question {index + 1}</h3>
+                                            <p className="text-gray-700 dark:text-gray-300 text-sm leading-relaxed">{card.front}</p>
                                           </div>
                                         </div>
                                         
                                         {/* Hint Section */}
                                         {card.hint && hintShown && (
-                                          <div className="mt-4 p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-800">
-                                            <h4 className="font-medium text-yellow-800 dark:text-yellow-200 text-sm mb-1">💡 Hint:</h4>
-                                            <p className="text-yellow-700 dark:text-yellow-300 text-sm">{card.hint}</p>
+                                          <div className="mt-2 p-2 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-800">
+                                            <h4 className="font-medium text-yellow-800 dark:text-yellow-200 text-xs mb-1">💡 Hint:</h4>
+                                            <p className="text-yellow-700 dark:text-yellow-300 text-xs">{card.hint}</p>
                                           </div>
                                         )}
                                         
                                         {/* Action Buttons */}
-                                        <div className="flex justify-center gap-3 mt-6">
+                                        <div className="flex justify-center gap-2 mt-3">
                                           {card.hint && !hintShown && (
                                             <Button
                                               variant="outline"
                                               size="sm"
                                               onClick={() => showHint(cardId)}
-                                              className="text-orange-600 hover:text-orange-700 border-orange-200 hover:border-orange-300"
+                                              className="text-orange-600 hover:text-orange-700 border-orange-200 hover:border-orange-300 text-xs px-3 py-1"
                                             >
-                                              💡 Get Hint
+                                              💡 Hint
                                             </Button>
                                           )}
                                           <Button
                                             onClick={() => flipCard(cardId)}
-                                            className="bg-blue-600 hover:bg-blue-700 text-white px-6"
+                                            size="sm"
+                                            className="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1"
                                           >
                                             Show Answer →
                                           </Button>
@@ -597,20 +598,21 @@ export default function StudyCompanion() {
                                     </div>
 
                                     {/* Card Back */}
-                                    <div className={`transition-all duration-500 ${isFlipped ? 'opacity-100' : 'opacity-0 absolute inset-0 pointer-events-none'}`}>
-                                      <div className="min-h-[200px] flex flex-col justify-between p-6">
+                                    <div className={`transition-all duration-500 ${isFlipped ? 'opacity-100' : 'opacity-0 absolute inset-0 pointer-events-none'} h-full`}>
+                                      <div className="h-full flex flex-col justify-between p-4">
                                         <div className="flex-1 flex items-center justify-center">
                                           <div className="text-center">
-                                            <h3 className="text-lg font-semibold text-green-900 dark:text-green-100 mb-4">Answer</h3>
-                                            <p className="text-gray-700 dark:text-gray-300 text-lg leading-relaxed">{card.back}</p>
+                                            <h3 className="text-base font-semibold text-green-900 dark:text-green-100 mb-3">Answer</h3>
+                                            <p className="text-gray-700 dark:text-gray-300 text-sm leading-relaxed">{card.back}</p>
                                           </div>
                                         </div>
                                         
-                                        <div className="flex justify-center mt-6">
+                                        <div className="flex justify-center mt-3">
                                           <Button
                                             variant="outline"
+                                            size="sm"
                                             onClick={() => flipCard(cardId)}
-                                            className="text-gray-600 hover:text-gray-700"
+                                            className="text-gray-600 hover:text-gray-700 text-xs px-3 py-1"
                                           >
                                             ← Back to Question
                                           </Button>
