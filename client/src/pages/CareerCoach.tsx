@@ -167,6 +167,44 @@ export default function CareerCoach() {
     }
   };
 
+  const handleRewriteBullets = () => {
+    if (!currentResume) {
+      toast({
+        title: "No resume uploaded",
+        description: "Please upload a resume first to rewrite bullet points.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    // Create a conversation with a rewrite bullets request
+    const message = `Please help me rewrite the bullet points in my resume to make them more impactful and ATS-friendly. Focus on using action verbs, quantifying achievements, and making the language more compelling.`;
+    
+    sendMessageMutation.mutate({
+      message,
+      conversationId: 'mock-conversation-id'
+    });
+  };
+
+  const handleInterviewPrep = () => {
+    if (!currentResume) {
+      toast({
+        title: "No resume uploaded",
+        description: "Please upload a resume first to generate interview questions.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
+    // Create a conversation with interview prep request
+    const message = `Based on my resume, please generate 10 common interview questions I should prepare for, including both behavioral and technical questions relevant to my background and experience.`;
+    
+    sendMessageMutation.mutate({
+      message,
+      conversationId: 'mock-conversation-id'
+    });
+  };
+
   return (
     <div className="flex-1 flex flex-col">
       <Layout 
@@ -365,7 +403,11 @@ export default function CareerCoach() {
 
                 {/* Quick Actions */}
                 <div className="grid grid-cols-2 gap-4">
-                  <Card className="cursor-pointer hover:shadow-md transition-shadow">
+                  <Card 
+                    className="cursor-pointer hover:shadow-md transition-shadow"
+                    onClick={handleRewriteBullets}
+                    data-testid="card-rewrite-bullets"
+                  >
                     <CardContent className="p-4">
                       <div className="flex items-center space-x-3">
                         <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center">
@@ -380,7 +422,11 @@ export default function CareerCoach() {
                       </div>
                     </CardContent>
                   </Card>
-                  <Card className="cursor-pointer hover:shadow-md transition-shadow">
+                  <Card 
+                    className="cursor-pointer hover:shadow-md transition-shadow"
+                    onClick={handleInterviewPrep}
+                    data-testid="card-interview-prep"
+                  >
                     <CardContent className="p-4">
                       <div className="flex items-center space-x-3">
                         <div className="w-10 h-10 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center">
