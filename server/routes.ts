@@ -273,8 +273,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: 'No resume uploaded' });
       }
 
-      // Simulate text extraction
-      const extractedText = `Sample resume content from ${file.originalname}. This would contain the actual resume text in a real implementation.`;
+      // Extract actual text content from uploaded resume
+      let extractedText = '';
+      const fileName = file.originalname.toLowerCase();
+      
+      try {
+        if (file.mimetype === 'application/pdf') {
+          // Extract text from PDF using pdfjs-dist
+          const pdfjsLib = await import('pdfjs-dist/legacy/build/pdf.mjs');
+          
+          const typedArray = new Uint8Array(file.buffer);
+          const pdf = await pdfjsLib.getDocument({ data: typedArray }).promise;
+          
+          let fullText = '';
+          for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const textContent = await page.getTextContent();
+            const pageText = textContent.items
+              .filter((item: any) => item.str)
+              .map((item: any) => item.str)
+              .join(' ');
+            fullText += pageText + '\n';
+          }
+          
+          extractedText = fullText.trim();
+        } else if (file.mimetype === 'text/plain') {
+          // Extract text from plain text file
+          extractedText = file.buffer.toString('utf-8');
+        } else if (file.mimetype === 'application/msword' || file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+          // For Word documents, we'll extract a placeholder for now
+          extractedText = `[Word document content from ${file.originalname}] - Advanced text extraction for Word documents requires additional libraries. Please use PDF or plain text files for full content extraction.`;
+        } else {
+          extractedText = `Unsupported file type: ${file.mimetype}`;
+        }
+        
+        // If extraction failed or text is too short, provide a meaningful fallback
+        if (!extractedText || extractedText.trim().length < 10) {
+          extractedText = `Unable to extract readable text from ${file.originalname}. The document may be image-based, password-protected, or corrupted. Please try uploading a text-based PDF or plain text file.`;
+        }
+        
+      } catch (error) {
+        console.error('Error extracting text from resume:', error);
+        extractedText = `Error extracting content from ${file.originalname}. Please ensure the file is not corrupted and try again.`;
+      }
+      
+      // Debug: Log extracted text
+      console.log('Resume text preview:', extractedText.substring(0, 200) + '...');
+      console.log('Resume text length:', extractedText.length);
       
       const resume = await storage.createResume({
         userId,
