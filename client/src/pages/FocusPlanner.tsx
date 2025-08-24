@@ -21,6 +21,8 @@ export default function FocusPlanner() {
   const [chatInput, setChatInput] = useState("");
   const [focusTimer, setFocusTimer] = useState({ duration: 25, isRunning: false, timeLeft: 25 * 60 });
   const [selectedTask, setSelectedTask] = useState<any>(null);
+  const [isGoogleConnected, setIsGoogleConnected] = useState(false);
+  const [emailSummary, setEmailSummary] = useState<any>(null);
 
   // Queries
   const { data: tasks, isLoading: tasksLoading } = useQuery<Task[]>({
@@ -110,6 +112,59 @@ export default function FocusPlanner() {
     }
   };
 
+  const handleConnectGoogle = async () => {
+    try {
+      const response = await fetch('/api/google/auth-url');
+      const { authUrl } = await response.json();
+      window.open(authUrl, '_blank', 'width=500,height=600');
+    } catch (error) {
+      toast({
+        title: "Connection failed",
+        description: "Failed to connect to Google services",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleEmailAction = async (action: string) => {
+    try {
+      let response;
+      switch (action) {
+        case 'urgent':
+          response = await fetch('/api/google/gmail/urgent');
+          const urgentData = await response.json();
+          toast({
+            title: "Urgent emails",
+            description: `Found ${urgentData.emails.length} urgent emails`
+          });
+          break;
+        case 'summary':
+          response = await fetch('/api/google/gmail/summary');
+          const summaryData = await response.json();
+          setEmailSummary(summaryData);
+          toast({
+            title: "Email summary generated",
+            description: summaryData.summary
+          });
+          break;
+        case 'archive':
+          response = await fetch('/api/google/gmail/auto-archive', { method: 'POST' });
+          const archiveData = await response.json();
+          toast({
+            title: "Auto-archive complete",
+            description: `Archived ${archiveData.archivedCount} promotional emails`
+          });
+          break;
+      }
+    } catch (error) {
+      toast({
+        title: "Action failed",
+        description: "Please connect your Gmail first",
+        variant: "destructive"
+      });
+    }
+  };
+
   const handleToggleTask = (task: any) => {
     const newStatus = task.status === 'completed' ? 'pending' : 'completed';
     updateTaskMutation.mutate({
@@ -125,6 +180,10 @@ export default function FocusPlanner() {
     } else {
       createFocusSessionMutation.mutate({ taskId: null, duration });
     }
+  };
+
+  const handleResetFocus = () => {
+    setFocusTimer({ duration: 25, isRunning: false, timeLeft: 25 * 60 });
   };
 
   const handleSendMessage = () => {
@@ -175,10 +234,11 @@ export default function FocusPlanner() {
           <Button
             variant="outline"
             size="sm"
+            onClick={handleConnectGoogle}
             data-testid="button-connect-calendar"
           >
             <Calendar className="w-4 h-4 mr-2" />
-            Connect Calendar
+            {isGoogleConnected ? 'Connected' : 'Connect Google'}
           </Button>
         }
       >
@@ -366,23 +426,32 @@ export default function FocusPlanner() {
                     </h4>
                   )}
                   
-                  <Button
-                    onClick={() => focusTimer.isRunning ? setFocusTimer(prev => ({ ...prev, isRunning: false })) : handleStartFocus(focusTimer.duration)}
-                    className="bg-primary hover:bg-primary-dark text-white px-6 py-2 rounded-lg font-medium transition-colors"
-                    data-testid="button-toggle-focus"
-                  >
-                    {focusTimer.isRunning ? (
-                      <>
-                        <Pause className="w-4 h-4 mr-2" />
-                        Pause Focus
-                      </>
-                    ) : (
-                      <>
-                        <Play className="w-4 h-4 mr-2" />
-                        Start Focus
-                      </>
-                    )}
-                  </Button>
+                  <div className="flex space-x-3">
+                    <Button
+                      onClick={() => focusTimer.isRunning ? setFocusTimer(prev => ({ ...prev, isRunning: false })) : handleStartFocus(focusTimer.duration)}
+                      className="bg-primary hover:bg-primary-dark text-white px-6 py-2 rounded-lg font-medium transition-colors"
+                      data-testid="button-toggle-focus"
+                    >
+                      {focusTimer.isRunning ? (
+                        <>
+                          <Pause className="w-4 h-4 mr-2" />
+                          Pause Focus
+                        </>
+                      ) : (
+                        <>
+                          <Play className="w-4 h-4 mr-2" />
+                          Start Focus
+                        </>
+                      )}
+                    </Button>
+                    <Button
+                      variant="outline"
+                      onClick={handleResetFocus}
+                      data-testid="button-reset-focus"
+                    >
+                      Reset
+                    </Button>
+                  </div>
                 </div>
               </CardContent>
             </Card>

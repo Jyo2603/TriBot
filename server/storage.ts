@@ -11,6 +11,8 @@ import {
   focusSessions,
   conversations,
   messages,
+  googleTokens,
+  calendarEvents,
   type User,
   type UpsertUser,
   type StudySet,
@@ -35,6 +37,10 @@ import {
   type InsertConversation,
   type Message,
   type InsertMessage,
+  type GoogleToken,
+  type InsertGoogleToken,
+  type CalendarEvent,
+  type InsertCalendarEvent,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and } from "drizzle-orm";
@@ -84,6 +90,14 @@ export interface IStorage {
   getUserConversations(userId: string, brainType?: string): Promise<Conversation[]>;
   createMessage(message: InsertMessage): Promise<Message>;
   getConversationMessages(conversationId: string): Promise<Message[]>;
+
+  // Google integration operations
+  storeGoogleTokens(token: InsertGoogleToken): Promise<GoogleToken>;
+  getGoogleTokens(userId: string, scope: string): Promise<GoogleToken | undefined>;
+  updateGoogleTokens(userId: string, scope: string, updates: Partial<InsertGoogleToken>): Promise<GoogleToken | undefined>;
+  createCalendarEvent(event: InsertCalendarEvent): Promise<CalendarEvent>;
+  getCalendarEventByTask(taskId: string): Promise<CalendarEvent | undefined>;
+  deleteCalendarEvent(taskId: string): Promise<boolean>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -292,6 +306,60 @@ export class DatabaseStorage implements IStorage {
     return db.select().from(messages)
       .where(eq(messages.conversationId, conversationId))
       .orderBy(messages.createdAt);
+  }
+
+  // Google integration operations
+  async storeGoogleTokens(token: InsertGoogleToken): Promise<GoogleToken> {
+    const [created] = await db
+      .insert(googleTokens)
+      .values(token)
+      .onConflictDoUpdate({
+        target: [googleTokens.userId, googleTokens.scope],
+        set: {
+          accessToken: token.accessToken,
+          refreshToken: token.refreshToken,
+          expiryDate: token.expiryDate,
+        },
+      })
+      .returning();
+    return created;
+  }
+
+  async getGoogleTokens(userId: string, scope: string): Promise<GoogleToken | undefined> {
+    const [token] = await db
+      .select()
+      .from(googleTokens)
+      .where(and(eq(googleTokens.userId, userId), eq(googleTokens.scope, scope)));
+    return token;
+  }
+
+  async updateGoogleTokens(userId: string, scope: string, updates: Partial<InsertGoogleToken>): Promise<GoogleToken | undefined> {
+    const [updated] = await db
+      .update(googleTokens)
+      .set(updates)
+      .where(and(eq(googleTokens.userId, userId), eq(googleTokens.scope, scope)))
+      .returning();
+    return updated;
+  }
+
+  async createCalendarEvent(event: InsertCalendarEvent): Promise<CalendarEvent> {
+    const [created] = await db.insert(calendarEvents).values(event).returning();
+    return created;
+  }
+
+  async getCalendarEventByTask(taskId: string): Promise<CalendarEvent | undefined> {
+    const [event] = await db
+      .select()
+      .from(calendarEvents)
+      .where(eq(calendarEvents.taskId, taskId));
+    return event;
+  }
+
+  async deleteCalendarEvent(taskId: string): Promise<boolean> {
+    const result = await db
+      .delete(calendarEvents)
+      .where(eq(calendarEvents.taskId, taskId));
+    return result.rowCount ? result.rowCount > 0 : false;
   }
 }
 

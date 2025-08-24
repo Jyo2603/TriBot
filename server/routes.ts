@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { openaiService } from "./services/openai";
+import { googleService } from "./services/google";
 import multer from "multer";
 import * as fs from "fs";
 // PDF parsing will be dynamically imported
@@ -668,6 +669,166 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error fetching messages:', error);
       res.status(500).json({ message: 'Failed to fetch messages' });
+    }
+  });
+
+  // Google Integration routes
+  // Get Google OAuth URL
+  app.get('/api/google/auth-url', isAuthenticated, async (req: any, res) => {
+    try {
+      const authUrl = googleService.getAuthUrl();
+      res.json({ authUrl });
+    } catch (error) {
+      console.error('Error generating Google auth URL:', error);
+      res.status(500).json({ message: 'Failed to generate auth URL' });
+    }
+  });
+
+  // Handle Google OAuth callback
+  app.post('/api/google/oauth/callback', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { code, scope } = req.body;
+
+      if (!code) {
+        return res.status(400).json({ message: 'Authorization code required' });
+      }
+
+      // Exchange code for tokens
+      const tokens = await googleService.getTokensFromCode(code);
+      
+      // Store tokens in database
+      await storage.storeGoogleTokens({
+        userId,
+        accessToken: tokens.access_token!,
+        refreshToken: tokens.refresh_token,
+        expiryDate: tokens.expiry_date ? new Date(tokens.expiry_date) : undefined,
+        scope: scope || 'both'
+      });
+
+      res.json({ success: true, message: 'Google account connected successfully' });
+    } catch (error) {
+      console.error('Error handling Google OAuth callback:', error);
+      res.status(500).json({ message: 'Failed to connect Google account' });
+    }
+  });
+
+  // Create calendar event for task
+  app.post('/api/google/calendar/create-event', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { taskId, title, description, startTime, endTime } = req.body;
+
+      // Get user's Google tokens
+      const tokens = await storage.getGoogleTokens(userId, 'calendar');
+      if (!tokens) {
+        return res.status(400).json({ message: 'Google Calendar not connected' });
+      }
+
+      // Set tokens for authenticated request
+      googleService.setTokens({
+        access_token: tokens.accessToken,
+        refresh_token: tokens.refreshToken,
+        expiry_date: tokens.expiryDate?.getTime()
+      });
+
+      // Create calendar event
+      const event = await googleService.createCalendarEvent({
+        title,
+        description,
+        startTime,
+        endTime
+      });
+
+      // Save calendar event mapping
+      await storage.createCalendarEvent({
+        taskId,
+        googleEventId: event.id!,
+        userId
+      });
+
+      res.json({ success: true, eventId: event.id });
+    } catch (error) {
+      console.error('Error creating calendar event:', error);
+      res.status(500).json({ message: 'Failed to create calendar event' });
+    }
+  });
+
+  // Get Gmail summary
+  app.get('/api/google/gmail/summary', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+
+      // Get user's Google tokens
+      const tokens = await storage.getGoogleTokens(userId, 'gmail');
+      if (!tokens) {
+        return res.status(400).json({ message: 'Gmail not connected' });
+      }
+
+      // Set tokens for authenticated request
+      googleService.setTokens({
+        access_token: tokens.accessToken,
+        refresh_token: tokens.refreshToken,
+        expiry_date: tokens.expiryDate?.getTime()
+      });
+
+      const summary = await googleService.generateEmailSummary();
+      res.json(summary);
+    } catch (error) {
+      console.error('Error getting Gmail summary:', error);
+      res.status(500).json({ message: 'Failed to get email summary' });
+    }
+  });
+
+  // Get urgent emails
+  app.get('/api/google/gmail/urgent', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+
+      // Get user's Google tokens
+      const tokens = await storage.getGoogleTokens(userId, 'gmail');
+      if (!tokens) {
+        return res.status(400).json({ message: 'Gmail not connected' });
+      }
+
+      // Set tokens for authenticated request
+      googleService.setTokens({
+        access_token: tokens.accessToken,
+        refresh_token: tokens.refreshToken,
+        expiry_date: tokens.expiryDate?.getTime()
+      });
+
+      const urgentEmails = await googleService.getUrgentEmails();
+      res.json({ emails: urgentEmails });
+    } catch (error) {
+      console.error('Error getting urgent emails:', error);
+      res.status(500).json({ message: 'Failed to get urgent emails' });
+    }
+  });
+
+  // Auto-archive promotional emails
+  app.post('/api/google/gmail/auto-archive', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+
+      // Get user's Google tokens
+      const tokens = await storage.getGoogleTokens(userId, 'gmail');
+      if (!tokens) {
+        return res.status(400).json({ message: 'Gmail not connected' });
+      }
+
+      // Set tokens for authenticated request
+      googleService.setTokens({
+        access_token: tokens.accessToken,
+        refresh_token: tokens.refreshToken,
+        expiry_date: tokens.expiryDate?.getTime()
+      });
+
+      const result = await googleService.archivePromotionalEmails();
+      res.json({ success: true, archivedCount: result.archivedCount });
+    } catch (error) {
+      console.error('Error auto-archiving emails:', error);
+      res.status(500).json({ message: 'Failed to auto-archive emails' });
     }
   });
 
