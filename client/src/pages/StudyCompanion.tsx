@@ -30,7 +30,7 @@ export default function StudyCompanion() {
     queryKey: ['/api/study/sets'],
   });
 
-  const { data: conversationMessages } = useQuery({
+  const { data: conversationMessages } = useQuery<any[]>({
     queryKey: ['/api/chat/messages', conversationId],
     enabled: !!conversationId,
   });
