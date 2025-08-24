@@ -22,8 +22,11 @@ export const authenticateToken = async (
       return;
     }
 
-    const decoded = authService.verifyToken(token);
-    req.user = decoded;
+    const decoded = await authService.verifyToken(token);
+    req.user = {
+      userId: decoded.id,
+      email: decoded.email,
+    };
     next();
   } catch (error) {
     res.status(401).json({ message: 'Invalid or expired token' });
@@ -41,8 +44,11 @@ export const optionalAuth = async (
     const token = authHeader && authHeader.split(' ')[1];
 
     if (token) {
-      const decoded = authService.verifyToken(token);
-      req.user = decoded;
+      const decoded = await authService.verifyToken(token);
+      req.user = {
+        userId: decoded.id,
+        email: decoded.email,
+      };
     }
     next();
   } catch (error) {

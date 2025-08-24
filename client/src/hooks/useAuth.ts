@@ -10,7 +10,7 @@ export function useAuth() {
     queryFn: async () => {
       const token = localStorage.getItem('auth_token');
       if (!token) {
-        throw new Error('No token found');
+        return null;
       }
       
       return apiRequest('/api/auth/user', {
@@ -21,6 +21,7 @@ export function useAuth() {
     },
     retry: false,
     staleTime: 5 * 60 * 1000, // 5 minutes
+    enabled: !!localStorage.getItem('auth_token'), // Only run query if token exists
   });
 
   const logout = () => {
@@ -29,10 +30,14 @@ export function useAuth() {
     window.location.href = '/login';
   };
 
+  // More robust authentication check
+  const hasToken = !!localStorage.getItem('auth_token');
+  const isAuthenticated = hasToken && !!user && !error;
+
   return {
     user,
-    isLoading,
-    isAuthenticated: !!user && !error,
+    isLoading: hasToken ? isLoading : false, // Don't show loading if no token
+    isAuthenticated,
     logout,
   };
 }
