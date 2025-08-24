@@ -1,7 +1,8 @@
 import type { Express } from "express";
 import { createServer, type Server } from "http";
 import { storage } from "./storage";
-import { setupAuth, isAuthenticated } from "./replitAuth";
+import { authenticateToken, type AuthenticatedRequest } from "./middleware/auth";
+import { setupAuthRoutes } from "./routes/auth";
 import { openaiService } from "./services/openai";
 import { googleService } from "./services/google";
 import multer from "multer";
@@ -36,25 +37,13 @@ const upload = multer({
 });
 
 export async function registerRoutes(app: Express): Promise<Server> {
-  // Auth middleware
-  await setupAuth(app);
-
-  // Auth routes
-  app.get('/api/auth/user', isAuthenticated, async (req: any, res) => {
-    try {
-      const userId = req.user.claims.sub;
-      const user = await storage.getUser(userId);
-      res.json(user);
-    } catch (error) {
-      console.error("Error fetching user:", error);
-      res.status(500).json({ message: "Failed to fetch user" });
-    }
-  });
+  // Setup auth routes
+  setupAuthRoutes(app);
 
   // Study Companion routes
-  app.post('/api/study/upload', isAuthenticated, upload.single('file'), async (req: any, res) => {
+  app.post('/api/study/upload', authenticateToken, upload.single('file'), async (req: AuthenticatedRequest, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.userId;
       const file = req.file;
       
       if (!file) {
@@ -129,9 +118,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/study/analyze', isAuthenticated, async (req: any, res) => {
+  app.post('/api/study/analyze', authenticateToken, async (req: AuthenticatedRequest, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.userId;
       const { studySetId, text, action } = req.body;
 
       if (!studySetId || !text || !action) {
@@ -203,9 +192,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/study/sets', isAuthenticated, async (req: any, res) => {
+  app.get('/api/study/sets', authenticateToken, async (req: AuthenticatedRequest, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.userId;
       const studySets = await storage.getUserStudySets(userId);
       res.json(studySets);
     } catch (error) {
@@ -214,9 +203,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete('/api/study/sets/:id', isAuthenticated, async (req: any, res) => {
+  app.delete('/api/study/sets/:id', authenticateToken, async (req: AuthenticatedRequest, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.userId;
       const { id } = req.params;
 
       // Verify ownership
@@ -237,9 +226,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/study/quiz/attempt', isAuthenticated, async (req: any, res) => {
+  app.post('/api/study/quiz/attempt', authenticateToken, async (req: AuthenticatedRequest, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.userId;
       const { quizId, answers } = req.body;
 
       const quiz = await storage.getQuiz(quizId);
@@ -265,9 +254,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Career Coach routes
-  app.post('/api/career/resume/upload', isAuthenticated, upload.single('resume'), async (req: any, res) => {
+  app.post('/api/career/resume/upload', authenticateToken, upload.single('resume'), async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.userId;
       const file = req.file;
       
       if (!file) {
@@ -338,9 +327,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/career/resume/analyze', isAuthenticated, async (req: any, res) => {
+  app.post('/api/career/resume/analyze', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.userId;
       const { resumeId, content } = req.body;
 
       if (!resumeId || !content) {
@@ -379,9 +368,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/career/ats-check', isAuthenticated, async (req: any, res) => {
+  app.post('/api/career/ats-check', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.userId;
       const { resumeId, jobDescription } = req.body;
 
       if (!resumeId || !jobDescription) {
@@ -428,7 +417,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/career/rewrite', isAuthenticated, async (req: any, res) => {
+  app.post('/api/career/rewrite', authenticateToken, async (req: any, res) => {
     try {
       const { text, action } = req.body;
 
@@ -444,7 +433,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/career/interview-prep', isAuthenticated, async (req: any, res) => {
+  app.post('/api/career/interview-prep', authenticateToken, async (req: any, res) => {
     try {
       const { resumeContent, jobDescription } = req.body;
 
@@ -461,9 +450,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Focus Planner routes
-  app.post('/api/planner/parse-task', isAuthenticated, async (req: any, res) => {
+  app.post('/api/planner/parse-task', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.userId;
       const { text } = req.body;
 
       if (!text) {
@@ -492,9 +481,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/planner/tasks', isAuthenticated, async (req: any, res) => {
+  app.get('/api/planner/tasks', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.userId;
       const tasks = await storage.getUserTasks(userId);
       res.json(tasks);
     } catch (error) {
@@ -503,9 +492,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch('/api/planner/tasks/:id', isAuthenticated, async (req: any, res) => {
+  app.patch('/api/planner/tasks/:id', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.userId;
       const { id } = req.params;
       const updates = req.body;
 
@@ -522,9 +511,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/planner/focus-session', isAuthenticated, async (req: any, res) => {
+  app.post('/api/planner/focus-session', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.userId;
       const { taskId, duration } = req.body;
 
       if (!duration) {
@@ -544,7 +533,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.patch('/api/planner/focus-session/:id', isAuthenticated, async (req: any, res) => {
+  app.patch('/api/planner/focus-session/:id', authenticateToken, async (req: any, res) => {
     try {
       const { id } = req.params;
       const updates = req.body;
@@ -558,9 +547,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Chat routes
-  app.post('/api/chat/conversation', isAuthenticated, async (req: any, res) => {
+  app.post('/api/chat/conversation', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.userId;
       const { brainType, title, initialMessage, initialDisplayMessage } = req.body;
 
       if (!brainType) {
@@ -600,9 +589,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/chat/message', isAuthenticated, async (req: any, res) => {
+  app.post('/api/chat/message', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.userId;
       const { conversationId, content, userDisplayMessage, brainType } = req.body;
 
       if (!conversationId || !content || !brainType) {
@@ -641,9 +630,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/chat/conversations/:brainType', isAuthenticated, async (req: any, res) => {
+  app.get('/api/chat/conversations/:brainType', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.userId;
       const { brainType } = req.params;
 
       const conversations = await storage.getUserConversations(userId, brainType);
@@ -654,9 +643,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/chat/messages/:conversationId', isAuthenticated, async (req: any, res) => {
+  app.get('/api/chat/messages/:conversationId', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.userId;
       const { conversationId } = req.params;
 
       const conversation = await storage.getConversation(conversationId);
@@ -674,7 +663,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   // Google Integration routes
   // Get Google OAuth URL
-  app.get('/api/google/auth-url', isAuthenticated, async (req: any, res) => {
+  app.get('/api/google/auth-url', authenticateToken, async (req: any, res) => {
     try {
       const authUrl = googleService.getAuthUrl();
       res.json({ authUrl });
@@ -685,9 +674,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Handle Google OAuth callback
-  app.post('/api/google/oauth/callback', isAuthenticated, async (req: any, res) => {
+  app.post('/api/google/oauth/callback', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.userId;
       const { code, scope } = req.body;
 
       if (!code) {
@@ -714,9 +703,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Create calendar event for task
-  app.post('/api/google/calendar/create-event', isAuthenticated, async (req: any, res) => {
+  app.post('/api/google/calendar/create-event', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.userId;
       const { taskId, title, description, startTime, endTime } = req.body;
 
       // Get user's Google tokens
@@ -755,9 +744,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get Gmail summary
-  app.get('/api/google/gmail/summary', isAuthenticated, async (req: any, res) => {
+  app.get('/api/google/gmail/summary', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.userId;
 
       // Get user's Google tokens
       const tokens = await storage.getGoogleTokens(userId, 'gmail');
@@ -781,9 +770,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Get urgent emails
-  app.get('/api/google/gmail/urgent', isAuthenticated, async (req: any, res) => {
+  app.get('/api/google/gmail/urgent', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.userId;
 
       // Get user's Google tokens
       const tokens = await storage.getGoogleTokens(userId, 'gmail');
@@ -807,9 +796,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Auto-archive promotional emails
-  app.post('/api/google/gmail/auto-archive', isAuthenticated, async (req: any, res) => {
+  app.post('/api/google/gmail/auto-archive', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.claims.sub;
+      const userId = req.user.userId;
 
       // Get user's Google tokens
       const tokens = await storage.getGoogleTokens(userId, 'gmail');

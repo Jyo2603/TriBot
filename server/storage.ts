@@ -13,8 +13,9 @@ import {
   messages,
   googleTokens,
   calendarEvents,
+  verificationTokens,
   type User,
-  type UpsertUser,
+  type InsertUser,
   type StudySet,
   type InsertStudySet,
   type Flashcard,
@@ -41,14 +42,23 @@ import {
   type InsertGoogleToken,
   type CalendarEvent,
   type InsertCalendarEvent,
+  type VerificationToken,
+  type InsertVerificationToken,
 } from "@shared/schema";
 import { db } from "./db";
 import { eq, desc, and } from "drizzle-orm";
 
 export interface IStorage {
-  // User operations (required for Replit Auth)
+  // User operations
   getUser(id: string): Promise<User | undefined>;
-  upsertUser(user: UpsertUser): Promise<User>;
+  createUser(user: InsertUser): Promise<User>;
+  getUserByEmail(email: string): Promise<User | undefined>;
+  updateUser(id: string, updates: Partial<InsertUser>): Promise<User | undefined>;
+
+  // Email verification operations
+  createVerificationToken(token: InsertVerificationToken): Promise<VerificationToken>;
+  getVerificationToken(token: string): Promise<VerificationToken | undefined>;
+  deleteVerificationToken(token: string): Promise<boolean>;
 
   // Study operations
   createStudySet(studySet: InsertStudySet): Promise<StudySet>;
@@ -107,19 +117,38 @@ export class DatabaseStorage implements IStorage {
     return user;
   }
 
-  async upsertUser(userData: UpsertUser): Promise<User> {
-    const [user] = await db
-      .insert(users)
-      .values(userData)
-      .onConflictDoUpdate({
-        target: users.id,
-        set: {
-          ...userData,
-          updatedAt: new Date(),
-        },
-      })
-      .returning();
+  async createUser(userData: InsertUser): Promise<User> {
+    const [user] = await db.insert(users).values(userData).returning();
     return user;
+  }
+
+  async getUserByEmail(email: string): Promise<User | undefined> {
+    const [user] = await db.select().from(users).where(eq(users.email, email));
+    return user;
+  }
+
+  async updateUser(id: string, updates: Partial<InsertUser>): Promise<User | undefined> {
+    const [updated] = await db.update(users)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(users.id, id))
+      .returning();
+    return updated;
+  }
+
+  // Email verification operations
+  async createVerificationToken(token: InsertVerificationToken): Promise<VerificationToken> {
+    const [created] = await db.insert(verificationTokens).values(token).returning();
+    return created;
+  }
+
+  async getVerificationToken(token: string): Promise<VerificationToken | undefined> {
+    const [verificationToken] = await db.select().from(verificationTokens).where(eq(verificationTokens.token, token));
+    return verificationToken;
+  }
+
+  async deleteVerificationToken(token: string): Promise<boolean> {
+    const result = await db.delete(verificationTokens).where(eq(verificationTokens.token, token));
+    return (result.rowCount ?? 0) > 0;
   }
 
   // Study operations

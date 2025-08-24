@@ -1,10 +1,11 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { BookOpen, Briefcase, Calendar, Lightbulb } from "lucide-react";
+import { Link } from "wouter";
 
 export default function Landing() {
   const handleGetStarted = () => {
-    window.location.href = "/api/login";
+    window.location.href = "/register";
   };
 
   const features = [
@@ -121,7 +122,7 @@ export default function Landing() {
         </div>
 
         {/* CTA Button */}
-        <div className="p-6 pt-12 pb-16 max-w-md mx-auto w-full">
+        <div className="p-6 pt-12 pb-16 max-w-md mx-auto w-full space-y-4">
           <Button 
             onClick={handleGetStarted}
             className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold py-6 px-8 rounded-2xl transition-all duration-300 shadow-xl hover:shadow-2xl hover:scale-105 text-lg"
@@ -129,6 +130,17 @@ export default function Landing() {
           >
             Get Started with TriBot
           </Button>
+          
+          <div className="text-center">
+            <span className="text-gray-600 dark:text-gray-400 text-sm">
+              Already have an account?{" "}
+            </span>
+            <Link href="/login">
+              <Button variant="link" className="p-0 h-auto text-sm" data-testid="link-login">
+                Sign in
+              </Button>
+            </Link>
+          </div>
         </div>
       </div>
     </div>

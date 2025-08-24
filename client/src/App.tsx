@@ -12,14 +12,25 @@ import StudyCompanion from "@/pages/StudyCompanion";
 import CareerCoach from "@/pages/CareerCoach";
 import FocusPlanner from "@/pages/FocusPlanner";
 import Profile from "@/pages/Profile";
+import Register from "@/pages/Register";
+import Login from "@/pages/Login";
+import VerifyEmail from "@/pages/VerifyEmail";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
 
   return (
     <Switch>
+      {/* Public auth routes */}
+      <Route path="/register" component={Register} />
+      <Route path="/login" component={Login} />
+      <Route path="/verify-email" component={VerifyEmail} />
       <Route path="/landing" component={Landing} />
-      {isLoading || !isAuthenticated ? (
+      
+      {/* Conditional routes based on auth status */}
+      {isLoading ? (
+        <Route path="/" component={() => <div className="min-h-screen flex items-center justify-center">Loading...</div>} />
+      ) : !isAuthenticated ? (
         <Route path="/" component={Landing} />
       ) : (
         <>
@@ -30,6 +41,7 @@ function Router() {
           <Route path="/profile" component={Profile} />
         </>
       )}
+      
       <Route component={NotFound} />
     </Switch>
   );
