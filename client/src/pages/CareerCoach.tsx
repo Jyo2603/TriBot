@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Progress } from "@/components/ui/progress";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -44,6 +45,7 @@ export default function CareerCoach() {
   const [savedJobs, setSavedJobs] = useState<any[]>([]);
   const [resumeTemplates, setResumeTemplates] = useState<any[]>([]);
   const [selectedTemplate, setSelectedTemplate] = useState<any>(null);
+  const [selectedJobForView, setSelectedJobForView] = useState<any>(null);
 
   // Enhanced ATS Analysis Mutation
   const enhancedATSMutation = useMutation({
@@ -285,15 +287,12 @@ export default function CareerCoach() {
   };
 
   const handleViewJob = (job: any) => {
-    if (job.applicationUrl) {
+    if (job.applicationUrl && job.applicationUrl !== 'undefined' && job.applicationUrl.startsWith('http')) {
       // Open real job posting in new tab
       window.open(job.applicationUrl, '_blank');
     } else {
-      toast({
-        title: "Job link unavailable",
-        description: "Sorry, the direct link to this job posting is not available.",
-        variant: "destructive"
-      });
+      // Show job details in a modal or expanded view as fallback
+      setSelectedJobForView(job);
     }
   };
 
@@ -925,6 +924,90 @@ export default function CareerCoach() {
         </div>
       </Layout>
       <BottomNavigation />
+
+      {/* Job Details Modal */}
+      <Dialog open={!!selectedJobForView} onOpenChange={() => setSelectedJobForView(null)}>
+        <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-semibold">
+              {selectedJobForView?.title}
+            </DialogTitle>
+          </DialogHeader>
+          
+          {selectedJobForView && (
+            <div className="space-y-4">
+              <div className="flex items-center space-x-4">
+                <div>
+                  <h3 className="font-medium text-lg">{selectedJobForView.company}</h3>
+                  <div className="flex items-center space-x-4 text-sm text-gray-600 dark:text-gray-400">
+                    <div className="flex items-center">
+                      <MapPin className="w-4 h-4 mr-1" />
+                      {selectedJobForView.location}
+                    </div>
+                    <div className="flex items-center">
+                      <Star className="w-4 h-4 mr-1" />
+                      {selectedJobForView.salary}
+                    </div>
+                    <div className="flex items-center">
+                      <Calendar className="w-4 h-4 mr-1" />
+                      {new Date(selectedJobForView.datePosted).toLocaleDateString()}
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {selectedJobForView.description && (
+                <div>
+                  <h4 className="font-medium mb-2">Job Description</h4>
+                  <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
+                    <p className="text-sm whitespace-pre-wrap">
+                      {selectedJobForView.description.length > 500 
+                        ? selectedJobForView.description.substring(0, 500) + "..."
+                        : selectedJobForView.description
+                      }
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {selectedJobForView.requirements?.length > 0 && (
+                <div>
+                  <h4 className="font-medium mb-2">Requirements</h4>
+                  <div className="flex flex-wrap gap-2">
+                    {selectedJobForView.requirements.map((req: string, index: number) => (
+                      <Badge key={index} variant="outline" className="text-xs">
+                        {req}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              <div className="bg-yellow-50 dark:bg-yellow-900/20 border border-yellow-200 dark:border-yellow-700 rounded-lg p-4">
+                <p className="text-sm text-yellow-800 dark:text-yellow-200">
+                  <strong>Note:</strong> The direct application link for this job is not available. 
+                  We recommend searching for "{selectedJobForView?.title}" at "{selectedJobForView?.company}" 
+                  on their company website or popular job boards like LinkedIn, Indeed, or Glassdoor.
+                </p>
+              </div>
+            </div>
+          )}
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setSelectedJobForView(null)}>
+              Close
+            </Button>
+            <Button onClick={() => {
+              // Try to open a Google search for the job
+              const searchQuery = `${selectedJobForView?.title} ${selectedJobForView?.company} ${selectedJobForView?.location}`;
+              window.open(`https://www.google.com/search?q=${encodeURIComponent(searchQuery)}`, '_blank');
+            }}>
+              <Search className="w-4 h-4 mr-2" />
+              Search Online
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
