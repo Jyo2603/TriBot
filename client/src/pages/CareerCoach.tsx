@@ -17,7 +17,8 @@ import { apiRequest } from "@/lib/queryClient";
 import { 
   Briefcase, Upload, Send, FileText, CheckCircle, AlertTriangle, Edit, MessageSquare,
   Search, TrendingUp, Target, Users, Sparkles, BookOpen, BarChart3, 
-  MapPin, Calendar, Star, ChevronRight, Filter, Eye, Download, Code, Palette, Heart
+  MapPin, Calendar, Star, ChevronRight, Filter, Eye, Download, Code, Palette, Heart,
+  Plus, Trash2, Save, ArrowLeft, ArrowRight
 } from "lucide-react";
 
 export default function CareerCoach() {
@@ -47,7 +48,24 @@ export default function CareerCoach() {
   const [selectedTemplate, setSelectedTemplate] = useState<any>(null);
   const [selectedJobForView, setSelectedJobForView] = useState<any>(null);
   const [isBuilding, setIsBuilding] = useState(false);
-  const [resumeData, setResumeData] = useState({
+  const [currentStep, setCurrentStep] = useState(1);
+  const [resumeData, setResumeData] = useState<{
+    personalInfo: {
+      fullName: string;
+      email: string;
+      phone: string;
+      location: string;
+      linkedin: string;
+      github: string;
+      website: string;
+    };
+    summary: string;
+    experience: any[];
+    education: any[];
+    skills: string[];
+    projects: any[];
+    certifications: any[];
+  }>({
     personalInfo: {
       fullName: '',
       email: '',
@@ -312,6 +330,150 @@ export default function CareerCoach() {
       // Show job details in a modal or expanded view as fallback
       setSelectedJobForView(job);
     }
+  };
+
+  // Resume building functionality
+  const saveResumeMutation = useMutation({
+    mutationFn: async (resumeData: any) => {
+      return await apiRequest(`/api/career/resume/build`, {
+        method: 'POST',
+        body: JSON.stringify({
+          ...resumeData,
+          templateId: selectedTemplate?.id
+        })
+      });
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "Resume saved",
+        description: "Your resume has been saved successfully."
+      });
+      return data;
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Save failed", 
+        description: error.message || "Could not save resume. Please try again.",
+        variant: "destructive"
+      });
+    }
+  });
+
+  const exportPdfMutation = useMutation({
+    mutationFn: async (resumeData: any) => {
+      return await apiRequest(`/api/career/resume/export-pdf`, {
+        method: 'POST',
+        body: JSON.stringify({
+          ...resumeData,
+          templateId: selectedTemplate?.id
+        })
+      });
+    },
+    onSuccess: (data) => {
+      // Create download link for PDF
+      const blob = new Blob([data], { type: 'application/pdf' });
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${resumeData.personalInfo.fullName || 'resume'}.pdf`;
+      document.body.appendChild(a);
+      a.click();
+      window.URL.revokeObjectURL(url);
+      document.body.removeChild(a);
+      
+      toast({
+        title: "PDF downloaded",
+        description: "Your resume has been exported as PDF."
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Export failed",
+        description: error.message || "Could not export PDF. Please try again.",
+        variant: "destructive"
+      });
+    }
+  });
+
+  // Helper functions for resume building
+  const addExperience = () => {
+    setResumeData(prev => ({
+      ...prev,
+      experience: [...prev.experience, {
+        id: Date.now(),
+        title: '',
+        company: '',
+        location: '',
+        startDate: '',
+        endDate: '',
+        current: false,
+        description: ''
+      }]
+    }));
+  };
+
+  const removeExperience = (id: number) => {
+    setResumeData(prev => ({
+      ...prev,
+      experience: prev.experience.filter((exp: any) => exp.id !== id)
+    }));
+  };
+
+  const updateExperience = (id: number, field: string, value: any) => {
+    setResumeData(prev => ({
+      ...prev,
+      experience: prev.experience.map((exp: any) => 
+        exp.id === id ? { ...exp, [field]: value } : exp
+      )
+    }));
+  };
+
+  const addEducation = () => {
+    setResumeData(prev => ({
+      ...prev,
+      education: [...prev.education, {
+        id: Date.now(),
+        institution: '',
+        degree: '',
+        field: '',
+        startDate: '',
+        endDate: '',
+        gpa: '',
+        current: false
+      }]
+    }));
+  };
+
+  const removeEducation = (id: number) => {
+    setResumeData(prev => ({
+      ...prev,
+      education: prev.education.filter((edu: any) => edu.id !== id)
+    }));
+  };
+
+  const updateEducation = (id: number, field: string, value: any) => {
+    setResumeData(prev => ({
+      ...prev,
+      education: prev.education.map((edu: any) => 
+        edu.id === id ? { ...edu, [field]: value } : edu
+      )
+    }));
+  };
+
+  const addSkill = (skill: string) => {
+    if (skill.trim() && !resumeData.skills.includes(skill.trim())) {
+      setResumeData(prev => ({
+        ...prev,
+        skills: [...prev.skills, skill.trim()]
+      }));
+    }
+  };
+
+  const removeSkill = (skill: string) => {
+    setResumeData(prev => ({
+      ...prev,
+      skills: prev.skills.filter((s: string) => s !== skill)
+    }));
   };
 
   return (
@@ -1156,22 +1318,356 @@ export default function CareerCoach() {
                         </CardContent>
                       </Card>
 
-                      {/* Action Buttons */}
+                      {/* Experience Section */}
+                      {currentStep >= 2 && (
+                        <Card>
+                          <CardContent className="p-6">
+                            <div className="flex items-center justify-between mb-4">
+                              <h4 className="font-semibold text-gray-900 dark:text-white">Work Experience</h4>
+                              <Button 
+                                variant="outline" 
+                                size="sm" 
+                                onClick={addExperience}
+                                data-testid="button-add-experience"
+                              >
+                                <Plus className="w-4 h-4 mr-1" />
+                                Add Experience
+                              </Button>
+                            </div>
+                            
+                            {resumeData.experience.length === 0 ? (
+                              <div className="text-center py-8">
+                                <Briefcase className="w-12 h-12 text-gray-400 mx-auto mb-2" />
+                                <p className="text-gray-600 dark:text-gray-400">No work experience added yet</p>
+                                <p className="text-gray-500 dark:text-gray-500 text-sm">Add your professional experience to showcase your career</p>
+                              </div>
+                            ) : (
+                              <div className="space-y-4">
+                                {resumeData.experience.map((exp: any, index: number) => (
+                                  <div key={exp.id} className="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
+                                    <div className="flex items-center justify-between mb-3">
+                                      <h5 className="font-medium text-gray-900 dark:text-white">Experience {index + 1}</h5>
+                                      <Button 
+                                        variant="ghost" 
+                                        size="sm" 
+                                        onClick={() => removeExperience(exp.id)}
+                                        className="text-red-600 hover:text-red-700"
+                                      >
+                                        <Trash2 className="w-4 h-4" />
+                                      </Button>
+                                    </div>
+                                    
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                      <div>
+                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                          Job Title *
+                                        </label>
+                                        <Input
+                                          value={exp.title}
+                                          onChange={(e) => updateExperience(exp.id, 'title', e.target.value)}
+                                          placeholder="Software Engineer"
+                                        />
+                                      </div>
+                                      <div>
+                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                          Company *
+                                        </label>
+                                        <Input
+                                          value={exp.company}
+                                          onChange={(e) => updateExperience(exp.id, 'company', e.target.value)}
+                                          placeholder="Google"
+                                        />
+                                      </div>
+                                      <div>
+                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                          Location
+                                        </label>
+                                        <Input
+                                          value={exp.location}
+                                          onChange={(e) => updateExperience(exp.id, 'location', e.target.value)}
+                                          placeholder="San Francisco, CA"
+                                        />
+                                      </div>
+                                      <div>
+                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                          Start Date *
+                                        </label>
+                                        <Input
+                                          type="month"
+                                          value={exp.startDate}
+                                          onChange={(e) => updateExperience(exp.id, 'startDate', e.target.value)}
+                                        />
+                                      </div>
+                                      <div>
+                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                          End Date
+                                        </label>
+                                        <Input
+                                          type="month"
+                                          value={exp.endDate}
+                                          onChange={(e) => updateExperience(exp.id, 'endDate', e.target.value)}
+                                          disabled={exp.current}
+                                        />
+                                      </div>
+                                      <div className="flex items-center space-x-2">
+                                        <input
+                                          type="checkbox"
+                                          id={`current-${exp.id}`}
+                                          checked={exp.current}
+                                          onChange={(e) => updateExperience(exp.id, 'current', e.target.checked)}
+                                          className="rounded"
+                                        />
+                                        <label htmlFor={`current-${exp.id}`} className="text-sm text-gray-700 dark:text-gray-300">
+                                          Currently working here
+                                        </label>
+                                      </div>
+                                    </div>
+                                    
+                                    <div className="mt-4">
+                                      <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                        Description
+                                      </label>
+                                      <Textarea
+                                        value={exp.description}
+                                        onChange={(e) => updateExperience(exp.id, 'description', e.target.value)}
+                                        placeholder="• Developed and maintained web applications using React and Node.js&#10;• Led a team of 5 developers to deliver projects on time&#10;• Improved system performance by 40% through optimization"
+                                        rows={4}
+                                      />
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </CardContent>
+                        </Card>
+                      )}
+
+                      {/* Education Section */}
+                      {currentStep >= 3 && (
+                        <Card>
+                          <CardContent className="p-6">
+                            <div className="flex items-center justify-between mb-4">
+                              <h4 className="font-semibold text-gray-900 dark:text-white">Education</h4>
+                              <Button 
+                                variant="outline" 
+                                size="sm" 
+                                onClick={addEducation}
+                                data-testid="button-add-education"
+                              >
+                                <Plus className="w-4 h-4 mr-1" />
+                                Add Education
+                              </Button>
+                            </div>
+                            
+                            {resumeData.education.length === 0 ? (
+                              <div className="text-center py-8">
+                                <BookOpen className="w-12 h-12 text-gray-400 mx-auto mb-2" />
+                                <p className="text-gray-600 dark:text-gray-400">No education added yet</p>
+                                <p className="text-gray-500 dark:text-gray-500 text-sm">Add your educational background</p>
+                              </div>
+                            ) : (
+                              <div className="space-y-4">
+                                {resumeData.education.map((edu: any, index: number) => (
+                                  <div key={edu.id} className="border border-gray-200 dark:border-gray-700 rounded-lg p-4">
+                                    <div className="flex items-center justify-between mb-3">
+                                      <h5 className="font-medium text-gray-900 dark:text-white">Education {index + 1}</h5>
+                                      <Button 
+                                        variant="ghost" 
+                                        size="sm" 
+                                        onClick={() => removeEducation(edu.id)}
+                                        className="text-red-600 hover:text-red-700"
+                                      >
+                                        <Trash2 className="w-4 h-4" />
+                                      </Button>
+                                    </div>
+                                    
+                                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                      <div>
+                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                          Institution *
+                                        </label>
+                                        <Input
+                                          value={edu.institution}
+                                          onChange={(e) => updateEducation(edu.id, 'institution', e.target.value)}
+                                          placeholder="Stanford University"
+                                        />
+                                      </div>
+                                      <div>
+                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                          Degree *
+                                        </label>
+                                        <Input
+                                          value={edu.degree}
+                                          onChange={(e) => updateEducation(edu.id, 'degree', e.target.value)}
+                                          placeholder="Bachelor of Science"
+                                        />
+                                      </div>
+                                      <div>
+                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                          Field of Study
+                                        </label>
+                                        <Input
+                                          value={edu.field}
+                                          onChange={(e) => updateEducation(edu.id, 'field', e.target.value)}
+                                          placeholder="Computer Science"
+                                        />
+                                      </div>
+                                      <div>
+                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                          GPA (optional)
+                                        </label>
+                                        <Input
+                                          value={edu.gpa}
+                                          onChange={(e) => updateEducation(edu.id, 'gpa', e.target.value)}
+                                          placeholder="3.8"
+                                        />
+                                      </div>
+                                      <div>
+                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                          Start Date
+                                        </label>
+                                        <Input
+                                          type="month"
+                                          value={edu.startDate}
+                                          onChange={(e) => updateEducation(edu.id, 'startDate', e.target.value)}
+                                        />
+                                      </div>
+                                      <div>
+                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                          End Date
+                                        </label>
+                                        <Input
+                                          type="month"
+                                          value={edu.endDate}
+                                          onChange={(e) => updateEducation(edu.id, 'endDate', e.target.value)}
+                                          disabled={edu.current}
+                                        />
+                                      </div>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </CardContent>
+                        </Card>
+                      )}
+
+                      {/* Skills Section */}
+                      {currentStep >= 4 && (
+                        <Card>
+                          <CardContent className="p-6">
+                            <h4 className="font-semibold text-gray-900 dark:text-white mb-4">Skills</h4>
+                            
+                            <div className="space-y-4">
+                              <div>
+                                <Input
+                                  placeholder="Add a skill (e.g., JavaScript, React, Python)"
+                                  onKeyPress={(e) => {
+                                    if (e.key === 'Enter') {
+                                      addSkill((e.target as HTMLInputElement).value);
+                                      (e.target as HTMLInputElement).value = '';
+                                    }
+                                  }}
+                                  data-testid="input-add-skill"
+                                />
+                                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                                  Press Enter to add skills
+                                </p>
+                              </div>
+                              
+                              {resumeData.skills.length > 0 ? (
+                                <div className="flex flex-wrap gap-2">
+                                  {resumeData.skills.map((skill: string, index: number) => (
+                                    <Badge 
+                                      key={index} 
+                                      variant="secondary" 
+                                      className="flex items-center space-x-1"
+                                    >
+                                      <span>{skill}</span>
+                                      <button
+                                        onClick={() => removeSkill(skill)}
+                                        className="ml-1 hover:text-red-600"
+                                      >
+                                        <Trash2 className="w-3 h-3" />
+                                      </button>
+                                    </Badge>
+                                  ))}
+                                </div>
+                              ) : (
+                                <div className="text-center py-8">
+                                  <Target className="w-12 h-12 text-gray-400 mx-auto mb-2" />
+                                  <p className="text-gray-600 dark:text-gray-400">No skills added yet</p>
+                                  <p className="text-gray-500 dark:text-gray-500 text-sm">Add your technical and soft skills</p>
+                                </div>
+                              )}
+                            </div>
+                          </CardContent>
+                        </Card>
+                      )}
+
+                      {/* Step Navigation */}
                       <div className="flex justify-between pt-4">
-                        <Button variant="outline" onClick={() => setIsBuilding(false)}>
-                          Cancel
-                        </Button>
-                        <div className="space-x-2">
-                          <Button variant="outline">
-                            Save Draft
+                        <div className="flex items-center space-x-2">
+                          {currentStep > 1 && (
+                            <Button 
+                              variant="outline" 
+                              onClick={() => setCurrentStep(Math.max(1, currentStep - 1))}
+                            >
+                              <ArrowLeft className="w-4 h-4 mr-1" />
+                              Previous
+                            </Button>
+                          )}
+                          <Button variant="outline" onClick={() => setIsBuilding(false)}>
+                            Cancel
                           </Button>
+                        </div>
+                        
+                        <div className="flex items-center space-x-2">
                           <Button 
-                            disabled={!resumeData.personalInfo.fullName || !resumeData.personalInfo.email || !resumeData.summary}
-                            data-testid="button-continue-building"
+                            variant="outline"
+                            onClick={() => saveResumeMutation.mutate(resumeData)}
+                            disabled={saveResumeMutation.isPending}
                           >
-                            Continue Building
-                            <ChevronRight className="w-4 h-4 ml-1" />
+                            <Save className="w-4 h-4 mr-1" />
+                            {saveResumeMutation.isPending ? "Saving..." : "Save Draft"}
                           </Button>
+                          
+                          {currentStep < 4 ? (
+                            <Button 
+                              onClick={() => setCurrentStep(currentStep + 1)}
+                              disabled={
+                                currentStep === 1 && (!resumeData.personalInfo.fullName || !resumeData.personalInfo.email || !resumeData.summary)
+                              }
+                              data-testid="button-next-step"
+                            >
+                              Next
+                              <ArrowRight className="w-4 h-4 ml-1" />
+                            </Button>
+                          ) : (
+                            <Button 
+                              onClick={() => exportPdfMutation.mutate(resumeData)}
+                              disabled={exportPdfMutation.isPending || !resumeData.personalInfo.fullName}
+                              data-testid="button-export-pdf"
+                            >
+                              <Download className="w-4 h-4 mr-1" />
+                              {exportPdfMutation.isPending ? "Generating..." : "Export PDF"}
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Progress Indicator */}
+                      <div className="mt-6">
+                        <div className="flex items-center justify-between text-sm text-gray-600 dark:text-gray-400 mb-2">
+                          <span>Step {currentStep} of 4</span>
+                          <span>{Math.round((currentStep / 4) * 100)}% Complete</span>
+                        </div>
+                        <Progress value={(currentStep / 4) * 100} className="h-2" />
+                        <div className="flex justify-between text-xs text-gray-500 dark:text-gray-500 mt-1">
+                          <span>Personal Info</span>
+                          <span>Experience</span>
+                          <span>Education</span>
+                          <span>Skills & Export</span>
                         </div>
                       </div>
                     </div>

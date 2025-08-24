@@ -807,6 +807,66 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Resume Builder Form-based Build
+  app.post('/api/career/resume/build', authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.userId;
+      const { personalInfo, summary, experience, education, skills, projects, certifications, templateId } = req.body;
+      
+      if (!personalInfo?.fullName || !personalInfo?.email) {
+        return res.status(400).json({ message: 'Personal information is required' });
+      }
+
+      // Save resume data to database using existing resume build system
+      const resumeBuild = await storage.createResumeBuild({
+        userId,
+        personalInfo: JSON.stringify(personalInfo),
+        summary,
+        experience: JSON.stringify(experience || []),
+        education: JSON.stringify(education || []),
+        skills: JSON.stringify(skills || []),
+        projects: JSON.stringify(projects || []),
+        certifications: JSON.stringify(certifications || []),
+        templateId: templateId || null
+      });
+
+      res.json({ resumeBuild });
+    } catch (error) {
+      console.error('Resume building error:', error);
+      res.status(500).json({ message: 'Failed to build resume' });
+    }
+  });
+
+  // Resume PDF Export
+  app.post('/api/career/resume/export-pdf', authenticateToken, async (req: any, res) => {
+    try {
+      const { personalInfo, summary, experience, education, skills, projects, certifications, templateId } = req.body;
+      
+      if (!personalInfo?.fullName || !personalInfo?.email) {
+        return res.status(400).json({ message: 'Personal information is required' });
+      }
+
+      // Generate PDF using HTML template
+      const pdfBuffer = await openaiService.generateResumePDF({
+        personalInfo,
+        summary,
+        experience: experience || [],
+        education: education || [],
+        skills: skills || [],
+        projects: projects || [],
+        certifications: certifications || [],
+        templateId
+      });
+
+      res.setHeader('Content-Type', 'application/pdf');
+      res.setHeader('Content-Disposition', `attachment; filename="${personalInfo.fullName.replace(/[^a-zA-Z0-9]/g, '_')}-resume.pdf"`);
+      res.send(pdfBuffer);
+    } catch (error) {
+      console.error('PDF export error:', error);
+      res.status(500).json({ message: 'Failed to export PDF' });
+    }
+  });
+
   // Resume Optimization
   app.post('/api/career/optimize-resume', authenticateToken, async (req: any, res) => {
     try {
