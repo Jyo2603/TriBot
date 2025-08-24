@@ -61,7 +61,29 @@ class OpenAIService {
         messages: [
           {
             role: "system",
-            content: `You are a study assistant. Generate a ${difficulty} difficulty quiz with ${questionCount} questions from the given text. Include multiple choice, true/false, and short answer questions. Respond in JSON format with a 'questions' array containing objects with 'type', 'question', 'options' (for multiple choice), 'correctAnswer', and 'explanation' fields.`
+            content: `You are an educational assistant. Generate a ${difficulty} difficulty quiz with ${questionCount} questions from the given text. Create a mix of multiple choice and true/false questions. Respond in JSON format with the exact structure below:
+
+{
+  "questions": [
+    {
+      "type": "multiple_choice",
+      "question": "Your question here?",
+      "options": ["Option A", "Option B", "Option C", "Option D"],
+      "correctAnswer": 0,
+      "explanation": "Why this answer is correct"
+    },
+    {
+      "type": "true_false", 
+      "question": "Your true/false statement here",
+      "correctAnswer": true,
+      "explanation": "Why this is true or false"
+    }
+  ]
+}
+
+For multiple choice: correctAnswer should be the index (0, 1, 2, or 3) of the correct option.
+For true/false: correctAnswer should be boolean true or false.
+Make questions challenging but answerable from the provided content.`
           },
           {
             role: "user",
@@ -71,7 +93,9 @@ class OpenAIService {
         response_format: { type: "json_object" }
       });
 
-      return JSON.parse(response.choices[0].message.content || '{}');
+      const result = JSON.parse(response.choices[0].message.content || '{}');
+      console.log("Generated quiz structure:", JSON.stringify(result, null, 2));
+      return result;
     } catch (error) {
       console.error("Error generating quiz:", error);
       throw new Error("Failed to generate quiz");
