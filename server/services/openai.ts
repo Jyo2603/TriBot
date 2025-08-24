@@ -88,7 +88,7 @@ Create varied and diverse questions each time - avoid repetition and explore dif
           },
           {
             role: "user",
-            content: `Generate a quiz from this text:\n\n${text}`
+            content: `Generate a completely unique quiz from this text. Focus on different aspects, angles, and details than typical questions. Be creative with question wording and explore various concepts:\n\n${text}\n\nRandom seed: ${Date.now()}`
           }
         ],
         response_format: { type: "json_object" }
