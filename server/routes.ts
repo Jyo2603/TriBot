@@ -435,7 +435,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/chat/conversation', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const { brainType, title } = req.body;
+      const { brainType, title, initialMessage, initialDisplayMessage } = req.body;
 
       if (!brainType) {
         return res.status(400).json({ message: 'Brain type is required' });
@@ -446,6 +446,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
         brainType,
         title: title || `${brainType} conversation`,
       });
+
+      // If there's an initial message, process it immediately
+      if (initialMessage && initialDisplayMessage) {
+        // Save clean user message
+        await storage.createMessage({
+          conversationId: conversation.id,
+          role: 'user',
+          content: initialDisplayMessage, // Store clean message for display
+        });
+
+        // Generate AI response using full context
+        const aiResponse = await openaiService.generateChatResponse(initialMessage, brainType, []);
+
+        // Save AI response
+        await storage.createMessage({
+          conversationId: conversation.id,
+          role: 'assistant',
+          content: aiResponse,
+        });
+      }
 
       res.json(conversation);
     } catch (error) {

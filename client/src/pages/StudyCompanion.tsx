@@ -112,17 +112,15 @@ export default function StudyCompanion() {
     mutationFn: async (data: { userMessage: string, contextualMessage: string }) => {
       return apiRequest('POST', '/api/chat/conversation', {
         brainType: 'study',
-        title: `Study: ${currentStudySet?.title || 'Document Chat'}`
+        title: `Study: ${currentStudySet?.title || 'Document Chat'}`,
+        initialMessage: data.contextualMessage,
+        initialDisplayMessage: data.userMessage
       }).then(res => res.json());
     },
-    onSuccess: (data, messageData) => {
+    onSuccess: (data) => {
       setConversationId(data.id);
-      // Send the contextual message to AI but show clean message to user
-      sendMessageMutation.mutate({
-        message: messageData.contextualMessage,
-        userDisplayMessage: messageData.userMessage,
-        conversationId: data.id
-      });
+      // Refresh to show the new conversation and first message
+      queryClient.invalidateQueries({ queryKey: ['/api/chat/messages', data.id] });
     }
   });
 
@@ -160,7 +158,7 @@ export default function StudyCompanion() {
       }).then(res => res.json());
     },
     onSuccess: () => {
-      setChatInput("");
+      // Don't clear input here, it's cleared in handleSendMessage
       // Refresh messages to show the response
       queryClient.invalidateQueries({ queryKey: ['/api/chat/messages', conversationId] });
     },
@@ -218,6 +216,9 @@ export default function StudyCompanion() {
           conversationId: conversationId
         });
       }
+      
+      // Clear the input immediately
+      setChatInput("");
     }
   };
 
