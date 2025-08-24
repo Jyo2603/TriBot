@@ -1169,6 +1169,28 @@ export default function CareerCoach() {
 
                 {/* BUILDER TAB */}
                 <TabsContent value="builder" className="p-6 space-y-6 m-0">
+                  {/* SAVED DRAFTS SECTION */}
+                  {savedResumeBuilds && savedResumeBuilds.length > 0 && (
+                    <Card className="mb-4 bg-blue-50 dark:bg-blue-900/20 border-blue-200 dark:border-blue-800">
+                      <CardContent className="pt-4">
+                        <div className="flex items-center justify-between">
+                          <div>
+                            <h3 className="font-medium text-blue-900 dark:text-blue-100">📋 Saved Drafts Available</h3>
+                            <p className="text-sm text-blue-700 dark:text-blue-300">{savedResumeBuilds.length} saved resume(s) with all your data</p>
+                          </div>
+                          <Button 
+                            variant="outline" 
+                            size="sm"
+                            onClick={() => loadResumeDraft(savedResumeBuilds[0])}
+                            className="border-blue-300 text-blue-700 hover:bg-blue-100 dark:border-blue-600 dark:text-blue-300"
+                          >
+                            💾 Load Complete Draft
+                          </Button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  )}
+
                   {/* RESTORE DATA BUTTON */}
                   <Card className="mb-4 bg-gradient-to-r from-blue-50 to-green-50 dark:from-blue-900/20 dark:to-green-900/20 border-blue-200 dark:border-blue-800">
                     <CardContent className="pt-4">
