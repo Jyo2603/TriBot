@@ -457,7 +457,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/chat/message', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;
-      const { conversationId, content, brainType } = req.body;
+      const { conversationId, content, userDisplayMessage, brainType } = req.body;
 
       if (!conversationId || !content || !brainType) {
         return res.status(400).json({ message: 'Missing required fields' });
@@ -468,17 +468,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: 'Conversation not found' });
       }
 
-      // Save user message
+      // Save clean user message (what user actually typed)
       await storage.createMessage({
         conversationId,
         role: 'user',
-        content,
+        content: userDisplayMessage || content, // Store clean message for display
       });
 
       // Get conversation history
       const messages = await storage.getConversationMessages(conversationId);
       
-      // Generate AI response
+      // Generate AI response using full context
       const aiResponse = await openaiService.generateChatResponse(content, brainType, messages);
 
       // Save AI response

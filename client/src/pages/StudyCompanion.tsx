@@ -109,17 +109,18 @@ export default function StudyCompanion() {
 
   // Create conversation mutation
   const createConversationMutation = useMutation({
-    mutationFn: async (message: string) => {
+    mutationFn: async (data: { userMessage: string, contextualMessage: string }) => {
       return apiRequest('POST', '/api/chat/conversation', {
         brainType: 'study',
         title: `Study: ${currentStudySet?.title || 'Document Chat'}`
       }).then(res => res.json());
     },
-    onSuccess: (data, message) => {
+    onSuccess: (data, messageData) => {
       setConversationId(data.id);
-      // Send the message immediately after creating conversation
+      // Send the contextual message to AI but show clean message to user
       sendMessageMutation.mutate({
-        message: message,
+        message: messageData.contextualMessage,
+        userDisplayMessage: messageData.userMessage,
         conversationId: data.id
       });
     }
@@ -150,10 +151,11 @@ export default function StudyCompanion() {
   });
 
   const sendMessageMutation = useMutation({
-    mutationFn: async ({ message, conversationId }: any) => {
+    mutationFn: async ({ message, conversationId, userDisplayMessage }: any) => {
       return apiRequest('POST', '/api/chat/message', {
         conversationId,
-        content: message,
+        content: message, // AI gets full context
+        userDisplayMessage: userDisplayMessage || message, // What shows in chat
         brainType: 'study'
       }).then(res => res.json());
     },
@@ -199,17 +201,20 @@ export default function StudyCompanion() {
 
   const handleSendMessage = () => {
     if (chatInput.trim()) {
-      // Include document context in the message
+      const userMessage = chatInput; // Clean message for display
+      
+      // Include document context for AI
       const contextualMessage = currentStudySet && extractedText 
         ? `Document: "${currentStudySet.title}"\nContent: ${extractedText.substring(0, 1000)}...\n\nUser question: ${chatInput}`
         : chatInput;
 
       if (!conversationId) {
         // Create conversation first, then send message
-        createConversationMutation.mutate(contextualMessage);
+        createConversationMutation.mutate({ userMessage, contextualMessage });
       } else {
         sendMessageMutation.mutate({
           message: contextualMessage,
+          userDisplayMessage: userMessage,
           conversationId: conversationId
         });
       }
