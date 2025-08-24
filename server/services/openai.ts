@@ -704,17 +704,24 @@ Provide a complete, professional template with realistic examples.`
       const countryCode = this.getCountryCode(location);
       
       const adzunaUrl = `https://api.adzuna.com/v1/api/jobs/${countryCode}/search/1`;
+      
+      // Simplify query for better results
+      const simplifiedQuery = this.simplifyJobQuery(query);
+      
       const params = new URLSearchParams({
         app_id: appId,
         app_key: appKey,
-        what: query,
+        what: simplifiedQuery,
         results_per_page: '10',
         sort_by: 'date'
       });
 
       if (location) {
-        params.append('where', location);
+        const simplifiedLocation = this.simplifyLocation(location);
+        params.append('where', simplifiedLocation);
       }
+
+      console.log(`Adzuna API call: ${adzunaUrl}?${params}`);
 
       const response = await fetch(`${adzunaUrl}?${params}`);
       
@@ -742,6 +749,13 @@ Provide a complete, professional template with realistic examples.`
       })) || [];
 
       console.log('Real job search results:', { count: jobs.length, source: 'adzuna' });
+      
+      // If no real jobs found, fall back to demo jobs
+      if (jobs.length === 0) {
+        console.log('No real jobs found, falling back to demo jobs');
+        return this.generateDemoJobs(query, location, remote);
+      }
+      
       return jobs;
       
     } catch (error) {
@@ -769,6 +783,51 @@ Provide a complete, professional template with realistic examples.`
     }
     
     return 'us'; // Default to US
+  }
+
+  private simplifyJobQuery(query: string): string {
+    // Remove common phrases that might limit results
+    let simplified = query
+      .replace(/\s*-\s*web development/i, '')
+      .replace(/junior\s+/i, '')
+      .replace(/senior\s+/i, '')
+      .replace(/entry\s+level\s+/i, '')
+      .trim();
+    
+    // If still too specific, extract key terms
+    if (simplified.split(' ').length > 2) {
+      const keyTerms = ['software engineer', 'developer', 'programmer', 'engineer'];
+      for (const term of keyTerms) {
+        if (simplified.toLowerCase().includes(term)) {
+          return term;
+        }
+      }
+    }
+    
+    return simplified || 'software engineer';
+  }
+
+  private simplifyLocation(location: string): string {
+    // Extract main city name
+    const cityMappings: { [key: string]: string } = {
+      'bangalore': 'bangalore',
+      'bengaluru': 'bangalore',
+      'mumbai': 'mumbai',
+      'delhi': 'delhi',
+      'new delhi': 'delhi',
+      'london': 'london',
+      'toronto': 'toronto',
+      'sydney': 'sydney'
+    };
+
+    const locationLower = location.toLowerCase();
+    for (const [key, value] of Object.entries(cityMappings)) {
+      if (locationLower.includes(key)) {
+        return value;
+      }
+    }
+    
+    return location;
   }
 
   private extractRequirements(description: string): string[] {
