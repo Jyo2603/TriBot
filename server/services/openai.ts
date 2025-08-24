@@ -995,6 +995,12 @@ Provide specific, actionable optimization recommendations.`
 
   // Resume PDF Generation using PDFKit
   async generateResumePDF(resumeData: any): Promise<Buffer> {
+    const { generateProfessionalResumePDF } = await import('./pdf-generator');
+    return generateProfessionalResumePDF(resumeData);
+  }
+
+  // OLD PDF generation method (backup)
+  async generateResumePDF_OLD(resumeData: any): Promise<Buffer> {
     try {
       const PDFDocument = await import('pdfkit');
       const { personalInfo, summary, experience, education, skills, projects, certifications } = resumeData;
