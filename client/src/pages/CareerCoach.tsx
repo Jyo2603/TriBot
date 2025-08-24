@@ -17,7 +17,7 @@ import { apiRequest } from "@/lib/queryClient";
 import { 
   Briefcase, Upload, Send, FileText, CheckCircle, AlertTriangle, Edit, MessageSquare,
   Search, TrendingUp, Target, Users, Sparkles, BookOpen, BarChart3, 
-  MapPin, Calendar, Star, ChevronRight, Filter, Eye, Download
+  MapPin, Calendar, Star, ChevronRight, Filter, Eye, Download, Code, Palette, Heart
 } from "lucide-react";
 
 export default function CareerCoach() {
@@ -46,6 +46,24 @@ export default function CareerCoach() {
   const [resumeTemplates, setResumeTemplates] = useState<any[]>([]);
   const [selectedTemplate, setSelectedTemplate] = useState<any>(null);
   const [selectedJobForView, setSelectedJobForView] = useState<any>(null);
+  const [isBuilding, setIsBuilding] = useState(false);
+  const [resumeData, setResumeData] = useState({
+    personalInfo: {
+      fullName: '',
+      email: '',
+      phone: '',
+      location: '',
+      linkedin: '',
+      github: '',
+      website: ''
+    },
+    summary: '',
+    experience: [],
+    education: [],
+    skills: [],
+    projects: [],
+    certifications: []
+  });
 
   // Enhanced ATS Analysis Mutation
   const enhancedATSMutation = useMutation({
@@ -584,67 +602,128 @@ export default function CareerCoach() {
 
                   {/* Template Categories */}
                   <div className="grid grid-cols-1 gap-4">
-                    <Card className="cursor-pointer hover:shadow-md transition-shadow">
-                      <CardContent className="p-4">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center space-x-3">
-                            <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center">
-                              <FileText className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                            </div>
-                            <div>
-                              <h4 className="font-medium text-gray-900 dark:text-white">Technology Resume</h4>
-                              <p className="text-gray-500 dark:text-gray-400 text-sm">Software Engineer • Intermediate</p>
-                            </div>
-                          </div>
-                          <div className="flex items-center space-x-2">
-                            <Badge variant="secondary">Popular</Badge>
-                            <ChevronRight className="w-4 h-4 text-gray-400" />
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
+                    {[
+                      {
+                        id: 1,
+                        name: "Tech Professional",
+                        industry: "Technology",
+                        description: "Clean, ATS-friendly template for software engineers and developers",
+                        color: "blue",
+                        icon: Code,
+                        badge: "Popular",
+                        badgeVariant: "secondary" as const,
+                        suitableFor: ["Software Engineer", "Data Scientist", "DevOps Engineer"]
+                      },
+                      {
+                        id: 2,
+                        name: "Business Executive",
+                        industry: "Business",
+                        description: "Executive-level template emphasizing leadership and achievements",
+                        color: "slate",
+                        icon: Briefcase,
+                        badge: "Executive",
+                        badgeVariant: "outline" as const,
+                        suitableFor: ["Project Manager", "Business Analyst", "Operations Manager"]
+                      },
+                      {
+                        id: 3,
+                        name: "Creative Designer",
+                        industry: "Design",
+                        description: "Visually appealing template showcasing creative skills and portfolio",
+                        color: "purple",
+                        icon: Palette,
+                        badge: "Creative",
+                        badgeVariant: "outline" as const,
+                        suitableFor: ["UX Designer", "Graphic Designer", "Product Designer"]
+                      },
+                      {
+                        id: 4,
+                        name: "Marketing Professional",
+                        industry: "Marketing",
+                        description: "Results-driven template highlighting campaigns and growth metrics",
+                        color: "green",
+                        icon: TrendingUp,
+                        badge: "Growth",
+                        badgeVariant: "outline" as const,
+                        suitableFor: ["Digital Marketer", "Content Manager", "SEO Specialist"]
+                      },
+                      {
+                        id: 5,
+                        name: "Healthcare Professional",
+                        industry: "Healthcare",
+                        description: "Professional template for medical and healthcare professionals",
+                        color: "red",
+                        icon: Heart,
+                        badge: "Healthcare",
+                        badgeVariant: "outline" as const,
+                        suitableFor: ["Nurse", "Medical Assistant", "Healthcare Administrator"]
+                      },
+                      {
+                        id: 6,
+                        name: "Finance Specialist",
+                        industry: "Finance",
+                        description: "Professional template for finance and accounting professionals",
+                        color: "indigo",
+                        icon: BarChart3,
+                        badge: "Finance",
+                        badgeVariant: "outline" as const,
+                        suitableFor: ["Financial Analyst", "Accountant", "Investment Banker"]
+                      }
+                    ].map((template) => {
+                      const IconComponent = template.icon;
+                      const colorClasses = {
+                        blue: "bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400",
+                        slate: "bg-slate-100 dark:bg-slate-900/30 text-slate-600 dark:text-slate-400", 
+                        purple: "bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400",
+                        green: "bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400",
+                        red: "bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400",
+                        indigo: "bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
+                      };
 
-                    <Card className="cursor-pointer hover:shadow-md transition-shadow">
-                      <CardContent className="p-4">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center space-x-3">
-                            <div className="w-10 h-10 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center">
-                              <TrendingUp className="w-5 h-5 text-green-600 dark:text-green-400" />
+                      return (
+                        <Card 
+                          key={template.id} 
+                          className="cursor-pointer hover:shadow-md transition-shadow group"
+                          onClick={() => setSelectedTemplate(template)}
+                          data-testid={`template-card-${template.id}`}
+                        >
+                          <CardContent className="p-4">
+                            <div className="flex items-start justify-between">
+                              <div className="flex items-start space-x-3 flex-1">
+                                <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${colorClasses[template.color as keyof typeof colorClasses]}`}>
+                                  <IconComponent className="w-6 h-6" />
+                                </div>
+                                <div className="flex-1 min-w-0">
+                                  <div className="flex items-center space-x-2 mb-1">
+                                    <h4 className="font-medium text-gray-900 dark:text-white">{template.name}</h4>
+                                    <Badge variant={template.badgeVariant}>{template.badge}</Badge>
+                                  </div>
+                                  <p className="text-gray-600 dark:text-gray-400 text-sm mb-2">{template.description}</p>
+                                  <div className="flex flex-wrap gap-1">
+                                    {template.suitableFor.slice(0, 2).map((role, index) => (
+                                      <Badge key={index} variant="outline" className="text-xs">
+                                        {role}
+                                      </Badge>
+                                    ))}
+                                    {template.suitableFor.length > 2 && (
+                                      <Badge variant="outline" className="text-xs">
+                                        +{template.suitableFor.length - 2} more
+                                      </Badge>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                              <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300 transition-colors" />
                             </div>
-                            <div>
-                              <h4 className="font-medium text-gray-900 dark:text-white">Marketing Resume</h4>
-                              <p className="text-gray-500 dark:text-gray-400 text-sm">Digital Marketing Manager • Intermediate</p>
-                            </div>
-                          </div>
-                          <div className="flex items-center space-x-2">
-                            <Badge variant="outline">New</Badge>
-                            <ChevronRight className="w-4 h-4 text-gray-400" />
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-
-                    <Card className="cursor-pointer hover:shadow-md transition-shadow">
-                      <CardContent className="p-4">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center space-x-3">
-                            <div className="w-10 h-10 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center">
-                              <BarChart3 className="w-5 h-5 text-purple-600 dark:text-purple-400" />
-                            </div>
-                            <div>
-                              <h4 className="font-medium text-gray-900 dark:text-white">Finance Resume</h4>
-                              <p className="text-gray-500 dark:text-gray-400 text-sm">Financial Analyst • Beginner</p>
-                            </div>
-                          </div>
-                          <ChevronRight className="w-4 h-4 text-gray-400" />
-                        </div>
-                      </CardContent>
-                    </Card>
+                          </CardContent>
+                        </Card>
+                      );
+                    })}
                   </div>
 
-                  <Button className="w-full" variant="outline">
+                  <Button className="w-full" variant="outline" onClick={() => setActiveTab("builder")}>
                     <Sparkles className="w-4 h-4 mr-2" />
-                    Generate Custom Template
+                    Build Custom Resume
                   </Button>
                 </TabsContent>
 
@@ -854,69 +933,249 @@ export default function CareerCoach() {
 
                 {/* BUILDER TAB */}
                 <TabsContent value="builder" className="p-6 space-y-6 m-0">
-                  <div className="text-center mb-6">
-                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Resume Builder</h3>
-                    <p className="text-gray-600 dark:text-gray-400">Build a professional resume from scratch with our guided builder</p>
-                  </div>
+                  {!isBuilding ? (
+                    <>
+                      <div className="text-center mb-6">
+                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Resume Builder</h3>
+                        <p className="text-gray-600 dark:text-gray-400">Build a professional resume from scratch with our guided builder</p>
+                      </div>
 
-                  <div className="grid grid-cols-1 gap-4">
-                    <Card className="cursor-pointer hover:shadow-md transition-shadow">
-                      <CardContent className="p-6">
-                        <div className="text-center">
-                          <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
-                            <Edit className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+                      <div className="grid grid-cols-1 gap-4">
+                        <Card 
+                          className="cursor-pointer hover:shadow-md transition-shadow"
+                          onClick={() => setIsBuilding(true)}
+                          data-testid="button-start-building"
+                        >
+                          <CardContent className="p-6">
+                            <div className="text-center">
+                              <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <Edit className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+                              </div>
+                              <h4 className="font-medium text-gray-900 dark:text-white mb-2">Start from Scratch</h4>
+                              <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">Create a new resume with our step-by-step builder</p>
+                              <Button className="w-full">
+                                <Edit className="w-4 h-4 mr-2" />
+                                Start Building
+                              </Button>
+                            </div>
+                          </CardContent>
+                        </Card>
+
+                        <Card 
+                          className="cursor-pointer hover:shadow-md transition-shadow"
+                          onClick={() => {
+                            if (selectedTemplate) {
+                              setIsBuilding(true);
+                            } else {
+                              setActiveTab("templates");
+                            }
+                          }}
+                          data-testid="button-use-template"
+                        >
+                          <CardContent className="p-6">
+                            <div className="text-center">
+                              <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <FileText className="w-8 h-8 text-green-600 dark:text-green-400" />
+                              </div>
+                              <h4 className="font-medium text-gray-900 dark:text-white mb-2">
+                                {selectedTemplate ? `Use ${selectedTemplate.name}` : 'Choose Template'}
+                              </h4>
+                              <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">
+                                {selectedTemplate 
+                                  ? `Build using the ${selectedTemplate.name} template`
+                                  : 'Start with a professional template and customize'
+                                }
+                              </p>
+                              <Button className="w-full" variant={selectedTemplate ? "default" : "outline"}>
+                                <FileText className="w-4 h-4 mr-2" />
+                                {selectedTemplate ? 'Start Building' : 'Choose Template'}
+                              </Button>
+                            </div>
+                          </CardContent>
+                        </Card>
+
+                        <Card className="cursor-pointer hover:shadow-md transition-shadow opacity-75">
+                          <CardContent className="p-6">
+                            <div className="text-center">
+                              <div className="w-16 h-16 bg-purple-100 dark:bg-purple-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
+                                <Upload className="w-8 h-8 text-purple-600 dark:text-purple-400" />
+                              </div>
+                              <h4 className="font-medium text-gray-900 dark:text-white mb-2">Import Existing</h4>
+                              <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">Upload your current resume and enhance it</p>
+                              <Button className="w-full" variant="outline" disabled>
+                                <Upload className="w-4 h-4 mr-2" />
+                                Coming Soon
+                              </Button>
+                            </div>
+                          </CardContent>
+                        </Card>
+                      </div>
+
+                      {/* Recent Builds */}
+                      <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
+                        <h4 className="font-semibold text-gray-900 dark:text-white mb-4">Recent Builds</h4>
+                        <div className="text-center py-8">
+                          <p className="text-gray-600 dark:text-gray-400">No recent resume builds found.</p>
+                          <p className="text-gray-500 dark:text-gray-500 text-sm mt-1">Start building to see your drafts here.</p>
+                        </div>
+                      </div>
+                    </>
+                  ) : (
+                    /* Resume Builder Form */
+                    <div className="space-y-6">
+                      <div className="flex items-center justify-between mb-6">
+                        <div>
+                          <h3 className="text-lg font-semibold text-gray-900 dark:text-white">
+                            {selectedTemplate ? `Building ${selectedTemplate.name}` : 'Building Your Resume'}
+                          </h3>
+                          <p className="text-gray-600 dark:text-gray-400 text-sm">Fill out each section to create your professional resume</p>
+                        </div>
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          onClick={() => setIsBuilding(false)}
+                          data-testid="button-back-to-options"
+                        >
+                          ← Back to Options
+                        </Button>
+                      </div>
+
+                      {/* Personal Information Section */}
+                      <Card>
+                        <CardContent className="p-6">
+                          <h4 className="font-semibold text-gray-900 dark:text-white mb-4">Personal Information</h4>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            <div>
+                              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                Full Name *
+                              </label>
+                              <Input
+                                value={resumeData.personalInfo.fullName}
+                                onChange={(e) => setResumeData(prev => ({
+                                  ...prev,
+                                  personalInfo: { ...prev.personalInfo, fullName: e.target.value }
+                                }))}
+                                placeholder="John Doe"
+                                data-testid="input-full-name"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                Email *
+                              </label>
+                              <Input
+                                type="email"
+                                value={resumeData.personalInfo.email}
+                                onChange={(e) => setResumeData(prev => ({
+                                  ...prev,
+                                  personalInfo: { ...prev.personalInfo, email: e.target.value }
+                                }))}
+                                placeholder="john@example.com"
+                                data-testid="input-email"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                Phone
+                              </label>
+                              <Input
+                                value={resumeData.personalInfo.phone}
+                                onChange={(e) => setResumeData(prev => ({
+                                  ...prev,
+                                  personalInfo: { ...prev.personalInfo, phone: e.target.value }
+                                }))}
+                                placeholder="+1 (555) 123-4567"
+                                data-testid="input-phone"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                Location
+                              </label>
+                              <Input
+                                value={resumeData.personalInfo.location}
+                                onChange={(e) => setResumeData(prev => ({
+                                  ...prev,
+                                  personalInfo: { ...prev.personalInfo, location: e.target.value }
+                                }))}
+                                placeholder="San Francisco, CA"
+                                data-testid="input-location"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                LinkedIn
+                              </label>
+                              <Input
+                                value={resumeData.personalInfo.linkedin}
+                                onChange={(e) => setResumeData(prev => ({
+                                  ...prev,
+                                  personalInfo: { ...prev.personalInfo, linkedin: e.target.value }
+                                }))}
+                                placeholder="linkedin.com/in/johndoe"
+                                data-testid="input-linkedin"
+                              />
+                            </div>
+                            <div>
+                              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                GitHub
+                              </label>
+                              <Input
+                                value={resumeData.personalInfo.github}
+                                onChange={(e) => setResumeData(prev => ({
+                                  ...prev,
+                                  personalInfo: { ...prev.personalInfo, github: e.target.value }
+                                }))}
+                                placeholder="github.com/johndoe"
+                                data-testid="input-github"
+                              />
+                            </div>
                           </div>
-                          <h4 className="font-medium text-gray-900 dark:text-white mb-2">Start from Scratch</h4>
-                          <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">Create a new resume with our step-by-step builder</p>
-                          <Button className="w-full">
-                            <Edit className="w-4 h-4 mr-2" />
-                            Start Building
+                        </CardContent>
+                      </Card>
+
+                      {/* Professional Summary Section */}
+                      <Card>
+                        <CardContent className="p-6">
+                          <h4 className="font-semibold text-gray-900 dark:text-white mb-4">Professional Summary</h4>
+                          <div>
+                            <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                              Summary *
+                            </label>
+                            <Textarea
+                              value={resumeData.summary}
+                              onChange={(e) => setResumeData(prev => ({ ...prev, summary: e.target.value }))}
+                              placeholder="Write a compelling summary that highlights your key achievements, skills, and career goals..."
+                              rows={4}
+                              data-testid="textarea-summary"
+                            />
+                            <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                              Tip: Keep it 2-3 sentences and focus on your value proposition
+                            </p>
+                          </div>
+                        </CardContent>
+                      </Card>
+
+                      {/* Action Buttons */}
+                      <div className="flex justify-between pt-4">
+                        <Button variant="outline" onClick={() => setIsBuilding(false)}>
+                          Cancel
+                        </Button>
+                        <div className="space-x-2">
+                          <Button variant="outline">
+                            Save Draft
+                          </Button>
+                          <Button 
+                            disabled={!resumeData.personalInfo.fullName || !resumeData.personalInfo.email || !resumeData.summary}
+                            data-testid="button-continue-building"
+                          >
+                            Continue Building
+                            <ChevronRight className="w-4 h-4 ml-1" />
                           </Button>
                         </div>
-                      </CardContent>
-                    </Card>
-
-                    <Card className="cursor-pointer hover:shadow-md transition-shadow">
-                      <CardContent className="p-6">
-                        <div className="text-center">
-                          <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
-                            <FileText className="w-8 h-8 text-green-600 dark:text-green-400" />
-                          </div>
-                          <h4 className="font-medium text-gray-900 dark:text-white mb-2">Use Template</h4>
-                          <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">Start with a professional template and customize</p>
-                          <Button className="w-full" variant="outline">
-                            <FileText className="w-4 h-4 mr-2" />
-                            Choose Template
-                          </Button>
-                        </div>
-                      </CardContent>
-                    </Card>
-
-                    <Card className="cursor-pointer hover:shadow-md transition-shadow">
-                      <CardContent className="p-6">
-                        <div className="text-center">
-                          <div className="w-16 h-16 bg-purple-100 dark:bg-purple-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
-                            <Upload className="w-8 h-8 text-purple-600 dark:text-purple-400" />
-                          </div>
-                          <h4 className="font-medium text-gray-900 dark:text-white mb-2">Import Existing</h4>
-                          <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">Upload your current resume and enhance it</p>
-                          <Button className="w-full" variant="outline">
-                            <Upload className="w-4 h-4 mr-2" />
-                            Import Resume
-                          </Button>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  </div>
-
-                  {/* Recent Builds */}
-                  <div className="border-t border-gray-200 dark:border-gray-700 pt-6">
-                    <h4 className="font-semibold text-gray-900 dark:text-white mb-4">Recent Builds</h4>
-                    <div className="text-center py-8">
-                      <p className="text-gray-600 dark:text-gray-400">No recent resume builds found.</p>
-                      <p className="text-gray-500 dark:text-gray-500 text-sm mt-1">Start building to see your drafts here.</p>
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </TabsContent>
               </div>
             </Tabs>
@@ -1004,6 +1263,79 @@ export default function CareerCoach() {
             }}>
               <Search className="w-4 h-4 mr-2" />
               Search Online
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Template Selection Modal */}
+      <Dialog open={!!selectedTemplate} onOpenChange={() => setSelectedTemplate(null)}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-semibold">
+              {selectedTemplate?.name}
+            </DialogTitle>
+          </DialogHeader>
+          
+          {selectedTemplate && (
+            <div className="space-y-4">
+              <div className="flex items-center space-x-3">
+                <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${
+                  selectedTemplate.color === 'blue' ? 'bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400' :
+                  selectedTemplate.color === 'slate' ? 'bg-slate-100 dark:bg-slate-900/30 text-slate-600 dark:text-slate-400' :
+                  selectedTemplate.color === 'purple' ? 'bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400' :
+                  selectedTemplate.color === 'green' ? 'bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400' :
+                  selectedTemplate.color === 'red' ? 'bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400' :
+                  'bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400'
+                }`}>
+                  {selectedTemplate.color === 'blue' && <Code className="w-6 h-6" />}
+                  {selectedTemplate.color === 'slate' && <Briefcase className="w-6 h-6" />}
+                  {selectedTemplate.color === 'purple' && <Palette className="w-6 h-6" />}
+                  {selectedTemplate.color === 'green' && <TrendingUp className="w-6 h-6" />}
+                  {selectedTemplate.color === 'red' && <Heart className="w-6 h-6" />}
+                  {selectedTemplate.color === 'indigo' && <BarChart3 className="w-6 h-6" />}
+                </div>
+                <div>
+                  <Badge>{selectedTemplate.badge}</Badge>
+                  <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">
+                    {selectedTemplate.industry} • {selectedTemplate.description}
+                  </p>
+                </div>
+              </div>
+
+              <div>
+                <h4 className="font-medium mb-2">Perfect for these roles:</h4>
+                <div className="flex flex-wrap gap-2">
+                  {selectedTemplate.suitableFor?.map((role: string, index: number) => (
+                    <Badge key={index} variant="outline" className="text-xs">
+                      {role}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+
+              <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-700 rounded-lg p-4">
+                <h4 className="font-medium text-blue-900 dark:text-blue-100 mb-2">Template Features:</h4>
+                <ul className="text-sm text-blue-800 dark:text-blue-200 space-y-1">
+                  <li>• ATS-optimized formatting for maximum visibility</li>
+                  <li>• Industry-specific sections and keywords</li>
+                  <li>• Professional design that stands out</li>
+                  <li>• Customizable layout and styling</li>
+                </ul>
+              </div>
+            </div>
+          )}
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setSelectedTemplate(null)}>
+              Browse More Templates
+            </Button>
+            <Button onClick={() => {
+              setActiveTab("builder");
+              // Keep selectedTemplate set so builder knows which template to use
+            }}>
+              <Edit className="w-4 h-4 mr-2" />
+              Start Building
             </Button>
           </DialogFooter>
         </DialogContent>
