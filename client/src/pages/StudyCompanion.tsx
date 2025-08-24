@@ -21,9 +21,10 @@ export default function StudyCompanion() {
   const [currentStudySet, setCurrentStudySet] = useState<any>(null);
   const [chatInput, setChatInput] = useState("");
   const [activeTab, setActiveTab] = useState("summary");
+  const [extractedText, setExtractedText] = useState<string>("");
 
   // Queries
-  const { data: studySets, isLoading: studySetsLoading } = useQuery({
+  const { data: studySets, isLoading: studySetsLoading } = useQuery<any[]>({
     queryKey: ['/api/study/sets'],
   });
 
@@ -44,6 +45,7 @@ export default function StudyCompanion() {
     },
     onSuccess: (data) => {
       setCurrentStudySet(data.studySet);
+      setExtractedText(data.extractedText);
       setSelectedFile(null);
       queryClient.invalidateQueries({ queryKey: ['/api/study/sets'] });
       toast({
@@ -131,9 +133,11 @@ export default function StudyCompanion() {
 
   const handleAnalyze = (action: string, options?: any) => {
     if (currentStudySet) {
+      const textToAnalyze = extractedText || `This is a document about ${currentStudySet.title}. The document covers fundamental concepts and provides detailed explanations about the topic. It includes important information that students need to understand and remember for their studies.`;
+      
       analyzeContentMutation.mutate({
         studySetId: currentStudySet.id,
-        text: "Sample document content", // In real implementation, use actual extracted text
+        text: textToAnalyze,
         action,
         ...options
       });

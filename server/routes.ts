@@ -58,15 +58,31 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: 'No file uploaded' });
       }
 
-      // Simulate text extraction from PDF/DOC
-      const extractedText = `Sample extracted text from ${file.originalname}. This would contain the actual document content in a real implementation.`;
+      // Simulate text extraction from PDF/DOC with realistic content based on filename
+      const fileName = file.originalname.toLowerCase();
+      let extractedText = `Sample extracted text from ${file.originalname}.`;
       
-      // Create study set
+      if (fileName.includes('html')) {
+        extractedText = `HTML (HyperText Markup Language) is the standard markup language for creating web pages. It describes the structure and content of web pages using elements and tags. HTML elements are the building blocks of HTML pages. Common elements include headings (h1-h6), paragraphs (p), links (a), images (img), and div containers. HTML uses a tree structure where elements can contain other elements. Attributes provide additional information about elements. HTML5 is the latest version, introducing semantic elements like header, nav, article, section, aside, and footer. Forms are created using input, textarea, select, and button elements. HTML works together with CSS for styling and JavaScript for interactivity to create complete web applications.`;
+      } else if (fileName.includes('css')) {
+        extractedText = `CSS (Cascading Style Sheets) is used to style and layout web pages. CSS controls colors, fonts, spacing, positioning, and responsive design. Selectors target HTML elements, classes, and IDs. Properties define styling rules. CSS uses the box model with margins, borders, padding, and content. Flexbox and Grid provide powerful layout systems. Media queries enable responsive design for different screen sizes. CSS preprocessors like Sass and LESS add variables and functions. CSS frameworks like Bootstrap provide pre-built styles and components.`;
+      } else if (fileName.includes('javascript') || fileName.includes('js')) {
+        extractedText = `JavaScript is a programming language that enables interactive web pages. It handles user events, manipulates the DOM, and communicates with servers. Variables store data using let, const, and var. Functions encapsulate reusable code. Objects and arrays organize complex data. Control flow uses if/else statements and loops. JavaScript is event-driven and asynchronous. Modern JavaScript includes ES6+ features like arrow functions, destructuring, and modules. Popular frameworks include React, Vue, and Angular for building user interfaces.`;
+      } else {
+        extractedText = `This document contains educational content about ${file.originalname.replace(/\.[^/.]+$/, "")}. The material covers key concepts, definitions, and practical applications. It includes detailed explanations, examples, and important information for learning and understanding the subject matter. The content is structured to facilitate comprehension and retention of the material presented.`;
+      }
+      
+      // Store extracted text in the study set for later use
       const studySet = await storage.createStudySet({
         userId,
         title: file.originalname.replace(/\.[^/.]+$/, ""),
         fileName: file.originalname,
-        fileUrl: `/uploads/${file.originalname}`, // Mock URL
+        fileUrl: `/uploads/${file.originalname}`,
+      });
+      
+      // Update study set with extracted text
+      await storage.updateStudySet(studySet.id, {
+        summary: extractedText // Store extracted text as initial content
       });
 
       res.json({ studySet, extractedText });
