@@ -167,6 +167,30 @@ export default function CareerCoach() {
     }
   };
 
+  const createConversationMutation = useMutation({
+    mutationFn: async ({ brainType, title, initialMessage, initialDisplayMessage }: any) => {
+      return apiRequest('POST', '/api/chat/conversation', {
+        brainType,
+        title,
+        initialMessage,
+        initialDisplayMessage
+      }).then(res => res.json());
+    },
+    onSuccess: (data) => {
+      toast({
+        title: "Chat started",
+        description: "AI is generating your response..."
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Failed to start chat",
+        description: error.message,
+        variant: "destructive"
+      });
+    }
+  });
+
   const handleRewriteBullets = () => {
     if (!currentResume) {
       toast({
@@ -177,31 +201,43 @@ export default function CareerCoach() {
       return;
     }
     
-    // Create a conversation with a rewrite bullets request
-    const message = `Please help me rewrite the bullet points in my resume to make them more impactful and ATS-friendly. Focus on using action verbs, quantifying achievements, and making the language more compelling.`;
+    const message = `Please help me rewrite the bullet points in my resume to make them more impactful and ATS-friendly. Focus on using action verbs, quantifying achievements, and making the language more compelling.
+
+Here's my resume content:
+${currentResume.content || "Resume content uploaded"}`;
     
-    sendMessageMutation.mutate({
-      message,
-      conversationId: 'mock-conversation-id'
+    const displayMessage = "Please help me rewrite the bullet points in my resume to make them more impactful and ATS-friendly.";
+    
+    createConversationMutation.mutate({
+      brainType: 'career',
+      title: 'Resume Bullet Point Rewrite',
+      initialMessage: message,
+      initialDisplayMessage: displayMessage
     });
   };
 
   const handleInterviewPrep = () => {
     if (!currentResume) {
       toast({
-        title: "No resume uploaded",
+        title: "No resume uploaded", 
         description: "Please upload a resume first to generate interview questions.",
         variant: "destructive"
       });
       return;
     }
     
-    // Create a conversation with interview prep request
-    const message = `Based on my resume, please generate 10 common interview questions I should prepare for, including both behavioral and technical questions relevant to my background and experience.`;
+    const message = `Based on my resume, please generate 10 common interview questions I should prepare for, including both behavioral and technical questions relevant to my background and experience.
+
+Here's my resume content:
+${currentResume.content || "Resume content uploaded"}`;
+
+    const displayMessage = "Based on my resume, please generate 10 common interview questions I should prepare for.";
     
-    sendMessageMutation.mutate({
-      message,
-      conversationId: 'mock-conversation-id'
+    createConversationMutation.mutate({
+      brainType: 'career',
+      title: 'Interview Preparation',
+      initialMessage: message,
+      initialDisplayMessage: displayMessage
     });
   };
 
