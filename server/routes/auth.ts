@@ -74,4 +74,16 @@ export function setupAuthRoutes(app: Express) {
       res.status(500).json({ message: 'Failed to get user information' });
     }
   });
+
+  // Logout route
+  app.post('/api/auth/logout', async (req, res) => {
+    try {
+      // For JWT-based auth, logout is primarily handled on the client side
+      // by removing the token from localStorage
+      res.json({ message: 'Logged out successfully' });
+    } catch (error: any) {
+      console.error('Logout error:', error);
+      res.status(500).json({ message: 'Logout failed' });
+    }
+  });
 }

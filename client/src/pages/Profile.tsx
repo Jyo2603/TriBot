@@ -44,8 +44,32 @@ export default function Profile() {
     return null;
   }
 
-  const handleLogout = () => {
-    window.location.href = "/api/logout";
+  const handleLogout = async () => {
+    try {
+      // Clear the token from localStorage
+      localStorage.removeItem('auth_token');
+      
+      // Call logout endpoint
+      await fetch('/api/auth/logout', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+      });
+      
+      // Show success message
+      toast({
+        title: "Logged Out",
+        description: "You have been successfully logged out.",
+      });
+      
+      // Redirect to landing page
+      window.location.href = "/";
+    } catch (error) {
+      // Even if API call fails, still clear token and redirect
+      localStorage.removeItem('auth_token');
+      window.location.href = "/";
+    }
   };
 
   const menuItems = [
