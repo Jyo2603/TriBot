@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { BookOpen, Briefcase, Calendar, Lightbulb, Sparkles, Zap, Target, ArrowRight, Check } from "lucide-react";
+import { BookOpen, Briefcase, Calendar, Lightbulb, Sparkles, Zap, Target, ArrowRight, Check, Brain, Settings, Palette } from "lucide-react";
 import { Link } from "wouter";
 
 export default function Landing() {
@@ -8,27 +8,30 @@ export default function Landing() {
     window.location.href = "/register";
   };
 
-  const features = [
+  const capabilities = [
     {
-      icon: BookOpen,
-      title: "Study Companion",
-      description: "Transform documents into interactive learning experiences with AI-powered summaries, flashcards, and adaptive quizzes.",
+      icon: Brain,
+      title: "Intelligent Processing",
+      description: "Advanced AI models understand context, extract insights, and provide meaningful analysis from your documents and data.",
       bgColor: "bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-blue-900/40 dark:to-indigo-900/40",
       iconColor: "text-blue-600 dark:text-blue-400",
+      accentColor: "from-blue-500 to-indigo-600"
     },
     {
-      icon: Briefcase,
-      title: "Career Coach",
-      description: "Accelerate your career with intelligent resume optimization, job matching, and interview preparation powered by AI.",
+      icon: Settings,
+      title: "Automated Workflows",
+      description: "Streamline repetitive tasks with intelligent automation that learns your patterns and optimizes your workflow.",
       bgColor: "bg-gradient-to-br from-emerald-50 to-green-100 dark:from-emerald-900/40 dark:to-green-900/40",
       iconColor: "text-emerald-600 dark:text-emerald-400",
+      accentColor: "from-emerald-500 to-green-600"
     },
     {
-      icon: Calendar,
-      title: "Focus Planner",
-      description: "Master your productivity with natural language planning, smart scheduling, and seamless calendar integration.",
+      icon: Palette,
+      title: "Personalized Experience",
+      description: "Adapts to your unique working style, preferences, and goals to deliver customized solutions and recommendations.",
       bgColor: "bg-gradient-to-br from-violet-50 to-purple-100 dark:from-violet-900/40 dark:to-purple-900/40",
       iconColor: "text-violet-600 dark:text-violet-400",
+      accentColor: "from-violet-500 to-purple-600"
     },
   ];
 
@@ -123,25 +126,43 @@ export default function Landing() {
           </div>
         </div>
 
-        {/* Feature Cards */}
-        <div className="flex-1 px-6 max-w-4xl mx-auto w-full">
-          <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-3">
-            {features.map((feature, index) => {
-              const Icon = feature.icon;
+        {/* Core Capabilities Cards */}
+        <div className="flex-1 px-6 max-w-5xl mx-auto w-full">
+          <div className="grid gap-8 md:grid-cols-1 lg:grid-cols-3">
+            {capabilities.map((capability, index) => {
+              const Icon = capability.icon;
               return (
-                <Card key={index} className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm border border-gray-200/50 dark:border-gray-700/50 shadow-xl hover:shadow-2xl transition-all duration-300 hover:scale-105">
-                  <CardContent className="p-8">
-                    <div className="text-center space-y-4">
-                      <div className={`w-16 h-16 ${feature.bgColor} rounded-2xl mx-auto flex items-center justify-center shadow-lg`}>
-                        <Icon className={`w-8 h-8 ${feature.iconColor}`} />
+                <Card key={index} className="bg-white/90 dark:bg-gray-800/90 backdrop-blur-sm border border-gray-200/50 dark:border-gray-700/50 shadow-xl hover:shadow-2xl transition-all duration-500 hover:scale-105 group overflow-hidden relative">
+                  {/* Gradient accent line */}
+                  <div className={`h-1 w-full bg-gradient-to-r ${capability.accentColor}`} />
+                  
+                  <CardContent className="p-8 relative">
+                    {/* Background decoration */}
+                    <div className="absolute top-0 right-0 w-24 h-24 opacity-5 group-hover:opacity-10 transition-opacity duration-500">
+                      <Icon className="w-full h-full text-gray-400" />
+                    </div>
+                    
+                    <div className="text-center space-y-6 relative z-10">
+                      <div className={`w-18 h-18 ${capability.bgColor} rounded-3xl mx-auto flex items-center justify-center shadow-lg group-hover:shadow-xl transition-all duration-300 relative`}>
+                        <Icon className={`w-9 h-9 ${capability.iconColor} group-hover:scale-110 transition-transform duration-300`} />
+                        <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300" />
                       </div>
+                      
                       <div>
-                        <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-3" data-testid={`text-feature-title-${index}`}>
-                          {feature.title}
+                        <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-4 group-hover:text-gray-700 dark:group-hover:text-gray-100 transition-colors" data-testid={`text-capability-title-${index}`}>
+                          {capability.title}
                         </h3>
-                        <p className="text-gray-600 dark:text-gray-300 leading-relaxed" data-testid={`text-feature-description-${index}`}>
-                          {feature.description}
+                        <p className="text-gray-600 dark:text-gray-300 leading-relaxed text-sm group-hover:text-gray-700 dark:group-hover:text-gray-200 transition-colors" data-testid={`text-capability-description-${index}`}>
+                          {capability.description}
                         </p>
+                      </div>
+                      
+                      {/* Subtle call to action */}
+                      <div className="pt-4 opacity-0 group-hover:opacity-100 transition-all duration-300 transform translate-y-2 group-hover:translate-y-0">
+                        <div className={`inline-flex items-center space-x-2 text-sm font-medium bg-gradient-to-r ${capability.accentColor} bg-clip-text text-transparent`}>
+                          <span>Learn More</span>
+                          <ArrowRight className="w-4 h-4 text-gray-400" />
+                        </div>
                       </div>
                     </div>
                   </CardContent>
