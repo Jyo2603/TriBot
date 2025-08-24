@@ -94,3 +94,9 @@ User authentication state is managed on the frontend through React Query, provid
    - Select template from template section
    - Build according to selected template
    - Use existing resume and enhance it
+
+#### Profile Section
+1. **Account Settings** - User profile management and preferences
+2. **Notifications** - Notification preferences and settings
+3. **Connected Apps** - Third-party app integrations (Gmail, Calendar, etc.)
+4. **Data and Privacy** - Privacy settings and data management options
