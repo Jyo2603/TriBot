@@ -4,6 +4,8 @@ import { storage } from "./storage";
 import { setupAuth, isAuthenticated } from "./replitAuth";
 import { openaiService } from "./services/openai";
 import multer from "multer";
+import * as fs from "fs";
+import * as pdfParse from "pdf-parse";
 import { 
   insertStudySetSchema,
   insertFlashcardSchema,
@@ -58,18 +60,33 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: 'No file uploaded' });
       }
 
-      // Simulate text extraction from PDF/DOC with realistic content based on filename
+      // Extract actual text content from uploaded file
+      let extractedText = '';
       const fileName = file.originalname.toLowerCase();
-      let extractedText = `Sample extracted text from ${file.originalname}.`;
       
-      if (fileName.includes('html')) {
-        extractedText = `HTML (HyperText Markup Language) is the standard markup language for creating web pages. It describes the structure and content of web pages using elements and tags. HTML elements are the building blocks of HTML pages. Common elements include headings (h1-h6), paragraphs (p), links (a), images (img), and div containers. HTML uses a tree structure where elements can contain other elements. Attributes provide additional information about elements. HTML5 is the latest version, introducing semantic elements like header, nav, article, section, aside, and footer. Forms are created using input, textarea, select, and button elements. HTML works together with CSS for styling and JavaScript for interactivity to create complete web applications.`;
-      } else if (fileName.includes('css')) {
-        extractedText = `CSS (Cascading Style Sheets) is used to style and layout web pages. CSS controls colors, fonts, spacing, positioning, and responsive design. Selectors target HTML elements, classes, and IDs. Properties define styling rules. CSS uses the box model with margins, borders, padding, and content. Flexbox and Grid provide powerful layout systems. Media queries enable responsive design for different screen sizes. CSS preprocessors like Sass and LESS add variables and functions. CSS frameworks like Bootstrap provide pre-built styles and components.`;
-      } else if (fileName.includes('javascript') || fileName.includes('js')) {
-        extractedText = `JavaScript is a programming language that enables interactive web pages. It handles user events, manipulates the DOM, and communicates with servers. Variables store data using let, const, and var. Functions encapsulate reusable code. Objects and arrays organize complex data. Control flow uses if/else statements and loops. JavaScript is event-driven and asynchronous. Modern JavaScript includes ES6+ features like arrow functions, destructuring, and modules. Popular frameworks include React, Vue, and Angular for building user interfaces.`;
-      } else {
-        extractedText = `This document contains educational content about ${file.originalname.replace(/\.[^/.]+$/, "")}. The material covers key concepts, definitions, and practical applications. It includes detailed explanations, examples, and important information for learning and understanding the subject matter. The content is structured to facilitate comprehension and retention of the material presented.`;
+      try {
+        if (file.mimetype === 'application/pdf') {
+          // Extract text from PDF
+          const pdfData = await pdfParse(file.buffer);
+          extractedText = pdfData.text;
+        } else if (file.mimetype === 'text/plain') {
+          // Extract text from plain text file
+          extractedText = file.buffer.toString('utf-8');
+        } else if (file.mimetype === 'application/msword' || file.mimetype === 'application/vnd.openxmlformats-officedocument.wordprocessingml.document') {
+          // For Word documents, we'll extract a placeholder for now
+          extractedText = `[Word document content from ${file.originalname}] - Advanced text extraction for Word documents requires additional libraries. Please use PDF or plain text files for full content extraction.`;
+        } else {
+          extractedText = `Unsupported file type: ${file.mimetype}`;
+        }
+        
+        // If extraction failed or text is too short, provide a meaningful fallback
+        if (!extractedText || extractedText.trim().length < 10) {
+          extractedText = `Unable to extract readable text from ${file.originalname}. The document may be image-based, password-protected, or corrupted. Please try uploading a text-based PDF or plain text file.`;
+        }
+        
+      } catch (error) {
+        console.error('Error extracting text from file:', error);
+        extractedText = `Error extracting content from ${file.originalname}. Please ensure the file is not corrupted and try again.`;
       }
       
       // Store extracted text in the study set for later use
