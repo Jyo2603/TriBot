@@ -1,0 +1,254 @@
+TriBot — Updated App Idea (with Tech Stack)
+What TriBot is
+
+A mobile‑first web app with three brains:
+
+Study Companion – upload course materials → summarize, highlight key ideas, generate Q&A, flashcards, quizzes.
+
+Career Coach – upload resume → score, find gaps, tailor to job descriptions, rewrite bullets, interview prep.
+
+Focus Planner – natural‑language tasks → schedule into calendar, routines, focus sessions, gentle reminders.
+
+Tech Stack (end‑to‑end)
+
+Frontend: React + TypeScript, React Router, Zustand (or Redux Toolkit) for state, Tailwind (or CSS vars) for theming, Framer Motion for subtle transitions (optional).
+
+Backend: Node.js (Express), TypeScript, JWT auth (email+password + OTP verify), file upload endpoints, PDF/text parsing services, job queues if needed.
+
+Database: MongoDB Atlas (Users, Files, StudySets, Flashcards, Quizzes, Tasks, Preferences).
+
+Object Storage (optional but recommended): S3/GCS/Cloudinary for PDFs/resumes; store URLs in Mongo.
+
+Email/OTP: Nodemailer + SMTP.
+
+Calendar Integration (later in Focus Planner): Google Calendar OAuth.
+
+Observability: Morgan logs, error handler, basic metrics endpoint.
+
+Security: CORS allowlist, rate‑limit auth routes, input validation, hashed passwords (bcrypt), JWT rotation policy.
+
+UI & Theme
+
+Minimal, neutral palette with Light and Dark modes (system preference + in‑app toggle).
+
+No neon colors. Use low‑contrast grays, soft accents (blue/teal/amber at low saturation), accessible focus rings.
+
+Consistent components: page header, card, input, button, tabs, empty states, loaders.
+
+Mobile‑first layouts; responsive up to desktop.
+
+TriBot — Updated App Flow (Mobile‑first)
+0) Onboarding & Auth
+
+Onboarding (3 slides: Study Companion / Career Coach / Focus Planner) → Get Started.
+
+Register (name, email, password) → OTP screen → on success go to Home (not Login).
+
+Login → Home.
+
+Forgot password → OTP → new password → back to Login.
+
+1) Home (Mode Hub)
+
+Top: Greeting + theme toggle (Light/Dark).
+
+Three cards:
+
+Study Companion – “Summaries, highlights, flashcards & quizzes.”
+
+Career Coach – “Optimize resume and tailor to jobs.”
+
+Focus Planner – “Plan your day and sync with calendar.”
+
+Quick actions: Upload PDF, Paste JD, Add Task.
+
+Recent items: last documents, flashcard decks, recent tasks.
+
+2) Study Companion Flow
+
+Open Study Companion → empty state card: “Upload a PDF or paste text.”
+
+After upload:
+
+Left: Document viewer (or simple file box with filename).
+
+Right (main): Results tabs — Summary, Key Ideas, Q&A, Flashcards, Quiz.
+
+One‑taps:
+
+Generate Summary (concise, sectioned).
+
+Key Ideas/Keywords (bullet list with short explanations).
+
+Q&A (topical questions + answers).
+
+Flashcards (term/definition → save to deck).
+
+Quiz (choose 5/10/15; mix of MCQ/TF/short answer; answer → explanations).
+
+Save & review:
+
+Save deck; take quick review; spaced‑repetition reminders (simple daily push/email later).
+
+Export notes (markdown/text) if needed.
+
+Data
+
+StudySet (fileId, title, derived summary/highlights), FlashcardDeck (cards), QuizAttempt.
+
+Files stored in S3/Cloudinary (URL in Mongo).
+
+APIs
+
+POST /auth/* (login/register/otp).
+
+POST /files (upload).
+
+POST /study/summarize, /study/flashcards, /study/quiz (returns generated content).
+
+POST /study/decks, GET /study/decks/:id, POST /study/quizzes/attempt.
+
+3) Career Coach Flow
+
+Open Career Coach → “Upload your resume (PDF/DOC) or paste text.”
+
+After upload:
+
+Scorecard: strengths, gaps, clarity, tone.
+
+ATS Check (if job description pasted): matched/missing keywords with suggestions.
+
+Rewrite Tools: select bullet → Revise, Quantify, Simplify.
+
+Interview Prep:
+
+Generate likely questions; STAR format examples based on resume.
+
+Export:
+
+Download optimized version; save a tailored version per JD.
+
+Data
+
+ResumeProfile, TargetRole (JD + keywords), RewriteHistory.
+
+APIs
+
+POST /career/scan, /career/ats, /career/rewrite, /career/interview.
+
+4) Focus Planner Flow
+
+Open Focus Planner → chat‑like input “What do you need to do?”
+
+Type: “Study Chapter 5 tomorrow 7–8pm, and polish resume for 30m.”
+
+AI parses tasks and suggests times (if calendar linked).
+
+Calendar link (Google):
+
+OAuth → show free/busy → propose slots → confirm → create events.
+
+Focus sessions:
+
+Start focus timer, log completion; gentle reminders.
+
+Daily Brief & Weekly Review:
+
+Today’s plan, tomorrow’s prep; weekly stats (time on learning/career tasks).
+
+Data
+
+Task (title, due, duration, status, calendarEventId), Routine.
+
+APIs
+
+POST /plan/parse, /plan/schedule, /plan/tasks, /calendar/* (Google integration).
+
+5) Global Navigation & Patterns
+
+Bottom nav: Home | Study | Career | Plan | Profile.
+
+Universal Input (optional FAB): drop text/files from anywhere; app routes to the right brain.
+
+Profile/Settings: account, theme, email notifications, connected calendars, data privacy.
+
+Errors/empty states: calm, instructive; retry actions; background processing to prevent “stuck” UI.
+
+Architecture Notes
+Frontend (React)
+
+Routing: React Router; protected routes for app sections.
+
+State:
+
+Auth store (Zustand/Redux): token, user, pending email (OTP), last email; hydrate on load.
+
+Feature stores: study (current file, outputs), career (resume + JD + outputs), planner (tasks).
+
+Theming:
+
+Tailwind + CSS variables for light/dark; theme toggled via context & data-theme attribute.
+
+Accessible focus rings, consistent spacing, soft shadows only.
+
+Components: Card, Input, Button, Tabs, List, Modal, Toast.
+
+Backend (Node.js / Express)
+
+Auth: register → OTP email → verify → JWT; login; forgot/reset password.
+
+Files: upload → store to S3/Cloudinary; keep metadata in Mongo.
+
+Study services: parse PDF (server), generate summary/flashcards/quiz (LLM or rules), store results.
+
+Career services: resume scanning, ATS compare with JD, rewrite bullets, interview Qs (LLM).
+
+Planner services: task parsing, scheduling suggestions; Google Calendar integration.
+
+Security: rate limit, input validation (zod/validator), sanitized file types, CORS allowlist.
+
+Config: environment via .env; Mongo connection to Atlas.
+
+Data Model (high‑level)
+
+User: name, email, password hash, verified, settings (theme, notifications).
+
+File: ownerId, type (pdf/doc), storageUrl, title.
+
+StudySet: fileId, summary, keyIdeas, decks[], quizzes[], timestamps.
+
+Deck: ownerId, title, cards[].
+
+QuizAttempt: setId, score, items[].
+
+ResumeProfile: ownerId, raw, sections, suggestions.
+
+TargetRole: ownerId, jd, keywords, tailoredOutputs.
+
+Task: ownerId, title, due, duration, status, calendarEventId.
+
+Implementation Priorities (fast path)
+
+Day 1–2: Study Companion MVP
+
+Upload PDF → server parses text → endpoints return Summary, Key Ideas, Flashcards (10), Quiz (5).
+
+Save deck & quiz attempt; show simple review loop.
+
+Minimal, clean UI with Light/Dark toggle.
+
+Then
+
+Career Coach: upload → scorecard → rewrite bullets + ATS compare.
+
+Planner: tasks parse → local plan; later add Google Calendar.
+
+What changes from your current build
+
+OTP success → go straight to Home (per manager’s request).
+
+Theme switched to neutral Light/Dark; remove neon & heavy gradients.
+
+Consistent minimal cards and inputs across all auth and app pages.
+
+Clear separation of the three brains with shared chat + tools pattern.

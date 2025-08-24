@@ -1,0 +1,222 @@
+TriBot — Final App Idea
+What TriBot is
+
+TriBot is a mobile-first AI companion with three everyday “brains” that users can switch between depending on the job at hand:
+
+Study Companion — your personal tutor for any PDF/notes.
+
+Career Coach — your resume & job-search sidekick.
+
+Focus Planner — your day planning & scheduling helper with calendar smarts.
+
+Each brain uses the same chat-centric interface plus dedicated tools (uploads, generators, checklists) so the app feels consistent while still being powerful.
+
+The Three Brains (friendly names & what they do)
+1) Study Companion
+
+Ingests materials: upload PDFs/notes or paste text/links.
+
+Instant understanding: one-tap Summary, Key Concepts/Keywords, Important Highlights.
+
+Active learning tools: auto Q&A from the document, Flashcards you can save, and Quizzes (MCQ/True–False/short-answer) at easy/medium/hard.
+
+Smart review: “Teach back” mode (explain the topic in your words; AI scores & corrects), spaced-repeat reminders for flashcards, and progress insights (weak topics, time spent).
+
+Outputs: condensed notes, sharable flashcards/quiz sets, and a study plan.
+
+2) Career Coach
+
+Upload resume (PDF/DOC) or paste text.
+
+Deep scan: strengths, gaps, readability, action-verb audit, impact metrics suggestions.
+
+ATS optimization: keyword coverage against a pasted job description; gap list & fixes.
+
+Rewrite help: one-tap Revise Bullet, Quantify Impact, Tighten Summary.
+
+Next steps: skill roadmap (courses/certs), mock interview Qs from your resume & the target role.
+
+Outputs: optimized resume draft, JD-tailored version, and interview prep pack.
+
+3) Focus Planner
+
+Natural language tasks: “Finish report by Fri 6pm”, “Study stats 45min daily”.
+
+Calendar linking: proposes time slots based on your Google/Apple Calendar availability; with one tap, it schedules.
+
+Routines & focus: recurring habits (Pomodoro, deep work blocks), Do-Not-Disturb timers, nudges when you’re likely to slip.
+
+Adaptive planning: daily brief every morning, catch-up suggestions if you miss a task, weekly summary of wins & bottlenecks.
+
+Outputs: a realistic day plan synced to your calendar, plus reminders and progress trends.
+
+Experience principles
+
+Chat first, tools second: everything can start from a message; specialized actions are one tap away.
+
+Low-friction actions: upload, generate, revise, schedule—all from the same screen.
+
+Stateful memory: TriBot remembers what you’re studying, career targets, and planning preferences to personalize suggestions.
+
+Respect time & privacy: clear controls for data retention and calendar permissions.
+
+TriBot — Complete App Flow (Mobile)
+0) First Launch → Onboarding
+
+3 short panels: Study Companion, Career Coach, Focus Planner with simple examples.
+
+CTA: Get Started → Sign up (email + password) or Log in.
+
+Email OTP verification happens once; after verification, user lands directly on Home (not the login screen).
+
+1) Authentication
+
+Register → name/email/password → OTP screen → success → Home.
+
+Login → email/password → Home.
+
+Forgot password → email → OTP → new password → Login (prefill email).
+
+2) Home (Mode Hub)
+
+Simple, calm dashboard with three big cards:
+
+Study Companion — “Summarize, highlight, quiz.”
+
+Career Coach — “Optimize resume, match jobs.”
+
+Focus Planner — “Plan your day, sync calendar.”
+
+Quick actions bar (tiny buttons): Upload PDF, Paste JD, Add Task.
+
+Top-right: Profile (settings, theme, account) & Notifications.
+
+3) Study Companion Flow
+
+Tap Study Companion → clean workspace:
+
+Header: Document picker, “Generate” menu (Summary/Highlights/Flashcards/Quiz).
+
+Chat pane: “Ask me anything about your material…”
+
+Upload PDF (or paste text).
+
+App shows:
+
+Summary (one-tap).
+
+Key Concepts (chips you can tap to dive deeper).
+
+Highlights (toggle to view inside a mini reader).
+
+Active Learning:
+
+Q&A: ask “Explain topic X like I’m new” / “Compare A vs B”.
+
+Flashcards: auto-generated; save to a deck; start a quick review.
+
+Quiz: choose difficulty & number of questions; take quiz; get score & explanations.
+
+Save & revisit:
+
+Bookmark the study set.
+
+Set a spaced-repetition reminder (daily/weekly).
+
+Export notes/flashcards if needed.
+
+4) Career Coach Flow
+
+Tap Career Coach → workspace:
+
+Header: Upload resume, Paste JD, Actions (ATS Check, Rewrite, Gap Analysis).
+
+Chat pane: “How would you like to improve your resume?”
+
+Upload resume.
+
+App presents:
+
+Scorecard: strengths, gaps, tone & clarity.
+
+ATS match (if JD provided): matched/missing keywords, gap closure tips.
+
+Refine:
+
+Tap any bullet → Revise/Quantify/Reword (AI inline editor).
+
+Add a missing section (Projects, Skills, Summary) via templates.
+
+Interview prep:
+
+Generate likely questions and STAR-structured sample answers.
+
+Export/Apply:
+
+Download tailored resume version.
+
+Save target role profile (keeps JD & keyword set for later applications).
+
+5) Focus Planner Flow
+
+Tap Focus Planner → planner view:
+
+Chat: “What’s on your plate today?”
+
+Task list: Today / Upcoming.
+
+Calendar toggle: see free/busy timeline.
+
+Add tasks by chat:
+
+“Write summary for chapter 3 tomorrow morning.”
+
+AI parses → Task + time + duration proposal.
+
+Link calendar (one-time) → app suggests best slots; user approves.
+
+Focus features:
+
+Start Focus Session (timer) with mini goals.
+
+Pause/reschedule in one tap.
+
+Daily brief (morning) & weekly summary (Sunday) with insights and suggestions.
+
+6) Global Navigation & Patterns
+
+Bottom nav (or gesture):
+
+Home | Study | Career | Plan | Chat+ (universal composer).
+
+Universal composer (floating action button):
+
+You can ask anything; TriBot auto-routes to the right brain (e.g., paste a JD and it opens Career Coach with ATS view).
+
+Notifications:
+
+Reminders for quizzes, interview prep, upcoming tasks/events.
+
+Settings:
+
+Profile, account/password, calendar connections, data/privacy, theme.
+
+7) Edge-case flows (polished)
+
+No internet: queue messages and show “Will sync when back online”.
+
+Long PDFs: background processing + toast when ready; partial answers while indexing.
+
+Calendar conflicts: “You’re double-booked; want me to move Task A to 4–4:30 PM?”
+
+Privacy gates: granular permission requests for calendar/files.
+
+What a first-time user typically experiences (happy path)
+
+Onboarding → Register → OTP → Home.
+
+Taps Study Companion → uploads a lecture PDF → sees summary & key concepts → generates flashcards → takes a 5‑question quiz → sets a reminder for tomorrow.
+
+Next day opens Career Coach → uploads resume → pastes a JD → gets ATS feedback → rewrites bullets → saves tailored version.
+
+Switches to Focus Planner → types “Plan 2 hours study + 45 min resume edits this evening” → TriBot finds free time and schedules both to the calendar → sends reminders.
