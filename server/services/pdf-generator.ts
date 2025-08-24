@@ -148,19 +148,20 @@ export async function generateProfessionalResumePDF(resumeData: any): Promise<Bu
           yPosition += 25;
           
           education.forEach((edu: any) => {
-            checkNewPage(50);
+            checkNewPage(60);
             
             // Institution
-            doc.fontSize(11).font('Helvetica-Bold').fillColor('#3182ce');
+            doc.fontSize(12).font('Helvetica-Bold').fillColor('#3182ce');
             doc.text(edu.institution, leftMargin, yPosition);
+            yPosition += 16;
+            
+            // Degree line
+            const degree = `${edu.degree}${edu.field ? ` in ${edu.field}` : ''}`;
+            doc.fontSize(11).font('Helvetica').fillColor('#4a5568');
+            doc.text(degree, leftMargin, yPosition);
             yPosition += 14;
             
-            // Degree and Details
-            const degree = `${edu.degree}${edu.field ? ` in ${edu.field}` : ''}`;
-            doc.fontSize(10).font('Helvetica').fillColor('#4a5568');
-            doc.text(degree, leftMargin, yPosition);
-            
-            // Dates and GPA
+            // Dates and GPA line
             const rightInfo = [];
             if (edu.startDate || edu.endDate) {
               rightInfo.push(`${edu.startDate} - ${edu.current ? 'Present' : edu.endDate}`);
@@ -171,7 +172,7 @@ export async function generateProfessionalResumePDF(resumeData: any): Promise<Bu
             
             if (rightInfo.length > 0) {
               doc.fontSize(10).fillColor('#718096');
-              doc.text(rightInfo.join(' • '), leftMargin + 280, yPosition);
+              doc.text(rightInfo.join(' • '), leftMargin, yPosition);
             }
             yPosition += 25;
           });

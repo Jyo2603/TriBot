@@ -500,6 +500,36 @@ export default function CareerCoach() {
     }));
   };
 
+  // Helper functions for projects
+  const addProject = () => {
+    setResumeData(prev => ({
+      ...prev,
+      projects: [...prev.projects, {
+        id: Date.now(),
+        name: '',
+        description: '',
+        technologies: '',
+        link: ''
+      }]
+    }));
+  };
+
+  const removeProject = (id: number) => {
+    setResumeData(prev => ({
+      ...prev,
+      projects: prev.projects.filter((proj: any) => proj.id !== id)
+    }));
+  };
+
+  const updateProject = (id: number, field: string, value: any) => {
+    setResumeData(prev => ({
+      ...prev,
+      projects: prev.projects.map((proj: any) => 
+        proj.id === id ? { ...proj, [field]: value } : proj
+      )
+    }));
+  };
+
   const addSkill = (skill: string) => {
     if (skill.trim() && !resumeData.skills.includes(skill.trim())) {
       setResumeData(prev => ({
@@ -1192,7 +1222,7 @@ export default function CareerCoach() {
                               }]
                             });
                             setIsBuilding(true);
-                            setCurrentStep(4);
+                            setCurrentStep(5);
                             toast({
                               title: "✅ Data restored!",
                               description: "All your information is back. You can now export your PDF!"
@@ -1663,8 +1693,107 @@ export default function CareerCoach() {
                         </Card>
                       )}
 
-                      {/* Skills Section */}
+                      {/* Projects Section */}
                       {currentStep >= 4 && (
+                        <Card>
+                          <CardContent className="p-6">
+                            <div className="flex items-center justify-between mb-4">
+                              <h4 className="font-semibold text-gray-900 dark:text-white">Projects</h4>
+                              <Button 
+                                variant="outline" 
+                                size="sm" 
+                                onClick={addProject}
+                                data-testid="button-add-project"
+                              >
+                                <Plus className="w-4 h-4 mr-1" />
+                                Add Project
+                              </Button>
+                            </div>
+                            
+                            {resumeData.projects.length === 0 ? (
+                              <div className="text-center py-8">
+                                <Briefcase className="w-12 h-12 text-gray-400 mx-auto mb-2" />
+                                <p className="text-gray-600 dark:text-gray-400">No projects added yet</p>
+                                <p className="text-gray-500 dark:text-gray-500 text-sm">Add your key projects and achievements</p>
+                              </div>
+                            ) : (
+                              <div className="space-y-4">
+                                {resumeData.projects.map((project: any, index: number) => (
+                                  <div key={project.id} className="p-4 border border-gray-200 dark:border-gray-700 rounded-lg">
+                                    <div className="flex items-center justify-between mb-3">
+                                      <h5 className="font-medium text-gray-900 dark:text-white">Project {index + 1}</h5>
+                                      <Button 
+                                        variant="ghost" 
+                                        size="sm" 
+                                        onClick={() => removeProject(project.id)}
+                                        className="text-red-600 hover:text-red-700"
+                                      >
+                                        <Trash2 className="w-4 h-4" />
+                                      </Button>
+                                    </div>
+                                    
+                                    <div className="space-y-4">
+                                      <div>
+                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                          Project Name *
+                                        </label>
+                                        <Input
+                                          value={project.name}
+                                          onChange={(e) => updateProject(project.id, 'name', e.target.value)}
+                                          placeholder="E-commerce Web Application"
+                                          data-testid={`input-project-name-${index}`}
+                                        />
+                                      </div>
+                                      
+                                      <div>
+                                        <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                          Description *
+                                        </label>
+                                        <Textarea
+                                          value={project.description}
+                                          onChange={(e) => updateProject(project.id, 'description', e.target.value)}
+                                          placeholder="Built a full-stack e-commerce platform with user authentication, payment processing, and inventory management..."
+                                          rows={3}
+                                          data-testid={`textarea-project-description-${index}`}
+                                        />
+                                      </div>
+                                      
+                                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                        <div>
+                                          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                            Technologies Used
+                                          </label>
+                                          <Input
+                                            value={project.technologies}
+                                            onChange={(e) => updateProject(project.id, 'technologies', e.target.value)}
+                                            placeholder="React, Node.js, MongoDB, Stripe"
+                                            data-testid={`input-project-technologies-${index}`}
+                                          />
+                                        </div>
+                                        
+                                        <div>
+                                          <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
+                                            Project Link (Optional)
+                                          </label>
+                                          <Input
+                                            value={project.link}
+                                            onChange={(e) => updateProject(project.id, 'link', e.target.value)}
+                                            placeholder="https://github.com/username/project"
+                                            data-testid={`input-project-link-${index}`}
+                                          />
+                                        </div>
+                                      </div>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            )}
+                          </CardContent>
+                        </Card>
+                      )}
+
+                      {/* Skills Section */}
+                      {currentStep >= 5 && (
                         <Card>
                           <CardContent className="p-6">
                             <h4 className="font-semibold text-gray-900 dark:text-white mb-4">Skills</h4>
@@ -1743,7 +1872,7 @@ export default function CareerCoach() {
                             {saveResumeMutation.isPending ? "Saving..." : "Save Draft"}
                           </Button>
                           
-                          {currentStep < 4 ? (
+                          {currentStep < 5 ? (
                             <Button 
                               onClick={() => setCurrentStep(currentStep + 1)}
                               disabled={
@@ -1770,15 +1899,16 @@ export default function CareerCoach() {
                       {/* Progress Indicator */}
                       <div className="mt-6">
                         <div className="flex items-center justify-between text-sm text-gray-600 dark:text-gray-400 mb-2">
-                          <span>Step {currentStep} of 4</span>
-                          <span>{Math.round((currentStep / 4) * 100)}% Complete</span>
+                          <span>Step {currentStep} of 5</span>
+                          <span>{Math.round((currentStep / 5) * 100)}% Complete</span>
                         </div>
-                        <Progress value={(currentStep / 4) * 100} className="h-2" />
+                        <Progress value={(currentStep / 5) * 100} className="h-2" />
                         <div className="flex justify-between text-xs text-gray-500 dark:text-gray-500 mt-1">
-                          <span>Personal Info</span>
+                          <span>Personal</span>
                           <span>Experience</span>
                           <span>Education</span>
-                          <span>Skills & Export</span>
+                          <span>Projects</span>
+                          <span>Skills</span>
                         </div>
                       </div>
                     </div>
