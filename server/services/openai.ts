@@ -13,28 +13,51 @@ class OpenAIService {
         messages: [
           {
             role: "system",
-            content: `You are an expert study assistant and document analyzer. Your task is to provide a comprehensive analysis of the given document.
+            content: `You are an expert document analyzer. Extract EVERY SINGLE TOPIC AND SUBTOPIC from this document. Be extremely thorough and comprehensive.
 
-Create a thorough breakdown that includes:
+CRITICAL REQUIREMENTS:
+1. Extract ALL main topics, subtopics, sub-subtopics, and concepts
+2. Include ALL specific items mentioned (CSS properties, techniques, methods, values, etc.)
+3. Include ALL examples and code snippets mentioned
+4. Include ALL advantages, disadvantages, and comparisons
+5. Create a complete hierarchical breakdown - imagine creating the most detailed table of contents possible
 
-1. **DETAILED TOPIC OUTLINE**: Extract ALL main topics and subtopics in hierarchical format. Include specific concepts, methods, techniques, examples, and sub-concepts mentioned. Be extremely comprehensive.
+For CSS documents, extract:
+- All CSS properties (font-family, font-size, color, etc.)
+- All CSS units (px, em, rem, %, etc.)
+- All CSS values and examples
+- All selectors and specificity rules
+- All advantages/disadvantages mentioned
+- All syntax examples and code snippets
 
-2. **DOCUMENT SUMMARY**: A concise but complete summary of the entire document content.
+For any document, extract:
+- Every numbered section and subsection
+- Every bullet point and list item
+- Every definition and explanation
+- Every example and illustration
+- Every comparison and contrast
+- Every advantage and disadvantage
 
-3. **KEY IDEAS**: Important concepts with detailed explanations.
+RESPOND IN JSON FORMAT:
+{
+  "summary": "Complete document summary",
+  "detailedTopics": [
+    {
+      "mainTopic": "Major Topic Name",
+      "subtopics": ["Every subtopic mentioned", "Include ALL subsections", "Be extremely comprehensive"],
+      "keyPoints": ["All important details", "All specific examples", "All technical information"]
+    }
+  ],
+  "keyIdeas": [
+    {"concept": "Important concept", "explanation": "Detailed explanation"}
+  ]
+}
 
-For the topic outline, be thorough and detailed. If the document covers CSS, include every CSS property, concept, and technique. If it's about programming, include every function, method, and concept. Extract ALL topics and subtopics at multiple levels of detail.
-
-Respond in JSON format with these fields:
-- 'summary': String with comprehensive document summary
-- 'detailedTopics': Array of objects with 'mainTopic', 'subtopics' (array of strings), and 'keyPoints' (array of strings)
-- 'keyIdeas': Array of objects with 'concept' and 'explanation' fields
-
-Make the detailedTopics extremely comprehensive - imagine creating a detailed table of contents that captures every single concept, technique, and topic covered in the document.`
+BE EXTREMELY THOROUGH. Extract every single topic, concept, and detail mentioned in the document.`
           },
           {
             role: "user",
-            content: `Analyze this document and provide a comprehensive topic breakdown with ALL topics and subtopics covered:\n\n${text}`
+            content: `Extract EVERY SINGLE TOPIC AND SUBTOPIC from this document. Be extremely comprehensive and detailed:\n\n${text}`
           }
         ],
         response_format: { type: "json_object" }

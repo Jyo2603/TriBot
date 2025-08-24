@@ -179,11 +179,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
       switch (action) {
         case 'summarize':
           result = await openaiService.summarizeDocument(text);
+          console.log('AI Analysis Result:', JSON.stringify(result, null, 2));
           await storage.updateStudySet(studySetId, {
             summary: result.summary,
             keyIdeas: result.keyIdeas,
             detailedTopics: result.detailedTopics,
           });
+          console.log('Stored detailedTopics:', result.detailedTopics?.length || 0, 'topics');
           break;
         case 'flashcards':
           result = await openaiService.generateFlashcards(text);
