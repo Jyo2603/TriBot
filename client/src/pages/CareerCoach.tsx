@@ -22,6 +22,8 @@ export default function CareerCoach() {
   const [jobDescription, setJobDescription] = useState("");
   const [chatInput, setChatInput] = useState("");
   const [atsResults, setATSResults] = useState<any>(null);
+  const [currentConversation, setCurrentConversation] = useState<any>(null);
+  const [messages, setMessages] = useState<any[]>([]);
 
   // Mutations
   const uploadResumeMutation = useMutation({
@@ -167,6 +169,22 @@ export default function CareerCoach() {
     }
   };
 
+  const fetchMessagesMutation = useMutation({
+    mutationFn: async (conversationId: string) => {
+      return apiRequest('GET', `/api/chat/messages/${conversationId}`).then(res => res.json());
+    },
+    onSuccess: (data) => {
+      setMessages(data);
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Failed to load messages",
+        description: error.message,
+        variant: "destructive"
+      });
+    }
+  });
+
   const createConversationMutation = useMutation({
     mutationFn: async ({ brainType, title, initialMessage, initialDisplayMessage }: any) => {
       return apiRequest('POST', '/api/chat/conversation', {
@@ -177,9 +195,12 @@ export default function CareerCoach() {
       }).then(res => res.json());
     },
     onSuccess: (data) => {
+      setCurrentConversation(data);
+      // Fetch messages for the new conversation
+      fetchMessagesMutation.mutate(data.id);
       toast({
         title: "Chat started",
-        description: "AI is generating your response..."
+        description: "AI response generated!"
       });
     },
     onError: (error: Error) => {
@@ -503,6 +524,33 @@ ${currentResume.content || "Resume content uploaded"}`;
               </div>
             )}
           </div>
+
+          {/* Chat Messages */}
+          {currentConversation && messages.length > 0 && (
+            <div className="bg-gray-50 dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 p-4 max-h-96 overflow-y-auto">
+              <h3 className="font-semibold text-gray-900 dark:text-white mb-4">{currentConversation.title}</h3>
+              <div className="space-y-4">
+                {messages.map((message: any, index: number) => (
+                  <div key={index} className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}>
+                    <div className={`max-w-3xl px-4 py-3 rounded-lg ${
+                      message.role === 'user' 
+                        ? 'bg-blue-600 text-white' 
+                        : 'bg-white dark:bg-gray-800 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-700'
+                    }`}>
+                      <div className="whitespace-pre-wrap text-sm">{message.content}</div>
+                    </div>
+                  </div>
+                ))}
+                {(createConversationMutation.isPending || fetchMessagesMutation.isPending) && (
+                  <div className="flex justify-start">
+                    <div className="bg-white dark:bg-gray-800 text-gray-900 dark:text-white border border-gray-200 dark:border-gray-700 px-4 py-3 rounded-lg">
+                      <div className="text-sm text-gray-500 dark:text-gray-400">AI is thinking...</div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          )}
 
           {/* Chat Area */}
           {currentResume && (
