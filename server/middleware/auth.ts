@@ -9,7 +9,7 @@ export interface AuthenticatedRequest extends Request {
 }
 
 export const authenticateToken = async (
-  req: AuthenticatedRequest,
+  req: Request,
   res: Response,
   next: NextFunction
 ): Promise<void> => {
@@ -23,7 +23,7 @@ export const authenticateToken = async (
     }
 
     const decoded = await authService.verifyToken(token);
-    req.user = {
+    (req as AuthenticatedRequest).user = {
       userId: decoded.id,
       email: decoded.email,
     };
@@ -35,7 +35,7 @@ export const authenticateToken = async (
 
 // Optional authentication - doesn't fail if no token provided
 export const optionalAuth = async (
-  req: AuthenticatedRequest,
+  req: Request,
   res: Response,
   next: NextFunction
 ): Promise<void> => {
@@ -45,7 +45,7 @@ export const optionalAuth = async (
 
     if (token) {
       const decoded = await authService.verifyToken(token);
-      req.user = {
+      (req as AuthenticatedRequest).user = {
         userId: decoded.id,
         email: decoded.email,
       };

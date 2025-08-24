@@ -41,7 +41,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
   setupAuthRoutes(app);
 
   // Study Companion routes
-  app.post('/api/study/upload', authenticateToken, upload.single('file'), async (req: AuthenticatedRequest, res) => {
+  app.post('/api/study/upload', authenticateToken, upload.single('file'), async (req, res) => {
+    const authenticatedReq = req as AuthenticatedRequest;
     try {
       const userId = req.user.userId;
       const file = req.file;
@@ -72,10 +73,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
               .filter((item: any) => item.str && item.str.trim())
               .sort((a: any, b: any) => {
                 // Sort by Y position first (descending - top to bottom)
-                const yDiff = b.transform[5] - a.transform[5];
+                const yDiff = (b.transform?.[5] || 0) - (a.transform?.[5] || 0);
                 if (Math.abs(yDiff) > 5) return yDiff;
                 // Then by X position (ascending - left to right)
-                return a.transform[4] - b.transform[4];
+                return (a.transform?.[4] || 0) - (b.transform?.[4] || 0);
               });
 
             let pageText = '';
@@ -83,9 +84,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             let lastX = null;
             
             for (const item of sortedItems) {
-              const x = item.transform[4];
-              const y = item.transform[5];
-              const text = item.str.trim();
+              const x = item.transform?.[4] || 0;
+              const y = item.transform?.[5] || 0;
+              const text = item.str?.trim() || '';
               
               if (!text) continue;
               
@@ -96,13 +97,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
               }
               
               // Add space for horizontal gaps (significant X position change)
-              if (lastX !== null && x - lastX > item.width * 0.3) {
+              if (lastX !== null && x - lastX > (item.width || 0) * 0.3) {
                 pageText += ' ';
               }
               
               pageText += text;
               lastY = y;
-              lastX = x + item.width;
+              lastX = x + (item.width || 0);
             }
             
             fullText += pageText + '\n\n';
@@ -327,10 +328,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
               .filter((item: any) => item.str && item.str.trim())
               .sort((a: any, b: any) => {
                 // Sort by Y position first (descending - top to bottom)
-                const yDiff = b.transform[5] - a.transform[5];
+                const yDiff = (b.transform?.[5] || 0) - (a.transform?.[5] || 0);
                 if (Math.abs(yDiff) > 5) return yDiff;
                 // Then by X position (ascending - left to right)
-                return a.transform[4] - b.transform[4];
+                return (a.transform?.[4] || 0) - (b.transform?.[4] || 0);
               });
 
             let pageText = '';
@@ -338,9 +339,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             let lastX = null;
             
             for (const item of sortedItems) {
-              const x = item.transform[4];
-              const y = item.transform[5];
-              const text = item.str.trim();
+              const x = item.transform?.[4] || 0;
+              const y = item.transform?.[5] || 0;
+              const text = item.str?.trim() || '';
               
               if (!text) continue;
               
@@ -351,13 +352,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
               }
               
               // Add space for horizontal gaps (significant X position change)
-              if (lastX !== null && x - lastX > item.width * 0.3) {
+              if (lastX !== null && x - lastX > (item.width || 0) * 0.3) {
                 pageText += ' ';
               }
               
               pageText += text;
               lastY = y;
-              lastX = x + item.width;
+              lastX = x + (item.width || 0);
             }
             
             fullText += pageText + '\n\n';
