@@ -66,10 +66,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       try {
         if (file.mimetype === 'application/pdf') {
-          // Extract text from PDF using dynamic import
-          const pdfParse = (await import('pdf-parse')).default;
-          const pdfData = await pdfParse(file.buffer);
-          extractedText = pdfData.text;
+          // Extract text from PDF using pdfjs-dist
+          const pdfjsLib = await import('pdfjs-dist/legacy/build/pdf.mjs');
+          
+          const typedArray = new Uint8Array(file.buffer);
+          const pdf = await pdfjsLib.getDocument({ data: typedArray }).promise;
+          
+          let fullText = '';
+          for (let i = 1; i <= pdf.numPages; i++) {
+            const page = await pdf.getPage(i);
+            const textContent = await page.getTextContent();
+            const pageText = textContent.items
+              .filter((item: any) => item.str)
+              .map((item: any) => item.str)
+              .join(' ');
+            fullText += pageText + '\n';
+          }
+          
+          extractedText = fullText.trim();
         } else if (file.mimetype === 'text/plain') {
           // Extract text from plain text file
           extractedText = file.buffer.toString('utf-8');
