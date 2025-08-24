@@ -13,9 +13,16 @@ class OpenAIService {
         messages: [
           {
             role: "system",
-            content: `You are an expert document analyzer. Extract EVERY SINGLE TOPIC AND SUBTOPIC from this document. Be extremely thorough and comprehensive.
+            content: `You are an expert document analyzer and educational content creator. Create a comprehensive analysis of this document.
 
-CRITICAL REQUIREMENTS:
+SUMMARY REQUIREMENTS:
+- Write a clear, engaging 2-3 paragraph summary
+- Start with the document's main purpose and scope
+- Highlight the most important concepts and their significance
+- Use professional, accessible language
+- Make it informative and well-structured
+
+DETAILED ANALYSIS REQUIREMENTS:
 1. Extract ALL main topics, subtopics, sub-subtopics, and concepts
 2. Include ALL specific items mentioned (CSS properties, techniques, methods, values, etc.)
 3. Include ALL examples and code snippets mentioned
@@ -40,7 +47,7 @@ For any document, extract:
 
 RESPOND IN JSON FORMAT:
 {
-  "summary": "Complete document summary",
+  "summary": "Write a comprehensive, well-structured 2-3 paragraph summary that clearly explains what this document is about, its key concepts, and why it's important. Make it engaging and informative.",
   "detailedTopics": [
     {
       "mainTopic": "Major Topic Name",

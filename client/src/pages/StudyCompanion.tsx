@@ -232,6 +232,11 @@ export default function StudyCompanion() {
 
   const handleAnalyze = (action: string, options?: any) => {
     if (currentStudySet) {
+      // Prevent multiple calls if already analyzing
+      if (analyzeContentMutation.isPending) {
+        return;
+      }
+      
       // ALWAYS use extractedText from the current document to ensure we're analyzing the right content
       if (!extractedText || extractedText.length < 100) {
         toast({
