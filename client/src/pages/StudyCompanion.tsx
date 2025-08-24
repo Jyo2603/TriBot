@@ -288,11 +288,11 @@ export default function StudyCompanion() {
     if (currentStudySet?.quiz) {
       let correctCount = 0;
       currentStudySet.quiz.questions.forEach((question: any, index: number) => {
-        if (question.type === 'multiple_choice') {
+        if (question.type === 'multiple_choice' || question.type === 'multiple choice') {
           if (quizAnswers[index] === question.correctAnswer) {
             correctCount++;
           }
-        } else if (question.type === 'true_false') {
+        } else if (question.type === 'true_false' || question.type === 'true/false') {
           if ((quizAnswers[index] === 0 && question.correctAnswer === true) || 
               (quizAnswers[index] === 1 && question.correctAnswer === false)) {
             correctCount++;
@@ -773,23 +773,11 @@ export default function StudyCompanion() {
                                     {currentStudySet.quiz.questions[currentQuestionIndex].question}
                                   </h4>
                                   
-                                  {/* DEBUG INFO */}
-                                  <div className="mb-4 p-2 bg-red-100 text-xs">
-                                    <strong>DEBUG:</strong>
-                                    <br />Type: {currentStudySet.quiz.questions[currentQuestionIndex].type}
-                                    <br />Type check: {currentStudySet.quiz.questions[currentQuestionIndex].type === 'multiple_choice' ? 'MATCH' : 'NO MATCH'}
-                                    <br />Options: {JSON.stringify(currentStudySet.quiz.questions[currentQuestionIndex].options)}
-                                    <br />Has options: {Array.isArray(currentStudySet.quiz.questions[currentQuestionIndex].options) ? 'YES' : 'NO'}
-                                    <br />Options length: {currentStudySet.quiz.questions[currentQuestionIndex].options?.length}
-                                    <br />Should show buttons: {(currentStudySet.quiz.questions[currentQuestionIndex].type === 'multiple_choice' && 
-                                   currentStudySet.quiz.questions[currentQuestionIndex].options && 
-                                   Array.isArray(currentStudySet.quiz.questions[currentQuestionIndex].options)) ? 'YES' : 'NO'}
-                                  </div>
-                                  
-                                  {/* FORCE RENDER - TESTING */}
-                                  {currentStudySet.quiz.questions[currentQuestionIndex].options && (
+                                  {/* Multiple Choice Questions */}
+                                  {(currentStudySet.quiz.questions[currentQuestionIndex].type === 'multiple_choice' || 
+                                    currentStudySet.quiz.questions[currentQuestionIndex].type === 'multiple choice') && 
+                                   currentStudySet.quiz.questions[currentQuestionIndex].options && (
                                     <div className="space-y-3">
-                                      <div className="text-sm text-blue-600 mb-2">FORCE RENDERING BUTTONS:</div>
                                       {currentStudySet.quiz.questions[currentQuestionIndex].options.map((option: string, optionIndex: number) => (
                                         <Button
                                           key={optionIndex}
@@ -810,7 +798,8 @@ export default function StudyCompanion() {
                                     </div>
                                   )}
                                   
-                                  {currentStudySet.quiz.questions[currentQuestionIndex].type === 'true_false' && (
+                                  {(currentStudySet.quiz.questions[currentQuestionIndex].type === 'true_false' || 
+                                    currentStudySet.quiz.questions[currentQuestionIndex].type === 'true/false') && (
                                     <div className="space-y-3">
                                       <Button
                                         variant={quizAnswers[currentQuestionIndex] === 0 ? "default" : "outline"}
@@ -897,9 +886,9 @@ export default function StudyCompanion() {
                                   <div className="text-2xl font-bold text-green-600">
                                     {currentStudySet.quiz.questions.filter((_: any, index: number) => {
                                       const question = currentStudySet.quiz.questions[index];
-                                      if (question.type === 'multiple_choice') {
+                                      if (question.type === 'multiple_choice' || question.type === 'multiple choice') {
                                         return quizAnswers[index] === question.correctAnswer;
-                                      } else if (question.type === 'true_false') {
+                                      } else if (question.type === 'true_false' || question.type === 'true/false') {
                                         return (quizAnswers[index] === 0 && question.correctAnswer === true) || 
                                                (quizAnswers[index] === 1 && question.correctAnswer === false);
                                       }
@@ -912,9 +901,9 @@ export default function StudyCompanion() {
                                   <div className="text-2xl font-bold text-red-600">
                                     {currentStudySet.quiz.questions.length - currentStudySet.quiz.questions.filter((_: any, index: number) => {
                                       const question = currentStudySet.quiz.questions[index];
-                                      if (question.type === 'multiple_choice') {
+                                      if (question.type === 'multiple_choice' || question.type === 'multiple choice') {
                                         return quizAnswers[index] === question.correctAnswer;
-                                      } else if (question.type === 'true_false') {
+                                      } else if (question.type === 'true_false' || question.type === 'true/false') {
                                         return (quizAnswers[index] === 0 && question.correctAnswer === true) || 
                                                (quizAnswers[index] === 1 && question.correctAnswer === false);
                                       }
