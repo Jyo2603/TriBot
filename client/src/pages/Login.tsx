@@ -3,7 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -13,6 +13,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 export default function Login() {
   const [, navigate] = useLocation();
   const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   const form = useForm<LoginData>({
     resolver: zodResolver(loginSchema),
@@ -34,13 +35,18 @@ export default function Login() {
       // Store the JWT token
       localStorage.setItem('auth_token', response.accessToken);
       
+      // Immediately invalidate and refetch the auth query to update state
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+      
       toast({
         title: "Welcome Back!",
         description: "You've been successfully logged in.",
       });
       
-      // Redirect to home page
-      navigate('/');
+      // Small delay to allow auth state to update before navigation
+      setTimeout(() => {
+        navigate('/');
+      }, 100);
     },
     onError: (error: any) => {
       toast({

@@ -20,7 +20,8 @@ export function useAuth() {
       });
     },
     retry: false,
-    staleTime: 5 * 60 * 1000, // 5 minutes
+    staleTime: 1 * 60 * 1000, // 1 minute (reduced for faster updates)
+    refetchOnWindowFocus: true, // Refetch when window regains focus
     enabled: !!localStorage.getItem('auth_token'), // Only run query if token exists
   });
 
