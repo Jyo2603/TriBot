@@ -22,6 +22,16 @@ SUMMARY REQUIREMENTS:
 - Use professional, accessible language
 - Make it informative and well-structured
 
+KEY IDEAS REQUIREMENTS:
+- Identify the 5-8 most important concepts from the document
+- For each concept, write comprehensive explanations that include:
+  * WHY this concept is important and relevant
+  * HOW it works or is implemented
+  * WHERE it's commonly used or applied
+  * WHAT makes it significant in the context
+- Make explanations 2-3 sentences minimum, informative and educational
+- Focus on concepts that readers need to understand most
+
 DETAILED ANALYSIS REQUIREMENTS:
 1. Extract ALL main topics, subtopics, sub-subtopics, and concepts
 2. Include ALL specific items mentioned (CSS properties, techniques, methods, values, etc.)
@@ -56,7 +66,7 @@ RESPOND IN JSON FORMAT:
     }
   ],
   "keyIdeas": [
-    {"concept": "Important concept", "explanation": "Detailed explanation"}
+    {"concept": "Important concept", "explanation": "Write clear, comprehensive explanations that explain WHY this concept is important, HOW it works, and WHERE it's commonly used. Make each explanation informative and educational, 2-3 sentences minimum."}
   ]
 }
 
