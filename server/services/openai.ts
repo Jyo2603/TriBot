@@ -999,6 +999,11 @@ Provide specific, actionable optimization recommendations.`
       const PDFDocument = await import('pdfkit');
       const { personalInfo, summary, experience, education, skills, projects, certifications } = resumeData;
       
+      // Debug logging
+      console.log('PDF Generation - Skills data:', skills);
+      console.log('PDF Generation - Skills length:', skills?.length || 0);
+      console.log('PDF Generation - Full resume data keys:', Object.keys(resumeData));
+      
       return new Promise((resolve, reject) => {
         try {
           const doc = new PDFDocument.default({ 
