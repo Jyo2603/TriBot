@@ -363,9 +363,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       const analysis = await openaiService.analyzeResume(content);
       
+      // Convert decimal score to integer for database
+      const scoreInt = Math.round(analysis.score || 0);
+      
       await storage.updateResume(resumeId, {
         analysis,
-        score: analysis.score,
+        score: scoreInt,
       });
 
       res.json(analysis);
