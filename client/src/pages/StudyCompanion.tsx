@@ -310,8 +310,10 @@ export default function StudyCompanion() {
             correctCount++;
           }
         } else if (question.type === 'true_false' || question.type === 'true/false') {
-          if ((quizAnswers[index] === 0 && question.correctAnswer === true) || 
-              (quizAnswers[index] === 1 && question.correctAnswer === false)) {
+          // Handle both boolean and number formats for correctAnswer
+          if (quizAnswers[index] === question.correctAnswer ||
+              (quizAnswers[index] === 0 && (question.correctAnswer === true || question.correctAnswer === 0)) || 
+              (quizAnswers[index] === 1 && (question.correctAnswer === false || question.correctAnswer === 1))) {
             correctCount++;
           }
         }
