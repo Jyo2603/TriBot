@@ -5,7 +5,7 @@ import { setupAuth, isAuthenticated } from "./replitAuth";
 import { openaiService } from "./services/openai";
 import multer from "multer";
 import * as fs from "fs";
-import * as pdfParse from "pdf-parse";
+import pdfParse from "pdf-parse";
 import { 
   insertStudySetSchema,
   insertFlashcardSchema,
@@ -89,6 +89,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
         extractedText = `Error extracting content from ${file.originalname}. Please ensure the file is not corrupted and try again.`;
       }
       
+      // Debug: Log extracted text
+      console.log('Extracted text preview:', extractedText.substring(0, 200) + '...');
+      console.log('Extracted text length:', extractedText.length);
+      
       // Store extracted text in the study set for later use
       const studySet = await storage.createStudySet({
         userId,
@@ -122,6 +126,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       if (!studySet || studySet.userId !== userId) {
         return res.status(404).json({ message: 'Study set not found' });
       }
+
+      // Debug: Log what text we're actually analyzing
+      console.log('Analyzing text preview:', text.substring(0, 200) + '...');
+      console.log('Text length:', text.length);
 
       let result;
       switch (action) {

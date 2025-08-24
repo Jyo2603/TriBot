@@ -186,7 +186,13 @@ export default function StudyCompanion() {
 
   const handleAnalyze = (action: string, options?: any) => {
     if (currentStudySet) {
-      const textToAnalyze = extractedText || `This is a document about ${currentStudySet.title}. The document covers fundamental concepts and provides detailed explanations about the topic. It includes important information that students need to understand and remember for their studies.`;
+      // Use the summary field which contains the extracted text from the PDF
+      const textToAnalyze = extractedText || currentStudySet.summary || `Unable to extract text from ${currentStudySet.title}. Please ensure the PDF contains readable text and try uploading again.`;
+      
+      console.log('Frontend - Text to analyze preview:', textToAnalyze.substring(0, 200));
+      console.log('Frontend - Text length:', textToAnalyze.length);
+      console.log('Frontend - extractedText available:', !!extractedText);
+      console.log('Frontend - currentStudySet.summary available:', !!currentStudySet.summary);
       
       analyzeContentMutation.mutate({
         studySetId: currentStudySet.id,
