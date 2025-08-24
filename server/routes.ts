@@ -44,7 +44,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/study/upload', authenticateToken, upload.single('file'), async (req, res) => {
     const authenticatedReq = req as AuthenticatedRequest;
     try {
-      const userId = req.user.userId;
+      const userId = authenticatedReq.user.userId;
       const file = req.file;
       
       if (!file) {
@@ -70,13 +70,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
             
             // Sort text items by their position (y then x coordinates)
             const sortedItems = textContent.items
-              .filter((item: any) => item.str && item.str.trim())
+              .filter((item: any) => 'str' in item && item.str && item.str.trim())
               .sort((a: any, b: any) => {
                 // Sort by Y position first (descending - top to bottom)
-                const yDiff = (b.transform?.[5] || 0) - (a.transform?.[5] || 0);
+                const yDiff = ('transform' in b ? b.transform?.[5] || 0 : 0) - ('transform' in a ? a.transform?.[5] || 0 : 0);
                 if (Math.abs(yDiff) > 5) return yDiff;
                 // Then by X position (ascending - left to right)
-                return (a.transform?.[4] || 0) - (b.transform?.[4] || 0);
+                return ('transform' in a ? a.transform?.[4] || 0 : 0) - ('transform' in b ? b.transform?.[4] || 0 : 0);
               });
 
             let pageText = '';
@@ -84,9 +84,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             let lastX = null;
             
             for (const item of sortedItems) {
-              const x = item.transform?.[4] || 0;
-              const y = item.transform?.[5] || 0;
-              const text = item.str?.trim() || '';
+              const x = 'transform' in item ? item.transform?.[4] || 0 : 0;
+              const y = 'transform' in item ? item.transform?.[5] || 0 : 0;
+              const text = 'str' in item ? item.str?.trim() || '' : '';
               
               if (!text) continue;
               
@@ -97,13 +97,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
               }
               
               // Add space for horizontal gaps (significant X position change)
-              if (lastX !== null && x - lastX > (item.width || 0) * 0.3) {
+              const itemWidth = 'width' in item ? item.width || 0 : 0;
+              if (lastX !== null && x - lastX > itemWidth * 0.3) {
                 pageText += ' ';
               }
               
               pageText += text;
               lastY = y;
-              lastX = x + (item.width || 0);
+              lastX = x + itemWidth;
             }
             
             fullText += pageText + '\n\n';
@@ -158,9 +159,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/study/analyze', authenticateToken, async (req: AuthenticatedRequest, res) => {
+  app.post('/api/study/analyze', authenticateToken, async (req, res) => {
+    const authenticatedReq = req as AuthenticatedRequest;
     try {
-      const userId = req.user.userId;
+      const userId = authenticatedReq.user.userId;
       const { studySetId, text, action } = req.body;
 
       if (!studySetId || !text || !action) {
@@ -235,9 +237,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.get('/api/study/sets', authenticateToken, async (req: AuthenticatedRequest, res) => {
+  app.get('/api/study/sets', authenticateToken, async (req, res) => {
+    const authenticatedReq = req as AuthenticatedRequest;
     try {
-      const userId = req.user.userId;
+      const userId = authenticatedReq.user.userId;
       const studySets = await storage.getUserStudySets(userId);
       res.json(studySets);
     } catch (error) {
@@ -246,9 +249,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.delete('/api/study/sets/:id', authenticateToken, async (req: AuthenticatedRequest, res) => {
+  app.delete('/api/study/sets/:id', authenticateToken, async (req, res) => {
+    const authenticatedReq = req as AuthenticatedRequest;
     try {
-      const userId = req.user.userId;
+      const userId = authenticatedReq.user.userId;
       const { id } = req.params;
 
       // Verify ownership
@@ -269,9 +273,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  app.post('/api/study/quiz/attempt', authenticateToken, async (req: AuthenticatedRequest, res) => {
+  app.post('/api/study/quiz/attempt', authenticateToken, async (req, res) => {
+    const authenticatedReq = req as AuthenticatedRequest;
     try {
-      const userId = req.user.userId;
+      const userId = authenticatedReq.user.userId;
       const { quizId, answers } = req.body;
 
       const quiz = await storage.getQuiz(quizId);
@@ -325,13 +330,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
             
             // Sort text items by their position (y then x coordinates)
             const sortedItems = textContent.items
-              .filter((item: any) => item.str && item.str.trim())
+              .filter((item: any) => 'str' in item && item.str && item.str.trim())
               .sort((a: any, b: any) => {
                 // Sort by Y position first (descending - top to bottom)
-                const yDiff = (b.transform?.[5] || 0) - (a.transform?.[5] || 0);
+                const yDiff = ('transform' in b ? b.transform?.[5] || 0 : 0) - ('transform' in a ? a.transform?.[5] || 0 : 0);
                 if (Math.abs(yDiff) > 5) return yDiff;
                 // Then by X position (ascending - left to right)
-                return (a.transform?.[4] || 0) - (b.transform?.[4] || 0);
+                return ('transform' in a ? a.transform?.[4] || 0 : 0) - ('transform' in b ? b.transform?.[4] || 0 : 0);
               });
 
             let pageText = '';
@@ -339,9 +344,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
             let lastX = null;
             
             for (const item of sortedItems) {
-              const x = item.transform?.[4] || 0;
-              const y = item.transform?.[5] || 0;
-              const text = item.str?.trim() || '';
+              const x = 'transform' in item ? item.transform?.[4] || 0 : 0;
+              const y = 'transform' in item ? item.transform?.[5] || 0 : 0;
+              const text = 'str' in item ? item.str?.trim() || '' : '';
               
               if (!text) continue;
               
@@ -352,13 +357,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
               }
               
               // Add space for horizontal gaps (significant X position change)
-              if (lastX !== null && x - lastX > (item.width || 0) * 0.3) {
+              const itemWidth = 'width' in item ? item.width || 0 : 0;
+              if (lastX !== null && x - lastX > itemWidth * 0.3) {
                 pageText += ' ';
               }
               
               pageText += text;
               lastY = y;
-              lastX = x + (item.width || 0);
+              lastX = x + itemWidth;
             }
             
             fullText += pageText + '\n\n';

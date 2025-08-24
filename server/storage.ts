@@ -142,12 +142,12 @@ export class DatabaseStorage implements IStorage {
   }
 
   async getVerificationToken(token: string): Promise<VerificationToken | undefined> {
-    const [verificationToken] = await db.select().from(verificationTokens).where(eq(verificationTokens.token, token));
+    const [verificationToken] = await db.select().from(verificationTokens).where(eq(verificationTokens.otp, token));
     return verificationToken;
   }
 
   async deleteVerificationToken(token: string): Promise<boolean> {
-    const result = await db.delete(verificationTokens).where(eq(verificationTokens.token, token));
+    const result = await db.delete(verificationTokens).where(eq(verificationTokens.otp, token));
     return (result.rowCount ?? 0) > 0;
   }
 

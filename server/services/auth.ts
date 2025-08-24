@@ -143,7 +143,7 @@ export class AuthService {
     await emailService.sendVerificationOtp(
       email,
       otp,
-      user.firstName
+      user.firstName || undefined
     );
 
     return {
