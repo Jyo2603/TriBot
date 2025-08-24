@@ -5,7 +5,7 @@ import { setupAuth, isAuthenticated } from "./replitAuth";
 import { openaiService } from "./services/openai";
 import multer from "multer";
 import * as fs from "fs";
-import pdfParse from "pdf-parse";
+// PDF parsing will be dynamically imported
 import { 
   insertStudySetSchema,
   insertFlashcardSchema,
@@ -66,7 +66,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       try {
         if (file.mimetype === 'application/pdf') {
-          // Extract text from PDF
+          // Extract text from PDF using dynamic import
+          const pdfParse = (await import('pdf-parse')).default;
           const pdfData = await pdfParse(file.buffer);
           extractedText = pdfData.text;
         } else if (file.mimetype === 'text/plain') {
