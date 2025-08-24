@@ -284,6 +284,19 @@ export default function CareerCoach() {
     });
   };
 
+  const handleViewJob = (job: any) => {
+    if (job.applicationUrl) {
+      // Open real job posting in new tab
+      window.open(job.applicationUrl, '_blank');
+    } else {
+      toast({
+        title: "Job link unavailable",
+        description: "Sorry, the direct link to this job posting is not available.",
+        variant: "destructive"
+      });
+    }
+  };
+
   return (
     <div className="flex-1 flex flex-col">
       <Layout 
@@ -818,7 +831,7 @@ export default function CareerCoach() {
                                 <Button size="sm" variant="outline" onClick={() => handleBookmarkJob(job.id)}>
                                   <Star className="w-3 h-3" />
                                 </Button>
-                                <Button size="sm">
+                                <Button size="sm" onClick={() => handleViewJob(job)}>
                                   <Eye className="w-3 h-3 mr-1" />
                                   View
                                 </Button>
