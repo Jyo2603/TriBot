@@ -710,7 +710,7 @@ For each job posting, include:
 - datePosted: Recent date (within last 2 weeks)
 - applicationDeadline: Future date (2-8 weeks from now)
 
-Generate 8-12 diverse job postings that match the search criteria.`
+Generate 8-12 diverse job postings that match the search criteria. Respond in JSON format with a "jobs" array containing the job postings.`
           },
           {
             role: "user",
