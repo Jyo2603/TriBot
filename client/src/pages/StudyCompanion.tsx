@@ -23,10 +23,16 @@ export default function StudyCompanion() {
   const [activeTab, setActiveTab] = useState("summary");
   const [extractedText, setExtractedText] = useState<string>("");
   const [conversationId, setConversationId] = useState<string | null>(null);
+  const [messages, setMessages] = useState<any[]>([]);
 
   // Queries
   const { data: studySets, isLoading: studySetsLoading } = useQuery<any[]>({
     queryKey: ['/api/study/sets'],
+  });
+
+  const { data: conversationMessages } = useQuery({
+    queryKey: ['/api/chat/messages', conversationId],
+    enabled: !!conversationId,
   });
 
   // Mutations
@@ -128,7 +134,8 @@ export default function StudyCompanion() {
     },
     onSuccess: () => {
       setChatInput("");
-      // Refresh messages or handle response display here
+      // Refresh messages to show the response
+      queryClient.invalidateQueries({ queryKey: ['/api/chat/messages', conversationId] });
     },
     onError: (error: Error) => {
       toast({
@@ -442,22 +449,58 @@ export default function StudyCompanion() {
               </Tabs>
 
               {/* Chat Area */}
-              <div className="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 p-4">
-                <div className="flex space-x-3">
-                  <Input
-                    placeholder="Ask me anything about your document..."
-                    value={chatInput}
-                    onChange={(e) => setChatInput(e.target.value)}
-                    onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
-                    data-testid="input-chat-message"
-                  />
-                  <Button 
-                    onClick={handleSendMessage}
-                    disabled={!chatInput.trim() || sendMessageMutation.isPending}
-                    data-testid="button-send-message"
-                  >
-                    <Send className="w-5 h-5" />
-                  </Button>
+              <div className="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
+                {/* Chat Messages */}
+                {conversationMessages && conversationMessages.length > 0 && (
+                  <div className="max-h-60 overflow-y-auto p-4 space-y-3 border-b border-gray-200 dark:border-gray-700">
+                    {conversationMessages.map((message: any) => (
+                      <div
+                        key={message.id}
+                        className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                        data-testid={`message-${message.role}-${message.id}`}
+                      >
+                        <div
+                          className={`max-w-[80%] p-3 rounded-lg ${
+                            message.role === 'user'
+                              ? 'bg-blue-500 text-white'
+                              : 'bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white'
+                          }`}
+                        >
+                          <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+                        </div>
+                      </div>
+                    ))}
+                    {sendMessageMutation.isPending && (
+                      <div className="flex justify-start">
+                        <div className="bg-gray-100 dark:bg-gray-700 p-3 rounded-lg">
+                          <div className="flex items-center space-x-2">
+                            <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-500"></div>
+                            <p className="text-sm text-gray-600 dark:text-gray-400">AI is thinking...</p>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )}
+                
+                {/* Chat Input */}
+                <div className="p-4">
+                  <div className="flex space-x-3">
+                    <Input
+                      placeholder="Ask me anything about your document..."
+                      value={chatInput}
+                      onChange={(e) => setChatInput(e.target.value)}
+                      onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
+                      data-testid="input-chat-message"
+                    />
+                    <Button 
+                      onClick={handleSendMessage}
+                      disabled={!chatInput.trim() || sendMessageMutation.isPending || createConversationMutation.isPending}
+                      data-testid="button-send-message"
+                    >
+                      <Send className="w-5 h-5" />
+                    </Button>
+                  </div>
                 </div>
               </div>
             </>
