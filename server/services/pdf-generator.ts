@@ -142,6 +142,7 @@ export async function generateProfessionalResumePDF(resumeData: any): Promise<Bu
 
         // Education
         if (education && education.length > 0) {
+          console.log('PDF Generation - Education data:', JSON.stringify(education, null, 2));
           checkNewPage(80);
           doc.fontSize(13).font('Helvetica-Bold').fillColor('#2d3748');
           doc.text('EDUCATION', leftMargin, yPosition);
@@ -166,7 +167,7 @@ export async function generateProfessionalResumePDF(resumeData: any): Promise<Bu
             if (edu.startDate || edu.endDate) {
               rightInfo.push(`${edu.startDate} - ${edu.current ? 'Present' : edu.endDate}`);
             }
-            if (edu.gpa) {
+            if (edu.gpa && edu.gpa.trim()) {
               rightInfo.push(`GPA: ${edu.gpa}`);
             }
             
@@ -174,6 +175,9 @@ export async function generateProfessionalResumePDF(resumeData: any): Promise<Bu
               doc.fontSize(10).fillColor('#718096');
               doc.text(rightInfo.join(' • '), leftMargin, yPosition);
               yPosition += 14;
+            } else {
+              // Still add spacing even if no dates/GPA
+              yPosition += 6;
             }
             yPosition += 15;
           });
@@ -209,11 +213,12 @@ export async function generateProfessionalResumePDF(resumeData: any): Promise<Bu
           
           projects.forEach((project: any) => {
             if (project.name && project.name.trim()) {
-              checkNewPage(60);
+              checkNewPage(80);
               doc.fontSize(11).font('Helvetica-Bold').fillColor('#3182ce');
               doc.text(project.name, leftMargin, yPosition);
               yPosition += 14;
               
+              // Project description
               if (project.description) {
                 doc.fontSize(9).font('Helvetica').fillColor('#4a5568');
                 const projLines = wrapText(project.description, pageWidth - 2 * leftMargin);
@@ -221,8 +226,26 @@ export async function generateProfessionalResumePDF(resumeData: any): Promise<Bu
                   doc.text(line, leftMargin, yPosition);
                   yPosition += 12;
                 });
+                yPosition += 8;
               }
-              yPosition += 18;
+              
+              // Technologies used
+              if (project.technologies && project.technologies.trim()) {
+                doc.fontSize(9).font('Helvetica-Bold').fillColor('#059669');
+                doc.text('Technologies: ', leftMargin, yPosition);
+                doc.fontSize(9).font('Helvetica').fillColor('#4a5568');
+                doc.text(project.technologies, leftMargin + 70, yPosition);
+                yPosition += 12;
+              }
+              
+              // Project link
+              if (project.link && project.link.trim()) {
+                doc.fontSize(8).font('Helvetica').fillColor('#3182ce');
+                doc.text(`Link: ${project.link}`, leftMargin, yPosition);
+                yPosition += 12;
+              }
+              
+              yPosition += 15;
             }
           });
         }
