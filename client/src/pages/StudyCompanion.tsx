@@ -127,7 +127,11 @@ export default function StudyCompanion() {
 
   const deleteStudySetMutation = useMutation({
     mutationFn: async (id: string) => {
-      return apiRequest('DELETE', `/api/study/sets/${id}`).then(res => res.json());
+      const response = await apiRequest('DELETE', `/api/study/sets/${id}`);
+      if (response.ok) {
+        return { success: true };
+      }
+      throw new Error('Failed to delete document');
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/study/sets'] });
