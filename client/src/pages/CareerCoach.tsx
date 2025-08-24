@@ -361,17 +361,27 @@ export default function CareerCoach() {
 
   const exportPdfMutation = useMutation({
     mutationFn: async (resumeData: any) => {
-      return await apiRequest(`/api/career/resume/export-pdf`, {
+      const response = await fetch('/api/career/resume/export-pdf', {
         method: 'POST',
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${localStorage.getItem('auth_token')}`
+        },
         body: JSON.stringify({
           ...resumeData,
           templateId: selectedTemplate?.id
         })
       });
+      
+      if (!response.ok) {
+        const error = await response.json();
+        throw new Error(error.message || 'Failed to export PDF');
+      }
+      
+      return response.blob();
     },
-    onSuccess: (data) => {
+    onSuccess: (blob, resumeData) => {
       // Create download link for PDF
-      const blob = new Blob([data], { type: 'application/pdf' });
       const url = window.URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
