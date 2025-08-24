@@ -83,7 +83,8 @@ class OpenAIService {
 
 For multiple choice: correctAnswer should be the index (0, 1, 2, or 3) of the correct option.
 For true/false: correctAnswer should be boolean true or false.
-Make questions challenging but answerable from the provided content.`
+Make questions challenging but answerable from the provided content.
+Create varied and diverse questions each time - avoid repetition and explore different concepts from the text.`
           },
           {
             role: "user",

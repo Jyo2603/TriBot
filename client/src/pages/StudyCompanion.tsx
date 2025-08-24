@@ -928,7 +928,15 @@ export default function StudyCompanion() {
                                   🔄 Retake Quiz
                                 </Button>
                                 <Button
-                                  onClick={() => handleAnalyze('quiz', { difficulty: 'medium', questionCount: 5 })}
+                                  onClick={() => {
+                                    // Reset quiz state completely
+                                    setQuizState('idle');
+                                    setCurrentQuestionIndex(0);
+                                    setQuizAnswers([]);
+                                    setQuizScore(null);
+                                    // Generate new quiz
+                                    handleAnalyze('quiz', { difficulty: 'medium', questionCount: 5 });
+                                  }}
                                   className="bg-blue-600 hover:bg-blue-700 text-white"
                                 >
                                   🎯 New Quiz
