@@ -84,13 +84,25 @@ export default function StudyCompanion() {
       // Refresh the study sets to get updated data with analysis results
       queryClient.invalidateQueries({ queryKey: ['/api/study/sets'] });
       
-      // Update the current study set if it was a summary action
-      if (variables.action === 'summarize' && currentStudySet) {
-        setCurrentStudySet({
-          ...currentStudySet,
-          summary: data.summary,
-          keyIdeas: data.keyIdeas
-        });
+      // Update the current study set based on action type
+      if (currentStudySet) {
+        if (variables.action === 'summarize') {
+          setCurrentStudySet({
+            ...currentStudySet,
+            summary: data.summary,
+            keyIdeas: data.keyIdeas
+          });
+        } else if (variables.action === 'flashcards') {
+          setCurrentStudySet({
+            ...currentStudySet,
+            flashcards: data.flashcards
+          });
+        } else if (variables.action === 'quiz') {
+          setCurrentStudySet({
+            ...currentStudySet,
+            quiz: data.quiz
+          });
+        }
       }
       
       toast({
@@ -500,11 +512,32 @@ export default function StudyCompanion() {
                           </Button>
                         </div>
                         
-                        <div className="text-center py-8">
-                          <p className="text-gray-600 dark:text-gray-400" data-testid="text-flashcards-placeholder">
-                            Generate flashcards for active learning and review.
-                          </p>
-                        </div>
+                        {currentStudySet?.flashcards && Array.isArray(currentStudySet.flashcards) ? (
+                          <div className="grid gap-4">
+                            {currentStudySet.flashcards.map((card: any, index: number) => (
+                              <Card key={card.id || index} className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20">
+                                <CardContent className="p-4">
+                                  <div className="space-y-3">
+                                    <div>
+                                      <h4 className="font-medium text-blue-900 dark:text-blue-100 mb-2">Question:</h4>
+                                      <p className="text-gray-700 dark:text-gray-300">{card.front}</p>
+                                    </div>
+                                    <div>
+                                      <h4 className="font-medium text-green-900 dark:text-green-100 mb-2">Answer:</h4>
+                                      <p className="text-gray-700 dark:text-gray-300">{card.back}</p>
+                                    </div>
+                                  </div>
+                                </CardContent>
+                              </Card>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="text-center py-8">
+                            <p className="text-gray-600 dark:text-gray-400" data-testid="text-flashcards-placeholder">
+                              Generate flashcards for active learning and review.
+                            </p>
+                          </div>
+                        )}
                       </CardContent>
                     </Card>
                   </TabsContent>
