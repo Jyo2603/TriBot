@@ -161,7 +161,7 @@ export async function generateProfessionalResumePDF(resumeData: any): Promise<Bu
             doc.text(degree, leftMargin, yPosition);
             yPosition += 14;
             
-            // Dates and GPA line
+            // Dates and GPA on separate line
             const rightInfo = [];
             if (edu.startDate || edu.endDate) {
               rightInfo.push(`${edu.startDate} - ${edu.current ? 'Present' : edu.endDate}`);
@@ -173,8 +173,9 @@ export async function generateProfessionalResumePDF(resumeData: any): Promise<Bu
             if (rightInfo.length > 0) {
               doc.fontSize(10).fillColor('#718096');
               doc.text(rightInfo.join(' • '), leftMargin, yPosition);
+              yPosition += 14;
             }
-            yPosition += 25;
+            yPosition += 15;
           });
         }
 
