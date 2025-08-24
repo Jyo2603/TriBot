@@ -140,7 +140,12 @@ Respond in JSON format with a 'flashcards' array containing objects with 'front'
           },
           {
             role: "user",
-            content: `Generate flashcards from this text:\n\n${text}`
+            content: `Generate exactly ${count} flashcards from this text. Each flashcard MUST include front, back, AND hint fields. No exceptions.
+
+Text to analyze:
+${text}
+
+Remember: Every single flashcard must have a helpful hint that guides thinking without revealing the answer.`
           }
         ],
         response_format: { type: "json_object" }

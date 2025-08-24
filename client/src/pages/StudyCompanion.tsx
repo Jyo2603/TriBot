@@ -114,10 +114,18 @@ export default function StudyCompanion() {
           });
         } else if (variables.action === 'flashcards') {
           console.log('Generated flashcards:', data.flashcards);
-          console.log('First flashcard hint check:', data.flashcards?.[0]?.hint ? 'Has hint' : 'No hint');
+          console.log('First flashcard hint check:', data.flashcards?.[0]?.hint ? `Has hint: "${data.flashcards[0].hint}"` : 'No hint');
+          console.log('All flashcard hints:', data.flashcards?.map((card: any, i: number) => `Card ${i + 1}: ${card.hint ? `"${card.hint}"` : 'NO HINT'}`));
+          
+          // Add fallback hints if AI didn't generate them
+          const flashcardsWithHints = data.flashcards?.map((card: any) => ({
+            ...card,
+            hint: card.hint || "Think about the key concepts covered in this topic."
+          }));
+          
           setCurrentStudySet({
             ...currentStudySet,
-            flashcards: data.flashcards
+            flashcards: flashcardsWithHints
           });
         } else if (variables.action === 'quiz') {
           setCurrentStudySet({
@@ -850,9 +858,15 @@ export default function StudyCompanion() {
                                             <Button
                                               size="sm"
                                               onClick={() => {
-                                                const nextCardId = currentStudySet.flashcards[index + 1].id || `card-${index + 1}`;
-                                                flipCard(cardId); // Go back to current question first
-                                                // Could scroll to next card here
+                                                // First flip current card back to question
+                                                flipCard(cardId);
+                                                // Then scroll to next card
+                                                setTimeout(() => {
+                                                  const nextCardElement = document.querySelector(`[data-testid="button-hint-${index + 1}"], [data-testid="button-show-answer-${index + 1}"]`);
+                                                  if (nextCardElement) {
+                                                    nextCardElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                                  }
+                                                }, 100);
                                               }}
                                               className="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1"
                                             >
