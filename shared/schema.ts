@@ -65,6 +65,7 @@ export const flashcards = pgTable("flashcards", {
   studySetId: varchar("study_set_id").notNull().references(() => studySets.id),
   front: text("front").notNull(),
   back: text("back").notNull(),
+  hint: text("hint"),
   createdAt: timestamp("created_at").defaultNow(),
 });
 

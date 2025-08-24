@@ -855,16 +855,22 @@ export default function StudyCompanion() {
                                             <Button
                                               size="sm"
                                               onClick={() => {
-                                                // First flip current card back to question
+                                                // First flip current card back to question  
                                                 flipCard(cardId);
-                                                // Then scroll to next card after a short delay
-                                                setTimeout(() => {
-                                                  const nextCardIndex = index + 1;
-                                                  const nextCard = document.querySelector(`[data-card-index="${nextCardIndex}"]`);
-                                                  if (nextCard) {
-                                                    nextCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                                                  }
-                                                }, 200);
+                                                // Scroll to next card immediately
+                                                const nextCardIndex = index + 1;
+                                                if (nextCardIndex < currentStudySet.flashcards.length) {
+                                                  setTimeout(() => {
+                                                    const nextCard = document.querySelector(`[data-card-index="${nextCardIndex}"]`);
+                                                    if (nextCard) {
+                                                      nextCard.scrollIntoView({ 
+                                                        behavior: 'smooth', 
+                                                        block: 'center',
+                                                        inline: 'center'
+                                                      });
+                                                    }
+                                                  }, 100);
+                                                }
                                               }}
                                               className="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1"
                                             >
