@@ -22,6 +22,7 @@ export default function StudyCompanion() {
   const [chatInput, setChatInput] = useState("");
   const [activeTab, setActiveTab] = useState("summary");
   const [extractedText, setExtractedText] = useState<string>("");
+  const [conversationId, setConversationId] = useState<string | null>(null);
 
   // Queries
   const { data: studySets, isLoading: studySetsLoading } = useQuery<any[]>({
@@ -47,6 +48,7 @@ export default function StudyCompanion() {
       setCurrentStudySet(data.studySet);
       setExtractedText(data.extractedText);
       setSelectedFile(null);
+      setConversationId(null); // Reset conversation for new document
       queryClient.invalidateQueries({ queryKey: ['/api/study/sets'] });
       toast({
         title: "File uploaded successfully",
@@ -98,6 +100,24 @@ export default function StudyCompanion() {
     }
   });
 
+  // Create conversation mutation
+  const createConversationMutation = useMutation({
+    mutationFn: async (message: string) => {
+      return apiRequest('POST', '/api/chat/conversation', {
+        brainType: 'study',
+        title: `Study: ${currentStudySet?.title || 'Document Chat'}`
+      }).then(res => res.json());
+    },
+    onSuccess: (data, message) => {
+      setConversationId(data.id);
+      // Send the message immediately after creating conversation
+      sendMessageMutation.mutate({
+        message: message,
+        conversationId: data.id
+      });
+    }
+  });
+
   const sendMessageMutation = useMutation({
     mutationFn: async ({ message, conversationId }: any) => {
       return apiRequest('POST', '/api/chat/message', {
@@ -108,6 +128,7 @@ export default function StudyCompanion() {
     },
     onSuccess: () => {
       setChatInput("");
+      // Refresh messages or handle response display here
     },
     onError: (error: Error) => {
       toast({
@@ -146,10 +167,15 @@ export default function StudyCompanion() {
 
   const handleSendMessage = () => {
     if (chatInput.trim()) {
-      sendMessageMutation.mutate({
-        message: chatInput,
-        conversationId: 'mock-conversation-id' // In real implementation, create/get conversation
-      });
+      if (!conversationId) {
+        // Create conversation first, then send message
+        createConversationMutation.mutate(chatInput);
+      } else {
+        sendMessageMutation.mutate({
+          message: chatInput,
+          conversationId: conversationId
+        });
+      }
     }
   };
 
@@ -233,7 +259,10 @@ export default function StudyCompanion() {
                   <Card 
                     key={studySet.id}
                     className="cursor-pointer hover:shadow-md transition-shadow"
-                    onClick={() => setCurrentStudySet(studySet)}
+                    onClick={() => {
+                      setCurrentStudySet(studySet);
+                      setConversationId(null); // Reset chat for each document
+                    }}
                     data-testid={`card-study-set-${studySet.id}`}
                   >
                     <CardContent className="p-4">
