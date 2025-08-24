@@ -27,6 +27,10 @@ export default function StudyCompanion() {
   const [messages, setMessages] = useState<any[]>([]);
   const [flippedCards, setFlippedCards] = useState<Set<string>>(new Set());
   const [shownHints, setShownHints] = useState<Set<string>>(new Set());
+  const [quizState, setQuizState] = useState<'idle' | 'taking' | 'completed'>('idle');
+  const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
+  const [quizAnswers, setQuizAnswers] = useState<any[]>([]);
+  const [quizScore, setQuizScore] = useState<number | null>(null);
 
   // Queries
   const { data: studySets, isLoading: studySetsLoading } = useQuery<any[]>({
@@ -214,10 +218,15 @@ export default function StudyCompanion() {
       console.log('Frontend - Text length:', extractedText.length);
       console.log('Frontend - Using current extracted text only');
       
-      // Clear previous flashcards when generating new ones
+      // Clear previous state when generating new content
       if (action === 'flashcards') {
         setFlippedCards(new Set());
         setShownHints(new Set());
+      } else if (action === 'quiz') {
+        setQuizState('idle');
+        setCurrentQuestionIndex(0);
+        setQuizAnswers([]);
+        setQuizScore(null);
       }
       
       analyzeContentMutation.mutate({
@@ -247,6 +256,61 @@ export default function StudyCompanion() {
       newSet.add(cardId);
       return newSet;
     });
+  };
+
+  const startQuiz = () => {
+    if (currentStudySet?.quiz) {
+      setQuizState('taking');
+      setCurrentQuestionIndex(0);
+      setQuizAnswers(new Array(currentStudySet.quiz.questions.length).fill(null));
+    }
+  };
+
+  const selectQuizAnswer = (answerIndex: number) => {
+    const newAnswers = [...quizAnswers];
+    newAnswers[currentQuestionIndex] = answerIndex;
+    setQuizAnswers(newAnswers);
+  };
+
+  const nextQuestion = () => {
+    if (currentStudySet?.quiz && currentQuestionIndex < currentStudySet.quiz.questions.length - 1) {
+      setCurrentQuestionIndex(currentQuestionIndex + 1);
+    }
+  };
+
+  const prevQuestion = () => {
+    if (currentQuestionIndex > 0) {
+      setCurrentQuestionIndex(currentQuestionIndex - 1);
+    }
+  };
+
+  const submitQuiz = () => {
+    if (currentStudySet?.quiz) {
+      let correctCount = 0;
+      currentStudySet.quiz.questions.forEach((question: any, index: number) => {
+        if (question.type === 'multiple_choice') {
+          if (quizAnswers[index] === question.correctAnswer) {
+            correctCount++;
+          }
+        } else if (question.type === 'true_false') {
+          if ((quizAnswers[index] === 0 && question.correctAnswer === true) || 
+              (quizAnswers[index] === 1 && question.correctAnswer === false)) {
+            correctCount++;
+          }
+        }
+      });
+      
+      const score = Math.round((correctCount / currentStudySet.quiz.questions.length) * 100);
+      setQuizScore(score);
+      setQuizState('completed');
+    }
+  };
+
+  const retakeQuiz = () => {
+    setQuizState('idle');
+    setCurrentQuestionIndex(0);
+    setQuizAnswers([]);
+    setQuizScore(null);
   };
 
   const handleSendMessage = () => {
@@ -640,23 +704,235 @@ export default function StudyCompanion() {
                       <CardContent className="p-6">
                         <div className="flex items-center justify-between mb-4">
                           <h3 className="font-semibold text-gray-900 dark:text-white">Practice Quiz</h3>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleAnalyze('quiz', { difficulty: 'medium', questionCount: 5 })}
-                            disabled={analyzeContentMutation.isPending}
-                            data-testid="button-generate-quiz"
-                          >
-                            <Brain className="w-4 h-4 mr-2" />
-                            Generate Quiz
-                          </Button>
+                          {!currentStudySet?.quiz && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleAnalyze('quiz', { difficulty: 'medium', questionCount: 5 })}
+                              disabled={analyzeContentMutation.isPending}
+                              data-testid="button-generate-quiz"
+                            >
+                              <Brain className="w-4 h-4 mr-2" />
+                              Generate Quiz
+                            </Button>
+                          )}
                         </div>
                         
-                        <div className="text-center py-8">
-                          <p className="text-gray-600 dark:text-gray-400" data-testid="text-quiz-placeholder">
-                            Test your knowledge with AI-generated questions.
-                          </p>
-                        </div>
+                        {!currentStudySet?.quiz ? (
+                          <div className="text-center py-8">
+                            <p className="text-gray-600 dark:text-gray-400" data-testid="text-quiz-placeholder">
+                              Test your knowledge with AI-generated questions.
+                            </p>
+                          </div>
+                        ) : quizState === 'idle' ? (
+                          // Quiz Ready to Start
+                          <div className="text-center py-8">
+                            <div className="mb-6">
+                              <h4 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">
+                                Quiz Ready!
+                              </h4>
+                              <p className="text-gray-600 dark:text-gray-400 mb-2">
+                                {currentStudySet.quiz.questions.length} questions • Mixed question types
+                              </p>
+                              <p className="text-sm text-gray-500 dark:text-gray-400">
+                                Test your understanding of "{currentStudySet.title}"
+                              </p>
+                            </div>
+                            <Button
+                              onClick={startQuiz}
+                              className="bg-green-600 hover:bg-green-700 text-white px-8 py-2"
+                            >
+                              🚀 Start Quiz
+                            </Button>
+                          </div>
+                        ) : quizState === 'taking' ? (
+                          // Taking Quiz
+                          <div className="space-y-6">
+                            {/* Progress Bar */}
+                            <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                              <div 
+                                className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                                style={{ 
+                                  width: `${((currentQuestionIndex + 1) / currentStudySet.quiz.questions.length) * 100}%` 
+                                }}
+                              ></div>
+                            </div>
+                            
+                            {/* Question Counter */}
+                            <div className="text-center">
+                              <span className="text-sm text-gray-500 dark:text-gray-400">
+                                Question {currentQuestionIndex + 1} of {currentStudySet.quiz.questions.length}
+                              </span>
+                            </div>
+                            
+                            {/* Current Question */}
+                            {currentStudySet.quiz.questions[currentQuestionIndex] && (
+                              <Card className="bg-blue-50 dark:bg-blue-900/20">
+                                <CardContent className="p-6">
+                                  <h4 className="text-lg font-medium text-gray-900 dark:text-white mb-4">
+                                    {currentStudySet.quiz.questions[currentQuestionIndex].question}
+                                  </h4>
+                                  
+                                  {currentStudySet.quiz.questions[currentQuestionIndex].type === 'multiple_choice' && (
+                                    <div className="space-y-3">
+                                      {currentStudySet.quiz.questions[currentQuestionIndex].options.map((option: string, optionIndex: number) => (
+                                        <Button
+                                          key={optionIndex}
+                                          variant={quizAnswers[currentQuestionIndex] === optionIndex ? "default" : "outline"}
+                                          className={`w-full text-left justify-start p-4 ${
+                                            quizAnswers[currentQuestionIndex] === optionIndex 
+                                              ? 'bg-blue-600 text-white' 
+                                              : 'hover:bg-gray-100 dark:hover:bg-gray-700'
+                                          }`}
+                                          onClick={() => selectQuizAnswer(optionIndex)}
+                                        >
+                                          <span className="mr-3 font-bold">
+                                            {String.fromCharCode(65 + optionIndex)}.
+                                          </span>
+                                          {option}
+                                        </Button>
+                                      ))}
+                                    </div>
+                                  )}
+                                  
+                                  {currentStudySet.quiz.questions[currentQuestionIndex].type === 'true_false' && (
+                                    <div className="space-y-3">
+                                      <Button
+                                        variant={quizAnswers[currentQuestionIndex] === 0 ? "default" : "outline"}
+                                        className={`w-full text-left justify-start p-4 ${
+                                          quizAnswers[currentQuestionIndex] === 0 
+                                            ? 'bg-green-600 text-white' 
+                                            : 'hover:bg-gray-100 dark:hover:bg-gray-700'
+                                        }`}
+                                        onClick={() => selectQuizAnswer(0)}
+                                      >
+                                        ✅ True
+                                      </Button>
+                                      <Button
+                                        variant={quizAnswers[currentQuestionIndex] === 1 ? "default" : "outline"}
+                                        className={`w-full text-left justify-start p-4 ${
+                                          quizAnswers[currentQuestionIndex] === 1 
+                                            ? 'bg-red-600 text-white' 
+                                            : 'hover:bg-gray-100 dark:hover:bg-gray-700'
+                                        }`}
+                                        onClick={() => selectQuizAnswer(1)}
+                                      >
+                                        ❌ False
+                                      </Button>
+                                    </div>
+                                  )}
+                                </CardContent>
+                              </Card>
+                            )}
+                            
+                            {/* Navigation Buttons */}
+                            <div className="flex justify-between items-center">
+                              <Button
+                                variant="outline"
+                                onClick={prevQuestion}
+                                disabled={currentQuestionIndex === 0}
+                              >
+                                ← Previous
+                              </Button>
+                              
+                              <div className="text-sm text-gray-500 dark:text-gray-400">
+                                {quizAnswers.filter(answer => answer !== null).length} / {currentStudySet.quiz.questions.length} answered
+                              </div>
+                              
+                              {currentQuestionIndex === currentStudySet.quiz.questions.length - 1 ? (
+                                <Button
+                                  onClick={submitQuiz}
+                                  className="bg-green-600 hover:bg-green-700 text-white"
+                                  disabled={quizAnswers.some(answer => answer === null)}
+                                >
+                                  Submit Quiz 🎯
+                                </Button>
+                              ) : (
+                                <Button
+                                  onClick={nextQuestion}
+                                  disabled={quizAnswers[currentQuestionIndex] === null}
+                                >
+                                  Next →
+                                </Button>
+                              )}
+                            </div>
+                          </div>
+                        ) : (
+                          // Quiz Completed - Results
+                          <div className="space-y-6">
+                            <div className="text-center py-8">
+                              <div className="mb-6">
+                                <h4 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+                                  Quiz Complete! 🎉
+                                </h4>
+                                <div className={`text-6xl font-bold mb-4 ${
+                                  quizScore! >= 80 ? 'text-green-600' : 
+                                  quizScore! >= 60 ? 'text-yellow-600' : 'text-red-600'
+                                }`}>
+                                  {quizScore}%
+                                </div>
+                                <p className="text-gray-600 dark:text-gray-400">
+                                  {quizScore! >= 80 ? 'Excellent work!' :
+                                   quizScore! >= 60 ? 'Good job!' : 'Keep studying!'}
+                                </p>
+                              </div>
+                              
+                              <div className="grid grid-cols-3 gap-4 mb-6">
+                                <div className="text-center">
+                                  <div className="text-2xl font-bold text-green-600">
+                                    {currentStudySet.quiz.questions.filter((_: any, index: number) => {
+                                      const question = currentStudySet.quiz.questions[index];
+                                      if (question.type === 'multiple_choice') {
+                                        return quizAnswers[index] === question.correctAnswer;
+                                      } else if (question.type === 'true_false') {
+                                        return (quizAnswers[index] === 0 && question.correctAnswer === true) || 
+                                               (quizAnswers[index] === 1 && question.correctAnswer === false);
+                                      }
+                                      return false;
+                                    }).length}
+                                  </div>
+                                  <div className="text-sm text-gray-500">Correct</div>
+                                </div>
+                                <div className="text-center">
+                                  <div className="text-2xl font-bold text-red-600">
+                                    {currentStudySet.quiz.questions.length - currentStudySet.quiz.questions.filter((_: any, index: number) => {
+                                      const question = currentStudySet.quiz.questions[index];
+                                      if (question.type === 'multiple_choice') {
+                                        return quizAnswers[index] === question.correctAnswer;
+                                      } else if (question.type === 'true_false') {
+                                        return (quizAnswers[index] === 0 && question.correctAnswer === true) || 
+                                               (quizAnswers[index] === 1 && question.correctAnswer === false);
+                                      }
+                                      return false;
+                                    }).length}
+                                  </div>
+                                  <div className="text-sm text-gray-500">Incorrect</div>
+                                </div>
+                                <div className="text-center">
+                                  <div className="text-2xl font-bold text-blue-600">
+                                    {currentStudySet.quiz.questions.length}
+                                  </div>
+                                  <div className="text-sm text-gray-500">Total</div>
+                                </div>
+                              </div>
+                              
+                              <div className="flex justify-center gap-4">
+                                <Button
+                                  onClick={retakeQuiz}
+                                  variant="outline"
+                                >
+                                  🔄 Retake Quiz
+                                </Button>
+                                <Button
+                                  onClick={() => handleAnalyze('quiz', { difficulty: 'medium', questionCount: 5 })}
+                                  className="bg-blue-600 hover:bg-blue-700 text-white"
+                                >
+                                  🎯 New Quiz
+                                </Button>
+                              </div>
+                            </div>
+                          </div>
+                        )}
                       </CardContent>
                     </Card>
                   </TabsContent>
