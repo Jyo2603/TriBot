@@ -1001,101 +1001,177 @@ Provide specific, actionable optimization recommendations.`
       
       return new Promise((resolve, reject) => {
         try {
-          const doc = new PDFDocument.default({ margin: 50 });
+          const doc = new PDFDocument.default({ 
+            margin: 60,
+            size: 'A4'
+          });
           const chunks: Buffer[] = [];
           
           doc.on('data', (chunk) => chunks.push(chunk));
           doc.on('end', () => resolve(Buffer.concat(chunks)));
           doc.on('error', reject);
 
-          // Header
-          doc.fontSize(24).fillColor('#1e40af').text(personalInfo.fullName, { align: 'center' });
-          doc.moveDown(0.5);
+          // Header with better spacing
+          doc.fontSize(26).fillColor('#1e3a8a').text(personalInfo.fullName, { 
+            align: 'center',
+            characterSpacing: 1
+          });
+          doc.moveDown(0.8);
           
-          // Contact info
-          doc.fontSize(10).fillColor('#666666');
-          const contactInfo = [
+          // Contact info with better formatting
+          doc.fontSize(11).fillColor('#4b5563');
+          const contactItems = [
             personalInfo.email,
             personalInfo.phone,
-            personalInfo.location,
-            personalInfo.linkedin,
-            personalInfo.github
-          ].filter(Boolean).join(' • ');
-          doc.text(contactInfo, { align: 'center' });
-          doc.moveDown(1);
+            personalInfo.location
+          ].filter(Boolean);
+          
+          const socialItems = [
+            personalInfo.linkedin ? `LinkedIn: ${personalInfo.linkedin}` : null,
+            personalInfo.github ? `GitHub: ${personalInfo.github}` : null
+          ].filter(Boolean);
+          
+          if (contactItems.length > 0) {
+            doc.text(contactItems.join(' • '), { align: 'center' });
+          }
+          if (socialItems.length > 0) {
+            doc.moveDown(0.3);
+            doc.text(socialItems.join(' • '), { align: 'center' });
+          }
+          doc.moveDown(1.5);
 
           // Professional Summary
           if (summary) {
             this.addSectionHeader(doc, 'PROFESSIONAL SUMMARY');
-            doc.fontSize(11).fillColor('#333333').text(summary, { align: 'justify' });
-            doc.moveDown(1);
+            doc.fontSize(11).fillColor('#374151').text(summary, { 
+              align: 'justify',
+              lineGap: 2
+            });
+            doc.moveDown(1.5);
           }
 
-          // Experience
+          // Experience with better formatting
           if (experience && experience.length > 0) {
             this.addSectionHeader(doc, 'PROFESSIONAL EXPERIENCE');
-            experience.forEach((exp: any) => {
-              doc.fontSize(12).fillColor('#1f2937').text(exp.title, { continued: true });
-              doc.fontSize(11).fillColor('#4b5563').text(` at ${exp.company}`);
+            experience.forEach((exp: any, index: number) => {
+              // Job title and company
+              doc.fontSize(13).fillColor('#1f2937').text(exp.title, { 
+                continued: false,
+                characterSpacing: 0.5
+              });
+              doc.fontSize(12).fillColor('#059669').text(exp.company, {
+                continued: true
+              });
               
+              // Date and location on the right
               const dateRange = `${exp.startDate}${exp.endDate ? ' - ' + exp.endDate : exp.current ? ' - Present' : ''}`;
-              if (exp.location) {
-                doc.fontSize(9).fillColor('#6b7280').text(`${dateRange} • ${exp.location}`);
-              } else {
-                doc.fontSize(9).fillColor('#6b7280').text(dateRange);
+              const locationText = exp.location ? ` • ${exp.location}` : '';
+              doc.fontSize(10).fillColor('#6b7280').text(`${dateRange}${locationText}`, {
+                align: 'right'
+              });
+              
+              doc.moveDown(0.3);
+              
+              // Description with bullet points
+              if (exp.description) {
+                const descriptions = exp.description.split('\n').filter((line: string) => line.trim());
+                descriptions.forEach((desc: string) => {
+                  doc.fontSize(10).fillColor('#374151').text(`• ${desc.trim()}`, {
+                    indent: 20,
+                    lineGap: 1
+                  });
+                });
               }
               
-              if (exp.description) {
-                doc.fontSize(10).fillColor('#333333').text(exp.description, { indent: 20 });
+              if (index < experience.length - 1) {
+                doc.moveDown(1.2);
+              } else {
+                doc.moveDown(1.5);
               }
-              doc.moveDown(0.8);
             });
           }
 
-          // Education
+          // Education with better layout
           if (education && education.length > 0) {
             this.addSectionHeader(doc, 'EDUCATION');
-            education.forEach((edu: any) => {
-              doc.fontSize(12).fillColor('#1f2937').text(edu.institution);
-              doc.fontSize(11).fillColor('#4b5563').text(`${edu.degree}${edu.field ? ' in ' + edu.field : ''}`);
+            education.forEach((edu: any, index: number) => {
+              doc.fontSize(13).fillColor('#1f2937').text(edu.institution, {
+                characterSpacing: 0.5
+              });
+              doc.fontSize(11).fillColor('#059669').text(`${edu.degree}${edu.field ? ' in ' + edu.field : ''}`, {
+                continued: true
+              });
               
               const eduDate = `${edu.startDate}${edu.endDate ? ' - ' + edu.endDate : edu.current ? ' - Present' : ''}`;
-              doc.fontSize(9).fillColor('#6b7280').text(`${eduDate}${edu.gpa ? ' • GPA: ' + edu.gpa : ''}`);
-              doc.moveDown(0.8);
+              const gpaText = edu.gpa ? ` • GPA: ${edu.gpa}` : '';
+              doc.fontSize(10).fillColor('#6b7280').text(`${eduDate}${gpaText}`, {
+                align: 'right'
+              });
+              
+              if (index < education.length - 1) {
+                doc.moveDown(1);
+              } else {
+                doc.moveDown(1.5);
+              }
             });
           }
 
-          // Skills
+          // Skills with better presentation
           if (skills && skills.length > 0) {
-            this.addSectionHeader(doc, 'SKILLS');
-            const skillsText = skills.join(' • ');
-            doc.fontSize(10).fillColor('#333333').text(skillsText);
-            doc.moveDown(1);
+            this.addSectionHeader(doc, 'TECHNICAL SKILLS');
+            
+            // Group skills by category if possible, otherwise list them nicely
+            const skillsPerLine = 6;
+            for (let i = 0; i < skills.length; i += skillsPerLine) {
+              const skillGroup = skills.slice(i, i + skillsPerLine);
+              doc.fontSize(10).fillColor('#374151').text(skillGroup.join(' • '), {
+                lineGap: 2
+              });
+              if (i + skillsPerLine < skills.length) {
+                doc.moveDown(0.3);
+              }
+            }
+            doc.moveDown(1.5);
           }
 
-          // Projects
+          // Projects with better structure
           if (projects && projects.length > 0) {
             this.addSectionHeader(doc, 'PROJECTS');
-            projects.forEach((project: any) => {
-              doc.fontSize(12).fillColor('#1f2937').text(project.name);
+            projects.forEach((project: any, index: number) => {
+              doc.fontSize(12).fillColor('#1f2937').text(project.name, {
+                characterSpacing: 0.5
+              });
               if (project.description) {
-                doc.fontSize(10).fillColor('#333333').text(project.description, { indent: 20 });
+                doc.moveDown(0.3);
+                doc.fontSize(10).fillColor('#374151').text(project.description, {
+                  indent: 20,
+                  lineGap: 1
+                });
               }
-              doc.moveDown(0.8);
+              if (index < projects.length - 1) {
+                doc.moveDown(1);
+              } else {
+                doc.moveDown(1.5);
+              }
             });
           }
 
           // Certifications
           if (certifications && certifications.length > 0) {
             this.addSectionHeader(doc, 'CERTIFICATIONS');
-            certifications.forEach((cert: any) => {
-              doc.fontSize(11).fillColor('#1f2937').text(cert.name, { continued: true });
+            certifications.forEach((cert: any, index: number) => {
+              doc.fontSize(11).fillColor('#1f2937').text(cert.name, { 
+                continued: cert.date ? true : false,
+                characterSpacing: 0.3
+              });
               if (cert.date) {
-                doc.fontSize(9).fillColor('#6b7280').text(` (${cert.date})`);
-              } else {
-                doc.text('');
+                doc.fontSize(10).fillColor('#6b7280').text(` (${cert.date})`, {
+                  align: 'right'
+                });
               }
-              doc.moveDown(0.5);
+              if (index < certifications.length - 1) {
+                doc.moveDown(0.6);
+              }
             });
           }
 
@@ -1111,9 +1187,16 @@ Provide specific, actionable optimization recommendations.`
   }
 
   private addSectionHeader(doc: any, title: string) {
-    doc.fontSize(14).fillColor('#1e40af').text(title);
-    doc.moveTo(50, doc.y).lineTo(550, doc.y).strokeColor('#e5e7eb').stroke();
-    doc.moveDown(0.5);
+    doc.fontSize(14).fillColor('#1e3a8a').text(title, {
+      characterSpacing: 1.5
+    });
+    doc.moveDown(0.2);
+    doc.moveTo(60, doc.y)
+       .lineTo(535, doc.y)
+       .strokeColor('#d1d5db')
+       .lineWidth(1)
+       .stroke();
+    doc.moveDown(0.8);
   }
 
 }
