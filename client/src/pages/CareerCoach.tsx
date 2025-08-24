@@ -30,9 +30,17 @@ export default function CareerCoach() {
     mutationFn: async (file: File) => {
       const formData = new FormData();
       formData.append('resume', file);
+      
+      const token = localStorage.getItem('auth_token');
+      const headers: Record<string, string> = {};
+      if (token) {
+        headers.Authorization = `Bearer ${token}`;
+      }
+      
       const response = await fetch('/api/career/resume/upload', {
         method: 'POST',
         body: formData,
+        headers,
         credentials: 'include',
       });
       if (!response.ok) {
@@ -64,10 +72,13 @@ export default function CareerCoach() {
 
   const analyzeResumeMutation = useMutation({
     mutationFn: async ({ resumeId, content }: any) => {
-      return apiRequest('POST', '/api/career/resume/analyze', {
-        resumeId,
-        content
-      }).then(res => res.json());
+      return apiRequest('/api/career/resume/analyze', {
+        method: 'POST',
+        body: JSON.stringify({
+          resumeId,
+          content
+        })
+      });
     },
     onSuccess: (data) => {
       setCurrentResume((prev: any) => ({ ...prev, analysis: data, score: data.score }));
@@ -87,10 +98,13 @@ export default function CareerCoach() {
 
   const atsCheckMutation = useMutation({
     mutationFn: async ({ resumeId, jobDescription }: any) => {
-      return apiRequest('POST', '/api/career/ats-check', {
-        resumeId,
-        jobDescription
-      }).then(res => res.json());
+      return apiRequest('/api/career/ats-check', {
+        method: 'POST',
+        body: JSON.stringify({
+          resumeId,
+          jobDescription
+        })
+      });
     },
     onSuccess: (data) => {
       setATSResults(data);
@@ -110,11 +124,14 @@ export default function CareerCoach() {
 
   const sendMessageMutation = useMutation({
     mutationFn: async ({ message, conversationId }: any) => {
-      return apiRequest('POST', '/api/chat/message', {
-        conversationId,
-        content: message,
-        brainType: 'career'
-      }).then(res => res.json());
+      return apiRequest('/api/chat/message', {
+        method: 'POST',
+        body: JSON.stringify({
+          conversationId,
+          content: message,
+          brainType: 'career'
+        })
+      });
     },
     onSuccess: () => {
       setChatInput("");
@@ -176,7 +193,7 @@ export default function CareerCoach() {
 
   const fetchMessagesMutation = useMutation({
     mutationFn: async (conversationId: string) => {
-      return apiRequest('GET', `/api/chat/messages/${conversationId}`).then(res => res.json());
+      return apiRequest(`/api/chat/messages/${conversationId}`);
     },
     onSuccess: (data) => {
       setMessages(data);
@@ -192,12 +209,15 @@ export default function CareerCoach() {
 
   const createConversationMutation = useMutation({
     mutationFn: async ({ brainType, title, initialMessage, initialDisplayMessage }: any) => {
-      return apiRequest('POST', '/api/chat/conversation', {
-        brainType,
-        title,
-        initialMessage,
-        initialDisplayMessage
-      }).then(res => res.json());
+      return apiRequest('/api/chat/conversation', {
+        method: 'POST',
+        body: JSON.stringify({
+          brainType,
+          title,
+          initialMessage,
+          initialDisplayMessage
+        })
+      });
     },
     onSuccess: (data) => {
       setCurrentConversation(data);

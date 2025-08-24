@@ -32,7 +32,10 @@ export default function FocusPlanner() {
   // Mutations
   const parseTaskMutation = useMutation({
     mutationFn: async (text: string) => {
-      return apiRequest('POST', '/api/planner/parse-task', { text }).then(res => res.json());
+      return apiRequest('/api/planner/parse-task', {
+        method: 'POST',
+        body: JSON.stringify({ text })
+      });
     },
     onSuccess: (data) => {
       setTaskInput("");
@@ -53,7 +56,10 @@ export default function FocusPlanner() {
 
   const updateTaskMutation = useMutation({
     mutationFn: async ({ id, updates }: any) => {
-      return apiRequest('PATCH', `/api/planner/tasks/${id}`, updates).then(res => res.json());
+      return apiRequest(`/api/planner/tasks/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify(updates)
+      });
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/planner/tasks'] });
@@ -69,7 +75,10 @@ export default function FocusPlanner() {
 
   const createFocusSessionMutation = useMutation({
     mutationFn: async ({ taskId, duration }: any) => {
-      return apiRequest('POST', '/api/planner/focus-session', { taskId, duration }).then(res => res.json());
+      return apiRequest('/api/planner/focus-session', {
+        method: 'POST',
+        body: JSON.stringify({ taskId, duration })
+      });
     },
     onSuccess: () => {
       toast({
@@ -88,11 +97,14 @@ export default function FocusPlanner() {
 
   const sendMessageMutation = useMutation({
     mutationFn: async ({ message, conversationId }: any) => {
-      return apiRequest('POST', '/api/chat/message', {
-        conversationId,
-        content: message,
-        brainType: 'planner'
-      }).then(res => res.json());
+      return apiRequest('/api/chat/message', {
+        method: 'POST',
+        body: JSON.stringify({
+          conversationId,
+          content: message,
+          brainType: 'planner'
+        })
+      });
     },
     onSuccess: () => {
       setChatInput("");

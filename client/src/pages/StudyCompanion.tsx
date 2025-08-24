@@ -90,12 +90,15 @@ export default function StudyCompanion() {
 
   const analyzeContentMutation = useMutation({
     mutationFn: async ({ studySetId, text, action, ...options }: any) => {
-      return apiRequest('POST', '/api/study/analyze', {
-        studySetId,
-        text,
-        action,
-        ...options
-      }).then(res => res.json());
+      return apiRequest('/api/study/analyze', {
+        method: 'POST',
+        body: JSON.stringify({
+          studySetId,
+          text,
+          action,
+          ...options
+        })
+      });
     },
     onSuccess: (data, variables) => {
       // Refresh the study sets to get updated data with analysis results
@@ -149,12 +152,15 @@ export default function StudyCompanion() {
   // Create conversation mutation
   const createConversationMutation = useMutation({
     mutationFn: async (data: { userMessage: string, contextualMessage: string }) => {
-      return apiRequest('POST', '/api/chat/conversation', {
-        brainType: 'study',
-        title: `Study: ${currentStudySet?.title || 'Document Chat'}`,
-        initialMessage: data.contextualMessage,
-        initialDisplayMessage: data.userMessage
-      }).then(res => res.json());
+      return apiRequest('/api/chat/conversation', {
+        method: 'POST',
+        body: JSON.stringify({
+          brainType: 'study',
+          title: `Study: ${currentStudySet?.title || 'Document Chat'}`,
+          initialMessage: data.contextualMessage,
+          initialDisplayMessage: data.userMessage
+        })
+      });
     },
     onSuccess: (data) => {
       setConversationId(data.id);
@@ -165,11 +171,9 @@ export default function StudyCompanion() {
 
   const deleteStudySetMutation = useMutation({
     mutationFn: async (id: string) => {
-      const response = await apiRequest('DELETE', `/api/study/sets/${id}`);
-      if (response.ok) {
-        return { success: true };
-      }
-      throw new Error('Failed to delete document');
+      return await apiRequest(`/api/study/sets/${id}`, {
+        method: 'DELETE'
+      });
     },
     onSuccess: () => {
       // Just show success message - UI already updated
@@ -189,12 +193,15 @@ export default function StudyCompanion() {
 
   const sendMessageMutation = useMutation({
     mutationFn: async ({ message, conversationId, userDisplayMessage }: any) => {
-      return apiRequest('POST', '/api/chat/message', {
-        conversationId,
-        content: message, // AI gets full context
-        userDisplayMessage: userDisplayMessage || message, // What shows in chat
-        brainType: 'study'
-      }).then(res => res.json());
+      return apiRequest('/api/chat/message', {
+        method: 'POST',
+        body: JSON.stringify({
+          conversationId,
+          content: message, // AI gets full context
+          userDisplayMessage: userDisplayMessage || message, // What shows in chat
+          brainType: 'study'
+        })
+      });
     },
     onSuccess: () => {
       // Don't clear input here, it's cleared in handleSendMessage
