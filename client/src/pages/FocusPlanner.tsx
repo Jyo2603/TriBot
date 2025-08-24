@@ -11,6 +11,7 @@ import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { Calendar, Send, Plus, Play, Pause, Clock, TrendingUp, CheckCircle } from "lucide-react";
+import type { Task } from "@shared/schema";
 
 export default function FocusPlanner() {
   const { user } = useAuth();
@@ -22,7 +23,7 @@ export default function FocusPlanner() {
   const [selectedTask, setSelectedTask] = useState<any>(null);
 
   // Queries
-  const { data: tasks, isLoading: tasksLoading } = useQuery({
+  const { data: tasks, isLoading: tasksLoading } = useQuery<Task[]>({
     queryKey: ['/api/planner/tasks'],
   });
 
@@ -141,9 +142,9 @@ export default function FocusPlanner() {
     return `${mins}:${secs.toString().padStart(2, '0')}`;
   };
 
-  const completedTasks = tasks?.filter((task: any) => task.status === 'completed') || [];
-  const pendingTasks = tasks?.filter((task: any) => task.status !== 'completed') || [];
-  const completionRate = tasks?.length > 0 ? Math.round((completedTasks.length / tasks.length) * 100) : 0;
+  const completedTasks = tasks?.filter((task) => task.status === 'completed') || [];
+  const pendingTasks = tasks?.filter((task) => task.status !== 'completed') || [];
+  const completionRate = tasks && tasks.length > 0 ? Math.round((completedTasks.length / tasks.length) * 100) : 0;
 
   return (
     <div className="flex-1 flex flex-col">
@@ -235,9 +236,9 @@ export default function FocusPlanner() {
                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
                     <p className="text-gray-600 dark:text-gray-400">Loading tasks...</p>
                   </div>
-                ) : tasks?.length > 0 ? (
+                ) : tasks && tasks.length > 0 ? (
                   <div className="space-y-3">
-                    {[...pendingTasks, ...completedTasks].map((task: any, index: number) => (
+                    {[...pendingTasks, ...completedTasks].map((task, index: number) => (
                       <div 
                         key={task.id} 
                         className={`flex items-center space-x-3 p-3 rounded-lg border cursor-pointer transition-all ${

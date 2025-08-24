@@ -129,7 +129,7 @@ export default function Profile() {
               <div className="flex items-center space-x-4">
                 <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center">
                   <span className="text-2xl font-bold text-white" data-testid="text-user-initials">
-                    {getInitials(user?.firstName, user?.lastName)}
+                    {getInitials(user?.firstName || undefined, user?.lastName || undefined)}
                   </span>
                 </div>
                 <div>

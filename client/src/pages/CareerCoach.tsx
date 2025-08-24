@@ -63,7 +63,7 @@ export default function CareerCoach() {
       }).then(res => res.json());
     },
     onSuccess: (data) => {
-      setCurrentResume(prev => ({ ...prev, analysis: data, score: data.score }));
+      setCurrentResume((prev: any) => ({ ...prev, analysis: data, score: data.score }));
       toast({
         title: "Analysis complete",
         description: "Your resume has been analyzed successfully."
