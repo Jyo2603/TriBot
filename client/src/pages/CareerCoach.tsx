@@ -413,8 +413,9 @@ export default function CareerCoach() {
 
   const loadResumeDraft = (resumeBuild: any) => {
     try {
+      console.log('Loading resume build:', resumeBuild);
       setResumeData({
-        personalInfo: JSON.parse(resumeBuild.personalInfo || '{}'),
+        personalInfo: JSON.parse(resumeBuild.personalInfo || resumeBuild.personal_info || '{}'),
         summary: resumeBuild.summary || '',
         experience: JSON.parse(resumeBuild.experience || '[]'),
         education: JSON.parse(resumeBuild.education || '[]'),
@@ -422,11 +423,14 @@ export default function CareerCoach() {
         projects: JSON.parse(resumeBuild.projects || '[]'),
         certifications: JSON.parse(resumeBuild.certifications || '[]')
       });
+      setIsBuilding(true);
+      setCurrentStep(5); // Go to export step
       toast({
         title: "Draft loaded",
-        description: "Your resume data has been restored."
+        description: `Loaded ${JSON.parse(resumeBuild.education || '[]').length} education entries, ${JSON.parse(resumeBuild.projects || '[]').length} projects, and all other data.`
       });
     } catch (error) {
+      console.error('Error loading draft:', error);
       toast({
         title: "Load failed",
         description: "Could not load the draft. Please try again.",
