@@ -25,6 +25,8 @@ export default function StudyCompanion() {
   const [extractedText, setExtractedText] = useState<string>("");
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [messages, setMessages] = useState<any[]>([]);
+  const [flippedCards, setFlippedCards] = useState<Set<string>>(new Set());
+  const [shownHints, setShownHints] = useState<Set<string>>(new Set());
 
   // Queries
   const { data: studySets, isLoading: studySetsLoading } = useQuery<any[]>({
@@ -198,21 +200,53 @@ export default function StudyCompanion() {
 
   const handleAnalyze = (action: string, options?: any) => {
     if (currentStudySet) {
-      // Use the summary field which contains the extracted text from the PDF
-      const textToAnalyze = extractedText || currentStudySet.summary || `Unable to extract text from ${currentStudySet.title}. Please ensure the PDF contains readable text and try uploading again.`;
+      // ALWAYS use extractedText from the current document to ensure we're analyzing the right content
+      if (!extractedText || extractedText.length < 100) {
+        toast({
+          title: "No document content",
+          description: "Please upload a new document first before generating content.",
+          variant: "destructive"
+        });
+        return;
+      }
       
-      console.log('Frontend - Text to analyze preview:', textToAnalyze.substring(0, 200));
-      console.log('Frontend - Text length:', textToAnalyze.length);
-      console.log('Frontend - extractedText available:', !!extractedText);
-      console.log('Frontend - currentStudySet.summary available:', !!currentStudySet.summary);
+      console.log('Frontend - Text to analyze preview:', extractedText.substring(0, 200));
+      console.log('Frontend - Text length:', extractedText.length);
+      console.log('Frontend - Using current extracted text only');
+      
+      // Clear previous flashcards when generating new ones
+      if (action === 'flashcards') {
+        setFlippedCards(new Set());
+        setShownHints(new Set());
+      }
       
       analyzeContentMutation.mutate({
         studySetId: currentStudySet.id,
-        text: textToAnalyze,
+        text: extractedText, // Only use current document content
         action,
         ...options
       });
     }
+  };
+
+  const flipCard = (cardId: string) => {
+    setFlippedCards(prev => {
+      const newSet = new Set(prev);
+      if (newSet.has(cardId)) {
+        newSet.delete(cardId);
+      } else {
+        newSet.add(cardId);
+      }
+      return newSet;
+    });
+  };
+
+  const showHint = (cardId: string) => {
+    setShownHints(prev => {
+      const newSet = new Set(prev);
+      newSet.add(cardId);
+      return newSet;
+    });
   };
 
   const handleSendMessage = () => {
@@ -513,23 +547,80 @@ export default function StudyCompanion() {
                         </div>
                         
                         {currentStudySet?.flashcards && Array.isArray(currentStudySet.flashcards) ? (
-                          <div className="grid gap-4">
-                            {currentStudySet.flashcards.map((card: any, index: number) => (
-                              <Card key={card.id || index} className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20">
-                                <CardContent className="p-4">
-                                  <div className="space-y-3">
-                                    <div>
-                                      <h4 className="font-medium text-blue-900 dark:text-blue-100 mb-2">Question:</h4>
-                                      <p className="text-gray-700 dark:text-gray-300">{card.front}</p>
+                          <div className="grid gap-6">
+                            {currentStudySet.flashcards.map((card: any, index: number) => {
+                              const cardId = card.id || `card-${index}`;
+                              const isFlipped = flippedCards.has(cardId);
+                              const hintShown = shownHints.has(cardId);
+                              
+                              return (
+                                <Card key={cardId} className="relative overflow-hidden">
+                                  <CardContent className="p-6">
+                                    {/* Card Front */}
+                                    <div className={`transition-all duration-500 ${isFlipped ? 'opacity-0 absolute inset-0 pointer-events-none' : 'opacity-100'}`}>
+                                      <div className="min-h-[200px] flex flex-col justify-between">
+                                        <div className="flex-1 flex items-center justify-center">
+                                          <div className="text-center">
+                                            <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-4">Question {index + 1}</h3>
+                                            <p className="text-gray-700 dark:text-gray-300 text-lg leading-relaxed">{card.front}</p>
+                                          </div>
+                                        </div>
+                                        
+                                        {/* Hint Section */}
+                                        {card.hint && hintShown && (
+                                          <div className="mt-4 p-3 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-800">
+                                            <h4 className="font-medium text-yellow-800 dark:text-yellow-200 text-sm mb-1">💡 Hint:</h4>
+                                            <p className="text-yellow-700 dark:text-yellow-300 text-sm">{card.hint}</p>
+                                          </div>
+                                        )}
+                                        
+                                        {/* Action Buttons */}
+                                        <div className="flex justify-center gap-3 mt-6">
+                                          {card.hint && !hintShown && (
+                                            <Button
+                                              variant="outline"
+                                              size="sm"
+                                              onClick={() => showHint(cardId)}
+                                              className="text-orange-600 hover:text-orange-700 border-orange-200 hover:border-orange-300"
+                                            >
+                                              💡 Get Hint
+                                            </Button>
+                                          )}
+                                          <Button
+                                            onClick={() => flipCard(cardId)}
+                                            className="bg-blue-600 hover:bg-blue-700 text-white px-6"
+                                          >
+                                            Show Answer →
+                                          </Button>
+                                        </div>
+                                      </div>
                                     </div>
-                                    <div>
-                                      <h4 className="font-medium text-green-900 dark:text-green-100 mb-2">Answer:</h4>
-                                      <p className="text-gray-700 dark:text-gray-300">{card.back}</p>
+
+                                    {/* Card Back */}
+                                    <div className={`transition-all duration-500 ${isFlipped ? 'opacity-100' : 'opacity-0 absolute inset-0 pointer-events-none'}`}>
+                                      <div className="min-h-[200px] flex flex-col justify-between p-6">
+                                        <div className="flex-1 flex items-center justify-center">
+                                          <div className="text-center">
+                                            <h3 className="text-lg font-semibold text-green-900 dark:text-green-100 mb-4">Answer</h3>
+                                            <p className="text-gray-700 dark:text-gray-300 text-lg leading-relaxed">{card.back}</p>
+                                          </div>
+                                        </div>
+                                        
+                                        <div className="flex justify-center mt-6">
+                                          <Button
+                                            variant="outline"
+                                            onClick={() => flipCard(cardId)}
+                                            className="text-gray-600 hover:text-gray-700"
+                                          >
+                                            ← Back to Question
+                                          </Button>
+                                        </div>
+                                      </div>
                                     </div>
-                                  </div>
-                                </CardContent>
-                              </Card>
-                            ))}
+                                  </CardContent>
+                                </Card>
+                              );
+                            })}
                           </div>
                         ) : (
                           <div className="text-center py-8">

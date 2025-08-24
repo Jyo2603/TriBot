@@ -37,7 +37,7 @@ class OpenAIService {
         messages: [
           {
             role: "system",
-            content: `You are a study assistant. Generate ${count} flashcards from the given text. Respond in JSON format with a 'flashcards' array containing objects with 'front' and 'back' fields.`
+            content: `You are an educational assistant. Generate ${count} effective flashcards from the given text. Each flashcard should have a 'front' (question/term), 'back' (detailed answer/definition), and 'hint' (helpful clue without giving away the answer). Create questions that test understanding of the most important concepts. Make the questions challenging but answerable from the provided content. Hints should guide thinking without revealing the answer directly. Respond in JSON format with a 'flashcards' array containing objects with 'front', 'back', and 'hint' fields.`
           },
           {
             role: "user",
