@@ -365,10 +365,44 @@ export default function StudyCompanion() {
     if (chatInput.trim()) {
       const userMessage = chatInput; // Clean message for display
       
-      // Include document context for AI
-      const contextualMessage = currentStudySet && extractedText 
-        ? `Document: "${currentStudySet.title}"\nContent: ${extractedText.substring(0, 1000)}...\n\nUser question: ${chatInput}`
-        : chatInput;
+      // Include complete document analysis context for AI
+      let contextualMessage = chatInput;
+      
+      if (currentStudySet) {
+        let documentContext = `Document: "${currentStudySet.title}"\n`;
+        
+        // Include summary if available
+        if (currentStudySet.summary) {
+          documentContext += `\nSummary: ${currentStudySet.summary}\n`;
+        }
+        
+        // Include detailed topics if available
+        if (currentStudySet.detailedTopics && currentStudySet.detailedTopics.length > 0) {
+          documentContext += `\nDetailed Topics Analysis:\n`;
+          currentStudySet.detailedTopics.forEach((topic: any, index: number) => {
+            documentContext += `\n${index + 1}. ${topic.mainTopic}\n`;
+            if (topic.subtopics && topic.subtopics.length > 0) {
+              documentContext += `   Subtopics: ${topic.subtopics.join(', ')}\n`;
+            }
+            if (topic.keyPoints && topic.keyPoints.length > 0) {
+              documentContext += `   Key Points:\n`;
+              topic.keyPoints.forEach((point: string) => {
+                documentContext += `   - ${point}\n`;
+              });
+            }
+          });
+        }
+        
+        // Include key ideas if available
+        if (currentStudySet.keyIdeas && currentStudySet.keyIdeas.length > 0) {
+          documentContext += `\nKey Ideas:\n`;
+          currentStudySet.keyIdeas.forEach((idea: any) => {
+            documentContext += `- ${idea.concept}: ${idea.explanation}\n`;
+          });
+        }
+        
+        contextualMessage = `${documentContext}\n\nUser question: ${chatInput}`;
+      }
 
       if (!conversationId) {
         // Create conversation first, then send message
