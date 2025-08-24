@@ -182,6 +182,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           await storage.updateStudySet(studySetId, {
             summary: result.summary,
             keyIdeas: result.keyIdeas,
+            detailedTopics: result.detailedTopics,
           });
           break;
         case 'flashcards':

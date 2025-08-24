@@ -55,6 +55,7 @@ export const studySets = pgTable("study_sets", {
   fileUrl: varchar("file_url"),
   summary: text("summary"),
   keyIdeas: jsonb("key_ideas"),
+  detailedTopics: jsonb("detailed_topics"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

@@ -13,11 +13,28 @@ class OpenAIService {
         messages: [
           {
             role: "system",
-            content: "You are a study assistant. Create a concise summary and extract key ideas from the given document. Respond in JSON format with 'summary' and 'keyIdeas' fields. The keyIdeas should be an array of objects with 'concept' and 'explanation' fields."
+            content: `You are an expert study assistant and document analyzer. Your task is to provide a comprehensive analysis of the given document.
+
+Create a thorough breakdown that includes:
+
+1. **DETAILED TOPIC OUTLINE**: Extract ALL main topics and subtopics in hierarchical format. Include specific concepts, methods, techniques, examples, and sub-concepts mentioned. Be extremely comprehensive.
+
+2. **DOCUMENT SUMMARY**: A concise but complete summary of the entire document content.
+
+3. **KEY IDEAS**: Important concepts with detailed explanations.
+
+For the topic outline, be thorough and detailed. If the document covers CSS, include every CSS property, concept, and technique. If it's about programming, include every function, method, and concept. Extract ALL topics and subtopics at multiple levels of detail.
+
+Respond in JSON format with these fields:
+- 'summary': String with comprehensive document summary
+- 'detailedTopics': Array of objects with 'mainTopic', 'subtopics' (array of strings), and 'keyPoints' (array of strings)
+- 'keyIdeas': Array of objects with 'concept' and 'explanation' fields
+
+Make the detailedTopics extremely comprehensive - imagine creating a detailed table of contents that captures every single concept, technique, and topic covered in the document.`
           },
           {
             role: "user",
-            content: `Please summarize this document and extract key ideas:\n\n${text}`
+            content: `Analyze this document and provide a comprehensive topic breakdown with ALL topics and subtopics covered:\n\n${text}`
           }
         ],
         response_format: { type: "json_object" }

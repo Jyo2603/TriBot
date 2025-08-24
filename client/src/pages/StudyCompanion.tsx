@@ -594,10 +594,11 @@ export default function StudyCompanion() {
                   </TabsContent>
 
                   <TabsContent value="keyideas" className="space-y-6 mt-0">
+                    {/* Detailed Topics Section */}
                     <Card>
                       <CardContent className="p-6">
                         <div className="flex items-center justify-between mb-4">
-                          <h3 className="font-semibold text-gray-900 dark:text-white">Key Concepts</h3>
+                          <h3 className="font-semibold text-gray-900 dark:text-white">Document Topics & Structure</h3>
                           <Button
                             variant="outline"
                             size="sm"
@@ -606,12 +607,56 @@ export default function StudyCompanion() {
                             data-testid="button-extract-concepts"
                           >
                             <Lightbulb className="w-4 h-4 mr-2" />
-                            Extract
+                            Analyze
                           </Button>
                         </div>
                         
-{currentStudySet?.keyIdeas && Array.isArray(currentStudySet.keyIdeas) ? (
+                        {analyzeContentMutation.isPending ? (
+                          <div className="text-center py-8">
+                            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+                            <p className="text-gray-600 dark:text-gray-400">Analyzing document structure...</p>
+                          </div>
+                        ) : currentStudySet?.detailedTopics && Array.isArray(currentStudySet.detailedTopics) ? (
+                          <div className="space-y-6">
+                            {currentStudySet.detailedTopics.map((topic: any, index: number) => (
+                              <Card key={index} className="border-l-4 border-l-blue-500">
+                                <CardContent className="p-4">
+                                  <h4 className="font-bold text-lg text-gray-900 dark:text-white mb-3">
+                                    {index + 1}. {topic.mainTopic}
+                                  </h4>
+                                  
+                                  {topic.subtopics && topic.subtopics.length > 0 && (
+                                    <div className="mb-4">
+                                      <h5 className="font-medium text-gray-800 dark:text-gray-200 mb-2">Subtopics:</h5>
+                                      <ul className="list-disc list-inside space-y-1 ml-4">
+                                        {topic.subtopics.map((subtopic: string, subIndex: number) => (
+                                          <li key={subIndex} className="text-gray-700 dark:text-gray-300 text-sm">
+                                            {subtopic}
+                                          </li>
+                                        ))}
+                                      </ul>
+                                    </div>
+                                  )}
+                                  
+                                  {topic.keyPoints && topic.keyPoints.length > 0 && (
+                                    <div>
+                                      <h5 className="font-medium text-gray-800 dark:text-gray-200 mb-2">Key Points:</h5>
+                                      <ul className="list-disc list-inside space-y-1 ml-4">
+                                        {topic.keyPoints.map((point: string, pointIndex: number) => (
+                                          <li key={pointIndex} className="text-gray-600 dark:text-gray-400 text-sm">
+                                            {point}
+                                          </li>
+                                        ))}
+                                      </ul>
+                                    </div>
+                                  )}
+                                </CardContent>
+                              </Card>
+                            ))}
+                          </div>
+                        ) : currentStudySet?.keyIdeas && Array.isArray(currentStudySet.keyIdeas) ? (
                           <div className="space-y-4">
+                            <h4 className="font-medium text-gray-800 dark:text-gray-200 mb-3">Key Concepts:</h4>
                             {currentStudySet.keyIdeas.map((idea: any, index: number) => (
                               <Card key={index}>
                                 <CardContent className="p-4">
@@ -628,7 +673,7 @@ export default function StudyCompanion() {
                         ) : (
                           <div className="text-center py-8">
                             <p className="text-gray-600 dark:text-gray-400" data-testid="text-key-ideas-placeholder">
-                              Extract key concepts and ideas from your document.
+                              Click "Analyze" to extract detailed topics, structure, and key concepts from your document.
                             </p>
                           </div>
                         )}
