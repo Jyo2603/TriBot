@@ -7,7 +7,7 @@ import { BottomNavigation } from "@/components/BottomNavigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
-import { BookOpen, Briefcase, Calendar, Upload, FileText, Plus, ArrowRight } from "lucide-react";
+import { BookOpen, Briefcase, Calendar, Upload, FileText, Plus, ArrowRight, Sparkles, Trophy, Clock, BarChart3 } from "lucide-react";
 
 export default function Home() {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -100,16 +100,52 @@ export default function Home() {
     }
   ];
 
+  const getTimeOfDay = () => {
+    const hour = new Date().getHours();
+    if (hour < 12) return "Good morning";
+    if (hour < 17) return "Good afternoon";
+    return "Good evening";
+  };
+
   return (
     <div className="flex-1 flex flex-col">
       <Layout
-        title={`Good morning, ${user?.firstName || 'there'}`}
+        title={`${getTimeOfDay()}, ${user?.firstName || 'there'}`}
       >
         <div className="flex-1 px-6 py-8 overflow-auto">
           <div className="max-w-6xl mx-auto">
-            <p className="text-gray-600 dark:text-gray-400 text-lg mb-10 font-medium" data-testid="text-greeting-subtitle">
-              What would you like to accomplish today?
-            </p>
+            {/* Enhanced Welcome Section */}
+            <div className="mb-12 text-center">
+              <div className="flex items-center justify-center gap-3 mb-4">
+                <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg">
+                  <Sparkles className="w-6 h-6 text-white" />
+                </div>
+                <h2 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                  Welcome to TriBot
+                </h2>
+              </div>
+              <p className="text-gray-600 dark:text-gray-400 text-lg mb-8 font-medium max-w-2xl mx-auto" data-testid="text-greeting-subtitle">
+                What would you like to accomplish today? Choose your AI companion and let's get productive.
+              </p>
+              
+              {/* Productivity Stats */}
+              <div className="grid grid-cols-3 gap-4 max-w-md mx-auto mb-8">
+                {[
+                  { icon: Trophy, label: "Tasks Done", value: "12", color: "text-yellow-600" },
+                  { icon: Clock, label: "Focus Time", value: "2.5h", color: "text-blue-600" },
+                  { icon: BarChart3, label: "This Week", value: "+25%", color: "text-green-600" }
+                ].map((stat, index) => {
+                  const Icon = stat.icon;
+                  return (
+                    <div key={index} className="bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-700">
+                      <Icon className={`w-5 h-5 ${stat.color} mx-auto mb-2`} />
+                      <div className="text-xs text-gray-500 dark:text-gray-400">{stat.label}</div>
+                      <div className="text-lg font-bold text-gray-900 dark:text-white">{stat.value}</div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
 
           {/* Brain Cards */}
           <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-3 mb-12">
@@ -177,22 +213,67 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Recent Activity */}
+          {/* Enhanced Recent Activity */}
           <div>
-            <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-6" data-testid="text-recent-activity-title">
-              Recent Activity
-            </h3>
-            <Card className="bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 dark:to-gray-900 border-gray-200 dark:border-gray-700">
-              <CardContent className="p-8 text-center">
-                <div className="w-16 h-16 bg-gray-200 dark:bg-gray-700 rounded-full mx-auto mb-4 flex items-center justify-center">
-                  <Calendar className="w-8 h-8 text-gray-400" />
-                </div>
-                <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Ready to get started?</h4>
-                <p className="text-gray-500 dark:text-gray-400" data-testid="text-no-recent-activity">
-                  Your activity will appear here as you begin using TriBot's AI capabilities.
-                </p>
-              </CardContent>
-            </Card>
+            <div className="flex items-center justify-between mb-6">
+              <h3 className="text-2xl font-bold text-gray-900 dark:text-white" data-testid="text-recent-activity-title">
+                Your Journey Starts Here
+              </h3>
+              <Sparkles className="w-6 h-6 text-yellow-500 animate-pulse" />
+            </div>
+            
+            <div className="grid gap-6 md:grid-cols-2">
+              {/* Getting Started Card */}
+              <Card className="bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-blue-900/20 dark:via-gray-800 dark:to-purple-900/20 border-blue-200 dark:border-blue-800">
+                <CardContent className="p-8 text-center">
+                  <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl mx-auto mb-4 flex items-center justify-center shadow-lg">
+                    <Sparkles className="w-8 h-8 text-white" />
+                  </div>
+                  <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Ready to get started?</h4>
+                  <p className="text-gray-600 dark:text-gray-400 mb-4" data-testid="text-no-recent-activity">
+                    Your AI companions are ready to help you learn, grow, and stay organized.
+                  </p>
+                  <div className="space-y-2 text-sm text-gray-500 dark:text-gray-400">
+                    <div className="flex items-center justify-center gap-2">
+                      <BookOpen className="w-4 h-4" />
+                      <span>Upload your first document</span>
+                    </div>
+                    <div className="flex items-center justify-center gap-2">
+                      <Briefcase className="w-4 h-4" />
+                      <span>Build your dream resume</span>
+                    </div>
+                    <div className="flex items-center justify-center gap-2">
+                      <Calendar className="w-4 h-4" />
+                      <span>Plan your perfect day</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+              
+              {/* Tips Card */}
+              <Card className="bg-gradient-to-br from-emerald-50 via-white to-green-50 dark:from-emerald-900/20 dark:via-gray-800 dark:to-green-900/20 border-emerald-200 dark:border-emerald-800">
+                <CardContent className="p-8">
+                  <div className="w-16 h-16 bg-gradient-to-br from-emerald-500 to-green-600 rounded-2xl mx-auto mb-4 flex items-center justify-center shadow-lg">
+                    <Trophy className="w-8 h-8 text-white" />
+                  </div>
+                  <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 text-center">Pro Tips</h4>
+                  <div className="space-y-3 text-sm">
+                    <div className="flex items-start gap-3">
+                      <div className="w-2 h-2 bg-emerald-500 rounded-full mt-2 flex-shrink-0"></div>
+                      <span className="text-gray-600 dark:text-gray-400">Start with Study Companion to analyze documents and create flashcards</span>
+                    </div>
+                    <div className="flex items-start gap-3">
+                      <div className="w-2 h-2 bg-emerald-500 rounded-full mt-2 flex-shrink-0"></div>
+                      <span className="text-gray-600 dark:text-gray-400">Use Career Coach to optimize your resume for better job matches</span>
+                    </div>
+                    <div className="flex items-start gap-3">
+                      <div className="w-2 h-2 bg-emerald-500 rounded-full mt-2 flex-shrink-0"></div>
+                      <span className="text-gray-600 dark:text-gray-400">Let Focus Planner organize your tasks with natural language</span>
+                    </div>
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
           </div>
           </div>
         </div>

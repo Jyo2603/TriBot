@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { BookOpen, Briefcase, Calendar, Lightbulb } from "lucide-react";
+import { BookOpen, Briefcase, Calendar, Lightbulb, Sparkles, Zap, Target, ArrowRight, Check } from "lucide-react";
 import { Link } from "wouter";
 
 export default function Landing() {
@@ -82,15 +82,45 @@ export default function Landing() {
       <div className="relative z-10 flex flex-col min-h-screen">
         {/* Header */}
         <div className="px-6 pt-16 pb-12 text-center">
-          <div className="w-20 h-20 bg-gradient-to-br from-blue-500 to-purple-600 rounded-3xl mx-auto mb-6 flex items-center justify-center shadow-lg">
-            <Lightbulb className="w-10 h-10 text-white" />
+          <div className="relative w-24 h-24 bg-gradient-to-br from-blue-500 via-purple-600 to-indigo-600 rounded-3xl mx-auto mb-8 flex items-center justify-center shadow-2xl">
+            <div className="absolute inset-0 bg-gradient-to-br from-blue-400 to-purple-500 rounded-3xl opacity-75 animate-pulse"></div>
+            <Lightbulb className="w-12 h-12 text-white relative z-10" />
+            <div className="absolute -top-1 -right-1">
+              <Sparkles className="w-6 h-6 text-yellow-400 animate-bounce" />
+            </div>
           </div>
-          <h1 className="text-5xl md:text-6xl font-extrabold text-gray-900 dark:text-white mb-6 tracking-tight" data-testid="text-welcome-title">
-            Meet Your AI Companion
-          </h1>
-          <p className="text-gray-600 dark:text-gray-300 text-xl md:text-2xl leading-relaxed max-w-4xl mx-auto font-light" data-testid="text-welcome-subtitle">
+          
+          <div className="mb-6">
+            <h1 className="text-5xl md:text-7xl font-extrabold bg-gradient-to-r from-gray-900 via-blue-800 to-purple-800 dark:from-white dark:via-blue-200 dark:to-purple-200 bg-clip-text text-transparent mb-4 tracking-tight" data-testid="text-welcome-title">
+              Meet TriBot
+            </h1>
+            <div className="flex items-center justify-center gap-4 mb-6">
+              <div className="h-1 w-12 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full"></div>
+              <Zap className="w-6 h-6 text-yellow-500 animate-pulse" />
+              <div className="h-1 w-12 bg-gradient-to-r from-purple-600 to-blue-500 rounded-full"></div>
+            </div>
+          </div>
+          
+          <p className="text-gray-600 dark:text-gray-300 text-xl md:text-2xl leading-relaxed max-w-4xl mx-auto font-medium mb-8" data-testid="text-welcome-subtitle">
             Three specialized AI brains working together to accelerate your learning, advance your career, and organize your life.
           </p>
+          
+          {/* Value Propositions */}
+          <div className="flex flex-wrap justify-center gap-4 max-w-3xl mx-auto">
+            {[
+              { icon: Target, text: "AI-Powered Learning" },
+              { icon: Zap, text: "Career Acceleration" },
+              { icon: Sparkles, text: "Smart Organization" }
+            ].map((item, index) => {
+              const Icon = item.icon;
+              return (
+                <div key={index} className="flex items-center gap-2 bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-full px-4 py-2 shadow-lg">
+                  <Icon className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                  <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{item.text}</span>
+                </div>
+              );
+            })}
+          </div>
         </div>
 
         {/* Feature Cards */}
@@ -121,14 +151,32 @@ export default function Landing() {
           </div>
         </div>
 
-        {/* CTA Button */}
-        <div className="p-6 pt-12 pb-16 max-w-md mx-auto w-full space-y-4">
+        {/* Enhanced CTA Section */}
+        <div className="p-6 pt-12 pb-16 max-w-lg mx-auto w-full space-y-6">
+          {/* Trust Indicators */}
+          <div className="flex justify-center items-center gap-6 mb-8">
+            {[
+              "✨ AI-Powered",
+              "🚀 Instant Setup", 
+              "🔒 Secure"
+            ].map((feature, index) => (
+              <div key={index} className="flex items-center gap-1">
+                <Check className="w-4 h-4 text-green-500" />
+                <span className="text-sm font-medium text-gray-600 dark:text-gray-400">{feature}</span>
+              </div>
+            ))}
+          </div>
+          
           <Button 
             onClick={handleGetStarted}
-            className="w-full bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold py-6 px-8 rounded-2xl transition-all duration-300 shadow-xl hover:shadow-2xl hover:scale-105 text-lg"
+            className="w-full bg-gradient-to-r from-blue-600 via-purple-600 to-indigo-600 hover:from-blue-700 hover:via-purple-700 hover:to-indigo-700 text-white font-bold py-7 px-8 rounded-2xl transition-all duration-300 shadow-xl hover:shadow-2xl hover:scale-105 text-lg relative overflow-hidden group"
             data-testid="button-get-started"
           >
-            Start Your AI Journey
+            <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/10 to-white/0 -skew-x-12 translate-x-[-100%] group-hover:translate-x-[100%] transition-transform duration-1000"></div>
+            <span className="relative flex items-center justify-center gap-2">
+              Start Your AI Journey
+              <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+            </span>
           </Button>
           
           <div className="text-center">
@@ -136,11 +184,15 @@ export default function Landing() {
               Already have an account?{" "}
             </span>
             <Link href="/login">
-              <Button variant="link" className="p-0 h-auto text-sm" data-testid="link-login">
-                Sign in
+              <Button variant="link" className="p-0 h-auto text-sm font-semibold text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300" data-testid="link-login">
+                Sign in →
               </Button>
             </Link>
           </div>
+          
+          <p className="text-center text-xs text-gray-500 dark:text-gray-500 mt-4">
+            Free to start • No credit card required • Takes 2 minutes
+          </p>
         </div>
       </div>
     </div>
