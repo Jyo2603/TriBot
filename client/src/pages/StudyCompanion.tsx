@@ -777,13 +777,19 @@ export default function StudyCompanion() {
                                   <div className="mb-4 p-2 bg-red-100 text-xs">
                                     <strong>DEBUG:</strong>
                                     <br />Type: {currentStudySet.quiz.questions[currentQuestionIndex].type}
+                                    <br />Type check: {currentStudySet.quiz.questions[currentQuestionIndex].type === 'multiple_choice' ? 'MATCH' : 'NO MATCH'}
                                     <br />Options: {JSON.stringify(currentStudySet.quiz.questions[currentQuestionIndex].options)}
                                     <br />Has options: {Array.isArray(currentStudySet.quiz.questions[currentQuestionIndex].options) ? 'YES' : 'NO'}
                                     <br />Options length: {currentStudySet.quiz.questions[currentQuestionIndex].options?.length}
+                                    <br />Should show buttons: {(currentStudySet.quiz.questions[currentQuestionIndex].type === 'multiple_choice' && 
+                                   currentStudySet.quiz.questions[currentQuestionIndex].options && 
+                                   Array.isArray(currentStudySet.quiz.questions[currentQuestionIndex].options)) ? 'YES' : 'NO'}
                                   </div>
                                   
-                                  {currentStudySet.quiz.questions[currentQuestionIndex].type === 'multiple_choice' && (
+                                  {/* FORCE RENDER - TESTING */}
+                                  {currentStudySet.quiz.questions[currentQuestionIndex].options && (
                                     <div className="space-y-3">
+                                      <div className="text-sm text-blue-600 mb-2">FORCE RENDERING BUTTONS:</div>
                                       {currentStudySet.quiz.questions[currentQuestionIndex].options.map((option: string, optionIndex: number) => (
                                         <Button
                                           key={optionIndex}
