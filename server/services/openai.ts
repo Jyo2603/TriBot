@@ -165,7 +165,7 @@ Content: ${text}`;
 
       const result = JSON.parse(response.choices[0].message.content || '{}');
       console.log(`🎯 ${difficulty.toUpperCase()} Quiz generated`);
-      console.log("Generated questions:", result.questions?.map(q => q.question) || []);
+      console.log("Generated questions:", result.questions?.map((q: any) => q.question) || []);
       return result;
     } catch (error) {
       console.error("Error generating quiz:", error);

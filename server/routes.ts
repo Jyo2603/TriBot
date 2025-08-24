@@ -175,7 +175,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             questions: result.questions,
             difficulty,
           });
-          await storage.updateStudySet(studySetId, { basicQuiz });
+          // Note: basicQuiz is stored in the quizzes table, not the studySets table
           result = { basicQuiz, questions: result.questions };
           break;
         case 'advanced_quiz':
@@ -188,7 +188,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
             questions: result.questions,
             difficulty: advancedDifficulty,
           });
-          await storage.updateStudySet(studySetId, { advancedQuiz });
+          // Note: advancedQuiz is stored in the quizzes table, not the studySets table
           result = { advancedQuiz, questions: result.questions };
           break;
         default:

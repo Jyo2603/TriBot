@@ -959,6 +959,7 @@ export default function StudyCompanion() {
                               );
                             })()}
                           </div>
+                        )}
                         
                         {quizState === 'completed' && (
                           <div className="space-y-6">
