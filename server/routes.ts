@@ -158,6 +158,29 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.delete('/api/study/sets/:id', isAuthenticated, async (req: any, res) => {
+    try {
+      const userId = req.user.claims.sub;
+      const { id } = req.params;
+
+      // Verify ownership
+      const studySet = await storage.getStudySet(id);
+      if (!studySet || studySet.userId !== userId) {
+        return res.status(404).json({ message: 'Study set not found' });
+      }
+
+      const deleted = await storage.deleteStudySet(id);
+      if (deleted) {
+        res.json({ message: 'Study set deleted successfully' });
+      } else {
+        res.status(404).json({ message: 'Study set not found' });
+      }
+    } catch (error) {
+      console.error('Error deleting study set:', error);
+      res.status(500).json({ message: 'Failed to delete study set' });
+    }
+  });
+
   app.post('/api/study/quiz/attempt', isAuthenticated, async (req: any, res) => {
     try {
       const userId = req.user.claims.sub;

@@ -49,6 +49,7 @@ export interface IStorage {
   getStudySet(id: string): Promise<StudySet | undefined>;
   getUserStudySets(userId: string): Promise<StudySet[]>;
   updateStudySet(id: string, updates: Partial<InsertStudySet>): Promise<StudySet | undefined>;
+  deleteStudySet(id: string): Promise<boolean>;
   createFlashcards(flashcards: InsertFlashcard[]): Promise<Flashcard[]>;
   getFlashcardsByStudySet(studySetId: string): Promise<Flashcard[]>;
   createQuiz(quiz: InsertQuiz): Promise<Quiz>;
@@ -128,6 +129,15 @@ export class DatabaseStorage implements IStorage {
       .where(eq(studySets.id, id))
       .returning();
     return updated;
+  }
+
+  async deleteStudySet(id: string): Promise<boolean> {
+    // Delete related flashcards first
+    await db.delete(flashcards).where(eq(flashcards.studySetId, id));
+    
+    // Delete the study set
+    const result = await db.delete(studySets).where(eq(studySets.id, id));
+    return (result.rowCount ?? 0) > 0;
   }
 
   async createFlashcards(flashcardData: InsertFlashcard[]): Promise<Flashcard[]> {

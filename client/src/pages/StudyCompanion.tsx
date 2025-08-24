@@ -7,10 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { BookOpen, Upload, Send, FileText, Lightbulb, Brain, Users, Download } from "lucide-react";
+import { BookOpen, Upload, Send, FileText, Lightbulb, Brain, Users, Download, Trash2, MoreHorizontal } from "lucide-react";
 
 export default function StudyCompanion() {
   const { user } = useAuth();
@@ -120,6 +121,28 @@ export default function StudyCompanion() {
       sendMessageMutation.mutate({
         message: message,
         conversationId: data.id
+      });
+    }
+  });
+
+  const deleteStudySetMutation = useMutation({
+    mutationFn: async (id: string) => {
+      return apiRequest('DELETE', `/api/study/sets/${id}`).then(res => res.json());
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/study/sets'] });
+      setCurrentStudySet(null);
+      setConversationId(null);
+      toast({
+        title: "Document deleted",
+        description: "The document has been removed from your library."
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Delete failed",
+        description: error.message,
+        variant: "destructive"
       });
     }
   });
@@ -283,6 +306,31 @@ export default function StudyCompanion() {
                             {studySet.summary ? 'Analysis complete' : 'Ready for analysis'}
                           </p>
                         </div>
+                        <DropdownMenu>
+                          <DropdownMenuTrigger asChild>
+                            <Button 
+                              variant="ghost" 
+                              size="sm"
+                              onClick={(e) => e.stopPropagation()}
+                              data-testid={`button-menu-${studySet.id}`}
+                            >
+                              <MoreHorizontal className="w-4 h-4" />
+                            </Button>
+                          </DropdownMenuTrigger>
+                          <DropdownMenuContent align="end">
+                            <DropdownMenuItem 
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                deleteStudySetMutation.mutate(studySet.id);
+                              }}
+                              className="text-red-600 dark:text-red-400"
+                              data-testid={`button-delete-${studySet.id}`}
+                            >
+                              <Trash2 className="w-4 h-4 mr-2" />
+                              Delete
+                            </DropdownMenuItem>
+                          </DropdownMenuContent>
+                        </DropdownMenu>
                       </div>
                     </CardContent>
                   </Card>
