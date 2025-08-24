@@ -56,7 +56,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       try {
         if (file.mimetype === 'application/pdf') {
-          // Extract text from PDF using pdfjs-dist
+          // Extract text from PDF using pdfjs-dist with improved formatting
           const pdfjsLib = await import('pdfjs-dist/legacy/build/pdf.mjs');
           
           const typedArray = new Uint8Array(file.buffer);
@@ -66,14 +66,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
           for (let i = 1; i <= pdf.numPages; i++) {
             const page = await pdf.getPage(i);
             const textContent = await page.getTextContent();
-            const pageText = textContent.items
-              .filter((item: any) => item.str)
-              .map((item: any) => item.str)
-              .join(' ');
-            fullText += pageText + '\n';
+            
+            // Sort text items by their position (y then x coordinates)
+            const sortedItems = textContent.items
+              .filter((item: any) => item.str && item.str.trim())
+              .sort((a: any, b: any) => {
+                // Sort by Y position first (descending - top to bottom)
+                const yDiff = b.transform[5] - a.transform[5];
+                if (Math.abs(yDiff) > 5) return yDiff;
+                // Then by X position (ascending - left to right)
+                return a.transform[4] - b.transform[4];
+              });
+
+            let pageText = '';
+            let lastY = null;
+            let lastX = null;
+            
+            for (const item of sortedItems) {
+              const x = item.transform[4];
+              const y = item.transform[5];
+              const text = item.str.trim();
+              
+              if (!text) continue;
+              
+              // Add line break for new lines (significant Y position change)
+              if (lastY !== null && Math.abs(y - lastY) > 5) {
+                pageText += '\n';
+                lastX = null;
+              }
+              
+              // Add space for horizontal gaps (significant X position change)
+              if (lastX !== null && x - lastX > item.width * 0.3) {
+                pageText += ' ';
+              }
+              
+              pageText += text;
+              lastY = y;
+              lastX = x + item.width;
+            }
+            
+            fullText += pageText + '\n\n';
           }
           
-          extractedText = fullText.trim();
+          // Clean up the extracted text
+          extractedText = fullText
+            .replace(/\n{3,}/g, '\n\n')  // Replace multiple line breaks with double
+            .replace(/[ \t]{2,}/g, ' ')   // Replace multiple spaces with single
+            .trim();
         } else if (file.mimetype === 'text/plain') {
           // Extract text from plain text file
           extractedText = file.buffer.toString('utf-8');
@@ -269,7 +308,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       try {
         if (file.mimetype === 'application/pdf') {
-          // Extract text from PDF using pdfjs-dist
+          // Extract text from PDF using pdfjs-dist with improved formatting
           const pdfjsLib = await import('pdfjs-dist/legacy/build/pdf.mjs');
           
           const typedArray = new Uint8Array(file.buffer);
@@ -279,14 +318,53 @@ export async function registerRoutes(app: Express): Promise<Server> {
           for (let i = 1; i <= pdf.numPages; i++) {
             const page = await pdf.getPage(i);
             const textContent = await page.getTextContent();
-            const pageText = textContent.items
-              .filter((item: any) => item.str)
-              .map((item: any) => item.str)
-              .join(' ');
-            fullText += pageText + '\n';
+            
+            // Sort text items by their position (y then x coordinates)
+            const sortedItems = textContent.items
+              .filter((item: any) => item.str && item.str.trim())
+              .sort((a: any, b: any) => {
+                // Sort by Y position first (descending - top to bottom)
+                const yDiff = b.transform[5] - a.transform[5];
+                if (Math.abs(yDiff) > 5) return yDiff;
+                // Then by X position (ascending - left to right)
+                return a.transform[4] - b.transform[4];
+              });
+
+            let pageText = '';
+            let lastY = null;
+            let lastX = null;
+            
+            for (const item of sortedItems) {
+              const x = item.transform[4];
+              const y = item.transform[5];
+              const text = item.str.trim();
+              
+              if (!text) continue;
+              
+              // Add line break for new lines (significant Y position change)
+              if (lastY !== null && Math.abs(y - lastY) > 5) {
+                pageText += '\n';
+                lastX = null;
+              }
+              
+              // Add space for horizontal gaps (significant X position change)
+              if (lastX !== null && x - lastX > item.width * 0.3) {
+                pageText += ' ';
+              }
+              
+              pageText += text;
+              lastY = y;
+              lastX = x + item.width;
+            }
+            
+            fullText += pageText + '\n\n';
           }
           
-          extractedText = fullText.trim();
+          // Clean up the extracted text
+          extractedText = fullText
+            .replace(/\n{3,}/g, '\n\n')  // Replace multiple line breaks with double
+            .replace(/[ \t]{2,}/g, ' ')   // Replace multiple spaces with single
+            .trim();
         } else if (file.mimetype === 'text/plain') {
           // Extract text from plain text file
           extractedText = file.buffer.toString('utf-8');
