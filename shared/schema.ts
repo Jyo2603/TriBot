@@ -41,7 +41,7 @@ export const users = pgTable("users", {
 export const verificationTokens = pgTable("verification_tokens", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   email: varchar("email").notNull(),
-  token: varchar("token").notNull().unique(),
+  otp: varchar("otp", { length: 6 }).notNull(),
   expiresAt: timestamp("expires_at").notNull(),
   createdAt: timestamp("created_at").defaultNow(),
 });
@@ -288,6 +288,15 @@ export const loginSchema = z.object({
   password: z.string().min(1, "Password is required"),
 });
 
+export const verifyOtpSchema = z.object({
+  email: z.string().email(),
+  otp: z.string().length(6, "OTP must be 6 digits"),
+});
+
+export const resendOtpSchema = z.object({
+  email: z.string().email(),
+});
+
 export const insertVerificationTokenSchema = createInsertSchema(verificationTokens).omit({
   id: true,
   createdAt: true,
@@ -358,6 +367,8 @@ export type InsertUser = z.infer<typeof insertUserSchema>;
 export type User = typeof users.$inferSelect;
 export type RegisterData = z.infer<typeof registerSchema>;
 export type LoginData = z.infer<typeof loginSchema>;
+export type VerifyOtpData = z.infer<typeof verifyOtpSchema>;
+export type ResendOtpData = z.infer<typeof resendOtpSchema>;
 export type InsertVerificationToken = z.infer<typeof insertVerificationTokenSchema>;
 export type VerificationToken = typeof verificationTokens.$inferSelect;
 export type InsertStudySet = z.infer<typeof insertStudySetSchema>;

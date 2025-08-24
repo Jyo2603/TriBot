@@ -4,8 +4,6 @@ export class EmailService {
   private transporter: nodemailer.Transporter;
 
   constructor() {
-    // For development, we'll use a mock email service
-    // In production, you'd configure with real SMTP settings
     this.transporter = nodemailer.createTransport({
       host: 'smtp.gmail.com',
       port: 587,
@@ -17,16 +15,13 @@ export class EmailService {
     });
   }
 
-  async sendVerificationEmail(email: string, verificationToken: string, firstName?: string): Promise<void> {
-    const baseUrl = process.env.BASE_URL || 'http://localhost:5000';
-    const verificationUrl = `${baseUrl}/verify-email?token=${verificationToken}`;
-    
+  async sendVerificationOtp(email: string, otp: string, firstName?: string): Promise<void> {
     const name = firstName || 'there';
 
     const mailOptions = {
-      from: process.env.EMAIL_FROM || 'noreply@tribot.com',
+      from: process.env.EMAIL_USER,
       to: email,
-      subject: 'Welcome to TriBot - Verify Your Email',
+      subject: 'TriBot - Your Email Verification Code',
       html: `
         <div style="max-width: 600px; margin: 0 auto; font-family: Arial, sans-serif;">
           <h1 style="color: #4F46E5; text-align: center;">Welcome to TriBot! 🤖</h1>
@@ -35,19 +30,15 @@ export class EmailService {
           
           <p>Thank you for signing up for TriBot, your AI companion for studying, career growth, and productivity!</p>
           
-          <p>To get started, please verify your email address by clicking the button below:</p>
+          <p>To verify your email address, please enter this 6-digit code:</p>
           
           <div style="text-align: center; margin: 30px 0;">
-            <a href="${verificationUrl}" 
-               style="background-color: #4F46E5; color: white; padding: 12px 24px; text-decoration: none; border-radius: 6px; display: inline-block;">
-              Verify Email Address
-            </a>
+            <div style="background-color: #F3F4F6; border: 2px dashed #4F46E5; padding: 20px; border-radius: 8px; display: inline-block;">
+              <span style="font-size: 32px; font-weight: bold; color: #4F46E5; letter-spacing: 8px;">${otp}</span>
+            </div>
           </div>
           
-          <p>Or copy and paste this link into your browser:</p>
-          <p style="word-break: break-all; color: #6B7280;">${verificationUrl}</p>
-          
-          <p>This verification link will expire in 24 hours.</p>
+          <p style="text-align: center; color: #6B7280;">This code will expire in <strong>10 minutes</strong>.</p>
           
           <hr style="margin: 30px 0; border: none; border-top: 1px solid #E5E7EB;">
           
@@ -59,16 +50,10 @@ export class EmailService {
     };
 
     try {
-      if (process.env.NODE_ENV === 'development') {
-        // In development, just log the email instead of sending
-        console.log('📧 Email would be sent to:', email);
-        console.log('🔗 Verification URL:', verificationUrl);
-        console.log('✉️ Email content:', mailOptions.html);
-      } else {
-        await this.transporter.sendMail(mailOptions);
-      }
+      await this.transporter.sendMail(mailOptions);
+      console.log('✅ OTP email sent successfully to:', email);
     } catch (error) {
-      console.error('Failed to send verification email:', error);
+      console.error('❌ Failed to send OTP email:', error);
       throw new Error('Failed to send verification email');
     }
   }
@@ -80,7 +65,7 @@ export class EmailService {
     const name = firstName || 'there';
 
     const mailOptions = {
-      from: process.env.EMAIL_FROM || 'noreply@tribot.com',
+      from: process.env.EMAIL_USER,
       to: email,
       subject: 'TriBot - Reset Your Password',
       html: `
@@ -115,18 +100,17 @@ export class EmailService {
     };
 
     try {
-      if (process.env.NODE_ENV === 'development') {
-        // In development, just log the email instead of sending
-        console.log('📧 Password reset email would be sent to:', email);
-        console.log('🔗 Reset URL:', resetUrl);
-        console.log('✉️ Email content:', mailOptions.html);
-      } else {
-        await this.transporter.sendMail(mailOptions);
-      }
+      await this.transporter.sendMail(mailOptions);
+      console.log('✅ Password reset email sent successfully to:', email);
     } catch (error) {
-      console.error('Failed to send password reset email:', error);
+      console.error('❌ Failed to send password reset email:', error);
       throw new Error('Failed to send password reset email');
     }
+  }
+
+  // Helper function to generate 6-digit OTP
+  generateOtp(): string {
+    return Math.floor(100000 + Math.random() * 900000).toString();
   }
 }
 

@@ -1,7 +1,9 @@
 import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
-import { nanoid } from 'nanoid';
-import { storage } from '../storage';
+import { db } from '../db';
+import { users, verificationTokens } from '@shared/schema';
+import { eq, and } from 'drizzle-orm';
+import { emailService } from './email';
 import type { RegisterData, LoginData, User } from '@shared/schema';
 
 // JWT secret - in production this should be in environment variables
@@ -14,43 +16,119 @@ export interface AuthTokens {
 }
 
 export class AuthService {
-  async register(data: RegisterData): Promise<{ user: User; verificationToken: string }> {
+  async register(userData: RegisterData): Promise<{ message: string }> {
     // Check if user already exists
-    const existingUser = await storage.getUserByEmail(data.email);
+    const [existingUser] = await db
+      .select()
+      .from(users)
+      .where(eq(users.email, userData.email));
+
     if (existingUser) {
       throw new Error('User already exists with this email');
     }
 
     // Hash password
     const saltRounds = 12;
-    const hashedPassword = await bcrypt.hash(data.password, saltRounds);
+    const hashedPassword = await bcrypt.hash(userData.password, saltRounds);
 
     // Create user
-    const user = await storage.createUser({
-      email: data.email,
+    await db.insert(users).values({
+      email: userData.email,
       password: hashedPassword,
-      firstName: data.firstName,
-      lastName: data.lastName,
+      firstName: userData.firstName,
+      lastName: userData.lastName,
       emailVerified: false,
     });
 
-    // Generate verification token
-    const verificationToken = nanoid(32);
-    const expiresAt = new Date();
-    expiresAt.setHours(expiresAt.getHours() + 24); // 24 hours
+    // Create verification OTP and send email
+    const otp = await this.createVerificationOtp(userData.email);
+    await emailService.sendVerificationOtp(
+      userData.email,
+      otp,
+      userData.firstName
+    );
 
-    await storage.createVerificationToken({
-      email: data.email,
-      token: verificationToken,
+    return {
+      message: 'Registration successful! Please check your email for the verification code.',
+    };
+  }
+
+  async createVerificationOtp(email: string): Promise<string> {
+    const otp = emailService.generateOtp();
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+
+    // Delete any existing OTP for this email
+    await db.delete(verificationTokens).where(eq(verificationTokens.email, email));
+
+    await db.insert(verificationTokens).values({
+      email,
+      otp,
       expiresAt,
     });
 
-    return { user, verificationToken };
+    return otp;
+  }
+
+  async verifyEmailOtp(email: string, otp: string): Promise<boolean> {
+    const [verificationToken] = await db
+      .select()
+      .from(verificationTokens)
+      .where(and(
+        eq(verificationTokens.email, email),
+        eq(verificationTokens.otp, otp)
+      ));
+
+    if (!verificationToken || verificationToken.expiresAt < new Date()) {
+      return false;
+    }
+
+    // Mark user as verified
+    await db
+      .update(users)
+      .set({ emailVerified: true })
+      .where(eq(users.email, email));
+
+    // Delete the used OTP
+    await db.delete(verificationTokens).where(eq(verificationTokens.email, email));
+
+    return true;
+  }
+
+  async resendVerificationOtp(email: string): Promise<{ message: string }> {
+    // Check if user exists
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.email, email));
+
+    if (!user) {
+      throw new Error('User not found');
+    }
+
+    if (user.emailVerified) {
+      throw new Error('Email is already verified');
+    }
+
+    // Create new verification OTP and send email
+    const otp = await this.createVerificationOtp(email);
+    await emailService.sendVerificationOtp(
+      email,
+      otp,
+      user.firstName
+    );
+
+    return {
+      message: 'Verification code sent successfully to your email.',
+    };
   }
 
   async login(data: LoginData): Promise<AuthTokens> {
     // Find user by email
-    const user = await storage.getUserByEmail(data.email);
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.email, data.email));
+
     if (!user) {
       throw new Error('Invalid email or password');
     }
@@ -73,84 +151,48 @@ export class AuthService {
       { expiresIn: JWT_EXPIRES_IN }
     );
 
-    return { accessToken, user };
+    return {
+      accessToken,
+      user: {
+        id: user.id,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        profileImageUrl: user.profileImageUrl,
+        emailVerified: user.emailVerified,
+        createdAt: user.createdAt,
+        updatedAt: user.updatedAt,
+      } as User,
+    };
   }
 
-  async verifyEmail(token: string): Promise<User> {
-    // Find verification token
-    const verificationToken = await storage.getVerificationToken(token);
-    if (!verificationToken) {
-      throw new Error('Invalid verification token');
-    }
-
-    // Check if token is expired
-    if (new Date() > verificationToken.expiresAt) {
-      await storage.deleteVerificationToken(token);
-      throw new Error('Verification token has expired');
-    }
-
-    // Find user by email
-    const user = await storage.getUserByEmail(verificationToken.email);
-    if (!user) {
-      throw new Error('User not found');
-    }
-
-    // Update user as verified
-    const updatedUser = await storage.updateUser(user.id, {
-      emailVerified: true,
-    });
-
-    if (!updatedUser) {
-      throw new Error('Failed to verify user');
-    }
-
-    // Delete verification token
-    await storage.deleteVerificationToken(token);
-
-    return updatedUser;
-  }
-
-  async resendVerification(email: string): Promise<string> {
-    // Find user
-    const user = await storage.getUserByEmail(email);
-    if (!user) {
-      throw new Error('User not found');
-    }
-
-    if (user.emailVerified) {
-      throw new Error('Email is already verified');
-    }
-
-    // Generate new verification token
-    const verificationToken = nanoid(32);
-    const expiresAt = new Date();
-    expiresAt.setHours(expiresAt.getHours() + 24); // 24 hours
-
-    await storage.createVerificationToken({
-      email,
-      token: verificationToken,
-      expiresAt,
-    });
-
-    return verificationToken;
-  }
-
-  verifyToken(token: string): { userId: string; email: string } {
+  async verifyToken(token: string): Promise<User> {
     try {
       const decoded = jwt.verify(token, JWT_SECRET) as any;
-      return { userId: decoded.userId, email: decoded.email };
+      
+      // Get user from database
+      const [user] = await db
+        .select()
+        .from(users)
+        .where(eq(users.id, decoded.userId));
+
+      if (!user) {
+        throw new Error('User not found');
+      }
+
+      return {
+        id: user.id,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        profileImageUrl: user.profileImageUrl,
+        emailVerified: user.emailVerified,
+        createdAt: user.createdAt,
+        updatedAt: user.updatedAt,
+      } as User;
     } catch (error) {
       throw new Error('Invalid token');
     }
-  }
-
-  async getCurrentUser(token: string): Promise<User> {
-    const decoded = this.verifyToken(token);
-    const user = await storage.getUser(decoded.userId);
-    if (!user) {
-      throw new Error('User not found');
-    }
-    return user;
   }
 }
 
