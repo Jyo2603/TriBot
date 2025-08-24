@@ -169,11 +169,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         case 'quiz':
           const { difficulty = 'medium', questionCount = 5 } = req.body;
           result = await openaiService.generateQuiz(text, difficulty, questionCount);
+          console.log("RAW QUIZ DATA FROM AI:", JSON.stringify(result, null, 2));
           const quiz = await storage.createQuiz({
             studySetId,
             questions: result.questions,
             difficulty,
           });
+          console.log("QUIZ STORED IN DB:", JSON.stringify(quiz, null, 2));
           result = { quiz, questions: result.questions };
           break;
         default:

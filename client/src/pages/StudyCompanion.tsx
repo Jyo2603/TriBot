@@ -773,6 +773,15 @@ export default function StudyCompanion() {
                                     {currentStudySet.quiz.questions[currentQuestionIndex].question}
                                   </h4>
                                   
+                                  {/* DEBUG INFO */}
+                                  <div className="mb-4 p-2 bg-red-100 text-xs">
+                                    <strong>DEBUG:</strong>
+                                    <br />Type: {currentStudySet.quiz.questions[currentQuestionIndex].type}
+                                    <br />Options: {JSON.stringify(currentStudySet.quiz.questions[currentQuestionIndex].options)}
+                                    <br />Has options: {Array.isArray(currentStudySet.quiz.questions[currentQuestionIndex].options) ? 'YES' : 'NO'}
+                                    <br />Options length: {currentStudySet.quiz.questions[currentQuestionIndex].options?.length}
+                                  </div>
+                                  
                                   {currentStudySet.quiz.questions[currentQuestionIndex].type === 'multiple_choice' && (
                                     <div className="space-y-3">
                                       {currentStudySet.quiz.questions[currentQuestionIndex].options.map((option: string, optionIndex: number) => (
