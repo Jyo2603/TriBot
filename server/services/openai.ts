@@ -233,7 +233,7 @@ class OpenAIService {
       let systemPrompt = "";
       switch (brainType) {
         case "study":
-          systemPrompt = "You are a study companion AI. Help users with their learning by answering questions, explaining concepts, and providing study guidance. Be encouraging and educational.";
+          systemPrompt = "You are a study companion AI. When users provide document content and ask questions, analyze the specific document content they've shared and provide detailed, contextual answers. If they ask for summaries, bullet points, or explanations, base your response directly on the document content provided. Always reference the actual material when answering questions. Be encouraging and educational.";
           break;
         case "career":
           systemPrompt = "You are a career coach AI. Help users with their professional development, resume improvement, job search strategies, and interview preparation. Be professional and supportive.";

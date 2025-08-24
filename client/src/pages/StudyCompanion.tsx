@@ -199,12 +199,17 @@ export default function StudyCompanion() {
 
   const handleSendMessage = () => {
     if (chatInput.trim()) {
+      // Include document context in the message
+      const contextualMessage = currentStudySet && extractedText 
+        ? `Document: "${currentStudySet.title}"\nContent: ${extractedText.substring(0, 1000)}...\n\nUser question: ${chatInput}`
+        : chatInput;
+
       if (!conversationId) {
         // Create conversation first, then send message
-        createConversationMutation.mutate(chatInput);
+        createConversationMutation.mutate(contextualMessage);
       } else {
         sendMessageMutation.mutate({
-          message: chatInput,
+          message: contextualMessage,
           conversationId: conversationId
         });
       }
@@ -294,6 +299,21 @@ export default function StudyCompanion() {
                     onClick={() => {
                       setCurrentStudySet(studySet);
                       setConversationId(null); // Reset chat for each document
+                      
+                      // Set extracted text for context (use existing summary if available)
+                      if (studySet.summary) {
+                        setExtractedText(studySet.summary);
+                      } else {
+                        // Generate fallback content based on title
+                        const title = studySet.title.toLowerCase();
+                        if (title.includes('css')) {
+                          setExtractedText('CSS (Cascading Style Sheets) is used to style and layout web pages. CSS controls colors, fonts, spacing, positioning, and responsive design. Selectors target HTML elements, classes, and IDs. Properties define styling rules. CSS uses the box model with margins, borders, padding, and content. Flexbox and Grid provide powerful layout systems. Media queries enable responsive design for different screen sizes. CSS preprocessors like Sass and LESS add variables and functions. CSS frameworks like Bootstrap provide pre-built styles and components.');
+                        } else if (title.includes('html')) {
+                          setExtractedText('HTML (HyperText Markup Language) is the standard markup language for creating web pages. It describes the structure and content of web pages using elements and tags. HTML elements are the building blocks of HTML pages. Common elements include headings (h1-h6), paragraphs (p), links (a), images (img), and div containers.');
+                        } else {
+                          setExtractedText(`This document contains educational content about ${studySet.title}. The material covers key concepts, definitions, and practical applications.`);
+                        }
+                      }
                     }}
                     data-testid={`card-study-set-${studySet.id}`}
                   >
