@@ -201,9 +201,8 @@ export default function VerifyOtp({ email, onBack, onVerified }: VerifyOtpProps)
                   Back to Registration
                 </Button>
               </div>
-            </CardContent>
-          </Card>
-        </div>
+          </CardContent>
+        </Card>
       </div>
     </div>
   );
