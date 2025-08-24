@@ -63,15 +63,18 @@ class OpenAIService {
         // Basic Quiz - Simple recall and foundational concepts
         systemContent = `Generate a ${difficulty} basic quiz with ${questionCount} simple questions testing foundational knowledge.
 
-Create straightforward questions about:
+Create straightforward questions using ONLY these two question types:
+1. Multiple choice questions with 4 options
+2. True/false questions
+
+Focus on:
 - Basic definitions and purposes
-- Simple identifications
-- True/false statements about core concepts
-- Multiple choice with obvious correct answers
+- Core concepts and facts
+- Simple recall questions
 
 Keep language simple and focus on recall rather than analysis.
 
-Generate ${questionCount} questions in this JSON format:
+Generate ${questionCount} questions in this JSON format. Use ONLY "multiple_choice" or "true_false" as question types:
 {
   "questions": [
     {
@@ -80,11 +83,19 @@ Generate ${questionCount} questions in this JSON format:
       "options": ["Option A", "Option B", "Option C", "Option D"],
       "correctAnswer": 0,
       "explanation": "Simple explanation"
+    },
+    {
+      "type": "true_false",
+      "question": "True or False: [statement about concept]",
+      "correctAnswer": true,
+      "explanation": "Simple explanation"
     }
   ]
 }`;
         
         userContent = `Create ${questionCount} BASIC foundational questions from this content. Focus on simple recall and basic understanding.
+
+IMPORTANT: Use ONLY "multiple_choice" (with 4 options) or "true_false" question types. Do not use any other question types like "identification" or "simple_identification".
 
 Content: ${text}`;
         
@@ -125,7 +136,11 @@ Create challenging questions that require:
 - Understanding of implications and consequences
 - Problem-solving and decision-making skills
 
-Generate ${questionCount} questions in this JSON format:
+Generate ${questionCount} questions using ONLY these two question types:
+1. Multiple choice questions with 4 options
+2. True/false questions
+
+Generate ${questionCount} questions in this JSON format. Use ONLY "multiple_choice" or "true_false" as question types:
 {
   "questions": [
     {
@@ -133,6 +148,12 @@ Generate ${questionCount} questions in this JSON format:
       "question": "[COMPLEX ANALYTICAL QUESTION]",
       "options": ["Option A", "Option B", "Option C", "Option D"],
       "correctAnswer": 0,
+      "explanation": "detailed reasoning"
+    },
+    {
+      "type": "true_false",
+      "question": "True or False: [complex statement requiring analysis]",
+      "correctAnswer": true,
       "explanation": "detailed reasoning"
     }
   ]
@@ -142,6 +163,8 @@ Generate ${questionCount} questions in this JSON format:
 ${randomApproach.prompt}
 
 Create ${questionCount} ADVANCED analytical questions from this content. Make them challenging and thought-provoking.
+
+IMPORTANT: Use ONLY "multiple_choice" (with 4 options) or "true_false" question types. Do not use any other question types.
 
 Random ID: ${Date.now()}${Math.random()}
 
