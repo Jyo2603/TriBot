@@ -108,11 +108,82 @@ export default function Home() {
   };
 
   return (
-    <div className="flex-1 flex flex-col">
+    <div className="flex-1 flex flex-col relative overflow-hidden">
+      {/* Abstract Wave Background */}
+      <div className="absolute inset-0 z-0">
+        <svg 
+          className="absolute inset-0 w-full h-full opacity-30" 
+          viewBox="0 0 1200 800" 
+          preserveAspectRatio="xMidYMid slice"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <linearGradient id="homeWaveGradient1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="rgb(59, 130, 246)" stopOpacity="0.05" />
+              <stop offset="50%" stopColor="rgb(16, 185, 129)" stopOpacity="0.03" />
+              <stop offset="100%" stopColor="rgb(139, 92, 246)" stopOpacity="0.02" />
+            </linearGradient>
+            <linearGradient id="homeWaveGradient2" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="rgb(16, 185, 129)" stopOpacity="0.04" />
+              <stop offset="50%" stopColor="rgb(139, 92, 246)" stopOpacity="0.02" />
+              <stop offset="100%" stopColor="rgb(59, 130, 246)" stopOpacity="0.01" />
+            </linearGradient>
+          </defs>
+          
+          {/* Animated Wave layers */}
+          <path
+            d="M0,300 C300,200 500,400 800,300 C1000,200 1100,350 1200,300 L1200,0 L0,0 Z"
+            fill="url(#homeWaveGradient1)"
+          >
+            <animateTransform
+              attributeName="transform"
+              attributeType="XML"
+              type="translate"
+              values="0,0; 50,0; 0,0"
+              dur="20s"
+              repeatCount="indefinite"
+            />
+          </path>
+          <path
+            d="M0,400 C200,300 400,500 600,400 C800,300 1000,450 1200,400 L1200,0 L0,0 Z"
+            fill="url(#homeWaveGradient2)"
+          >
+            <animateTransform
+              attributeName="transform"
+              attributeType="XML"
+              type="translate"
+              values="0,0; -30,0; 0,0"
+              dur="15s"
+              repeatCount="indefinite"
+            />
+          </path>
+          <path
+            d="M0,250 C350,150 550,350 900,250 C1050,150 1150,300 1200,250 L1200,0 L0,0 Z"
+            fill="url(#homeWaveGradient1)"
+            opacity="0.3"
+          >
+            <animateTransform
+              attributeName="transform"
+              attributeType="XML"
+              type="translate"
+              values="0,0; 25,0; 0,0"
+              dur="25s"
+              repeatCount="indefinite"
+            />
+          </path>
+        </svg>
+        
+        {/* Floating elements */}
+        <div className="absolute top-20 left-10 w-3 h-3 bg-blue-400/10 dark:bg-blue-400/5 rounded-full animate-pulse" />
+        <div className="absolute top-40 right-20 w-4 h-4 bg-green-400/10 dark:bg-green-400/5 rounded-full animate-pulse delay-1000" />
+        <div className="absolute top-60 left-1/4 w-2 h-2 bg-purple-400/10 dark:bg-purple-400/5 rounded-full animate-pulse delay-2000" />
+        <div className="absolute bottom-1/3 right-1/3 w-3 h-3 bg-blue-400/8 dark:bg-blue-400/4 rounded-full animate-pulse delay-500" />
+      </div>
+      
       <Layout
         title={`${getTimeOfDay()}, ${user?.firstName || 'there'}`}
       >
-        <div className="flex-1 px-6 py-8 overflow-auto">
+        <div className="flex-1 px-6 py-8 overflow-auto relative z-10">
           <div className="max-w-6xl mx-auto">
             {/* Enhanced Welcome Section */}
             <div className="mb-12 text-center">
@@ -127,24 +198,6 @@ export default function Home() {
               <p className="text-gray-600 dark:text-gray-400 text-lg mb-8 font-medium max-w-2xl mx-auto" data-testid="text-greeting-subtitle">
                 What would you like to accomplish today? Choose your AI companion and let's get productive.
               </p>
-              
-              {/* Productivity Stats */}
-              <div className="grid grid-cols-3 gap-4 max-w-md mx-auto mb-8">
-                {[
-                  { icon: Trophy, label: "Tasks Done", value: "12", color: "text-yellow-600" },
-                  { icon: Clock, label: "Focus Time", value: "2.5h", color: "text-blue-600" },
-                  { icon: BarChart3, label: "This Week", value: "+25%", color: "text-green-600" }
-                ].map((stat, index) => {
-                  const Icon = stat.icon;
-                  return (
-                    <div key={index} className="bg-white dark:bg-gray-800 rounded-xl p-4 shadow-sm border border-gray-100 dark:border-gray-700">
-                      <Icon className={`w-5 h-5 ${stat.color} mx-auto mb-2`} />
-                      <div className="text-xs text-gray-500 dark:text-gray-400">{stat.label}</div>
-                      <div className="text-lg font-bold text-gray-900 dark:text-white">{stat.value}</div>
-                    </div>
-                  );
-                })}
-              </div>
             </div>
 
           {/* Brain Cards */}
