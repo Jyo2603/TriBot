@@ -113,55 +113,50 @@ export default function FocusPlanner() {
   };
 
   const handleConnectGoogle = async () => {
-    try {
-      const response = await fetch('/api/google/auth-url');
-      const { authUrl } = await response.json();
-      window.open(authUrl, '_blank', 'width=500,height=600');
-    } catch (error) {
-      toast({
-        title: "Connection failed",
-        description: "Failed to connect to Google services",
-        variant: "destructive"
-      });
-    }
+    // Demo mode - simulate connection
+    setIsGoogleConnected(true);
+    toast({
+      title: "Demo mode activated",
+      description: "Google services connected (demo data)",
+    });
   };
 
   const handleEmailAction = async (action: string) => {
-    try {
-      let response;
-      switch (action) {
-        case 'urgent':
-          response = await fetch('/api/google/gmail/urgent');
-          const urgentData = await response.json();
-          toast({
-            title: "Urgent emails",
-            description: `Found ${urgentData.emails.length} urgent emails`
-          });
-          break;
-        case 'summary':
-          response = await fetch('/api/google/gmail/summary');
-          const summaryData = await response.json();
-          setEmailSummary(summaryData);
-          toast({
-            title: "Email summary generated",
-            description: summaryData.summary
-          });
-          break;
-        case 'archive':
-          response = await fetch('/api/google/gmail/auto-archive', { method: 'POST' });
-          const archiveData = await response.json();
-          toast({
-            title: "Auto-archive complete",
-            description: `Archived ${archiveData.archivedCount} promotional emails`
-          });
-          break;
-      }
-    } catch (error) {
+    if (!isGoogleConnected) {
       toast({
-        title: "Action failed",
-        description: "Please connect your Gmail first",
+        title: "Connect Google first",
+        description: "Please connect your Google account to use email features",
         variant: "destructive"
       });
+      return;
+    }
+
+    // Demo mode with sample data
+    switch (action) {
+      case 'urgent':
+        toast({
+          title: "Urgent emails (Demo)",
+          description: "Found 3 urgent emails: Interview invite, Client deadline, Team meeting"
+        });
+        break;
+      case 'summary':
+        const demoSummary = {
+          total: 12,
+          unread: 5,
+          summary: "You have 12 emails today. 5 are unread. Key topics: project updates, meeting requests, technical discussions."
+        };
+        setEmailSummary(demoSummary);
+        toast({
+          title: "Email summary generated (Demo)",
+          description: demoSummary.summary
+        });
+        break;
+      case 'archive':
+        toast({
+          title: "Auto-archive complete (Demo)",
+          description: "Archived 8 promotional emails and 3 newsletters"
+        });
+        break;
     }
   };
 
