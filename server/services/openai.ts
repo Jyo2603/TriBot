@@ -96,7 +96,7 @@ BE EXTREMELY THOROUGH. Extract every single topic, concept, and detail mentioned
             role: "system",
             content: `You are an expert educational content creator specializing in effective learning materials. Generate ${count} high-quality flashcards from the given text.
 
-CRITICAL REQUIREMENT: Every flashcard MUST have front, back, AND hint fields. No exceptions.
+CRITICAL REQUIREMENT: Every flashcard MUST have front, back, AND hint fields. The hint field is MANDATORY and cannot be null, empty, or missing.
 
 FLASHCARD QUALITY REQUIREMENTS:
 - Create questions that test DEEP UNDERSTANDING, not just memorization
@@ -153,10 +153,14 @@ Remember: Every single flashcard must have a helpful hint that guides thinking w
 
       const result = JSON.parse(response.choices[0].message.content || '{}');
       
+      console.log('Raw AI response for flashcards:', JSON.stringify(result, null, 2));
+      
       // Force hints if AI didn't generate them
       if (result.flashcards) {
         result.flashcards = result.flashcards.map((card: any, index: number) => {
-          if (!card.hint) {
+          console.log(`Processing card ${index + 1}: hint = "${card.hint}"`);
+          
+          if (!card.hint || card.hint === null || card.hint === '') {
             // Generate specific fallback hints based on the question type
             let hint = "Think about the key concepts covered in this topic.";
             const front = card.front?.toLowerCase() || "";
@@ -171,13 +175,24 @@ Remember: Every single flashcard must have a helpful hint that guides thinking w
               hint = "Compare the key characteristics of each option.";
             } else if (front.includes("when")) {
               hint = "Think about the specific situations or conditions.";
+            } else if (front.includes("how can") || front.includes("how do")) {
+              hint = "Think about the methods or approaches involved.";
             }
             
+            console.log(`Generated fallback hint for card ${index + 1}: "${hint}"`);
             card.hint = hint;
+          } else {
+            console.log(`Card ${index + 1} already has hint: "${card.hint}"`);
           }
           return card;
         });
       }
+      
+      console.log('Final processed flashcards with hints:', result.flashcards?.map((card: any, i: number) => ({
+        index: i + 1,
+        front: card.front?.substring(0, 50) + '...',
+        hint: card.hint
+      })));
       
       return result;
     } catch (error) {
