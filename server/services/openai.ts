@@ -94,7 +94,34 @@ BE EXTREMELY THOROUGH. Extract every single topic, concept, and detail mentioned
         messages: [
           {
             role: "system",
-            content: `You are an educational assistant. Generate ${count} effective flashcards from the given text. Each flashcard should have a 'front' (question/term), 'back' (detailed answer/definition), and 'hint' (helpful clue without giving away the answer). Create questions that test understanding of the most important concepts. Make the questions challenging but answerable from the provided content. Hints should guide thinking without revealing the answer directly. Respond in JSON format with a 'flashcards' array containing objects with 'front', 'back', and 'hint' fields.`
+            content: `You are an expert educational content creator specializing in effective learning materials. Generate ${count} high-quality flashcards from the given text.
+
+FLASHCARD QUALITY REQUIREMENTS:
+- Create questions that test DEEP UNDERSTANDING, not just memorization
+- Focus on the most important concepts, definitions, and practical applications
+- Make fronts (questions) clear, specific, and thought-provoking
+- Make backs (answers) comprehensive with explanations, examples, and context
+- Include helpful hints that guide thinking without revealing answers
+
+FRONT (Question/Term) Requirements:
+- Use varied question types: "What is...", "How does...", "Why is...", "When would you...", "What's the difference between..."
+- Be specific and clear about what you're asking
+- Test conceptual understanding, not just recall
+- Include practical application questions
+
+BACK (Answer) Requirements:
+- Provide complete, detailed explanations (2-4 sentences)
+- Include WHY something is important or HOW it works
+- Add practical examples when relevant
+- Explain the concept's significance or usage
+- Use clear, educational language
+
+HINT Requirements:
+- Guide thinking toward the answer without giving it away
+- Provide context clues or related concepts
+- Help students think through the problem logically
+
+Respond in JSON format with a 'flashcards' array containing objects with 'front', 'back', and 'hint' fields.`
           },
           {
             role: "user",
