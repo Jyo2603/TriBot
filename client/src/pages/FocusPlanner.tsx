@@ -471,7 +471,13 @@ export default function FocusPlanner() {
                         <p className="text-red-600 dark:text-red-300 text-xs">3 require immediate attention</p>
                       </div>
                     </div>
-                    <Button size="sm" variant="outline" className="border-red-300 text-red-700 hover:bg-red-100" data-testid="button-urgent-emails">
+                    <Button 
+                      size="sm" 
+                      variant="outline" 
+                      className="border-red-300 text-red-700 hover:bg-red-100" 
+                      onClick={() => handleEmailAction('urgent')}
+                      data-testid="button-urgent-emails"
+                    >
                       Review
                     </Button>
                   </div>
@@ -484,7 +490,13 @@ export default function FocusPlanner() {
                         <p className="text-blue-600 dark:text-blue-300 text-xs">12 new emails today</p>
                       </div>
                     </div>
-                    <Button size="sm" variant="outline" className="border-blue-300 text-blue-700 hover:bg-blue-100" data-testid="button-email-summary">
+                    <Button 
+                      size="sm" 
+                      variant="outline" 
+                      className="border-blue-300 text-blue-700 hover:bg-blue-100" 
+                      onClick={() => handleEmailAction('summary')}
+                      data-testid="button-email-summary"
+                    >
                       Generate
                     </Button>
                   </div>
@@ -497,8 +509,13 @@ export default function FocusPlanner() {
                         <p className="text-gray-600 dark:text-gray-300 text-xs">Process promotional emails</p>
                       </div>
                     </div>
-                    <Button size="sm" variant="outline" data-testid="button-auto-archive">
-                      Setup
+                    <Button 
+                      size="sm" 
+                      variant="outline" 
+                      onClick={() => handleEmailAction('archive')}
+                      data-testid="button-auto-archive"
+                    >
+                      Process
                     </Button>
                   </div>
                 </div>
