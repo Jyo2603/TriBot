@@ -206,6 +206,7 @@ export async function generateProfessionalResumePDF(resumeData: any): Promise<Bu
 
         // Projects (only if they exist and are meaningful)
         if (projects && projects.length > 0 && projects.some((p: any) => p.name && p.name.trim())) {
+          console.log('PDF Generation - Projects data:', JSON.stringify(projects, null, 2));
           checkNewPage(80);
           doc.fontSize(13).font('Helvetica-Bold').fillColor('#2d3748');
           doc.text('PROJECTS', leftMargin, yPosition);
@@ -230,12 +231,18 @@ export async function generateProfessionalResumePDF(resumeData: any): Promise<Bu
               }
               
               // Technologies used
+              console.log(`Project ${project.name} technologies:`, project.technologies);
               if (project.technologies && project.technologies.trim()) {
                 doc.fontSize(9).font('Helvetica-Bold').fillColor('#059669');
                 doc.text('Technologies: ', leftMargin, yPosition);
                 doc.fontSize(9).font('Helvetica').fillColor('#4a5568');
                 doc.text(project.technologies, leftMargin + 70, yPosition);
                 yPosition += 12;
+              } else {
+                console.log(`No technologies found for project ${project.name}:`, {
+                  technologies: project.technologies,
+                  allFields: Object.keys(project)
+                });
               }
               
               // Project link
