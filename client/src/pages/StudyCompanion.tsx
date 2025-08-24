@@ -133,8 +133,18 @@ export default function StudyCompanion() {
       }
       throw new Error('Failed to delete document');
     },
-    onSuccess: () => {
+    onSuccess: (data, deletedId) => {
+      // Update cache immediately by removing the deleted item
+      queryClient.setQueryData(['/api/study/sets'], (oldData: any[]) => {
+        if (oldData) {
+          return oldData.filter((item: any) => item.id !== deletedId);
+        }
+        return oldData;
+      });
+      
+      // Also force a refetch to sync with server
       queryClient.invalidateQueries({ queryKey: ['/api/study/sets'] });
+      
       setCurrentStudySet(null);
       setConversationId(null);
       toast({
