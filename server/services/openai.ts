@@ -56,70 +56,89 @@ class OpenAIService {
 
   async generateQuiz(text: string, difficulty: string = "medium", questionCount: number = 5) {
     try {
-      // Add randomization strategies
-      const randomSeed = Date.now() + Math.random();
-      const questionStyles = [
-        "Focus on edge cases and less obvious details",
-        "Ask about relationships between concepts", 
-        "Create scenario-based questions",
-        "Ask about what is NOT mentioned or implied",
-        "Focus on technical nuances and subtle differences",
-        "Create questions about practical applications",
-        "Ask about consequences or outcomes",
-        "Focus on comparative aspects"
+      // FORCE COMPLETELY DIFFERENT QUESTIONS WITH DIFFERENT APPROACHES
+      const approaches = [
+        {
+          style: "ANALYTICAL_THINKING",
+          prompt: "Create analytical questions about implications, consequences, and deeper meanings. Ask WHY and HOW questions."
+        },
+        {
+          style: "PRACTICAL_APPLICATION", 
+          prompt: "Create scenario-based questions about real-world usage, when to use what, and practical decision-making."
+        },
+        {
+          style: "TECHNICAL_DETAILS",
+          prompt: "Focus on syntax rules, formatting specifics, technical requirements, and implementation details."
+        },
+        {
+          style: "COMPARATIVE_ANALYSIS",
+          prompt: "Create questions comparing different approaches, alternatives, and trade-offs between options."
+        },
+        {
+          style: "PROBLEM_SOLVING",
+          prompt: "Create troubleshooting questions about what would go wrong, how to fix issues, and debugging scenarios."
+        },
+        {
+          style: "CONCEPTUAL_UNDERSTANDING",
+          prompt: "Ask about underlying principles, design philosophy, and conceptual relationships between ideas."
+        }
       ];
-      const randomStyle = questionStyles[Math.floor(Math.random() * questionStyles.length)];
+      
+      const randomApproach = approaches[Math.floor(Math.random() * approaches.length)];
+      const timestamp = Date.now();
       
       const response = await openai.chat.completions.create({
         model: "gpt-4o",
         messages: [
           {
             role: "system",
-            content: `You are a creative quiz generator. Generate ${questionCount} COMPLETELY UNIQUE questions that avoid common, obvious topics. ${randomStyle}. 
+            content: `CRITICAL: You MUST create completely unique questions using the ${randomApproach.style} approach.
 
-FORBIDDEN QUESTIONS - DO NOT ASK ABOUT:
-- "What is the purpose of comments"
-- "HTML tags are case-sensitive/insensitive" 
-- "Which tag is used for line breaks"
-- "Which tag creates headings"
-- "Types of lists in HTML"
+${randomApproach.prompt}
 
-Instead, explore:
-- Syntax details and formatting rules
-- What happens when you do/don't do something
-- Relationship between different elements
-- Practical scenarios and use cases
-- Edge cases and exceptions
-- Comparisons and contrasts
+NEVER ask these basic questions:
+- Anything about comment purposes
+- Case sensitivity of tags  
+- What tag does what basic function
+- Basic definitions
 
-Respond in JSON format with this exact structure:
+Instead create questions like:
+- "When building a webpage structure, which approach would be most effective for..."
+- "If a developer needed to solve [scenario], which technique would be best..."
+- "What would be the consequence of..."
+- "In a situation where [context], how would you..."
+
+Generate ${questionCount} questions in this JSON format:
 {
   "questions": [
     {
       "type": "multiple_choice",
-      "question": "Your unique question here?",
-      "options": ["Option A", "Option B", "Option C", "Option D"],
+      "question": "[UNIQUE ANALYTICAL QUESTION]",
+      "options": ["A", "B", "C", "D"],
       "correctAnswer": 0,
-      "explanation": "Why this answer is correct"
+      "explanation": "detailed reasoning"
     }
   ]
-}
-
-For multiple choice: correctAnswer = index (0-3). For true/false: correctAnswer = boolean.`
+}`
           },
           {
             role: "user",
-            content: `Generate quiz from this text using creative angle: "${randomStyle}". Avoid all common questions. Seed: ${randomSeed}
+            content: `Use approach: ${randomApproach.style}
+${randomApproach.prompt}
 
-TEXT: ${text}`
+Create ${questionCount} UNIQUE questions from this content. Make them analytical and scenario-based, NOT basic recall.
+
+Random ID: ${timestamp}${Math.random()}
+
+Content: ${text}`
           }
         ],
         response_format: { type: "json_object" }
       });
 
       const result = JSON.parse(response.choices[0].message.content || '{}');
-      console.log("Generated quiz with style:", randomStyle);
-      console.log("Generated quiz structure:", JSON.stringify(result, null, 2));
+      console.log(`🎯 Quiz generated with approach: ${randomApproach.style}`);
+      console.log("Generated questions:", result.questions?.map(q => q.question) || []);
       return result;
     } catch (error) {
       console.error("Error generating quiz:", error);
