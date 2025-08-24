@@ -56,88 +56,115 @@ class OpenAIService {
 
   async generateQuiz(text: string, difficulty: string = "medium", questionCount: number = 5) {
     try {
-      // FORCE COMPLETELY DIFFERENT QUESTIONS WITH DIFFERENT APPROACHES
-      const approaches = [
-        {
-          style: "ANALYTICAL_THINKING",
-          prompt: "Create analytical questions about implications, consequences, and deeper meanings. Ask WHY and HOW questions."
-        },
-        {
-          style: "PRACTICAL_APPLICATION", 
-          prompt: "Create scenario-based questions about real-world usage, when to use what, and practical decision-making."
-        },
-        {
-          style: "TECHNICAL_DETAILS",
-          prompt: "Focus on syntax rules, formatting specifics, technical requirements, and implementation details."
-        },
-        {
-          style: "COMPARATIVE_ANALYSIS",
-          prompt: "Create questions comparing different approaches, alternatives, and trade-offs between options."
-        },
-        {
-          style: "PROBLEM_SOLVING",
-          prompt: "Create troubleshooting questions about what would go wrong, how to fix issues, and debugging scenarios."
-        },
-        {
-          style: "CONCEPTUAL_UNDERSTANDING",
-          prompt: "Ask about underlying principles, design philosophy, and conceptual relationships between ideas."
-        }
-      ];
+      let systemContent = '';
+      let userContent = '';
       
-      const randomApproach = approaches[Math.floor(Math.random() * approaches.length)];
-      const timestamp = Date.now();
-      
-      const response = await openai.chat.completions.create({
-        model: "gpt-4o",
-        messages: [
-          {
-            role: "system",
-            content: `CRITICAL: You MUST create completely unique questions using the ${randomApproach.style} approach.
+      if (difficulty === 'easy') {
+        // Basic Quiz - Simple recall and foundational concepts
+        systemContent = `Generate a ${difficulty} basic quiz with ${questionCount} simple questions testing foundational knowledge.
 
-${randomApproach.prompt}
+Create straightforward questions about:
+- Basic definitions and purposes
+- Simple identifications
+- True/false statements about core concepts
+- Multiple choice with obvious correct answers
 
-NEVER ask these basic questions:
-- Anything about comment purposes
-- Case sensitivity of tags  
-- What tag does what basic function
-- Basic definitions
-
-Instead create questions like:
-- "When building a webpage structure, which approach would be most effective for..."
-- "If a developer needed to solve [scenario], which technique would be best..."
-- "What would be the consequence of..."
-- "In a situation where [context], how would you..."
+Keep language simple and focus on recall rather than analysis.
 
 Generate ${questionCount} questions in this JSON format:
 {
   "questions": [
     {
       "type": "multiple_choice",
-      "question": "[UNIQUE ANALYTICAL QUESTION]",
-      "options": ["A", "B", "C", "D"],
+      "question": "What is the basic purpose of [concept]?",
+      "options": ["Option A", "Option B", "Option C", "Option D"],
+      "correctAnswer": 0,
+      "explanation": "Simple explanation"
+    }
+  ]
+}`;
+        
+        userContent = `Create ${questionCount} BASIC foundational questions from this content. Focus on simple recall and basic understanding.
+
+Content: ${text}`;
+        
+      } else {
+        // Advanced Quiz - Complex analytical questions
+        const approaches = [
+          {
+            style: "ANALYTICAL_THINKING",
+            prompt: "Create analytical questions about implications, consequences, and deeper meanings. Ask WHY and HOW questions."
+          },
+          {
+            style: "PRACTICAL_APPLICATION", 
+            prompt: "Create scenario-based questions about real-world usage, when to use what, and practical decision-making."
+          },
+          {
+            style: "TECHNICAL_DETAILS",
+            prompt: "Focus on syntax rules, formatting specifics, technical requirements, and implementation details."
+          },
+          {
+            style: "COMPARATIVE_ANALYSIS",
+            prompt: "Create questions comparing different approaches, alternatives, and trade-offs between options."
+          },
+          {
+            style: "PROBLEM_SOLVING",
+            prompt: "Create troubleshooting questions about what would go wrong, how to fix issues, and debugging scenarios."
+          }
+        ];
+        
+        const randomApproach = approaches[Math.floor(Math.random() * approaches.length)];
+        
+        systemContent = `Generate a ${difficulty} advanced quiz using the ${randomApproach.style} approach.
+
+${randomApproach.prompt}
+
+Create challenging questions that require:
+- Deep analysis and critical thinking
+- Application of concepts to new scenarios
+- Understanding of implications and consequences
+- Problem-solving and decision-making skills
+
+Generate ${questionCount} questions in this JSON format:
+{
+  "questions": [
+    {
+      "type": "multiple_choice",
+      "question": "[COMPLEX ANALYTICAL QUESTION]",
+      "options": ["Option A", "Option B", "Option C", "Option D"],
       "correctAnswer": 0,
       "explanation": "detailed reasoning"
     }
   ]
-}`
+}`;
+        
+        userContent = `Use approach: ${randomApproach.style}
+${randomApproach.prompt}
+
+Create ${questionCount} ADVANCED analytical questions from this content. Make them challenging and thought-provoking.
+
+Random ID: ${Date.now()}${Math.random()}
+
+Content: ${text}`;
+      }
+      
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "system",
+            content: systemContent
           },
           {
             role: "user",
-            content: `Use approach: ${randomApproach.style}
-${randomApproach.prompt}
-
-Create ${questionCount} UNIQUE questions from this content. Make them analytical and scenario-based, NOT basic recall.
-
-Random ID: ${timestamp}${Math.random()}
-
-Content: ${text}`
+            content: userContent
           }
         ],
         response_format: { type: "json_object" }
       });
 
       const result = JSON.parse(response.choices[0].message.content || '{}');
-      console.log(`🎯 Quiz generated with approach: ${randomApproach.style}`);
+      console.log(`🎯 ${difficulty.toUpperCase()} Quiz generated`);
       console.log("Generated questions:", result.questions?.map(q => q.question) || []);
       return result;
     } catch (error) {

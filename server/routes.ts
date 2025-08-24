@@ -166,17 +166,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
           );
           result = { flashcards };
           break;
-        case 'quiz':
-          const { difficulty = 'medium', questionCount = 5 } = req.body;
+        case 'basic_quiz':
+          const { difficulty = 'easy', questionCount = 5 } = req.body;
           result = await openaiService.generateQuiz(text, difficulty, questionCount);
-          console.log("RAW QUIZ DATA FROM AI:", JSON.stringify(result, null, 2));
-          const quiz = await storage.createQuiz({
+          console.log("RAW BASIC QUIZ DATA FROM AI:", JSON.stringify(result, null, 2));
+          const basicQuiz = await storage.createQuiz({
             studySetId,
             questions: result.questions,
             difficulty,
           });
-          console.log("QUIZ STORED IN DB:", JSON.stringify(quiz, null, 2));
-          result = { quiz, questions: result.questions };
+          await storage.updateStudySet(studySetId, { basicQuiz });
+          result = { basicQuiz, questions: result.questions };
+          break;
+        case 'advanced_quiz':
+          const advancedDifficulty = req.body.difficulty || 'hard';
+          const advancedQuestionCount = req.body.questionCount || 5;
+          result = await openaiService.generateQuiz(text, advancedDifficulty, advancedQuestionCount);
+          console.log("RAW ADVANCED QUIZ DATA FROM AI:", JSON.stringify(result, null, 2));
+          const advancedQuiz = await storage.createQuiz({
+            studySetId,
+            questions: result.questions,
+            difficulty: advancedDifficulty,
+          });
+          await storage.updateStudySet(studySetId, { advancedQuiz });
+          result = { advancedQuiz, questions: result.questions };
           break;
         default:
           return res.status(400).json({ message: 'Invalid action' });
