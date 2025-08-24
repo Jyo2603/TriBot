@@ -111,6 +111,16 @@ export default function StudyCompanion() {
             ...currentStudySet,
             quiz: data.quiz
           });
+        } else if (variables.action === 'basic_quiz') {
+          setCurrentStudySet({
+            ...currentStudySet,
+            basicQuiz: data.basicQuiz
+          });
+        } else if (variables.action === 'advanced_quiz') {
+          setCurrentStudySet({
+            ...currentStudySet,
+            advancedQuiz: data.advancedQuiz
+          });
         }
       }
       
