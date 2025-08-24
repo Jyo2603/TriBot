@@ -112,21 +112,21 @@ export default function Home() {
       {/* Abstract Wave Background */}
       <div className="absolute inset-0 z-0">
         <svg 
-          className="absolute inset-0 w-full h-full opacity-30" 
+          className="absolute inset-0 w-full h-full opacity-60" 
           viewBox="0 0 1200 800" 
           preserveAspectRatio="xMidYMid slice"
           xmlns="http://www.w3.org/2000/svg"
         >
           <defs>
             <linearGradient id="homeWaveGradient1" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="rgb(59, 130, 246)" stopOpacity="0.05" />
-              <stop offset="50%" stopColor="rgb(16, 185, 129)" stopOpacity="0.03" />
-              <stop offset="100%" stopColor="rgb(139, 92, 246)" stopOpacity="0.02" />
+              <stop offset="0%" stopColor="rgb(59, 130, 246)" stopOpacity="0.15" />
+              <stop offset="50%" stopColor="rgb(16, 185, 129)" stopOpacity="0.12" />
+              <stop offset="100%" stopColor="rgb(139, 92, 246)" stopOpacity="0.08" />
             </linearGradient>
             <linearGradient id="homeWaveGradient2" x1="100%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="rgb(16, 185, 129)" stopOpacity="0.04" />
-              <stop offset="50%" stopColor="rgb(139, 92, 246)" stopOpacity="0.02" />
-              <stop offset="100%" stopColor="rgb(59, 130, 246)" stopOpacity="0.01" />
+              <stop offset="0%" stopColor="rgb(16, 185, 129)" stopOpacity="0.12" />
+              <stop offset="50%" stopColor="rgb(139, 92, 246)" stopOpacity="0.08" />
+              <stop offset="100%" stopColor="rgb(59, 130, 246)" stopOpacity="0.05" />
             </linearGradient>
           </defs>
           
@@ -186,7 +186,7 @@ export default function Home() {
         <div className="flex-1 px-6 py-8 overflow-auto relative z-10">
           <div className="max-w-6xl mx-auto">
             {/* Enhanced Welcome Section */}
-            <div className="mb-12 text-center">
+            <div className="mb-8 text-center">
               <div className="flex items-center justify-center gap-3 mb-4">
                 <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg">
                   <Sparkles className="w-6 h-6 text-white" />
@@ -198,6 +198,69 @@ export default function Home() {
               <p className="text-gray-600 dark:text-gray-400 text-lg mb-8 font-medium max-w-2xl mx-auto" data-testid="text-greeting-subtitle">
                 What would you like to accomplish today? Choose your AI companion and let's get productive.
               </p>
+            </div>
+
+            {/* Professional Journey Section - Moved to Top */}
+            <div className="mb-12">
+              <div className="flex items-center justify-between mb-8">
+                <h3 className="text-2xl font-bold text-gray-900 dark:text-white" data-testid="text-recent-activity-title">
+                  Your Journey Starts Here
+                </h3>
+                <Sparkles className="w-6 h-6 text-yellow-500 animate-pulse" />
+              </div>
+              
+              <div className="grid gap-6 md:grid-cols-2">
+                {/* Getting Started Card */}
+                <div className="bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-blue-900/20 dark:via-gray-800 dark:to-purple-900/20 border border-blue-200 dark:border-blue-800 rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all duration-300">
+                  <div className="text-center mb-6">
+                    <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl mx-auto mb-4 flex items-center justify-center shadow-lg">
+                      <Sparkles className="w-8 h-8 text-white" />
+                    </div>
+                    <h4 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">Ready to get started?</h4>
+                    <p className="text-gray-600 dark:text-gray-400 mb-6" data-testid="text-no-recent-activity">
+                      Your AI companions are ready to help you learn, grow, and stay organized.
+                    </p>
+                  </div>
+                  <div className="space-y-4">
+                    <div className="flex items-center gap-3 p-3 bg-white/50 dark:bg-gray-700/30 rounded-xl">
+                      <BookOpen className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                      <span className="text-gray-700 dark:text-gray-300 font-medium">Upload your first document</span>
+                    </div>
+                    <div className="flex items-center gap-3 p-3 bg-white/50 dark:bg-gray-700/30 rounded-xl">
+                      <Briefcase className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                      <span className="text-gray-700 dark:text-gray-300 font-medium">Build your dream resume</span>
+                    </div>
+                    <div className="flex items-center gap-3 p-3 bg-white/50 dark:bg-gray-700/30 rounded-xl">
+                      <Calendar className="w-5 h-5 text-violet-600 dark:text-violet-400" />
+                      <span className="text-gray-700 dark:text-gray-300 font-medium">Plan your perfect day</span>
+                    </div>
+                  </div>
+                </div>
+                
+                {/* Pro Tips Card */}
+                <div className="bg-gradient-to-br from-emerald-50 via-white to-green-50 dark:from-emerald-900/20 dark:via-gray-800 dark:to-green-900/20 border border-emerald-200 dark:border-emerald-800 rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all duration-300">
+                  <div className="text-center mb-6">
+                    <div className="w-16 h-16 bg-gradient-to-br from-emerald-500 to-green-600 rounded-2xl mx-auto mb-4 flex items-center justify-center shadow-lg">
+                      <Trophy className="w-8 h-8 text-white" />
+                    </div>
+                    <h4 className="text-xl font-semibold text-gray-900 dark:text-white mb-6">Pro Tips</h4>
+                  </div>
+                  <div className="space-y-4">
+                    <div className="flex items-start gap-4 p-3 bg-white/50 dark:bg-gray-700/30 rounded-xl">
+                      <div className="w-3 h-3 bg-emerald-500 rounded-full mt-2 flex-shrink-0"></div>
+                      <span className="text-gray-700 dark:text-gray-300 leading-relaxed">Start with Study Companion to analyze documents and create flashcards</span>
+                    </div>
+                    <div className="flex items-start gap-4 p-3 bg-white/50 dark:bg-gray-700/30 rounded-xl">
+                      <div className="w-3 h-3 bg-emerald-500 rounded-full mt-2 flex-shrink-0"></div>
+                      <span className="text-gray-700 dark:text-gray-300 leading-relaxed">Use Career Coach to optimize your resume for better job matches</span>
+                    </div>
+                    <div className="flex items-start gap-4 p-3 bg-white/50 dark:bg-gray-700/30 rounded-xl">
+                      <div className="w-3 h-3 bg-emerald-500 rounded-full mt-2 flex-shrink-0"></div>
+                      <span className="text-gray-700 dark:text-gray-300 leading-relaxed">Let Focus Planner organize your tasks with natural language</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
             </div>
 
           {/* Brain Cards */}
@@ -266,68 +329,6 @@ export default function Home() {
             </div>
           </div>
 
-          {/* Enhanced Recent Activity */}
-          <div>
-            <div className="flex items-center justify-between mb-6">
-              <h3 className="text-2xl font-bold text-gray-900 dark:text-white" data-testid="text-recent-activity-title">
-                Your Journey Starts Here
-              </h3>
-              <Sparkles className="w-6 h-6 text-yellow-500 animate-pulse" />
-            </div>
-            
-            <div className="grid gap-6 md:grid-cols-2">
-              {/* Getting Started Card */}
-              <Card className="bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-blue-900/20 dark:via-gray-800 dark:to-purple-900/20 border-blue-200 dark:border-blue-800">
-                <CardContent className="p-8 text-center">
-                  <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl mx-auto mb-4 flex items-center justify-center shadow-lg">
-                    <Sparkles className="w-8 h-8 text-white" />
-                  </div>
-                  <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Ready to get started?</h4>
-                  <p className="text-gray-600 dark:text-gray-400 mb-4" data-testid="text-no-recent-activity">
-                    Your AI companions are ready to help you learn, grow, and stay organized.
-                  </p>
-                  <div className="space-y-2 text-sm text-gray-500 dark:text-gray-400">
-                    <div className="flex items-center justify-center gap-2">
-                      <BookOpen className="w-4 h-4" />
-                      <span>Upload your first document</span>
-                    </div>
-                    <div className="flex items-center justify-center gap-2">
-                      <Briefcase className="w-4 h-4" />
-                      <span>Build your dream resume</span>
-                    </div>
-                    <div className="flex items-center justify-center gap-2">
-                      <Calendar className="w-4 h-4" />
-                      <span>Plan your perfect day</span>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-              
-              {/* Tips Card */}
-              <Card className="bg-gradient-to-br from-emerald-50 via-white to-green-50 dark:from-emerald-900/20 dark:via-gray-800 dark:to-green-900/20 border-emerald-200 dark:border-emerald-800">
-                <CardContent className="p-8">
-                  <div className="w-16 h-16 bg-gradient-to-br from-emerald-500 to-green-600 rounded-2xl mx-auto mb-4 flex items-center justify-center shadow-lg">
-                    <Trophy className="w-8 h-8 text-white" />
-                  </div>
-                  <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-4 text-center">Pro Tips</h4>
-                  <div className="space-y-3 text-sm">
-                    <div className="flex items-start gap-3">
-                      <div className="w-2 h-2 bg-emerald-500 rounded-full mt-2 flex-shrink-0"></div>
-                      <span className="text-gray-600 dark:text-gray-400">Start with Study Companion to analyze documents and create flashcards</span>
-                    </div>
-                    <div className="flex items-start gap-3">
-                      <div className="w-2 h-2 bg-emerald-500 rounded-full mt-2 flex-shrink-0"></div>
-                      <span className="text-gray-600 dark:text-gray-400">Use Career Coach to optimize your resume for better job matches</span>
-                    </div>
-                    <div className="flex items-start gap-3">
-                      <div className="w-2 h-2 bg-emerald-500 rounded-full mt-2 flex-shrink-0"></div>
-                      <span className="text-gray-600 dark:text-gray-400">Let Focus Planner organize your tasks with natural language</span>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          </div>
           </div>
         </div>
       </Layout>
