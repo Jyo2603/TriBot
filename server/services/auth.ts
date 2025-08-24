@@ -69,7 +69,7 @@ export class AuthService {
     return otp;
   }
 
-  async verifyEmailOtp(email: string, otp: string): Promise<boolean> {
+  async verifyEmailOtp(email: string, otp: string): Promise<AuthTokens> {
     const [verificationToken] = await db
       .select()
       .from(verificationTokens)
@@ -79,7 +79,7 @@ export class AuthService {
       ));
 
     if (!verificationToken || verificationToken.expiresAt < new Date()) {
-      return false;
+      throw new Error('Invalid or expired OTP code');
     }
 
     // Mark user as verified
@@ -91,7 +91,36 @@ export class AuthService {
     // Delete the used OTP
     await db.delete(verificationTokens).where(eq(verificationTokens.email, email));
 
-    return true;
+    // Get the verified user
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.email, email));
+
+    if (!user) {
+      throw new Error('User not found');
+    }
+
+    // Generate JWT token for automatic login
+    const accessToken = jwt.sign(
+      { userId: user.id, email: user.email },
+      JWT_SECRET,
+      { expiresIn: JWT_EXPIRES_IN }
+    );
+
+    return {
+      accessToken,
+      user: {
+        id: user.id,
+        email: user.email,
+        firstName: user.firstName,
+        lastName: user.lastName,
+        profileImageUrl: user.profileImageUrl,
+        emailVerified: user.emailVerified,
+        createdAt: user.createdAt,
+        updatedAt: user.updatedAt,
+      } as User,
+    };
   }
 
   async resendVerificationOtp(email: string): Promise<{ message: string }> {

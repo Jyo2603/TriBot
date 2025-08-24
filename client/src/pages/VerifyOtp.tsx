@@ -39,11 +39,16 @@ export default function VerifyOtp({ email, onBack, onVerified }: VerifyOtpProps)
       });
     },
     onSuccess: (response) => {
+      // Store the JWT token for automatic login
+      localStorage.setItem('auth_token', response.accessToken);
+      
       toast({
         title: "Email Verified!",
         description: response.message,
       });
-      onVerified();
+      
+      // Navigate to home page instead of login
+      navigate('/');
     },
     onError: (error: any) => {
       toast({

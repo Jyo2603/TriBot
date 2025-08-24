@@ -33,13 +33,19 @@ export function setupAuthRoutes(app: Express) {
     try {
       const validatedData = verifyOtpSchema.parse(req.body);
       
-      const isVerified = await authService.verifyEmailOtp(validatedData.email, validatedData.otp);
+      const result = await authService.verifyEmailOtp(validatedData.email, validatedData.otp);
       
-      if (!isVerified) {
-        return res.status(400).json({ message: 'Invalid or expired OTP code' });
-      }
-
-      res.json({ message: 'Email verified successfully! You can now log in.' });
+      res.json({
+        message: 'Email verified successfully! Welcome to TriBot!',
+        accessToken: result.accessToken,
+        user: {
+          id: result.user.id,
+          email: result.user.email,
+          firstName: result.user.firstName,
+          lastName: result.user.lastName,
+          emailVerified: result.user.emailVerified,
+        }
+      });
     } catch (error: any) {
       console.error('OTP verification error:', error);
       res.status(400).json({ message: error.message || 'Invalid OTP code' });
