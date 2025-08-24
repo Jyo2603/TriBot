@@ -1,0 +1,394 @@
+import { useState, useRef } from "react";
+import { useAuth } from "@/hooks/useAuth";
+import { Layout } from "@/components/Layout";
+import { BottomNavigation } from "@/components/BottomNavigation";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { BookOpen, Upload, Send, FileText, Lightbulb, Brain, Users, Download } from "lucide-react";
+
+export default function StudyCompanion() {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [currentStudySet, setCurrentStudySet] = useState<any>(null);
+  const [chatInput, setChatInput] = useState("");
+  const [activeTab, setActiveTab] = useState("summary");
+
+  // Queries
+  const { data: studySets, isLoading: studySetsLoading } = useQuery({
+    queryKey: ['/api/study/sets'],
+  });
+
+  // Mutations
+  const uploadFileMutation = useMutation({
+    mutationFn: async (file: File) => {
+      const formData = new FormData();
+      formData.append('file', file);
+      const response = await fetch('/api/study/upload', {
+        method: 'POST',
+        body: formData,
+        credentials: 'include',
+      });
+      if (!response.ok) {
+        throw new Error(`${response.status}: ${await response.text()}`);
+      }
+      return response.json();
+    },
+    onSuccess: (data) => {
+      setCurrentStudySet(data.studySet);
+      setSelectedFile(null);
+      queryClient.invalidateQueries({ queryKey: ['/api/study/sets'] });
+      toast({
+        title: "File uploaded successfully",
+        description: "Your document has been processed and is ready for analysis."
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Upload failed",
+        description: error.message,
+        variant: "destructive"
+      });
+    }
+  });
+
+  const analyzeContentMutation = useMutation({
+    mutationFn: async ({ studySetId, text, action, ...options }: any) => {
+      return apiRequest('POST', '/api/study/analyze', {
+        studySetId,
+        text,
+        action,
+        ...options
+      }).then(res => res.json());
+    },
+    onSuccess: (data, variables) => {
+      toast({
+        title: "Analysis complete",
+        description: `${variables.action} generated successfully.`
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Analysis failed", 
+        description: error.message,
+        variant: "destructive"
+      });
+    }
+  });
+
+  const sendMessageMutation = useMutation({
+    mutationFn: async ({ message, conversationId }: any) => {
+      return apiRequest('POST', '/api/chat/message', {
+        conversationId,
+        content: message,
+        brainType: 'study'
+      }).then(res => res.json());
+    },
+    onSuccess: () => {
+      setChatInput("");
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Failed to send message",
+        description: error.message,
+        variant: "destructive"
+      });
+    }
+  });
+
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setSelectedFile(file);
+    }
+  };
+
+  const handleUpload = () => {
+    if (selectedFile) {
+      uploadFileMutation.mutate(selectedFile);
+    }
+  };
+
+  const handleAnalyze = (action: string, options?: any) => {
+    if (currentStudySet) {
+      analyzeContentMutation.mutate({
+        studySetId: currentStudySet.id,
+        text: "Sample document content", // In real implementation, use actual extracted text
+        action,
+        ...options
+      });
+    }
+  };
+
+  const handleSendMessage = () => {
+    if (chatInput.trim()) {
+      sendMessageMutation.mutate({
+        message: chatInput,
+        conversationId: 'mock-conversation-id' // In real implementation, create/get conversation
+      });
+    }
+  };
+
+  return (
+    <div className="flex-1 flex flex-col">
+      <Layout 
+        title="Study Companion"
+        showBack={true}
+        actions={
+          <Button
+            onClick={() => fileInputRef.current?.click()}
+            disabled={uploadFileMutation.isPending}
+            data-testid="button-upload-pdf"
+          >
+            <Upload className="w-4 h-4 mr-2" />
+            Upload PDF
+          </Button>
+        }
+      >
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".pdf,.doc,.docx,.txt"
+          onChange={handleFileSelect}
+          className="hidden"
+          data-testid="input-file-upload"
+        />
+
+        <div className="flex-1 flex flex-col">
+          {/* File Selection/Upload */}
+          {selectedFile && !currentStudySet && (
+            <div className="bg-white dark:bg-gray-800 px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-3">
+                  <FileText className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+                  <div>
+                    <p className="font-medium text-gray-900 dark:text-white" data-testid="text-selected-file">
+                      {selectedFile.name}
+                    </p>
+                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                      {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
+                    </p>
+                  </div>
+                </div>
+                <Button 
+                  onClick={handleUpload}
+                  disabled={uploadFileMutation.isPending}
+                  data-testid="button-confirm-upload"
+                >
+                  {uploadFileMutation.isPending ? "Uploading..." : "Upload"}
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* Document Info */}
+          {currentStudySet && (
+            <div className="bg-white dark:bg-gray-800 px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+              <div className="flex items-center space-x-3">
+                <div className="w-10 h-10 bg-red-100 dark:bg-red-900/30 rounded-lg flex items-center justify-center">
+                  <FileText className="w-5 h-5 text-red-600 dark:text-red-400" />
+                </div>
+                <div>
+                  <h3 className="font-medium text-gray-900 dark:text-white" data-testid="text-current-document">
+                    {currentStudySet.title}
+                  </h3>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                    Uploaded • Ready for analysis
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {currentStudySet ? (
+            <>
+              {/* Tabs */}
+              <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col">
+                <div className="bg-white dark:bg-gray-800 px-6 border-b border-gray-200 dark:border-gray-700">
+                  <TabsList className="grid w-full grid-cols-4">
+                    <TabsTrigger value="summary" data-testid="tab-summary">Summary</TabsTrigger>
+                    <TabsTrigger value="keyideas" data-testid="tab-key-ideas">Key Ideas</TabsTrigger>
+                    <TabsTrigger value="flashcards" data-testid="tab-flashcards">Flashcards</TabsTrigger>
+                    <TabsTrigger value="quiz" data-testid="tab-quiz">Quiz</TabsTrigger>
+                  </TabsList>
+                </div>
+
+                {/* Tab Content */}
+                <div className="flex-1 p-6 overflow-auto">
+                  <TabsContent value="summary" className="space-y-6 mt-0">
+                    <Card>
+                      <CardContent className="p-6">
+                        <div className="flex items-center justify-between mb-4">
+                          <h3 className="font-semibold text-gray-900 dark:text-white">Document Summary</h3>
+                          <div className="flex space-x-2">
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleAnalyze('summarize')}
+                              disabled={analyzeContentMutation.isPending}
+                              data-testid="button-generate-summary"
+                            >
+                              <Brain className="w-4 h-4 mr-2" />
+                              Generate
+                            </Button>
+                            <Button variant="outline" size="sm" data-testid="button-export-summary">
+                              <Download className="w-4 h-4 mr-2" />
+                              Export
+                            </Button>
+                          </div>
+                        </div>
+                        
+                        {analyzeContentMutation.isPending ? (
+                          <div className="text-center py-8">
+                            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+                            <p className="text-gray-600 dark:text-gray-400">Generating summary...</p>
+                          </div>
+                        ) : (
+                          <div className="prose prose-sm dark:prose-invert max-w-none">
+                            <p className="text-gray-700 dark:text-gray-300" data-testid="text-summary-content">
+                              Click "Generate" to create a summary of your document using AI analysis.
+                            </p>
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+                  </TabsContent>
+
+                  <TabsContent value="keyideas" className="space-y-6 mt-0">
+                    <Card>
+                      <CardContent className="p-6">
+                        <div className="flex items-center justify-between mb-4">
+                          <h3 className="font-semibold text-gray-900 dark:text-white">Key Concepts</h3>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleAnalyze('summarize')}
+                            disabled={analyzeContentMutation.isPending}
+                            data-testid="button-extract-concepts"
+                          >
+                            <Lightbulb className="w-4 h-4 mr-2" />
+                            Extract
+                          </Button>
+                        </div>
+                        
+                        <div className="text-center py-8">
+                          <p className="text-gray-600 dark:text-gray-400" data-testid="text-key-ideas-placeholder">
+                            Extract key concepts and ideas from your document.
+                          </p>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </TabsContent>
+
+                  <TabsContent value="flashcards" className="space-y-6 mt-0">
+                    <Card>
+                      <CardContent className="p-6">
+                        <div className="flex items-center justify-between mb-4">
+                          <h3 className="font-semibold text-gray-900 dark:text-white">Flashcards</h3>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleAnalyze('flashcards')}
+                            disabled={analyzeContentMutation.isPending}
+                            data-testid="button-generate-flashcards"
+                          >
+                            <Users className="w-4 h-4 mr-2" />
+                            Generate
+                          </Button>
+                        </div>
+                        
+                        <div className="text-center py-8">
+                          <p className="text-gray-600 dark:text-gray-400" data-testid="text-flashcards-placeholder">
+                            Generate flashcards for active learning and review.
+                          </p>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </TabsContent>
+
+                  <TabsContent value="quiz" className="space-y-6 mt-0">
+                    <Card>
+                      <CardContent className="p-6">
+                        <div className="flex items-center justify-between mb-4">
+                          <h3 className="font-semibold text-gray-900 dark:text-white">Practice Quiz</h3>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleAnalyze('quiz', { difficulty: 'medium', questionCount: 5 })}
+                            disabled={analyzeContentMutation.isPending}
+                            data-testid="button-generate-quiz"
+                          >
+                            <Brain className="w-4 h-4 mr-2" />
+                            Generate Quiz
+                          </Button>
+                        </div>
+                        
+                        <div className="text-center py-8">
+                          <p className="text-gray-600 dark:text-gray-400" data-testid="text-quiz-placeholder">
+                            Test your knowledge with AI-generated questions.
+                          </p>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </TabsContent>
+                </div>
+              </Tabs>
+
+              {/* Chat Area */}
+              <div className="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 p-4">
+                <div className="flex space-x-3">
+                  <Input
+                    placeholder="Ask me anything about your document..."
+                    value={chatInput}
+                    onChange={(e) => setChatInput(e.target.value)}
+                    onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
+                    data-testid="input-chat-message"
+                  />
+                  <Button 
+                    onClick={handleSendMessage}
+                    disabled={!chatInput.trim() || sendMessageMutation.isPending}
+                    data-testid="button-send-message"
+                  >
+                    <Send className="w-5 h-5" />
+                  </Button>
+                </div>
+              </div>
+            </>
+          ) : (
+            /* Empty State */
+            <div className="flex-1 flex items-center justify-center p-6">
+              <div className="text-center max-w-md">
+                <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
+                  <BookOpen className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+                </div>
+                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2" data-testid="text-empty-state-title">
+                  Upload a Document
+                </h3>
+                <p className="text-gray-600 dark:text-gray-400 mb-6" data-testid="text-empty-state-description">
+                  Get started by uploading a PDF, Word document, or text file to analyze and create study materials.
+                </p>
+                <Button 
+                  onClick={() => fileInputRef.current?.click()}
+                  data-testid="button-upload-empty-state"
+                >
+                  <Upload className="w-4 h-4 mr-2" />
+                  Choose File
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
+      </Layout>
+      
+      <BottomNavigation />
+    </div>
+  );
+}

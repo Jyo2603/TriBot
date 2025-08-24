@@ -1,0 +1,452 @@
+import { useState, useRef } from "react";
+import { useAuth } from "@/hooks/useAuth";
+import { Layout } from "@/components/Layout";
+import { BottomNavigation } from "@/components/BottomNavigation";
+import { Card, CardContent } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { useToast } from "@/hooks/use-toast";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { apiRequest } from "@/lib/queryClient";
+import { Briefcase, Upload, Send, FileText, CheckCircle, AlertTriangle, Edit, MessageSquare } from "lucide-react";
+
+export default function CareerCoach() {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const queryClient = useQueryClient();
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const [currentResume, setCurrentResume] = useState<any>(null);
+  const [jobDescription, setJobDescription] = useState("");
+  const [chatInput, setChatInput] = useState("");
+  const [atsResults, setATSResults] = useState<any>(null);
+
+  // Mutations
+  const uploadResumeMutation = useMutation({
+    mutationFn: async (file: File) => {
+      const formData = new FormData();
+      formData.append('resume', file);
+      const response = await fetch('/api/career/resume/upload', {
+        method: 'POST',
+        body: formData,
+        credentials: 'include',
+      });
+      if (!response.ok) {
+        throw new Error(`${response.status}: ${await response.text()}`);
+      }
+      return response.json();
+    },
+    onSuccess: (data) => {
+      setCurrentResume(data.resume);
+      setSelectedFile(null);
+      toast({
+        title: "Resume uploaded successfully",
+        description: "Your resume has been processed and is ready for analysis."
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Upload failed",
+        description: error.message,
+        variant: "destructive"
+      });
+    }
+  });
+
+  const analyzeResumeMutation = useMutation({
+    mutationFn: async ({ resumeId, content }: any) => {
+      return apiRequest('POST', '/api/career/resume/analyze', {
+        resumeId,
+        content
+      }).then(res => res.json());
+    },
+    onSuccess: (data) => {
+      setCurrentResume(prev => ({ ...prev, analysis: data, score: data.score }));
+      toast({
+        title: "Analysis complete",
+        description: "Your resume has been analyzed successfully."
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Analysis failed",
+        description: error.message,
+        variant: "destructive"
+      });
+    }
+  });
+
+  const atsCheckMutation = useMutation({
+    mutationFn: async ({ resumeId, jobDescription }: any) => {
+      return apiRequest('POST', '/api/career/ats-check', {
+        resumeId,
+        jobDescription
+      }).then(res => res.json());
+    },
+    onSuccess: (data) => {
+      setATSResults(data);
+      toast({
+        title: "ATS analysis complete",
+        description: `Your resume has a ${data.matchScore}% match with the job description.`
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "ATS check failed",
+        description: error.message,
+        variant: "destructive"
+      });
+    }
+  });
+
+  const sendMessageMutation = useMutation({
+    mutationFn: async ({ message, conversationId }: any) => {
+      return apiRequest('POST', '/api/chat/message', {
+        conversationId,
+        content: message,
+        brainType: 'career'
+      }).then(res => res.json());
+    },
+    onSuccess: () => {
+      setChatInput("");
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Failed to send message",
+        description: error.message,
+        variant: "destructive"
+      });
+    }
+  });
+
+  const handleFileSelect = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      setSelectedFile(file);
+    }
+  };
+
+  const handleUpload = () => {
+    if (selectedFile) {
+      uploadResumeMutation.mutate(selectedFile);
+    }
+  };
+
+  const handleAnalyzeResume = () => {
+    if (currentResume) {
+      analyzeResumeMutation.mutate({
+        resumeId: currentResume.id,
+        content: currentResume.content || "Sample resume content"
+      });
+    }
+  };
+
+  const handleATSCheck = () => {
+    if (currentResume && jobDescription.trim()) {
+      atsCheckMutation.mutate({
+        resumeId: currentResume.id,
+        jobDescription: jobDescription.trim()
+      });
+    } else {
+      toast({
+        title: "Missing information",
+        description: "Please upload a resume and paste a job description first.",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const handleSendMessage = () => {
+    if (chatInput.trim()) {
+      sendMessageMutation.mutate({
+        message: chatInput,
+        conversationId: 'mock-conversation-id'
+      });
+    }
+  };
+
+  return (
+    <div className="flex-1 flex flex-col">
+      <Layout 
+        title="Career Coach"
+        showBack={true}
+        actions={
+          <Button
+            onClick={() => fileInputRef.current?.click()}
+            disabled={uploadResumeMutation.isPending}
+            data-testid="button-upload-resume"
+          >
+            <Upload className="w-4 h-4 mr-2" />
+            Upload Resume
+          </Button>
+        }
+      >
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".pdf,.doc,.docx"
+          onChange={handleFileSelect}
+          className="hidden"
+          data-testid="input-file-upload"
+        />
+
+        <div className="flex-1 flex flex-col">
+          {/* File Selection/Upload */}
+          {selectedFile && !currentResume && (
+            <div className="bg-white dark:bg-gray-800 px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center space-x-3">
+                  <FileText className="w-6 h-6 text-green-600 dark:text-green-400" />
+                  <div>
+                    <p className="font-medium text-gray-900 dark:text-white" data-testid="text-selected-file">
+                      {selectedFile.name}
+                    </p>
+                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                      {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
+                    </p>
+                  </div>
+                </div>
+                <Button 
+                  onClick={handleUpload}
+                  disabled={uploadResumeMutation.isPending}
+                  data-testid="button-confirm-upload"
+                >
+                  {uploadResumeMutation.isPending ? "Uploading..." : "Upload"}
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {/* Resume Score Card */}
+          {currentResume && (
+            <div className="bg-white dark:bg-gray-800 px-6 py-4 border-b border-gray-200 dark:border-gray-700">
+              <div className="flex items-center justify-between">
+                <div>
+                  <h3 className="font-medium text-gray-900 dark:text-white" data-testid="text-current-resume">
+                    {currentResume.fileName}
+                  </h3>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">
+                    Uploaded • Ready for analysis
+                  </p>
+                </div>
+                <div className="text-right">
+                  <div className="text-2xl font-bold text-green-600 dark:text-green-400" data-testid="text-resume-score">
+                    {currentResume.score ? `${currentResume.score}/10` : "—"}
+                  </div>
+                  <p className="text-sm text-gray-500 dark:text-gray-400">Resume Score</p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          <div className="flex-1 p-6 space-y-6 overflow-auto">
+            {currentResume ? (
+              <>
+                {/* Resume Analysis */}
+                <Card>
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between mb-4">
+                      <h3 className="font-semibold text-gray-900 dark:text-white">Resume Analysis</h3>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={handleAnalyzeResume}
+                        disabled={analyzeResumeMutation.isPending}
+                        data-testid="button-analyze-resume"
+                      >
+                        {analyzeResumeMutation.isPending ? "Analyzing..." : "Analyze"}
+                      </Button>
+                    </div>
+                    
+                    {currentResume.analysis ? (
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="text-center">
+                          <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-2">
+                            <CheckCircle className="w-6 h-6 text-green-600 dark:text-green-400" />
+                          </div>
+                          <h4 className="font-medium text-gray-900 dark:text-white text-sm">Strengths</h4>
+                          <ul className="text-xs text-gray-600 dark:text-gray-400 mt-2 space-y-1">
+                            {currentResume.analysis.strengths?.slice(0, 3).map((strength: string, index: number) => (
+                              <li key={index} data-testid={`text-strength-${index}`}>• {strength}</li>
+                            )) || <li>Click analyze to see strengths</li>}
+                          </ul>
+                        </div>
+                        <div className="text-center">
+                          <div className="w-16 h-16 bg-orange-100 dark:bg-orange-900/30 rounded-full flex items-center justify-center mx-auto mb-2">
+                            <AlertTriangle className="w-6 h-6 text-orange-600 dark:text-orange-400" />
+                          </div>
+                          <h4 className="font-medium text-gray-900 dark:text-white text-sm">Improvements</h4>
+                          <ul className="text-xs text-gray-600 dark:text-gray-400 mt-2 space-y-1">
+                            {currentResume.analysis.suggestions?.slice(0, 3).map((suggestion: string, index: number) => (
+                              <li key={index} data-testid={`text-suggestion-${index}`}>• {suggestion}</li>
+                            )) || <li>Click analyze to see suggestions</li>}
+                          </ul>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="text-center py-8">
+                        <p className="text-gray-600 dark:text-gray-400" data-testid="text-analysis-placeholder">
+                          Click "Analyze" to get detailed feedback on your resume.
+                        </p>
+                      </div>
+                    )}
+                  </CardContent>
+                </Card>
+
+                {/* Job Description Input */}
+                <Card>
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between mb-4">
+                      <h3 className="font-semibold text-gray-900 dark:text-white">Job Description</h3>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        onClick={handleATSCheck}
+                        disabled={atsCheckMutation.isPending || !jobDescription.trim()}
+                        data-testid="button-ats-check"
+                      >
+                        {atsCheckMutation.isPending ? "Analyzing..." : "ATS Check"}
+                      </Button>
+                    </div>
+                    <Textarea
+                      placeholder="Paste the job description here to perform an ATS compatibility check..."
+                      value={jobDescription}
+                      onChange={(e) => setJobDescription(e.target.value)}
+                      rows={4}
+                      data-testid="textarea-job-description"
+                    />
+                  </CardContent>
+                </Card>
+
+                {/* ATS Results */}
+                {atsResults && (
+                  <Card>
+                    <CardContent className="p-6">
+                      <h3 className="font-semibold text-gray-900 dark:text-white mb-4">ATS Compatibility</h3>
+                      <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                        <div className="flex items-center space-x-2 mb-3">
+                          <div className={`w-3 h-3 rounded-full ${atsResults.matchScore >= 70 ? 'bg-green-500' : atsResults.matchScore >= 50 ? 'bg-yellow-500' : 'bg-red-500'}`}></div>
+                          <span className="font-medium text-gray-900 dark:text-white text-sm" data-testid="text-match-score">
+                            {atsResults.matchScore}% Match
+                          </span>
+                        </div>
+                        <div className="space-y-2">
+                          <div className="flex justify-between text-sm">
+                            <span className="text-gray-600 dark:text-gray-400">Keywords matched</span>
+                            <span className="text-gray-900 dark:text-white font-medium" data-testid="text-keyword-count">
+                              {atsResults.matchedKeywords?.length || 0}/{(atsResults.matchedKeywords?.length || 0) + (atsResults.missingKeywords?.length || 0)}
+                            </span>
+                          </div>
+                          <div className="w-full bg-gray-200 dark:bg-gray-600 rounded-full h-2">
+                            <div 
+                              className="bg-green-600 h-2 rounded-full" 
+                              style={{ width: `${atsResults.matchScore}%` }}
+                            ></div>
+                          </div>
+                        </div>
+                        {atsResults.missingKeywords?.length > 0 && (
+                          <div className="mt-4">
+                            <h4 className="text-sm font-medium text-gray-900 dark:text-white mb-2">Missing Keywords</h4>
+                            <div className="flex flex-wrap gap-2">
+                              {atsResults.missingKeywords.slice(0, 6).map((keyword: string, index: number) => (
+                                <Badge key={index} variant="destructive" className="text-xs" data-testid={`badge-missing-keyword-${index}`}>
+                                  {keyword}
+                                </Badge>
+                              ))}
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    </CardContent>
+                  </Card>
+                )}
+
+                {/* Quick Actions */}
+                <div className="grid grid-cols-2 gap-4">
+                  <Card className="cursor-pointer hover:shadow-md transition-shadow">
+                    <CardContent className="p-4">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-10 h-10 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center">
+                          <Edit className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                        </div>
+                        <div>
+                          <h4 className="font-medium text-gray-900 dark:text-white text-sm" data-testid="text-rewrite-bullets">
+                            Rewrite Bullets
+                          </h4>
+                          <p className="text-gray-500 dark:text-gray-400 text-xs">Improve impact & clarity</p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                  <Card className="cursor-pointer hover:shadow-md transition-shadow">
+                    <CardContent className="p-4">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-10 h-10 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center">
+                          <MessageSquare className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+                        </div>
+                        <div>
+                          <h4 className="font-medium text-gray-900 dark:text-white text-sm" data-testid="text-interview-prep">
+                            Interview Prep
+                          </h4>
+                          <p className="text-gray-500 dark:text-gray-400 text-xs">Generate practice questions</p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </div>
+              </>
+            ) : (
+              /* Empty State */
+              <div className="flex-1 flex items-center justify-center">
+                <div className="text-center max-w-md">
+                  <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
+                    <Briefcase className="w-8 h-8 text-green-600 dark:text-green-400" />
+                  </div>
+                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2" data-testid="text-empty-state-title">
+                    Upload Your Resume
+                  </h3>
+                  <p className="text-gray-600 dark:text-gray-400 mb-6" data-testid="text-empty-state-description">
+                    Get started by uploading your resume to receive personalized feedback and ATS optimization suggestions.
+                  </p>
+                  <Button 
+                    onClick={() => fileInputRef.current?.click()}
+                    data-testid="button-upload-empty-state"
+                  >
+                    <Upload className="w-4 h-4 mr-2" />
+                    Choose File
+                  </Button>
+                </div>
+              </div>
+            )}
+          </div>
+
+          {/* Chat Area */}
+          {currentResume && (
+            <div className="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 p-4">
+              <div className="flex space-x-3">
+                <Input
+                  placeholder="How can I improve my resume?"
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
+                  data-testid="input-chat-message"
+                />
+                <Button 
+                  onClick={handleSendMessage}
+                  disabled={!chatInput.trim() || sendMessageMutation.isPending}
+                  data-testid="button-send-message"
+                >
+                  <Send className="w-5 h-5" />
+                </Button>
+              </div>
+            </div>
+          )}
+        </div>
+      </Layout>
+      
+      <BottomNavigation />
+    </div>
+  );
+}

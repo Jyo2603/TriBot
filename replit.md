@@ -1,0 +1,63 @@
+# TriBot - AI Companion Application
+
+## Overview
+
+TriBot is a mobile-first web application that provides users with three specialized AI "brains" to help with different aspects of their daily life. The application features a Study Companion for document analysis and learning tools, a Career Coach for resume optimization and job search assistance, and a Focus Planner for task management and productivity. Built as a full-stack TypeScript application, TriBot leverages modern web technologies to deliver a seamless, responsive experience across devices.
+
+## User Preferences
+
+Preferred communication style: Simple, everyday language.
+
+## System Architecture
+
+### Frontend Architecture
+The client-side application is built using React with TypeScript, implementing a component-based architecture with a focus on mobile-first responsive design. The application uses Wouter for lightweight client-side routing and TanStack Query for efficient server state management and caching. The UI follows a design system approach using shadcn/ui components built on top of Radix UI primitives, styled with Tailwind CSS for consistent theming and responsive layouts.
+
+The frontend implements a context-based theme system supporting light and dark modes, with state management handled through React Query for server state and local React state for UI interactions. The application structure separates concerns with dedicated pages for each AI brain (Study, Career, Focus), shared components for common UI elements, and utility functions for API communication.
+
+### Backend Architecture
+The server-side application is built on Express.js with TypeScript, following a RESTful API design pattern. The architecture implements a layered approach with clear separation between routing, business logic, and data access layers. Authentication is handled through Replit's OpenID Connect integration with session-based authentication using PostgreSQL session storage.
+
+The backend uses a service-oriented architecture where each AI brain (Study Companion, Career Coach, Focus Planner) has dedicated service modules that handle the specific business logic and external API integrations. File upload functionality is implemented using Multer with support for PDF, DOC, DOCX, and TXT files.
+
+### Data Storage Solutions
+The application uses PostgreSQL as the primary database, accessed through Drizzle ORM for type-safe database operations. The database schema is designed with separate tables for each feature domain: users, study sets, flashcards, quizzes, resumes, job descriptions, tasks, and conversations. Session data is stored in PostgreSQL using connect-pg-simple for session persistence.
+
+The database uses UUID primary keys for security and uses Drizzle's schema-first approach with TypeScript types generated from the database schema. Relationships are defined using Drizzle's relations system to maintain referential integrity between related entities.
+
+### Authentication and Authorization
+Authentication is implemented using Replit's OpenID Connect (OIDC) integration through Passport.js strategies. The system uses session-based authentication with secure HTTP-only cookies and CSRF protection. Session data is persisted in PostgreSQL with configurable TTL settings.
+
+User authentication state is managed on the frontend through React Query, providing automatic retry logic and error handling for authentication failures. The application implements route guards to protect authenticated endpoints and provides automatic redirection to login when authentication is required.
+
+## External Dependencies
+
+### AI Services
+- OpenAI GPT-4o API for content generation, document summarization, flashcard creation, quiz generation, resume analysis, and natural language task parsing
+- Integration configured through environment variables with error handling and retry logic
+
+### Database and Infrastructure
+- Neon PostgreSQL for primary data storage with connection pooling
+- Drizzle ORM for type-safe database operations and schema management
+- Express session management with PostgreSQL session store
+
+### Authentication
+- Replit OpenID Connect for user authentication and identity management
+- Passport.js for authentication strategy implementation
+- Session-based authentication with secure cookie configuration
+
+### File Processing
+- Multer for multipart file upload handling with size and type restrictions
+- Support for PDF, DOC, DOCX, and TXT file formats for document processing
+
+### Development and Build Tools
+- Vite for frontend build tooling and development server with HMR
+- ESBuild for backend bundling and optimization
+- TypeScript for type safety across the entire application stack
+- Tailwind CSS for utility-first styling and responsive design
+
+### UI and Styling
+- Radix UI for accessible, unstyled component primitives
+- shadcn/ui for pre-built component library with consistent design tokens
+- Framer Motion for optional animations and transitions
+- CSS custom properties for theme system implementation
