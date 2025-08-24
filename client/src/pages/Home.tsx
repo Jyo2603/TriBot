@@ -7,7 +7,7 @@ import { BottomNavigation } from "@/components/BottomNavigation";
 import { Card, CardContent } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
-import { BookOpen, Briefcase, Calendar, Upload, FileText, Plus, ArrowRight, Sparkles, Trophy, Clock, BarChart3 } from "lucide-react";
+import { BookOpen, Briefcase, Calendar, Upload, FileText, Plus, ArrowRight, Sparkles, Trophy, Clock, BarChart3, Zap, Brain } from "lucide-react";
 
 export default function Home() {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -190,77 +190,73 @@ export default function Home() {
         <div className="flex-1 px-6 py-8 overflow-auto relative z-10">
           <div className="max-w-6xl mx-auto">
             {/* Enhanced Welcome Section */}
-            <div className="mb-8 text-center">
-              <div className="flex items-center justify-center gap-3 mb-4">
-                <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl flex items-center justify-center shadow-lg">
-                  <Sparkles className="w-6 h-6 text-white" />
+            <div className="mb-10 text-center">
+              <div className="flex items-center justify-center gap-3 mb-6">
+                <div className="relative w-14 h-14 bg-gradient-to-br from-blue-500 via-purple-600 to-indigo-600 rounded-3xl flex items-center justify-center shadow-xl">
+                  <div className="absolute inset-0 bg-gradient-to-br from-blue-400 to-purple-500 rounded-3xl opacity-75 animate-pulse"></div>
+                  <Brain className="w-7 h-7 text-white relative z-10" />
+                  <div className="absolute -top-1 -right-1">
+                    <Zap className="w-4 h-4 text-yellow-400 animate-bounce" />
+                  </div>
                 </div>
-                <h2 className="text-2xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                <h2 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
                   Welcome to TriBot
                 </h2>
               </div>
-              <p className="text-gray-600 dark:text-gray-400 text-lg mb-8 font-medium max-w-2xl mx-auto" data-testid="text-greeting-subtitle">
-                What would you like to accomplish today? Choose your AI companion and let's get productive.
+              <p className="text-gray-700 dark:text-gray-300 text-xl font-medium max-w-3xl mx-auto leading-relaxed" data-testid="text-greeting-subtitle">
+                Select your AI specialist to enhance productivity, accelerate learning, and achieve your professional goals efficiently.
               </p>
             </div>
 
-            {/* Professional Journey Section - Moved to Top */}
-            <div className="mb-12">
-              <div className="flex items-center justify-between mb-8">
-                <h3 className="text-2xl font-bold text-gray-900 dark:text-white" data-testid="text-recent-activity-title">
-                  Your Journey Starts Here
-                </h3>
-                <Sparkles className="w-6 h-6 text-yellow-500 animate-pulse" />
-              </div>
-              
-              <div className="grid gap-6 md:grid-cols-2">
-                {/* Getting Started Card */}
-                <div className="bg-gradient-to-br from-blue-50 via-white to-purple-50 dark:from-blue-900/20 dark:via-gray-800 dark:to-purple-900/20 border border-blue-200 dark:border-blue-800 rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all duration-300">
-                  <div className="text-center mb-6">
-                    <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-purple-600 rounded-2xl mx-auto mb-4 flex items-center justify-center shadow-lg">
-                      <Sparkles className="w-8 h-8 text-white" />
-                    </div>
-                    <h4 className="text-xl font-semibold text-gray-900 dark:text-white mb-2">Ready to get started?</h4>
-                    <p className="text-gray-600 dark:text-gray-400 mb-6" data-testid="text-no-recent-activity">
-                      Your AI companions are ready to help you learn, grow, and stay organized.
-                    </p>
+            {/* Compact Helper Cards */}
+            <div className="grid gap-4 md:grid-cols-2 mb-12 max-w-4xl mx-auto">
+              {/* Getting Started Card - Compact */}
+              <div className="bg-gradient-to-br from-blue-50/80 via-white to-purple-50/80 dark:from-blue-900/15 dark:via-gray-800/50 dark:to-purple-900/15 border border-blue-200/60 dark:border-blue-700/40 rounded-xl p-5 shadow-md hover:shadow-lg transition-all duration-300">
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center shadow-md flex-shrink-0">
+                    <Sparkles className="w-6 h-6 text-white" />
                   </div>
-                  <div className="space-y-4">
-                    <div className="flex items-center gap-3 p-3 bg-white/50 dark:bg-gray-700/30 rounded-xl">
-                      <BookOpen className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                      <span className="text-gray-700 dark:text-gray-300 font-medium">Upload your first document</span>
-                    </div>
-                    <div className="flex items-center gap-3 p-3 bg-white/50 dark:bg-gray-700/30 rounded-xl">
-                      <Briefcase className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
-                      <span className="text-gray-700 dark:text-gray-300 font-medium">Build your dream resume</span>
-                    </div>
-                    <div className="flex items-center gap-3 p-3 bg-white/50 dark:bg-gray-700/30 rounded-xl">
-                      <Calendar className="w-5 h-5 text-violet-600 dark:text-violet-400" />
-                      <span className="text-gray-700 dark:text-gray-300 font-medium">Plan your perfect day</span>
+                  <div className="flex-1">
+                    <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">Ready to get started?</h4>
+                    <div className="space-y-2 text-sm">
+                      <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400">
+                        <BookOpen className="w-4 h-4 text-blue-500" />
+                        <span>Upload documents</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400">
+                        <Briefcase className="w-4 h-4 text-emerald-500" />
+                        <span>Build your resume</span>
+                      </div>
+                      <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400">
+                        <Calendar className="w-4 h-4 text-violet-500" />
+                        <span>Plan your schedule</span>
+                      </div>
                     </div>
                   </div>
                 </div>
-                
-                {/* Pro Tips Card */}
-                <div className="bg-gradient-to-br from-emerald-50 via-white to-green-50 dark:from-emerald-900/20 dark:via-gray-800 dark:to-green-900/20 border border-emerald-200 dark:border-emerald-800 rounded-2xl p-8 shadow-lg hover:shadow-xl transition-all duration-300">
-                  <div className="text-center mb-6">
-                    <div className="w-16 h-16 bg-gradient-to-br from-emerald-500 to-green-600 rounded-2xl mx-auto mb-4 flex items-center justify-center shadow-lg">
-                      <Trophy className="w-8 h-8 text-white" />
-                    </div>
-                    <h4 className="text-xl font-semibold text-gray-900 dark:text-white mb-6">Pro Tips</h4>
+              </div>
+              
+              {/* Pro Tips Card - Compact */}
+              <div className="bg-gradient-to-br from-emerald-50/80 via-white to-green-50/80 dark:from-emerald-900/15 dark:via-gray-800/50 dark:to-green-900/15 border border-emerald-200/60 dark:border-emerald-700/40 rounded-xl p-5 shadow-md hover:shadow-lg transition-all duration-300">
+                <div className="flex items-start gap-4">
+                  <div className="w-12 h-12 bg-gradient-to-br from-emerald-500 to-green-600 rounded-xl flex items-center justify-center shadow-md flex-shrink-0">
+                    <Trophy className="w-6 h-6 text-white" />
                   </div>
-                  <div className="space-y-4">
-                    <div className="flex items-start gap-4 p-3 bg-white/50 dark:bg-gray-700/30 rounded-xl">
-                      <div className="w-3 h-3 bg-emerald-500 rounded-full mt-2 flex-shrink-0"></div>
-                      <span className="text-gray-700 dark:text-gray-300 leading-relaxed">Start with Study Companion to analyze documents and create flashcards</span>
-                    </div>
-                    <div className="flex items-start gap-4 p-3 bg-white/50 dark:bg-gray-700/30 rounded-xl">
-                      <div className="w-3 h-3 bg-emerald-500 rounded-full mt-2 flex-shrink-0"></div>
-                      <span className="text-gray-700 dark:text-gray-300 leading-relaxed">Use Career Coach to optimize your resume for better job matches</span>
-                    </div>
-                    <div className="flex items-start gap-4 p-3 bg-white/50 dark:bg-gray-700/30 rounded-xl">
-                      <div className="w-3 h-3 bg-emerald-500 rounded-full mt-2 flex-shrink-0"></div>
-                      <span className="text-gray-700 dark:text-gray-300 leading-relaxed">Let Focus Planner organize your tasks with natural language</span>
+                  <div className="flex-1">
+                    <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">Pro Tips</h4>
+                    <div className="space-y-2 text-sm text-gray-600 dark:text-gray-400">
+                      <div className="flex items-start gap-2">
+                        <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full mt-2 flex-shrink-0"></div>
+                        <span>Start with document analysis</span>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full mt-2 flex-shrink-0"></div>
+                        <span>Optimize resume for jobs</span>
+                      </div>
+                      <div className="flex items-start gap-2">
+                        <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full mt-2 flex-shrink-0"></div>
+                        <span>Use natural language planning</span>
+                      </div>
                     </div>
                   </div>
                 </div>
