@@ -61,3 +61,36 @@ User authentication state is managed on the frontend through React Query, provid
 - shadcn/ui for pre-built component library with consistent design tokens
 - Framer Motion for optional animations and transitions
 - CSS custom properties for theme system implementation
+
+## Current Status & Priority Tasks
+
+### ✅ Fully Working Components (Do Not Touch)
+1. **Study Companion** - Complete and working
+   - Document analysis & summary
+   - Key ideas extraction
+   - Flashcard generation
+   - Quiz creation
+
+2. **Career Coach** - Core features working
+   - Analyze: Resume analysis fully working
+   - Skills: Skills assessment fully working
+   - Jobs: Real-time job search fully working
+   - Builder: Manual resume building from scratch working
+
+3. **Focus Planner** - Basic functionality working
+   - Add new task: Working correctly
+   - Today's tasks: Working correctly
+
+### 🎯 Priority Tasks for Next Session
+
+#### Focus Planner (MOST IMPORTANT)
+1. **Gmail Integration** - Real access to real Gmail for email management
+2. **Calendar Auto-Save** - Tasks automatically saved to calendar when added
+3. **Focus Session** - Needs improvement
+
+#### Career Coach Improvements
+1. **Templates** - Show actual resume templates (2-3 for each type) from various websites
+2. **Builder Enhancements**:
+   - Select template from template section
+   - Build according to selected template
+   - Use existing resume and enhance it
