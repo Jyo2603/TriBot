@@ -110,11 +110,11 @@ FRONT (Question/Term) Requirements:
 - Include practical application questions
 
 BACK (Answer) Requirements:
-- Provide complete, detailed explanations (2-4 sentences)
-- Include WHY something is important or HOW it works
-- Add practical examples when relevant
-- Explain the concept's significance or usage
-- Use clear, educational language
+- Provide concise, focused explanations (1-2 sentences maximum)
+- Include the key point and ONE practical example or context
+- Use clear, direct language - avoid lengthy paragraphs
+- Focus on the essential information students need to know
+- Make answers scannable and easy to review quickly
 
 HINT Requirements:
 - Guide thinking toward the answer without giving it away
