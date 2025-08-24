@@ -151,7 +151,35 @@ Remember: Every single flashcard must have a helpful hint that guides thinking w
         response_format: { type: "json_object" }
       });
 
-      return JSON.parse(response.choices[0].message.content || '{}');
+      const result = JSON.parse(response.choices[0].message.content || '{}');
+      
+      // Force hints if AI didn't generate them
+      if (result.flashcards) {
+        result.flashcards = result.flashcards.map((card: any, index: number) => {
+          if (!card.hint) {
+            // Generate specific fallback hints based on the question type
+            let hint = "Think about the key concepts covered in this topic.";
+            const front = card.front?.toLowerCase() || "";
+            
+            if (front.includes("what is") || front.includes("what are")) {
+              hint = "Consider the definition and main characteristics.";
+            } else if (front.includes("how does") || front.includes("how do")) {
+              hint = "Think about the process or mechanism involved.";
+            } else if (front.includes("why is") || front.includes("why are")) {
+              hint = "Consider the reasons or benefits behind this concept.";
+            } else if (front.includes("difference")) {
+              hint = "Compare the key characteristics of each option.";
+            } else if (front.includes("when")) {
+              hint = "Think about the specific situations or conditions.";
+            }
+            
+            card.hint = hint;
+          }
+          return card;
+        });
+      }
+      
+      return result;
     } catch (error) {
       console.error("Error generating flashcards:", error);
       throw new Error("Failed to generate flashcards");

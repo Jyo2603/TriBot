@@ -117,11 +117,8 @@ export default function StudyCompanion() {
           console.log('First flashcard hint check:', data.flashcards?.[0]?.hint ? `Has hint: "${data.flashcards[0].hint}"` : 'No hint');
           console.log('All flashcard hints:', data.flashcards?.map((card: any, i: number) => `Card ${i + 1}: ${card.hint ? `"${card.hint}"` : 'NO HINT'}`));
           
-          // Add fallback hints if AI didn't generate them
-          const flashcardsWithHints = data.flashcards?.map((card: any) => ({
-            ...card,
-            hint: card.hint || "Think about the key concepts covered in this topic."
-          }));
+          // Hints should now be handled on the server side
+          const flashcardsWithHints = data.flashcards;
           
           setCurrentStudySet({
             ...currentStudySet,
@@ -773,7 +770,7 @@ export default function StudyCompanion() {
                                 const hintShown = shownHints.has(cardId);
                               
                               return (
-                                <Card key={cardId} className="relative overflow-hidden aspect-square">
+                                <Card key={cardId} className="relative overflow-hidden aspect-square" data-card-index={index}>
                                   <CardContent className="p-4 h-full">
                                     {/* Card Front */}
                                     <div className={`transition-all duration-500 ${isFlipped ? 'opacity-0 absolute inset-0 pointer-events-none' : 'opacity-100'} h-full`}>
@@ -860,13 +857,14 @@ export default function StudyCompanion() {
                                               onClick={() => {
                                                 // First flip current card back to question
                                                 flipCard(cardId);
-                                                // Then scroll to next card
+                                                // Then scroll to next card after a short delay
                                                 setTimeout(() => {
-                                                  const nextCardElement = document.querySelector(`[data-testid="button-hint-${index + 1}"], [data-testid="button-show-answer-${index + 1}"]`);
-                                                  if (nextCardElement) {
-                                                    nextCardElement.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                                                  const nextCardIndex = index + 1;
+                                                  const nextCard = document.querySelector(`[data-card-index="${nextCardIndex}"]`);
+                                                  if (nextCard) {
+                                                    nextCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
                                                   }
-                                                }, 100);
+                                                }, 200);
                                               }}
                                               className="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1"
                                             >
