@@ -94,8 +94,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
       switch (action) {
         case 'summarize':
           result = await openaiService.summarizeDocument(text);
-          await storage.createStudySet({
-            ...studySet,
+          await storage.updateStudySet(studySetId, {
             summary: result.summary,
             keyIdeas: result.keyIdeas,
           });

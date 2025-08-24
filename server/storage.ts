@@ -48,6 +48,7 @@ export interface IStorage {
   createStudySet(studySet: InsertStudySet): Promise<StudySet>;
   getStudySet(id: string): Promise<StudySet | undefined>;
   getUserStudySets(userId: string): Promise<StudySet[]>;
+  updateStudySet(id: string, updates: Partial<InsertStudySet>): Promise<StudySet | undefined>;
   createFlashcards(flashcards: InsertFlashcard[]): Promise<Flashcard[]>;
   getFlashcardsByStudySet(studySetId: string): Promise<Flashcard[]>;
   createQuiz(quiz: InsertQuiz): Promise<Quiz>;
@@ -119,6 +120,14 @@ export class DatabaseStorage implements IStorage {
 
   async getUserStudySets(userId: string): Promise<StudySet[]> {
     return db.select().from(studySets).where(eq(studySets.userId, userId)).orderBy(desc(studySets.createdAt));
+  }
+
+  async updateStudySet(id: string, updates: Partial<InsertStudySet>): Promise<StudySet | undefined> {
+    const [updated] = await db.update(studySets)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(studySets.id, id))
+      .returning();
+    return updated;
   }
 
   async createFlashcards(flashcardData: InsertFlashcard[]): Promise<Flashcard[]> {
