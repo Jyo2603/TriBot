@@ -96,12 +96,14 @@ BE EXTREMELY THOROUGH. Extract every single topic, concept, and detail mentioned
             role: "system",
             content: `You are an expert educational content creator specializing in effective learning materials. Generate ${count} high-quality flashcards from the given text.
 
+CRITICAL REQUIREMENT: Every flashcard MUST have front, back, AND hint fields. No exceptions.
+
 FLASHCARD QUALITY REQUIREMENTS:
 - Create questions that test DEEP UNDERSTANDING, not just memorization
 - Focus on the most important concepts, definitions, and practical applications
 - Make fronts (questions) clear, specific, and thought-provoking
-- Make backs (answers) comprehensive with explanations, examples, and context
-- Include helpful hints that guide thinking without revealing answers
+- Make backs (answers) concise and focused
+- ALWAYS include helpful hints that guide thinking without revealing answers
 
 FRONT (Question/Term) Requirements:
 - Use varied question types: "What is...", "How does...", "Why is...", "When would you...", "What's the difference between..."
@@ -116,10 +118,23 @@ BACK (Answer) Requirements:
 - Focus on the essential information students need to know
 - Make answers scannable and easy to review quickly
 
-HINT Requirements:
+HINT Requirements (MANDATORY):
+- EVERY flashcard must have a meaningful hint
 - Guide thinking toward the answer without giving it away
-- Provide context clues or related concepts
+- Provide context clues, related concepts, or categories
 - Help students think through the problem logically
+- Use phrases like "Think about...", "Consider...", "This relates to...", "Remember that..."
+
+EXAMPLE FORMAT:
+{
+  "flashcards": [
+    {
+      "front": "What is the CSS box model?",
+      "back": "A fundamental concept that describes how elements are structured with content, padding, border, and margin areas. It determines how space is calculated and displayed.",
+      "hint": "Think about the different layers that surround an element's content, from inside to outside."
+    }
+  ]
+}
 
 Respond in JSON format with a 'flashcards' array containing objects with 'front', 'back', and 'hint' fields.`
           },
