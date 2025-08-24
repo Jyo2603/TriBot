@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useAuth } from "@/hooks/useAuth";
 import { Layout } from "@/components/Layout";
 import { BottomNavigation } from "@/components/BottomNavigation";
@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { Calendar, Send, Plus, Play, Pause, Clock, TrendingUp, CheckCircle } from "lucide-react";
+import { Calendar, Send, Plus, Play, Pause, Clock, TrendingUp, CheckCircle, Mail, Archive, AlertCircle } from "lucide-react";
 import type { Task } from "@shared/schema";
 
 export default function FocusPlanner() {
@@ -145,6 +145,26 @@ export default function FocusPlanner() {
   const completedTasks = tasks?.filter((task) => task.status === 'completed') || [];
   const pendingTasks = tasks?.filter((task) => task.status !== 'completed') || [];
   const completionRate = tasks && tasks.length > 0 ? Math.round((completedTasks.length / tasks.length) * 100) : 0;
+
+  // Timer countdown effect
+  useEffect(() => {
+    let interval: NodeJS.Timeout;
+    if (focusTimer.isRunning && focusTimer.timeLeft > 0) {
+      interval = setInterval(() => {
+        setFocusTimer(prev => ({
+          ...prev,
+          timeLeft: prev.timeLeft - 1
+        }));
+      }, 1000);
+    } else if (focusTimer.timeLeft === 0) {
+      setFocusTimer(prev => ({ ...prev, isRunning: false }));
+      toast({
+        title: "Focus session complete!",
+        description: "Great work! Take a short break."
+      });
+    }
+    return () => clearInterval(interval);
+  }, [focusTimer.isRunning, focusTimer.timeLeft, toast]);
 
   return (
     <div className="flex-1 flex flex-col">
@@ -367,22 +387,55 @@ export default function FocusPlanner() {
               </CardContent>
             </Card>
 
-            {/* Weekly Overview */}
+            {/* Email Management */}
             <Card>
               <CardContent className="p-6">
-                <h3 className="font-semibold text-gray-900 dark:text-white mb-4">This Week</h3>
-                <div className="grid grid-cols-2 gap-4 text-center">
-                  <div>
-                    <div className="text-2xl font-bold text-blue-600 dark:text-blue-400 mb-1" data-testid="text-study-time">
-                      {Math.floor(Math.random() * 15) + 8}h
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="font-semibold text-gray-900 dark:text-white">Email Management</h3>
+                  <Button variant="outline" size="sm" data-testid="button-connect-email">
+                    <Mail className="w-4 h-4 mr-2" />
+                    Connect
+                  </Button>
+                </div>
+                
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+                    <div className="flex items-center space-x-3">
+                      <AlertCircle className="w-5 h-5 text-red-500" />
+                      <div>
+                        <p className="font-medium text-red-900 dark:text-red-100 text-sm">Urgent Emails</p>
+                        <p className="text-red-600 dark:text-red-300 text-xs">3 require immediate attention</p>
+                      </div>
                     </div>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">Focus Time</p>
+                    <Button size="sm" variant="outline" className="border-red-300 text-red-700 hover:bg-red-100" data-testid="button-urgent-emails">
+                      Review
+                    </Button>
                   </div>
-                  <div>
-                    <div className="text-2xl font-bold text-green-600 dark:text-green-400 mb-1" data-testid="text-completed-tasks">
-                      {completedTasks.length + Math.floor(Math.random() * 10)}
+                  
+                  <div className="flex items-center justify-between p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                    <div className="flex items-center space-x-3">
+                      <Mail className="w-5 h-5 text-blue-500" />
+                      <div>
+                        <p className="font-medium text-blue-900 dark:text-blue-100 text-sm">Daily Summary</p>
+                        <p className="text-blue-600 dark:text-blue-300 text-xs">12 new emails today</p>
+                      </div>
                     </div>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">Tasks Completed</p>
+                    <Button size="sm" variant="outline" className="border-blue-300 text-blue-700 hover:bg-blue-100" data-testid="button-email-summary">
+                      Generate
+                    </Button>
+                  </div>
+                  
+                  <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg">
+                    <div className="flex items-center space-x-3">
+                      <Archive className="w-5 h-5 text-gray-500" />
+                      <div>
+                        <p className="font-medium text-gray-900 dark:text-gray-100 text-sm">Auto-Archive</p>
+                        <p className="text-gray-600 dark:text-gray-300 text-xs">Process promotional emails</p>
+                      </div>
+                    </div>
+                    <Button size="sm" variant="outline" data-testid="button-auto-archive">
+                      Setup
+                    </Button>
                   </div>
                 </div>
               </CardContent>
