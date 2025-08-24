@@ -56,45 +56,69 @@ class OpenAIService {
 
   async generateQuiz(text: string, difficulty: string = "medium", questionCount: number = 5) {
     try {
+      // Add randomization strategies
+      const randomSeed = Date.now() + Math.random();
+      const questionStyles = [
+        "Focus on edge cases and less obvious details",
+        "Ask about relationships between concepts", 
+        "Create scenario-based questions",
+        "Ask about what is NOT mentioned or implied",
+        "Focus on technical nuances and subtle differences",
+        "Create questions about practical applications",
+        "Ask about consequences or outcomes",
+        "Focus on comparative aspects"
+      ];
+      const randomStyle = questionStyles[Math.floor(Math.random() * questionStyles.length)];
+      
       const response = await openai.chat.completions.create({
         model: "gpt-4o",
         messages: [
           {
             role: "system",
-            content: `You are an educational assistant. Generate a ${difficulty} difficulty quiz with ${questionCount} questions from the given text. Create a mix of multiple choice and true/false questions. Respond in JSON format with the exact structure below:
+            content: `You are a creative quiz generator. Generate ${questionCount} COMPLETELY UNIQUE questions that avoid common, obvious topics. ${randomStyle}. 
 
+FORBIDDEN QUESTIONS - DO NOT ASK ABOUT:
+- "What is the purpose of comments"
+- "HTML tags are case-sensitive/insensitive" 
+- "Which tag is used for line breaks"
+- "Which tag creates headings"
+- "Types of lists in HTML"
+
+Instead, explore:
+- Syntax details and formatting rules
+- What happens when you do/don't do something
+- Relationship between different elements
+- Practical scenarios and use cases
+- Edge cases and exceptions
+- Comparisons and contrasts
+
+Respond in JSON format with this exact structure:
 {
   "questions": [
     {
       "type": "multiple_choice",
-      "question": "Your question here?",
+      "question": "Your unique question here?",
       "options": ["Option A", "Option B", "Option C", "Option D"],
       "correctAnswer": 0,
       "explanation": "Why this answer is correct"
-    },
-    {
-      "type": "true_false", 
-      "question": "Your true/false statement here",
-      "correctAnswer": true,
-      "explanation": "Why this is true or false"
     }
   ]
 }
 
-For multiple choice: correctAnswer should be the index (0, 1, 2, or 3) of the correct option.
-For true/false: correctAnswer should be boolean true or false.
-Make questions challenging but answerable from the provided content.
-Create varied and diverse questions each time - avoid repetition and explore different concepts from the text.`
+For multiple choice: correctAnswer = index (0-3). For true/false: correctAnswer = boolean.`
           },
           {
             role: "user",
-            content: `Generate a completely unique quiz from this text. Focus on different aspects, angles, and details than typical questions. Be creative with question wording and explore various concepts:\n\n${text}\n\nRandom seed: ${Date.now()}`
+            content: `Generate quiz from this text using creative angle: "${randomStyle}". Avoid all common questions. Seed: ${randomSeed}
+
+TEXT: ${text}`
           }
         ],
         response_format: { type: "json_object" }
       });
 
       const result = JSON.parse(response.choices[0].message.content || '{}');
+      console.log("Generated quiz with style:", randomStyle);
       console.log("Generated quiz structure:", JSON.stringify(result, null, 2));
       return result;
     } catch (error) {
