@@ -427,6 +427,124 @@ Perform detailed keyword matching analysis and provide accurate results.`
     }
   }
 
+  async performEnhancedATSAnalysis(resumeContent: string, jobDescription: string, industry?: string) {
+    try {
+      console.log('Enhanced ATS Analysis - Resume content length:', resumeContent.length);
+      console.log('Enhanced ATS Analysis - Job description length:', jobDescription.length);
+      
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "system",
+            content: `You are an expert ATS and career strategist with deep knowledge of industry-specific hiring practices. Perform a comprehensive analysis that includes:
+
+1. **Industry Insights**: Analyze the resume specifically for ${industry || 'the relevant'} industry standards, trends, and expectations
+2. **Section-by-Section Scoring**: Rate each resume section (Header, Summary, Experience, Skills, Education) on a 0-10 scale
+3. **Keyword Density Analysis**: Calculate the frequency and placement effectiveness of key terms
+4. **Improvement Areas**: Identify specific areas that need enhancement for better ATS performance
+5. **Advanced Match Analysis**: Deep keyword matching with synonyms and related terms
+
+Respond in JSON format with these fields:
+- matchScore (0-100): Overall ATS compatibility score  
+- matchedKeywords (array): Keywords found in both documents
+- missingKeywords (array): Critical keywords missing from resume
+- suggestions (array): Specific improvement recommendations
+- industryInsights (object): Industry-specific analysis and recommendations
+- sectionScores (object): Scores for each resume section
+- improvementAreas (array): Priority areas for enhancement
+- keywordDensity (object): Frequency analysis of important terms`
+          },
+          {
+            role: "user",
+            content: `PERFORM COMPREHENSIVE ATS ANALYSIS:
+
+RESUME CONTENT:
+${resumeContent}
+
+JOB DESCRIPTION:
+${jobDescription}
+
+${industry ? `INDUSTRY CONTEXT: ${industry}` : ''}
+
+Provide detailed, actionable analysis covering all aspects requested.`
+          }
+        ],
+        response_format: { type: "json_object" },
+        temperature: 0.3
+      });
+
+      const result = JSON.parse(response.choices[0].message.content || '{}');
+      console.log('Enhanced ATS analysis result:', { 
+        matchScore: result.matchScore,
+        sectionScores: result.sectionScores,
+        improvementAreasCount: result.improvementAreas?.length
+      });
+      return result;
+    } catch (error) {
+      console.error("Error performing enhanced ATS analysis:", error);
+      throw new Error("Failed to perform enhanced ATS analysis");
+    }
+  }
+
+  async analyzeSkillGap(resumeContent: string, jobRequirements: string, jobTitle?: string) {
+    try {
+      console.log('Skill Gap Analysis - Analyzing skills for:', jobTitle || 'position');
+      
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "system",
+            content: `You are an expert career coach specializing in skill development and career progression. Perform a comprehensive skill gap analysis by:
+
+1. **Skill Extraction**: Identify all technical and soft skills from both the resume and job requirements
+2. **Gap Analysis**: Compare user's current skills against job requirements
+3. **Skill Matching**: Categorize skills as matched, partially matched, or missing
+4. **Learning Paths**: Suggest specific courses, certifications, or resources to bridge gaps
+5. **Priority Ranking**: Rank missing skills by importance for the role
+
+Respond in JSON format with:
+- userSkills (array): Skills found in the resume with proficiency indicators
+- requiredSkills (array): Skills required for the position
+- matchedSkills (array): Skills the user already has
+- missingSkills (array): Skills the user needs to develop
+- skillGaps (array): Detailed gap analysis with specific recommendations
+- learningPaths (array): Suggested courses/resources for each missing skill
+- overallMatch (number): Overall skill match percentage (0-100)`
+          },
+          {
+            role: "user",
+            content: `ANALYZE SKILL GAPS FOR THIS POSITION:
+
+RESUME CONTENT:
+${resumeContent}
+
+JOB REQUIREMENTS:
+${jobRequirements}
+
+${jobTitle ? `POSITION TITLE: ${jobTitle}` : ''}
+
+Provide actionable skill development recommendations.`
+          }
+        ],
+        response_format: { type: "json_object" },
+        temperature: 0.3
+      });
+
+      const result = JSON.parse(response.choices[0].message.content || '{}');
+      console.log('Skill gap analysis result:', {
+        overallMatch: result.overallMatch,
+        matchedSkillsCount: result.matchedSkills?.length,
+        missingSkillsCount: result.missingSkills?.length
+      });
+      return result;
+    } catch (error) {
+      console.error("Error analyzing skill gap:", error);
+      throw new Error("Failed to analyze skill gap");
+    }
+  }
+
   async rewriteResumeContent(text: string, action: string) {
     try {
       let prompt = "";
@@ -516,6 +634,161 @@ Perform detailed keyword matching analysis and provide accurate results.`
     } catch (error) {
       console.error("Error parsing tasks:", error);
       throw new Error("Failed to parse tasks");
+    }
+  }
+
+  async generateResumeTemplate(industry: string, role: string, experienceLevel: string) {
+    try {
+      console.log(`Generating resume template for: ${role} in ${industry} (${experienceLevel} level)`);
+      
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "system",
+            content: `You are a professional resume template designer with expertise in creating industry-specific resume formats. Create a comprehensive resume template with:
+
+1. **Structure**: Define the optimal layout and section order for the role/industry
+2. **Example Content**: Provide realistic sample content for each section
+3. **Formatting Guidelines**: Specify fonts, spacing, and visual elements
+4. **Industry Insights**: Include industry-specific requirements and best practices
+
+Respond in JSON format with:
+- name: Template name
+- industry: Target industry  
+- role: Target role
+- description: Brief template description
+- difficulty: "beginner", "intermediate", or "advanced"
+- structure: Object defining sections and their order
+- example: Sample content for each section
+- tags: Array of relevant tags for searchability`
+          },
+          {
+            role: "user",
+            content: `CREATE RESUME TEMPLATE FOR:
+
+INDUSTRY: ${industry}
+ROLE: ${role} 
+EXPERIENCE LEVEL: ${experienceLevel}
+
+Provide a complete, professional template with realistic examples.`
+          }
+        ],
+        response_format: { type: "json_object" },
+        temperature: 0.4
+      });
+
+      const result = JSON.parse(response.choices[0].message.content || '{}');
+      console.log('Generated resume template:', result.name);
+      return result;
+    } catch (error) {
+      console.error("Error generating resume template:", error);
+      throw new Error("Failed to generate resume template");
+    }
+  }
+
+  async searchJobs(query: string, location?: string, remote?: boolean) {
+    try {
+      console.log(`Searching jobs for: ${query} in ${location || 'any location'} (remote: ${remote})`);
+      
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "system",
+            content: `You are a job search expert. Generate realistic job postings based on the search criteria. Create diverse, authentic job listings that represent current market opportunities.
+
+For each job posting, include:
+- title: Job title
+- company: Company name (realistic but not existing companies to avoid conflicts)
+- location: Job location
+- remote: True/false for remote work option
+- salary: Realistic salary range
+- description: Detailed job description
+- requirements: Array of required skills/qualifications
+- source: "ai_generated"
+- datePosted: Recent date (within last 2 weeks)
+- applicationDeadline: Future date (2-8 weeks from now)
+
+Generate 8-12 diverse job postings that match the search criteria.`
+          },
+          {
+            role: "user",
+            content: `SEARCH FOR JOBS MATCHING:
+
+QUERY: ${query}
+${location ? `LOCATION: ${location}` : ''}
+${remote !== undefined ? `REMOTE: ${remote}` : ''}
+
+Generate realistic job postings for these criteria.`
+          }
+        ],
+        response_format: { type: "json_object" },
+        temperature: 0.6
+      });
+
+      const result = JSON.parse(response.choices[0].message.content || '{}');
+      console.log('Job search results:', { count: result.jobs?.length || 0 });
+      return result.jobs || [];
+    } catch (error) {
+      console.error("Error searching jobs:", error);
+      throw new Error("Failed to search jobs");
+    }
+  }
+
+  async optimizeResumeForJob(resumeContent: string, jobDescription: string) {
+    try {
+      console.log('Optimizing resume for specific job opportunity');
+      
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "system",
+            content: `You are a professional resume optimizer. Analyze the resume and job description to provide specific, actionable optimization recommendations.
+
+Provide detailed suggestions for:
+1. **Keyword Optimization**: Which keywords to add/emphasize
+2. **Content Restructuring**: How to reorder or reframe sections
+3. **Skill Highlighting**: Which skills to feature more prominently  
+4. **Experience Reframing**: How to better align experience with job requirements
+5. **ATS Optimization**: Technical formatting improvements
+
+Respond in JSON format with:
+- overallMatch: Current match percentage (0-100)
+- keywordSuggestions: Array of keywords to add/emphasize
+- contentOptimizations: Specific content change recommendations
+- skillRecommendations: Skills to highlight or add
+- experienceOptimizations: How to reframe work experience
+- atsImprovements: Technical/formatting suggestions
+- estimatedImprovement: Expected match score after changes`
+          },
+          {
+            role: "user",
+            content: `OPTIMIZE THIS RESUME FOR THE JOB:
+
+CURRENT RESUME:
+${resumeContent}
+
+TARGET JOB DESCRIPTION:
+${jobDescription}
+
+Provide specific, actionable optimization recommendations.`
+          }
+        ],
+        response_format: { type: "json_object" },
+        temperature: 0.3
+      });
+
+      const result = JSON.parse(response.choices[0].message.content || '{}');
+      console.log('Resume optimization result:', { 
+        currentMatch: result.overallMatch,
+        estimatedImprovement: result.estimatedImprovement 
+      });
+      return result;
+    } catch (error) {
+      console.error("Error optimizing resume for job:", error);
+      throw new Error("Failed to optimize resume");
     }
   }
 

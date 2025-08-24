@@ -7,6 +7,10 @@ import {
   resumes,
   jobDescriptions,
   atsAnalyses,
+  resumeTemplates,
+  jobPostings,
+  skillAnalyses,
+  resumeBuilds,
   tasks,
   focusSessions,
   conversations,
@@ -30,6 +34,14 @@ import {
   type InsertJobDescription,
   type ATSAnalysis,
   type InsertATSAnalysis,
+  type ResumeTemplate,
+  type InsertResumeTemplate,
+  type JobPosting,
+  type InsertJobPosting,
+  type SkillAnalysis,
+  type InsertSkillAnalysis,
+  type ResumeBuild,
+  type InsertResumeBuild,
   type Task,
   type InsertTask,
   type FocusSession,
@@ -83,6 +95,25 @@ export interface IStorage {
   getUserJobDescriptions(userId: string): Promise<JobDescription[]>;
   createATSAnalysis(analysis: InsertATSAnalysis): Promise<ATSAnalysis>;
   getATSAnalysis(resumeId: string, jobDescId: string): Promise<ATSAnalysis | undefined>;
+  
+  // Enhanced Career Coach operations
+  createResumeTemplate(template: InsertResumeTemplate): Promise<ResumeTemplate>;
+  getResumeTemplate(id: string): Promise<ResumeTemplate | undefined>;
+  getResumeTemplates(filters?: { industry?: string; role?: string; difficulty?: string }): Promise<ResumeTemplate[]>;
+  
+  createJobPosting(jobPosting: InsertJobPosting): Promise<JobPosting>;
+  getJobPosting(id: string): Promise<JobPosting | undefined>;
+  getUserJobPostings(userId: string, filters?: { status?: string; bookmarked?: boolean }): Promise<JobPosting[]>;
+  updateJobPosting(id: string, updates: Partial<InsertJobPosting>): Promise<JobPosting | undefined>;
+  
+  createSkillAnalysis(analysis: InsertSkillAnalysis): Promise<SkillAnalysis>;
+  getSkillAnalysis(resumeId: string): Promise<SkillAnalysis | undefined>;
+  
+  createResumeBuild(resumeBuild: InsertResumeBuild): Promise<ResumeBuild>;
+  getResumeBuild(id: string): Promise<ResumeBuild | undefined>;
+  getUserResumeBuilds(userId: string): Promise<ResumeBuild[]>;
+  updateResumeBuild(id: string, updates: Partial<InsertResumeBuild>): Promise<ResumeBuild | undefined>;
+  deleteResumeBuild(id: string): Promise<boolean>;
 
   // Planning operations
   createTask(task: InsertTask): Promise<Task>;
@@ -389,6 +420,111 @@ export class DatabaseStorage implements IStorage {
       .delete(calendarEvents)
       .where(eq(calendarEvents.taskId, taskId));
     return result.rowCount ? result.rowCount > 0 : false;
+  }
+
+  // Enhanced Career Coach operations implementations
+  async createResumeTemplate(template: InsertResumeTemplate): Promise<ResumeTemplate> {
+    const [created] = await db.insert(resumeTemplates).values(template).returning();
+    return created;
+  }
+
+  async getResumeTemplate(id: string): Promise<ResumeTemplate | undefined> {
+    const [template] = await db.select().from(resumeTemplates).where(eq(resumeTemplates.id, id));
+    return template;
+  }
+
+  async getResumeTemplates(filters?: { industry?: string; role?: string; difficulty?: string }): Promise<ResumeTemplate[]> {
+    const conditions = [];
+    if (filters?.industry) {
+      conditions.push(eq(resumeTemplates.industry, filters.industry));
+    }
+    if (filters?.role) {
+      conditions.push(eq(resumeTemplates.role, filters.role));
+    }
+    if (filters?.difficulty) {
+      conditions.push(eq(resumeTemplates.difficulty, filters.difficulty));
+    }
+
+    if (conditions.length === 0) {
+      return db.select().from(resumeTemplates).orderBy(desc(resumeTemplates.popularity), desc(resumeTemplates.createdAt));
+    }
+    
+    return db.select().from(resumeTemplates)
+      .where(and(...conditions))
+      .orderBy(desc(resumeTemplates.popularity), desc(resumeTemplates.createdAt));
+  }
+
+  async createJobPosting(jobPosting: InsertJobPosting): Promise<JobPosting> {
+    const [created] = await db.insert(jobPostings).values(jobPosting).returning();
+    return created;
+  }
+
+  async getJobPosting(id: string): Promise<JobPosting | undefined> {
+    const [job] = await db.select().from(jobPostings).where(eq(jobPostings.id, id));
+    return job;
+  }
+
+  async getUserJobPostings(userId: string, filters?: { status?: string; bookmarked?: boolean }): Promise<JobPosting[]> {
+    const conditions = [eq(jobPostings.userId, userId)];
+    if (filters?.status) {
+      conditions.push(eq(jobPostings.status, filters.status));
+    }
+    if (filters?.bookmarked !== undefined) {
+      conditions.push(eq(jobPostings.bookmarked, filters.bookmarked));
+    }
+
+    return db.select().from(jobPostings)
+      .where(and(...conditions))
+      .orderBy(desc(jobPostings.datePosted));
+  }
+
+  async updateJobPosting(id: string, updates: Partial<InsertJobPosting>): Promise<JobPosting | undefined> {
+    const [updated] = await db.update(jobPostings)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(jobPostings.id, id))
+      .returning();
+    return updated;
+  }
+
+  async createSkillAnalysis(analysis: InsertSkillAnalysis): Promise<SkillAnalysis> {
+    const [created] = await db.insert(skillAnalyses).values(analysis).returning();
+    return created;
+  }
+
+  async getSkillAnalysis(resumeId: string): Promise<SkillAnalysis | undefined> {
+    const [analysis] = await db.select().from(skillAnalyses)
+      .where(eq(skillAnalyses.resumeId, resumeId))
+      .orderBy(desc(skillAnalyses.createdAt));
+    return analysis;
+  }
+
+  async createResumeBuild(resumeBuild: InsertResumeBuild): Promise<ResumeBuild> {
+    const [created] = await db.insert(resumeBuilds).values(resumeBuild).returning();
+    return created;
+  }
+
+  async getResumeBuild(id: string): Promise<ResumeBuild | undefined> {
+    const [resumeBuild] = await db.select().from(resumeBuilds).where(eq(resumeBuilds.id, id));
+    return resumeBuild;
+  }
+
+  async getUserResumeBuilds(userId: string): Promise<ResumeBuild[]> {
+    return db.select().from(resumeBuilds)
+      .where(eq(resumeBuilds.userId, userId))
+      .orderBy(desc(resumeBuilds.updatedAt));
+  }
+
+  async updateResumeBuild(id: string, updates: Partial<InsertResumeBuild>): Promise<ResumeBuild | undefined> {
+    const [updated] = await db.update(resumeBuilds)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(resumeBuilds.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteResumeBuild(id: string): Promise<boolean> {
+    const result = await db.delete(resumeBuilds).where(eq(resumeBuilds.id, id));
+    return (result.rowCount ?? 0) > 0;
   }
 }
 

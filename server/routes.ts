@@ -15,6 +15,10 @@ import {
   insertQuizAttemptSchema,
   insertResumeSchema,
   insertJobDescriptionSchema,
+  insertResumeTemplateSchema,
+  insertJobPostingSchema,
+  insertSkillAnalysisSchema,
+  insertResumeBuildSchema,
   insertTaskSchema,
   insertConversationSchema,
   insertMessageSchema
@@ -534,6 +538,301 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error generating interview questions:', error);
       res.status(500).json({ message: 'Failed to generate interview questions' });
+    }
+  });
+
+  // Enhanced Career Coach routes
+
+  // Enhanced ATS Analysis
+  app.post('/api/career/enhanced-ats-analysis', authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.userId;
+      const { resumeId, jobDescription, industry } = req.body;
+
+      if (!resumeId || !jobDescription) {
+        return res.status(400).json({ message: 'Missing required fields' });
+      }
+
+      const resume = await storage.getResume(resumeId);
+      if (!resume || resume.userId !== userId) {
+        return res.status(404).json({ message: 'Resume not found' });
+      }
+
+      if (!resume.content || resume.content.length < 50) {
+        return res.status(400).json({ 
+          message: 'Resume content not properly extracted. Please try uploading your resume again.',
+        });
+      }
+
+      // Create job description record
+      const jobDesc = await storage.createJobDescription({
+        userId,
+        title: 'Enhanced ATS Analysis Job',
+        content: jobDescription,
+      });
+
+      const analysis = await openaiService.performEnhancedATSAnalysis(resume.content, jobDescription, industry);
+      
+      const atsAnalysis = await storage.createATSAnalysis({
+        resumeId,
+        jobDescriptionId: jobDesc.id,
+        matchScore: analysis.matchScore,
+        matchedKeywords: analysis.matchedKeywords,
+        missingKeywords: analysis.missingKeywords,
+        suggestions: analysis.suggestions,
+        industryInsights: analysis.industryInsights,
+        sectionScores: analysis.sectionScores,
+        improvementAreas: analysis.improvementAreas,
+        keywordDensity: analysis.keywordDensity,
+      });
+
+      res.json(analysis);
+    } catch (error) {
+      console.error('Error performing enhanced ATS analysis:', error);
+      res.status(500).json({ message: 'Failed to perform enhanced ATS analysis' });
+    }
+  });
+
+  // Skill Gap Analysis
+  app.post('/api/career/skill-gap-analysis', authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.userId;
+      const { resumeId, jobDescription, jobTitle } = req.body;
+
+      if (!resumeId || !jobDescription) {
+        return res.status(400).json({ message: 'Missing required fields' });
+      }
+
+      const resume = await storage.getResume(resumeId);
+      if (!resume || resume.userId !== userId) {
+        return res.status(404).json({ message: 'Resume not found' });
+      }
+
+      if (!resume.content || resume.content.length < 50) {
+        return res.status(400).json({ 
+          message: 'Resume content not properly extracted. Please try uploading your resume again.',
+        });
+      }
+
+      const analysis = await openaiService.analyzeSkillGap(resume.content, jobDescription, jobTitle);
+      
+      const skillAnalysis = await storage.createSkillAnalysis({
+        resumeId,
+        userSkills: analysis.userSkills,
+        requiredSkills: analysis.requiredSkills,
+        matchedSkills: analysis.matchedSkills,
+        missingSkills: analysis.missingSkills,
+        skillGaps: analysis.skillGaps,
+        learningPaths: analysis.learningPaths,
+        overallMatch: analysis.overallMatch,
+      });
+
+      res.json(analysis);
+    } catch (error) {
+      console.error('Error performing skill gap analysis:', error);
+      res.status(500).json({ message: 'Failed to perform skill gap analysis' });
+    }
+  });
+
+  // Resume Templates
+  app.get('/api/career/templates', authenticateToken, async (req: any, res) => {
+    try {
+      const { industry, role, difficulty } = req.query;
+      const templates = await storage.getResumeTemplates({ industry, role, difficulty });
+      res.json(templates);
+    } catch (error) {
+      console.error('Error fetching resume templates:', error);
+      res.status(500).json({ message: 'Failed to fetch resume templates' });
+    }
+  });
+
+  app.post('/api/career/templates/generate', authenticateToken, async (req: any, res) => {
+    try {
+      const { industry, role, experienceLevel } = req.body;
+
+      if (!industry || !role || !experienceLevel) {
+        return res.status(400).json({ message: 'Missing required fields' });
+      }
+
+      const templateData = await openaiService.generateResumeTemplate(industry, role, experienceLevel);
+      
+      const template = await storage.createResumeTemplate({
+        name: templateData.name,
+        industry: templateData.industry,
+        role: templateData.role,
+        description: templateData.description,
+        structure: templateData.structure,
+        example: templateData.example,
+        tags: templateData.tags,
+        difficulty: templateData.difficulty,
+      });
+
+      res.json(template);
+    } catch (error) {
+      console.error('Error generating resume template:', error);
+      res.status(500).json({ message: 'Failed to generate resume template' });
+    }
+  });
+
+  // Job Search Integration
+  app.post('/api/career/job-search', authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.userId;
+      const { query, location, remote } = req.body;
+
+      if (!query) {
+        return res.status(400).json({ message: 'Search query is required' });
+      }
+
+      const jobs = await openaiService.searchJobs(query, location, remote);
+      
+      // Save job postings to database
+      const savedJobs = [];
+      for (const jobData of jobs) {
+        const job = await storage.createJobPosting({
+          userId,
+          title: jobData.title,
+          company: jobData.company,
+          location: jobData.location,
+          remote: jobData.remote || false,
+          salary: jobData.salary,
+          description: jobData.description,
+          requirements: jobData.requirements,
+          source: jobData.source || 'ai_generated',
+          sourceId: jobData.sourceId,
+          url: jobData.url,
+          datePosted: jobData.datePosted ? new Date(jobData.datePosted) : new Date(),
+          applicationDeadline: jobData.applicationDeadline ? new Date(jobData.applicationDeadline) : null,
+        });
+        savedJobs.push(job);
+      }
+
+      res.json({ jobs: savedJobs });
+    } catch (error) {
+      console.error('Error searching jobs:', error);
+      res.status(500).json({ message: 'Failed to search jobs' });
+    }
+  });
+
+  app.get('/api/career/job-postings', authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.userId;
+      const { status, bookmarked } = req.query;
+      const jobs = await storage.getUserJobPostings(userId, { status, bookmarked: bookmarked === 'true' });
+      res.json(jobs);
+    } catch (error) {
+      console.error('Error fetching job postings:', error);
+      res.status(500).json({ message: 'Failed to fetch job postings' });
+    }
+  });
+
+  app.patch('/api/career/job-postings/:id', authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.userId;
+      const { id } = req.params;
+      const updates = req.body;
+
+      const job = await storage.getJobPosting(id);
+      if (!job || job.userId !== userId) {
+        return res.status(404).json({ message: 'Job posting not found' });
+      }
+
+      const updatedJob = await storage.updateJobPosting(id, updates);
+      res.json(updatedJob);
+    } catch (error) {
+      console.error('Error updating job posting:', error);
+      res.status(500).json({ message: 'Failed to update job posting' });
+    }
+  });
+
+  // Resume Builder
+  app.get('/api/career/resume-builds', authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.userId;
+      const resumeBuilds = await storage.getUserResumeBuilds(userId);
+      res.json(resumeBuilds);
+    } catch (error) {
+      console.error('Error fetching resume builds:', error);
+      res.status(500).json({ message: 'Failed to fetch resume builds' });
+    }
+  });
+
+  app.post('/api/career/resume-builds', authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.userId;
+      const resumeBuildData = { ...req.body, userId };
+
+      const resumeBuild = await storage.createResumeBuild(resumeBuildData);
+      res.json(resumeBuild);
+    } catch (error) {
+      console.error('Error creating resume build:', error);
+      res.status(500).json({ message: 'Failed to create resume build' });
+    }
+  });
+
+  app.patch('/api/career/resume-builds/:id', authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.userId;
+      const { id } = req.params;
+      const updates = req.body;
+
+      const resumeBuild = await storage.getResumeBuild(id);
+      if (!resumeBuild || resumeBuild.userId !== userId) {
+        return res.status(404).json({ message: 'Resume build not found' });
+      }
+
+      const updatedResumeBuild = await storage.updateResumeBuild(id, updates);
+      res.json(updatedResumeBuild);
+    } catch (error) {
+      console.error('Error updating resume build:', error);
+      res.status(500).json({ message: 'Failed to update resume build' });
+    }
+  });
+
+  app.delete('/api/career/resume-builds/:id', authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.userId;
+      const { id } = req.params;
+
+      const resumeBuild = await storage.getResumeBuild(id);
+      if (!resumeBuild || resumeBuild.userId !== userId) {
+        return res.status(404).json({ message: 'Resume build not found' });
+      }
+
+      await storage.deleteResumeBuild(id);
+      res.json({ message: 'Resume build deleted successfully' });
+    } catch (error) {
+      console.error('Error deleting resume build:', error);
+      res.status(500).json({ message: 'Failed to delete resume build' });
+    }
+  });
+
+  // Resume Optimization
+  app.post('/api/career/optimize-resume', authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.userId;
+      const { resumeId, jobDescription } = req.body;
+
+      if (!resumeId || !jobDescription) {
+        return res.status(400).json({ message: 'Missing required fields' });
+      }
+
+      const resume = await storage.getResume(resumeId);
+      if (!resume || resume.userId !== userId) {
+        return res.status(404).json({ message: 'Resume not found' });
+      }
+
+      if (!resume.content || resume.content.length < 50) {
+        return res.status(400).json({ 
+          message: 'Resume content not properly extracted. Please try uploading your resume again.',
+        });
+      }
+
+      const optimization = await openaiService.optimizeResumeForJob(resume.content, jobDescription);
+      res.json(optimization);
+    } catch (error) {
+      console.error('Error optimizing resume:', error);
+      res.status(500).json({ message: 'Failed to optimize resume' });
     }
   });
 

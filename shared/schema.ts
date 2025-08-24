@@ -117,7 +117,85 @@ export const atsAnalyses = pgTable("ats_analyses", {
   matchedKeywords: jsonb("matched_keywords"),
   missingKeywords: jsonb("missing_keywords"),
   suggestions: jsonb("suggestions"),
+  industryInsights: jsonb("industry_insights"), // Enhanced: Industry-specific analysis
+  sectionScores: jsonb("section_scores"), // Enhanced: Detailed scoring by resume section
+  improvementAreas: jsonb("improvement_areas"), // Enhanced: Specific areas to improve
+  keywordDensity: jsonb("keyword_density"), // Enhanced: Keyword frequency analysis
   createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Resume templates for different industries/roles
+export const resumeTemplates = pgTable("resume_templates", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(),
+  industry: varchar("industry").notNull(),
+  role: varchar("role").notNull(),
+  description: text("description"),
+  structure: jsonb("structure").notNull(), // Template layout and sections
+  example: jsonb("example"), // Sample content for each section
+  tags: text("tags").array(), // Searchable tags
+  difficulty: varchar("difficulty").default("beginner"), // beginner, intermediate, advanced
+  popularity: integer("popularity").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Job search integration - external job postings
+export const jobPostings = pgTable("job_postings", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  title: varchar("title").notNull(),
+  company: varchar("company").notNull(),
+  location: varchar("location"),
+  remote: boolean("remote").default(false),
+  salary: varchar("salary"),
+  description: text("description").notNull(),
+  requirements: jsonb("requirements"), // Parsed requirements
+  source: varchar("source").notNull(), // linkedin, indeed, company, etc.
+  sourceId: varchar("source_id"), // External ID from job board
+  url: varchar("url"),
+  datePosted: timestamp("date_posted"),
+  applicationDeadline: timestamp("application_deadline"),
+  status: varchar("status").default("active"), // active, applied, rejected, interview, closed
+  bookmarked: boolean("bookmarked").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Skill gap analysis
+export const skillAnalyses = pgTable("skill_analyses", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  resumeId: varchar("resume_id").notNull().references(() => resumes.id),
+  jobPostingId: varchar("job_posting_id").references(() => jobPostings.id),
+  jobDescriptionId: varchar("job_description_id").references(() => jobDescriptions.id),
+  userSkills: jsonb("user_skills").notNull(), // Skills found in resume
+  requiredSkills: jsonb("required_skills").notNull(), // Skills required for job
+  matchedSkills: jsonb("matched_skills"), // Skills user has that match requirements
+  missingSkills: jsonb("missing_skills"), // Skills user needs to develop
+  skillGaps: jsonb("skill_gaps"), // Detailed gap analysis with recommendations
+  learningPaths: jsonb("learning_paths"), // Suggested courses/resources
+  overallMatch: integer("overall_match"), // Percentage match
+  createdAt: timestamp("created_at").defaultNow(),
+});
+
+// Resume builder components - for building resumes from scratch
+export const resumeBuilds = pgTable("resume_builds", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  templateId: varchar("template_id").references(() => resumeTemplates.id),
+  name: varchar("name").notNull(),
+  personalInfo: jsonb("personal_info"), // Name, contact, etc.
+  summary: text("summary"),
+  experience: jsonb("experience"), // Work experience array
+  education: jsonb("education"), // Education array
+  skills: jsonb("skills"), // Skills array
+  certifications: jsonb("certifications"), // Certifications array
+  projects: jsonb("projects"), // Projects array
+  awards: jsonb("awards"), // Awards array
+  customSections: jsonb("custom_sections"), // User-defined sections
+  styling: jsonb("styling"), // Colors, fonts, layout preferences
+  isPublic: boolean("is_public").default(false),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
 });
 
 // Planning-related tables
@@ -169,6 +247,8 @@ export const usersRelations = relations(users, ({ many }) => ({
   studySets: many(studySets),
   resumes: many(resumes),
   jobDescriptions: many(jobDescriptions),
+  jobPostings: many(jobPostings),
+  resumeBuilds: many(resumeBuilds),
   tasks: many(tasks),
   focusSessions: many(focusSessions),
   conversations: many(conversations),
@@ -234,6 +314,44 @@ export const atsAnalysesRelations = relations(atsAnalyses, ({ one }) => ({
   jobDescription: one(jobDescriptions, {
     fields: [atsAnalyses.jobDescriptionId],
     references: [jobDescriptions.id],
+  }),
+}));
+
+export const resumeTemplatesRelations = relations(resumeTemplates, ({ many }) => ({
+  resumeBuilds: many(resumeBuilds),
+}));
+
+export const jobPostingsRelations = relations(jobPostings, ({ one, many }) => ({
+  user: one(users, {
+    fields: [jobPostings.userId],
+    references: [users.id],
+  }),
+  skillAnalyses: many(skillAnalyses),
+}));
+
+export const skillAnalysesRelations = relations(skillAnalyses, ({ one }) => ({
+  resume: one(resumes, {
+    fields: [skillAnalyses.resumeId],
+    references: [resumes.id],
+  }),
+  jobPosting: one(jobPostings, {
+    fields: [skillAnalyses.jobPostingId],
+    references: [jobPostings.id],
+  }),
+  jobDescription: one(jobDescriptions, {
+    fields: [skillAnalyses.jobDescriptionId],
+    references: [jobDescriptions.id],
+  }),
+}));
+
+export const resumeBuildsRelations = relations(resumeBuilds, ({ one }) => ({
+  user: one(users, {
+    fields: [resumeBuilds.userId],
+    references: [users.id],
+  }),
+  template: one(resumeTemplates, {
+    fields: [resumeBuilds.templateId],
+    references: [resumeTemplates.id],
   }),
 }));
 
@@ -341,6 +459,28 @@ export const insertATSAnalysisSchema = createInsertSchema(atsAnalyses).omit({
   createdAt: true,
 });
 
+export const insertResumeTemplateSchema = createInsertSchema(resumeTemplates).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertJobPostingSchema = createInsertSchema(jobPostings).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertSkillAnalysisSchema = createInsertSchema(skillAnalyses).omit({
+  id: true,
+  createdAt: true,
+});
+
+export const insertResumeBuildSchema = createInsertSchema(resumeBuilds).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export const insertTaskSchema = createInsertSchema(tasks).omit({
   id: true,
   createdAt: true,
@@ -387,6 +527,14 @@ export type InsertJobDescription = z.infer<typeof insertJobDescriptionSchema>;
 export type JobDescription = typeof jobDescriptions.$inferSelect;
 export type InsertATSAnalysis = z.infer<typeof insertATSAnalysisSchema>;
 export type ATSAnalysis = typeof atsAnalyses.$inferSelect;
+export type InsertResumeTemplate = z.infer<typeof insertResumeTemplateSchema>;
+export type ResumeTemplate = typeof resumeTemplates.$inferSelect;
+export type InsertJobPosting = z.infer<typeof insertJobPostingSchema>;
+export type JobPosting = typeof jobPostings.$inferSelect;
+export type InsertSkillAnalysis = z.infer<typeof insertSkillAnalysisSchema>;
+export type SkillAnalysis = typeof skillAnalyses.$inferSelect;
+export type InsertResumeBuild = z.infer<typeof insertResumeBuildSchema>;
+export type ResumeBuild = typeof resumeBuilds.$inferSelect;
 export type InsertTask = z.infer<typeof insertTaskSchema>;
 export type Task = typeof tasks.$inferSelect;
 export type InsertFocusSession = z.infer<typeof insertFocusSessionSchema>;
