@@ -351,6 +351,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(404).json({ message: 'Resume not found' });
       }
 
+      console.log('Analyze Resume Debug - Content received:', content?.substring(0, 300) || 'NO CONTENT');
+      console.log('Analyze Resume Debug - Content length:', content?.length || 0);
+      
+      if (!content || content.length < 50) {
+        return res.status(400).json({ 
+          message: 'Resume content not found. Please try uploading your resume again.',
+          debug: { contentLength: content?.length || 0, hasContent: !!content }
+        });
+      }
+      
       const analysis = await openaiService.analyzeResume(content);
       
       await storage.updateResume(resumeId, {
@@ -386,7 +396,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
         content: jobDescription,
       });
 
-      const analysis = await openaiService.performATSCheck(resume.content || '', jobDescription);
+      console.log('ATS Check Debug - Resume content:', resume.content?.substring(0, 300) || 'NO CONTENT');
+      console.log('ATS Check Debug - Job description:', jobDescription.substring(0, 200));
+      
+      if (!resume.content || resume.content.length < 50) {
+        return res.status(400).json({ 
+          message: 'Resume content not properly extracted. Please try uploading your resume again.',
+          debug: { contentLength: resume.content?.length || 0, hasContent: !!resume.content }
+        });
+      }
+      
+      const analysis = await openaiService.performATSCheck(resume.content, jobDescription);
       
       const atsAnalysis = await storage.createATSAnalysis({
         resumeId,

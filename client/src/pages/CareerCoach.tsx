@@ -227,10 +227,21 @@ export default function CareerCoach() {
       return;
     }
     
+    const resumeContent = currentResume.content || currentResume.extractedText || "";
+    
+    if (!resumeContent || resumeContent.length < 50) {
+      toast({
+        title: "Resume content missing",
+        description: "Please re-upload your resume to extract the content properly.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
     const message = `Please help me rewrite the bullet points in my resume to make them more impactful and ATS-friendly. Focus on using action verbs, quantifying achievements, and making the language more compelling.
 
-Here's my resume content:
-${currentResume.content || "Resume content uploaded"}`;
+Here's my actual resume content:
+${resumeContent}`;
     
     const displayMessage = "Please help me rewrite the bullet points in my resume to make them more impactful and ATS-friendly.";
     
@@ -252,10 +263,21 @@ ${currentResume.content || "Resume content uploaded"}`;
       return;
     }
     
+    const resumeContent = currentResume.content || currentResume.extractedText || "";
+    
+    if (!resumeContent || resumeContent.length < 50) {
+      toast({
+        title: "Resume content missing",
+        description: "Please re-upload your resume to extract the content properly.",
+        variant: "destructive"
+      });
+      return;
+    }
+    
     const message = `Based on my resume, please generate 10 common interview questions I should prepare for, including both behavioral and technical questions relevant to my background and experience.
 
-Here's my resume content:
-${currentResume.content || "Resume content uploaded"}`;
+Here's my actual resume content:
+${resumeContent}`;
 
     const displayMessage = "Based on my resume, please generate 10 common interview questions I should prepare for.";
     
