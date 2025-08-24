@@ -818,8 +818,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       }
 
       // Save resume data to database using existing resume build system
+      const resumeName = `${personalInfo.fullName}'s Resume - ${new Date().toLocaleDateString()}`;
       const resumeBuild = await storage.createResumeBuild({
         userId,
+        name: resumeName,
         personalInfo: JSON.stringify(personalInfo),
         summary,
         experience: JSON.stringify(experience || []),

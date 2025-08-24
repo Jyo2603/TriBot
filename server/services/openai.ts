@@ -993,191 +993,129 @@ Provide specific, actionable optimization recommendations.`
     }
   }
 
-  // Resume PDF Generation
+  // Resume PDF Generation using PDFKit
   async generateResumePDF(resumeData: any): Promise<Buffer> {
     try {
-      // Import html-pdf-node dynamically
-      const htmlPdf = await import('html-pdf-node');
+      const PDFDocument = await import('pdfkit');
+      const { personalInfo, summary, experience, education, skills, projects, certifications } = resumeData;
       
-      // Generate HTML from resume data
-      const html = this.generateResumeHTML(resumeData);
-      
-      const options = {
-        format: 'A4',
-        margin: { top: '0.5in', right: '0.5in', bottom: '0.5in', left: '0.5in' },
-        printBackground: true,
-        preferCSSPageSize: true
-      };
+      return new Promise((resolve, reject) => {
+        try {
+          const doc = new PDFDocument.default({ margin: 50 });
+          const chunks: Buffer[] = [];
+          
+          doc.on('data', (chunk) => chunks.push(chunk));
+          doc.on('end', () => resolve(Buffer.concat(chunks)));
+          doc.on('error', reject);
 
-      const file = { content: html };
-      const pdfBuffer = await htmlPdf.generatePdf(file, options);
-      
-      return pdfBuffer;
+          // Header
+          doc.fontSize(24).fillColor('#1e40af').text(personalInfo.fullName, { align: 'center' });
+          doc.moveDown(0.5);
+          
+          // Contact info
+          doc.fontSize(10).fillColor('#666666');
+          const contactInfo = [
+            personalInfo.email,
+            personalInfo.phone,
+            personalInfo.location,
+            personalInfo.linkedin,
+            personalInfo.github
+          ].filter(Boolean).join(' • ');
+          doc.text(contactInfo, { align: 'center' });
+          doc.moveDown(1);
+
+          // Professional Summary
+          if (summary) {
+            this.addSectionHeader(doc, 'PROFESSIONAL SUMMARY');
+            doc.fontSize(11).fillColor('#333333').text(summary, { align: 'justify' });
+            doc.moveDown(1);
+          }
+
+          // Experience
+          if (experience && experience.length > 0) {
+            this.addSectionHeader(doc, 'PROFESSIONAL EXPERIENCE');
+            experience.forEach((exp: any) => {
+              doc.fontSize(12).fillColor('#1f2937').text(exp.title, { continued: true });
+              doc.fontSize(11).fillColor('#4b5563').text(` at ${exp.company}`);
+              
+              const dateRange = `${exp.startDate}${exp.endDate ? ' - ' + exp.endDate : exp.current ? ' - Present' : ''}`;
+              if (exp.location) {
+                doc.fontSize(9).fillColor('#6b7280').text(`${dateRange} • ${exp.location}`);
+              } else {
+                doc.fontSize(9).fillColor('#6b7280').text(dateRange);
+              }
+              
+              if (exp.description) {
+                doc.fontSize(10).fillColor('#333333').text(exp.description, { indent: 20 });
+              }
+              doc.moveDown(0.8);
+            });
+          }
+
+          // Education
+          if (education && education.length > 0) {
+            this.addSectionHeader(doc, 'EDUCATION');
+            education.forEach((edu: any) => {
+              doc.fontSize(12).fillColor('#1f2937').text(edu.institution);
+              doc.fontSize(11).fillColor('#4b5563').text(`${edu.degree}${edu.field ? ' in ' + edu.field : ''}`);
+              
+              const eduDate = `${edu.startDate}${edu.endDate ? ' - ' + edu.endDate : edu.current ? ' - Present' : ''}`;
+              doc.fontSize(9).fillColor('#6b7280').text(`${eduDate}${edu.gpa ? ' • GPA: ' + edu.gpa : ''}`);
+              doc.moveDown(0.8);
+            });
+          }
+
+          // Skills
+          if (skills && skills.length > 0) {
+            this.addSectionHeader(doc, 'SKILLS');
+            const skillsText = skills.join(' • ');
+            doc.fontSize(10).fillColor('#333333').text(skillsText);
+            doc.moveDown(1);
+          }
+
+          // Projects
+          if (projects && projects.length > 0) {
+            this.addSectionHeader(doc, 'PROJECTS');
+            projects.forEach((project: any) => {
+              doc.fontSize(12).fillColor('#1f2937').text(project.name);
+              if (project.description) {
+                doc.fontSize(10).fillColor('#333333').text(project.description, { indent: 20 });
+              }
+              doc.moveDown(0.8);
+            });
+          }
+
+          // Certifications
+          if (certifications && certifications.length > 0) {
+            this.addSectionHeader(doc, 'CERTIFICATIONS');
+            certifications.forEach((cert: any) => {
+              doc.fontSize(11).fillColor('#1f2937').text(cert.name, { continued: true });
+              if (cert.date) {
+                doc.fontSize(9).fillColor('#6b7280').text(` (${cert.date})`);
+              } else {
+                doc.text('');
+              }
+              doc.moveDown(0.5);
+            });
+          }
+
+          doc.end();
+        } catch (error) {
+          reject(error);
+        }
+      });
     } catch (error) {
       console.error('Error generating PDF:', error);
       throw new Error('Failed to generate PDF');
     }
   }
 
-  private generateResumeHTML(resumeData: any): string {
-    const { personalInfo, summary, experience, education, skills, projects, certifications } = resumeData;
-    
-    return `
-<!DOCTYPE html>
-<html>
-<head>
-  <meta charset="utf-8">
-  <title>${personalInfo.fullName} - Resume</title>
-  <style>
-    * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { 
-      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; 
-      line-height: 1.4; 
-      color: #333; 
-      font-size: 11px;
-    }
-    .container { max-width: 8.5in; margin: 0 auto; padding: 0.5in; }
-    .header { text-align: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 2px solid #2563eb; }
-    .name { font-size: 24px; font-weight: bold; color: #1e40af; margin-bottom: 8px; }
-    .contact { font-size: 10px; color: #666; }
-    .section { margin-bottom: 18px; }
-    .section-title { 
-      font-size: 14px; 
-      font-weight: bold; 
-      color: #1e40af; 
-      margin-bottom: 8px; 
-      text-transform: uppercase;
-      border-bottom: 1px solid #e5e7eb;
-      padding-bottom: 2px;
-    }
-    .summary { text-align: justify; line-height: 1.5; }
-    .experience-item, .education-item { margin-bottom: 12px; }
-    .job-title { font-weight: bold; color: #1f2937; }
-    .company { font-weight: 600; color: #4b5563; }
-    .date-location { font-size: 10px; color: #6b7280; margin-bottom: 4px; }
-    .description { margin-top: 4px; }
-    .description ul { margin-left: 15px; }
-    .description li { margin-bottom: 2px; }
-    .skills-container { display: flex; flex-wrap: wrap; gap: 6px; }
-    .skill { 
-      background: #f3f4f6; 
-      padding: 3px 8px; 
-      border-radius: 12px; 
-      font-size: 10px;
-      border: 1px solid #d1d5db;
-    }
-    .two-column { display: flex; justify-content: space-between; align-items: baseline; }
-    .institution { font-weight: 600; color: #1f2937; }
-    .degree { color: #4b5563; }
-    @media print {
-      body { font-size: 10px; }
-      .container { padding: 0.3in; }
-    }
-  </style>
-</head>
-<body>
-  <div class="container">
-    <!-- Header -->
-    <div class="header">
-      <div class="name">${personalInfo.fullName}</div>
-      <div class="contact">
-        ${personalInfo.email}${personalInfo.phone ? ' • ' + personalInfo.phone : ''}${personalInfo.location ? ' • ' + personalInfo.location : ''}
-        ${personalInfo.linkedin ? '<br>LinkedIn: ' + personalInfo.linkedin : ''}${personalInfo.github ? ' • GitHub: ' + personalInfo.github : ''}
-      </div>
-    </div>
-
-    <!-- Professional Summary -->
-    ${summary ? `
-    <div class="section">
-      <div class="section-title">Professional Summary</div>
-      <div class="summary">${summary}</div>
-    </div>
-    ` : ''}
-
-    <!-- Experience -->
-    ${experience && experience.length > 0 ? `
-    <div class="section">
-      <div class="section-title">Professional Experience</div>
-      ${experience.map((exp: any) => `
-        <div class="experience-item">
-          <div class="two-column">
-            <div>
-              <div class="job-title">${exp.title}</div>
-              <div class="company">${exp.company}</div>
-            </div>
-            <div class="date-location">
-              ${exp.startDate}${exp.endDate ? ' - ' + exp.endDate : exp.current ? ' - Present' : ''}
-              ${exp.location ? ' • ' + exp.location : ''}
-            </div>
-          </div>
-          ${exp.description ? `<div class="description">${exp.description.replace(/\n/g, '<br>')}</div>` : ''}
-        </div>
-      `).join('')}
-    </div>
-    ` : ''}
-
-    <!-- Education -->
-    ${education && education.length > 0 ? `
-    <div class="section">
-      <div class="section-title">Education</div>
-      ${education.map((edu: any) => `
-        <div class="education-item">
-          <div class="two-column">
-            <div>
-              <div class="institution">${edu.institution}</div>
-              <div class="degree">${edu.degree}${edu.field ? ' in ' + edu.field : ''}</div>
-            </div>
-            <div class="date-location">
-              ${edu.startDate}${edu.endDate ? ' - ' + edu.endDate : edu.current ? ' - Present' : ''}
-              ${edu.gpa ? ' • GPA: ' + edu.gpa : ''}
-            </div>
-          </div>
-        </div>
-      `).join('')}
-    </div>
-    ` : ''}
-
-    <!-- Skills -->
-    ${skills && skills.length > 0 ? `
-    <div class="section">
-      <div class="section-title">Skills</div>
-      <div class="skills-container">
-        ${skills.map((skill: string) => `<span class="skill">${skill}</span>`).join('')}
-      </div>
-    </div>
-    ` : ''}
-
-    <!-- Projects -->
-    ${projects && projects.length > 0 ? `
-    <div class="section">
-      <div class="section-title">Projects</div>
-      ${projects.map((project: any) => `
-        <div class="experience-item">
-          <div class="job-title">${project.name}</div>
-          ${project.description ? `<div class="description">${project.description}</div>` : ''}
-        </div>
-      `).join('')}
-    </div>
-    ` : ''}
-
-    <!-- Certifications -->
-    ${certifications && certifications.length > 0 ? `
-    <div class="section">
-      <div class="section-title">Certifications</div>
-      ${certifications.map((cert: any) => `
-        <div class="education-item">
-          <div class="two-column">
-            <div class="institution">${cert.name}</div>
-            <div class="date-location">${cert.date || ''}</div>
-          </div>
-        </div>
-      `).join('')}
-    </div>
-    ` : ''}
-  </div>
-</body>
-</html>`;
+  private addSectionHeader(doc: any, title: string) {
+    doc.fontSize(14).fillColor('#1e40af').text(title);
+    doc.moveTo(50, doc.y).lineTo(550, doc.y).strokeColor('#e5e7eb').stroke();
+    doc.moveDown(0.5);
   }
+
 }
 
 export const openaiService = new OpenAIService();
