@@ -70,6 +70,18 @@ export default function StudyCompanion() {
       }).then(res => res.json());
     },
     onSuccess: (data, variables) => {
+      // Refresh the study sets to get updated data with analysis results
+      queryClient.invalidateQueries({ queryKey: ['/api/study/sets'] });
+      
+      // Update the current study set if it was a summary action
+      if (variables.action === 'summarize' && currentStudySet) {
+        setCurrentStudySet({
+          ...currentStudySet,
+          summary: data.summary,
+          keyIdeas: data.keyIdeas
+        });
+      }
+      
       toast({
         title: "Analysis complete",
         description: `${variables.action} generated successfully.`
@@ -208,6 +220,37 @@ export default function StudyCompanion() {
             </div>
           )}
 
+          {/* Recent Study Sets */}
+          {!currentStudySet && studySets && studySets.length > 0 && (
+            <div className="p-6">
+              <h3 className="font-semibold text-gray-900 dark:text-white mb-4">Recent Documents</h3>
+              <div className="space-y-3">
+                {studySets.slice(0, 3).map((studySet: any) => (
+                  <Card 
+                    key={studySet.id}
+                    className="cursor-pointer hover:shadow-md transition-shadow"
+                    onClick={() => setCurrentStudySet(studySet)}
+                    data-testid={`card-study-set-${studySet.id}`}
+                  >
+                    <CardContent className="p-4">
+                      <div className="flex items-center space-x-3">
+                        <div className="w-8 h-8 bg-red-100 dark:bg-red-900/30 rounded-lg flex items-center justify-center">
+                          <FileText className="w-4 h-4 text-red-600 dark:text-red-400" />
+                        </div>
+                        <div className="flex-1">
+                          <p className="font-medium text-gray-900 dark:text-white">{studySet.title}</p>
+                          <p className="text-sm text-gray-500 dark:text-gray-400">
+                            {studySet.summary ? 'Analysis complete' : 'Ready for analysis'}
+                          </p>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          )}
+
           {currentStudySet ? (
             <>
               {/* Tabs */}
@@ -251,6 +294,12 @@ export default function StudyCompanion() {
                             <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
                             <p className="text-gray-600 dark:text-gray-400">Generating summary...</p>
                           </div>
+                        ) : currentStudySet?.summary ? (
+                          <div className="prose prose-sm dark:prose-invert max-w-none">
+                            <p className="text-gray-700 dark:text-gray-300" data-testid="text-summary-content">
+                              {currentStudySet.summary}
+                            </p>
+                          </div>
                         ) : (
                           <div className="prose prose-sm dark:prose-invert max-w-none">
                             <p className="text-gray-700 dark:text-gray-300" data-testid="text-summary-content">
@@ -279,11 +328,28 @@ export default function StudyCompanion() {
                           </Button>
                         </div>
                         
-                        <div className="text-center py-8">
-                          <p className="text-gray-600 dark:text-gray-400" data-testid="text-key-ideas-placeholder">
-                            Extract key concepts and ideas from your document.
-                          </p>
-                        </div>
+{currentStudySet?.keyIdeas && Array.isArray(currentStudySet.keyIdeas) ? (
+                          <div className="space-y-4">
+                            {currentStudySet.keyIdeas.map((idea: any, index: number) => (
+                              <Card key={index}>
+                                <CardContent className="p-4">
+                                  <h4 className="font-medium text-gray-900 dark:text-white mb-2">
+                                    {idea.concept}
+                                  </h4>
+                                  <p className="text-gray-600 dark:text-gray-400 text-sm">
+                                    {idea.explanation}
+                                  </p>
+                                </CardContent>
+                              </Card>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="text-center py-8">
+                            <p className="text-gray-600 dark:text-gray-400" data-testid="text-key-ideas-placeholder">
+                              Extract key concepts and ideas from your document.
+                            </p>
+                          </div>
+                        )}
                       </CardContent>
                     </Card>
                   </TabsContent>
