@@ -26,7 +26,6 @@ export default function StudyCompanion() {
   const [conversationId, setConversationId] = useState<string | null>(null);
   const [messages, setMessages] = useState<any[]>([]);
   const [flippedCards, setFlippedCards] = useState<Set<string>>(new Set());
-  const [shownHints, setShownHints] = useState<Set<string>>(new Set());
   const [quizState, setQuizState] = useState<'idle' | 'taking' | 'completed'>('idle');
   const [currentQuestionIndex, setCurrentQuestionIndex] = useState(0);
   const [quizAnswers, setQuizAnswers] = useState<any[]>([]);
@@ -113,16 +112,9 @@ export default function StudyCompanion() {
             keyIdeas: data.keyIdeas
           });
         } else if (variables.action === 'flashcards') {
-          console.log('Generated flashcards:', data.flashcards);
-          console.log('First flashcard hint check:', data.flashcards?.[0]?.hint ? `Has hint: "${data.flashcards[0].hint}"` : 'No hint');
-          console.log('All flashcard hints:', data.flashcards?.map((card: any, i: number) => `Card ${i + 1}: ${card.hint ? `"${card.hint}"` : 'NO HINT'}`));
-          
-          // Hints should now be handled on the server side
-          const flashcardsWithHints = data.flashcards;
-          
           setCurrentStudySet({
             ...currentStudySet,
-            flashcards: flashcardsWithHints
+            flashcards: data.flashcards
           });
         } else if (variables.action === 'quiz') {
           setCurrentStudySet({
@@ -261,8 +253,6 @@ export default function StudyCompanion() {
       // Clear previous state when generating new content
       if (action === 'flashcards') {
         setFlippedCards(new Set());
-        setShownHints(new Set());
-        console.log('Clearing flashcard state for new generation');
       } else if (action === 'basic_quiz' || action === 'advanced_quiz') {
         setQuizState('idle');
         setCurrentQuestionIndex(0);
@@ -292,13 +282,6 @@ export default function StudyCompanion() {
     });
   };
 
-  const showHint = (cardId: string) => {
-    setShownHints(prev => {
-      const newSet = new Set(prev);
-      newSet.add(cardId);
-      return newSet;
-    });
-  };
 
   const startQuiz = () => {
     const currentQuiz = quizType === 'basic' ? currentStudySet?.basicQuiz : currentStudySet?.advancedQuiz;
@@ -746,28 +729,10 @@ export default function StudyCompanion() {
                         </div>
                         
                         {currentStudySet?.flashcards && Array.isArray(currentStudySet.flashcards) ? (
-                          <>
-                            {/* Progress Indicator */}
-                            <div className="mb-6 p-4 bg-blue-50 dark:bg-blue-900/20 rounded-lg border border-blue-200 dark:border-blue-800">
-                              <div className="flex justify-between items-center mb-2">
-                                <h4 className="font-medium text-blue-900 dark:text-blue-100">Study Progress</h4>
-                                <span className="text-sm text-blue-700 dark:text-blue-300">
-                                  {flippedCards.size} of {currentStudySet.flashcards.length} reviewed
-                                </span>
-                              </div>
-                              <div className="w-full bg-blue-200 dark:bg-blue-800 rounded-full h-2">
-                                <div 
-                                  className="bg-blue-600 h-2 rounded-full transition-all duration-300"
-                                  style={{ width: `${(flippedCards.size / currentStudySet.flashcards.length) * 100}%` }}
-                                ></div>
-                              </div>
-                            </div>
-
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                              {currentStudySet.flashcards.map((card: any, index: number) => {
-                                const cardId = card.id || `card-${index}`;
-                                const isFlipped = flippedCards.has(cardId);
-                                const hintShown = shownHints.has(cardId);
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            {currentStudySet.flashcards.map((card: any, index: number) => {
+                              const cardId = card.id || `card-${index}`;
+                              const isFlipped = flippedCards.has(cardId);
                               
                               return (
                                 <Card key={cardId} className="relative overflow-hidden aspect-square" data-card-index={index}>
@@ -782,51 +747,15 @@ export default function StudyCompanion() {
                                           </div>
                                         </div>
                                         
-                                        {/* Hint Section */}
-                                        {card.hint && hintShown && (
-                                          <div className="mt-2 p-2 bg-yellow-50 dark:bg-yellow-900/20 rounded-lg border border-yellow-200 dark:border-yellow-800">
-                                            <h4 className="font-medium text-yellow-800 dark:text-yellow-200 text-xs mb-1">💡 Hint:</h4>
-                                            <p className="text-yellow-700 dark:text-yellow-300 text-xs">{card.hint}</p>
-                                          </div>
-                                        )}
-                                        
-                                        {/* Action Buttons */}
-                                        <div className="flex justify-center gap-2 mt-3">
-                                          {card.hint && !hintShown && (
-                                            <Button
-                                              variant="outline"
-                                              size="sm"
-                                              onClick={() => {
-                                                console.log('Showing hint for card:', cardId);
-                                                showHint(cardId);
-                                              }}
-                                              className="text-orange-600 hover:text-orange-700 border-orange-200 hover:border-orange-300 text-xs px-3 py-1"
-                                              data-testid={`button-hint-${index}`}
-                                            >
-                                              💡 Hint
-                                            </Button>
-                                          )}
-                                          {card.hint && hintShown && (
-                                            <Button
-                                              variant="outline"
-                                              size="sm"
-                                              onClick={() => flipCard(cardId)}
-                                              className="bg-green-600 hover:bg-green-700 text-white text-xs px-3 py-1"
-                                              data-testid={`button-show-answer-${index}`}
-                                            >
-                                              Show Answer →
-                                            </Button>
-                                          )}
-                                          {!card.hint && (
-                                            <Button
-                                              onClick={() => flipCard(cardId)}
-                                              size="sm"
-                                              className="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1"
-                                              data-testid={`button-show-answer-${index}`}
-                                            >
-                                              Show Answer →
-                                            </Button>
-                                          )}
+                                        <div className="flex justify-center mt-3">
+                                          <Button
+                                            onClick={() => flipCard(cardId)}
+                                            size="sm"
+                                            className="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1"
+                                            data-testid={`button-show-answer-${index}`}
+                                          >
+                                            Show Answer →
+                                          </Button>
                                         </div>
                                       </div>
                                     </div>
@@ -841,7 +770,7 @@ export default function StudyCompanion() {
                                           </div>
                                         </div>
                                         
-                                        <div className="flex justify-center gap-2 mt-3">
+                                        <div className="flex justify-center mt-3">
                                           <Button
                                             variant="outline"
                                             size="sm"
@@ -851,60 +780,14 @@ export default function StudyCompanion() {
                                           >
                                             ← Back to Question
                                           </Button>
-                                          {index < currentStudySet.flashcards.length - 1 && (
-                                            <Button
-                                              size="sm"
-                                              onClick={() => {
-                                                // First flip current card back to question  
-                                                flipCard(cardId);
-                                                // Scroll to next card immediately
-                                                const nextCardIndex = index + 1;
-                                                if (nextCardIndex < currentStudySet.flashcards.length) {
-                                                  setTimeout(() => {
-                                                    const nextCard = document.querySelector(`[data-card-index="${nextCardIndex}"]`);
-                                                    if (nextCard) {
-                                                      nextCard.scrollIntoView({ 
-                                                        behavior: 'smooth', 
-                                                        block: 'center',
-                                                        inline: 'center'
-                                                      });
-                                                    }
-                                                  }, 100);
-                                                }
-                                              }}
-                                              className="bg-blue-600 hover:bg-blue-700 text-white text-xs px-3 py-1"
-                                            >
-                                              Next Card →
-                                            </Button>
-                                          )}
                                         </div>
                                       </div>
                                     </div>
                                   </CardContent>
                                 </Card>
                               );
-                              })}
-                            </div>
-
-                            {/* Completion Message */}
-                            {flippedCards.size === currentStudySet.flashcards.length && (
-                              <div className="mt-6 p-4 bg-green-50 dark:bg-green-900/20 rounded-lg border border-green-200 dark:border-green-800 text-center">
-                                <h4 className="font-medium text-green-900 dark:text-green-100 mb-2">🎉 Great Job!</h4>
-                                <p className="text-green-700 dark:text-green-300 text-sm">
-                                  You've reviewed all {currentStudySet.flashcards.length} flashcards. Consider going through them again to reinforce your learning!
-                                </p>
-                                <Button
-                                  onClick={() => {
-                                    setFlippedCards(new Set());
-                                    setShownHints(new Set());
-                                  }}
-                                  className="mt-3 bg-green-600 hover:bg-green-700 text-white text-sm px-4 py-2"
-                                >
-                                  Start Over
-                                </Button>
-                              </div>
-                            )}
-                          </>
+                            })}
+                          </div>
                         ) : (
                           <div className="text-center py-8">
                             <p className="text-gray-600 dark:text-gray-400" data-testid="text-flashcards-placeholder">
