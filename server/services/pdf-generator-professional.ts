@@ -128,42 +128,37 @@ export async function generateProfessionalResumePDF(resumeData: any): Promise<Bu
         }
 
         // TECHNICAL SKILLS SECTION
-        const allSkills = [...(technicalSkills || []), ...(softSkills || [])];
-        
-        if (allSkills && allSkills.length > 0) {
+        if (technicalSkills && technicalSkills.length > 0) {
           addSectionHeader('Technical Skills');
           
-          // Organize skills by category
+          // Organize technical skills by category
           const skillCategories = {
             'Languages': [] as string[],
             'Frameworks': [] as string[],
             'Operating Systems': [] as string[],
             'Tools': [] as string[],
-            'Databases': [] as string[],
-            'Soft Skills': [] as string[]
+            'Databases': [] as string[]
           };
           
-          // Categorize skills intelligently
-          allSkills.forEach((skill: string) => {
+          // Categorize ONLY technical skills intelligently
+          technicalSkills.forEach((skill: string) => {
             const skillLower = skill.toLowerCase();
-            if (['java', 'python', 'c', 'html', 'css', 'javascript', 'c++', 'typescript'].some(lang => skillLower.includes(lang))) {
+            if (['java', 'python', 'c', 'html', 'css', 'javascript', 'c++', 'typescript', 'reactjs', 'opencl', 'opencv'].some(lang => skillLower.includes(lang))) {
               skillCategories['Languages'].push(skill);
-            } else if (['react', 'angular', 'vue', 'node', 'express', 'flask', 'django'].some(fw => skillLower.includes(fw))) {
+            } else if (['react', 'angular', 'vue', 'node', 'express', 'flask', 'django', 'bootstrap'].some(fw => skillLower.includes(fw))) {
               skillCategories['Frameworks'].push(skill);
             } else if (['windows', 'linux', 'mac', 'ubuntu'].some(os => skillLower.includes(os))) {
               skillCategories['Operating Systems'].push(skill);
-            } else if (['git', 'github', 'vs code', 'postman', 'wireshark', 'docker', 'aws'].some(tool => skillLower.includes(tool))) {
+            } else if (['git', 'github', 'vs code', 'postman', 'wireshark', 'docker', 'aws', 'vs code'].some(tool => skillLower.includes(tool))) {
               skillCategories['Tools'].push(skill);
             } else if (['mysql', 'mongodb', 'postgresql', 'sqlite', 'oracle', 'atlas'].some(db => skillLower.includes(db))) {
               skillCategories['Databases'].push(skill);
-            } else if (softSkills && softSkills.includes(skill)) {
-              skillCategories['Soft Skills'].push(skill);
             } else {
-              skillCategories['Languages'].push(skill); // Default category
+              skillCategories['Languages'].push(skill); // Default for technical skills
             }
           });
           
-          // Display categorized skills with proper spacing
+          // Display categorized technical skills with proper spacing
           Object.entries(skillCategories).forEach(([category, skills]) => {
             if (skills.length > 0) {
               checkNewPage(30);
@@ -180,6 +175,20 @@ export async function generateProfessionalResumePDF(resumeData: any): Promise<Bu
             }
           });
           yPosition += 15;
+        }
+
+        // SOFT SKILLS SECTION (SEPARATE!)
+        if (softSkills && softSkills.length > 0) {
+          addSectionHeader('Soft Skills');
+          
+          checkNewPage(30);
+          doc.fontSize(11).font('Helvetica').fillColor('#000000');
+          const skillText = softSkills.join(', ');
+          const skillLines = wrapText(skillText, pageWidth - leftMargin - 50);
+          skillLines.forEach((line, index) => {
+            doc.text(line, leftMargin, yPosition + (index * 14));
+          });
+          yPosition += Math.max(14, skillLines.length * 14) + 20;
         }
 
         // REMOVED HARDCODED COURSEWORK - Only using your data
