@@ -1945,7 +1945,6 @@ export default function CareerCoach() {
                                         <div className="text-xs text-gray-500 mt-1">
                                           Current value: "{edu.endDate || 'empty'}"
                                         </div>
-                                        />
                                       </div>
                                     </div>
                                   </div>
