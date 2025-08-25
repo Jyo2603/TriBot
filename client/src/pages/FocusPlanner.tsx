@@ -115,16 +115,20 @@ export default function FocusPlanner() {
           let icsContent = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Focus Planner//Focus Planner 1.0//EN\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\n`;
 
           tasksWithDates.forEach((task: any) => {
-            const startDate = new Date(task.dueDate);
+            // Parse as IST time (add +05:30 offset if not present)
+            const dueDateStr = task.dueDate.includes('+') ? task.dueDate : task.dueDate + '+05:30';
+            const startDate = new Date(dueDateStr);
             const endDate = new Date(startDate.getTime() + (task.duration || 30) * 60000);
             
             const formatDate = (date: Date) => {
-              const year = date.getFullYear();
-              const month = String(date.getMonth() + 1).padStart(2, '0');
-              const day = String(date.getDate()).padStart(2, '0');
-              const hours = String(date.getHours()).padStart(2, '0');
-              const minutes = String(date.getMinutes()).padStart(2, '0');
-              const seconds = String(date.getSeconds()).padStart(2, '0');
+              // Convert to IST timezone for calendar export
+              const istDate = new Date(date.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
+              const year = istDate.getFullYear();
+              const month = String(istDate.getMonth() + 1).padStart(2, '0');
+              const day = String(istDate.getDate()).padStart(2, '0');
+              const hours = String(istDate.getHours()).padStart(2, '0');
+              const minutes = String(istDate.getMinutes()).padStart(2, '0');
+              const seconds = String(istDate.getSeconds()).padStart(2, '0');
               return `${year}${month}${day}T${hours}${minutes}${seconds}`;
             };
 
@@ -547,7 +551,9 @@ export default function FocusPlanner() {
     let icsContent = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Focus Planner//Focus Planner 1.0//EN\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\n`;
 
     tasksWithDates.forEach((task: any) => {
-      const startDate = new Date(task.dueDate);
+      // Parse as IST time (add +05:30 offset if not present)
+      const dueDateStr = task.dueDate.includes('+') ? task.dueDate : task.dueDate + '+05:30';
+      const startDate = new Date(dueDateStr);
       const endDate = new Date(startDate.getTime() + (task.duration || 30) * 60000);
       
       console.log(`Task: ${task.title}`, {
@@ -556,14 +562,16 @@ export default function FocusPlanner() {
         parsedEndDate: endDate.toISOString()
       });
       
-      // Format dates for .ics in local timezone (YYYYMMDDTHHMMSS)
+      // Format dates for .ics in IST timezone
       const formatDate = (date: Date) => {
-        const year = date.getFullYear();
-        const month = String(date.getMonth() + 1).padStart(2, '0');
-        const day = String(date.getDate()).padStart(2, '0');
-        const hours = String(date.getHours()).padStart(2, '0');
-        const minutes = String(date.getMinutes()).padStart(2, '0');
-        const seconds = String(date.getSeconds()).padStart(2, '0');
+        // Convert to IST timezone for calendar export
+        const istDate = new Date(date.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
+        const year = istDate.getFullYear();
+        const month = String(istDate.getMonth() + 1).padStart(2, '0');
+        const day = String(istDate.getDate()).padStart(2, '0');
+        const hours = String(istDate.getHours()).padStart(2, '0');
+        const minutes = String(istDate.getMinutes()).padStart(2, '0');
+        const seconds = String(istDate.getSeconds()).padStart(2, '0');
         return `${year}${month}${day}T${hours}${minutes}${seconds}`;
       };
 
