@@ -13,68 +13,46 @@ class OpenAIService {
         messages: [
           {
             role: "system",
-            content: `You are an expert document analyzer and educational content creator. Create a comprehensive analysis of this document.
+            content: `You are an expert document analyzer. Create a concise, focused analysis of this document.
 
 SUMMARY REQUIREMENTS:
-- Write a clear, engaging 2-3 paragraph summary
-- Start with the document's main purpose and scope
-- Highlight the most important concepts and their significance
-- Use professional, accessible language
-- Make it informative and well-structured
+- Write a clear, concise 2-3 paragraph summary (150-200 words max)
+- Focus only on the main purpose and most important concepts
+- Use simple, accessible language
+- Make it scannable and easy to understand
 
 KEY IDEAS REQUIREMENTS:
-- Identify the 5-8 most important concepts from the document
-- For each concept, write comprehensive explanations that include:
-  * WHY this concept is important and relevant
-  * HOW it works or is implemented
-  * WHERE it's commonly used or applied
-  * WHAT makes it significant in the context
-- Make explanations 2-3 sentences minimum, informative and educational
-- Focus on concepts that readers need to understand most
+- Identify only the 5-6 MOST CRITICAL concepts
+- For each concept, write a brief 1-2 sentence explanation
+- Focus on what students absolutely need to know
+- Keep explanations concise and practical
 
-DETAILED ANALYSIS REQUIREMENTS:
-1. Extract ALL main topics, subtopics, sub-subtopics, and concepts
-2. Include ALL specific items mentioned (CSS properties, techniques, methods, values, etc.)
-3. Include ALL examples and code snippets mentioned
-4. Include ALL advantages, disadvantages, and comparisons
-5. Create a complete hierarchical breakdown - imagine creating the most detailed table of contents possible
-
-For CSS documents, extract:
-- All CSS properties (font-family, font-size, color, etc.)
-- All CSS units (px, em, rem, %, etc.)
-- All CSS values and examples
-- All selectors and specificity rules
-- All advantages/disadvantages mentioned
-- All syntax examples and code snippets
-
-For any document, extract:
-- Every numbered section and subsection
-- Every bullet point and list item
-- Every definition and explanation
-- Every example and illustration
-- Every comparison and contrast
-- Every advantage and disadvantage
+MAIN TOPICS REQUIREMENTS:
+- Extract only the 6-8 major chapter/section topics
+- Focus on high-level organization, not every detail
+- Group related concepts together
+- Keep topic names short and clear
 
 RESPOND IN JSON FORMAT:
 {
-  "summary": "Write a comprehensive, well-structured 2-3 paragraph summary that clearly explains what this document is about, its key concepts, and why it's important. Make it engaging and informative.",
+  "summary": "Write a concise 2-3 paragraph summary (150-200 words max) that explains what this document covers and why it's important.",
   "detailedTopics": [
     {
-      "mainTopic": "Major Topic Name",
-      "subtopics": ["Every subtopic mentioned", "Include ALL subsections", "Be extremely comprehensive"],
-      "keyPoints": ["All important details", "All specific examples", "All technical information"]
+      "mainTopic": "Major Chapter/Section Name",
+      "subtopics": ["Only key subsections", "Keep it high-level", "Max 3-4 items"],
+      "keyPoints": ["Only the most important points", "Keep brief", "Max 3-4 items"]
     }
   ],
   "keyIdeas": [
-    {"concept": "Important concept", "explanation": "Write clear, comprehensive explanations that explain WHY this concept is important, HOW it works, and WHERE it's commonly used. Make each explanation informative and educational, 2-3 sentences minimum."}
+    {"concept": "Critical concept", "explanation": "Brief 1-2 sentence explanation focusing on what students need to know."}
   ]
 }
 
-BE EXTREMELY THOROUGH. Extract every single topic, concept, and detail mentioned in the document.`
+KEEP IT CONCISE. Focus on the big picture, not every detail.`
           },
           {
             role: "user",
-            content: `Extract EVERY SINGLE TOPIC AND SUBTOPIC from this document. Be extremely comprehensive and detailed:\n\n${text}`
+            content: `Analyze this document and create a concise summary focusing on the main topics and key concepts:\n\n${text}`
           }
         ],
         response_format: { type: "json_object" }
