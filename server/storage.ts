@@ -393,6 +393,10 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteProject(id: string): Promise<boolean> {
+    // First, set projectId to null for all tasks in this project
+    await db.update(tasks).set({ projectId: null }).where(eq(tasks.projectId, id));
+    
+    // Then delete the project
     const result = await db.delete(projects).where(eq(projects.id, id));
     return (result.rowCount ?? 0) > 0;
   }
