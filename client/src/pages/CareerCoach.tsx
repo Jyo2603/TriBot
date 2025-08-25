@@ -1210,64 +1210,64 @@ export default function CareerCoach() {
                               }],
                               education: [{
                                 id: 1,
-                                institution: 'Ramaiah Institute of Technology',
+                                institution: 'Ramaiah Institute of Technology, Bangalore',
                                 degree: 'Bachelor of Engineering',
                                 field: 'Computer Science',
                                 startDate: '2022',
                                 endDate: '2026',
                                 current: true,
-                                gpa: '8.07'
+                                gpa: '8.07 / 10.0'
                               }, {
                                 id: 2,
-                                institution: 'Delhi Public School',
-                                degree: 'Higher Secondary Certificate',
-                                field: 'Science (PCM)',
+                                institution: 'Sri Chaitanya PU College, Bangalore',
+                                degree: 'PUC',
+                                field: 'PCMB',
                                 startDate: '2020',
                                 endDate: '2022',
                                 current: false,
-                                gpa: '95.4%'
+                                gpa: '90.16%'
                               }, {
                                 id: 3,
-                                institution: 'Delhi Public School',
-                                degree: 'Secondary School Certificate',
-                                field: 'All Subjects',
+                                institution: 'Sri Chaitanya Techno School, Bangalore',
+                                degree: '10th',
+                                field: 'CBSE',
                                 startDate: '2018',
                                 endDate: '2020',
                                 current: false,
-                                gpa: '93.2%'
+                                gpa: '92.2%'
                               }],
                               skills: ['Java', 'Python', 'ReactJS', 'HTML', 'CSS', 'JavaScript', 'MongoDB Atlas', 'Flask', 'OpenCV', 'MySQL', 'Git', 'GitHub', 'VS Code', 'Postman', 'Linux', 'Wireshark'],
                               projects: [{
                                 id: 1,
-                                name: 'Zero Trust Security System',
-                                description: 'Developed a comprehensive security framework implementing zero-trust principles using Python and Flask. Integrated multi-factor authentication and real-time threat detection.',
-                                technologies: ['Python', 'Flask', 'MySQL', 'JWT Authentication'],
-                                startDate: 'Jan 2024',
-                                endDate: 'May 2024',
+                                name: 'Zero-Trust Cloud Security: Iris Recognition and MFA',
+                                description: 'Built a secure login system with OTP, password, iris scan and honeypot trap',
+                                technologies: ['ReactJS', 'Flask', 'MongoDB Atlas', 'OpenCV'],
+                                startDate: 'Sep 2024',
+                                endDate: 'Oct 2024',
                                 url: ''
                               }, {
                                 id: 2,
-                                name: 'Data Aggregator Platform',
-                                description: 'Built a full-stack web application for aggregating and visualizing data from multiple APIs. Features real-time updates and interactive dashboards.',
-                                technologies: ['ReactJS', 'Node.js', 'MongoDB Atlas', 'Chart.js'],
-                                startDate: 'Aug 2024',
-                                endDate: 'Nov 2024',
+                                name: 'Crime Record Management System',
+                                description: 'Developed a secure CRUD web app; deployed using Compact Server',
+                                technologies: ['Java', 'JSP', 'JDBC', 'MySQL'],
+                                startDate: '',
+                                endDate: '',
                                 url: ''
                               }, {
                                 id: 3,
-                                name: 'E-commerce Website',
-                                description: 'Created a responsive e-commerce platform with user authentication, product catalog, shopping cart, and payment integration using modern web technologies.',
-                                technologies: ['ReactJS', 'Express.js', 'MongoDB', 'Stripe API'],
-                                startDate: 'Jun 2024',
-                                endDate: 'Jul 2024',
+                                name: 'Real-Time Weather Data Aggregator',
+                                description: 'Compared Merge Sort and Tim Sort on large API datasets',
+                                technologies: ['Java', 'REST API'],
+                                startDate: '',
+                                endDate: '',
                                 url: ''
                               }, {
                                 id: 4,
-                                name: 'Network Security Analyzer',
-                                description: 'Developed a network monitoring tool using Python and Wireshark for detecting potential security threats and analyzing network traffic patterns.',
-                                technologies: ['Python', 'Wireshark', 'OpenCV', 'Matplotlib'],
-                                startDate: 'Mar 2024',
-                                endDate: 'Apr 2024',
+                                name: 'Man-in-the-Middle (MitM) Attack Simulation',
+                                description: 'Simulated network interception and analyzed real-time packets',
+                                technologies: ['Kali Linux', 'Bettercap', 'Wireshark'],
+                                startDate: '',
+                                endDate: '',
                                 url: ''
                               }],
                               certifications: [{
