@@ -539,6 +539,12 @@ export default function CareerCoach() {
       };
       
       console.log('Parsed data:', loadedData);
+      console.log('Experience dates after conversion:', loadedData.experience.map(exp => ({ 
+        title: exp.title, 
+        startDate: exp.startDate, 
+        endDate: exp.endDate 
+      })));
+      
       setResumeData(loadedData);
       setIsBuilding(true);
       setCurrentStep(1); // Start from the first step so you can see the loaded data
