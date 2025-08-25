@@ -65,28 +65,52 @@ export async function generateProfessionalResumePDF(resumeData: any): Promise<Bu
           yPosition += 30;
         };
 
-        // HEADER - Centered Professional Layout
-        doc.fontSize(22).font('Helvetica-Bold').fillColor('#000000');
+        // PROFESSIONAL HEADER - Enhanced Layout
+        doc.fontSize(24).font('Helvetica-Bold').fillColor('#1a365d');
         const nameWidth = doc.widthOfString(personalInfo.fullName || 'N/A');
         const centerX = (pageWidth - nameWidth) / 2;
         doc.text(personalInfo.fullName || 'N/A', centerX, yPosition);
-        yPosition += 25;
+        yPosition += 30;
         
-        // Contact Information - Centered with clean separators
-        doc.fontSize(11).font('Helvetica').fillColor('#000000');
+        // Add decorative line under name
+        doc.strokeColor('#1a365d').lineWidth(2);
+        doc.moveTo(centerX, yPosition - 5)
+           .lineTo(centerX + nameWidth, yPosition - 5)
+           .stroke();
+        yPosition += 15;
+        
+        // Contact Information - Better formatted with icons
+        doc.fontSize(10).font('Helvetica').fillColor('#4a5568');
         const contactParts = [];
-        if (personalInfo.phone) contactParts.push(personalInfo.phone);
-        if (personalInfo.email) contactParts.push(personalInfo.email);
-        if (personalInfo.linkedin) contactParts.push(`LinkedIn: ${personalInfo.linkedin}`);
-        if (personalInfo.github) contactParts.push(`GitHub: ${personalInfo.github}`);
+        if (personalInfo.phone) contactParts.push(`📞 ${personalInfo.phone}`);
+        if (personalInfo.email) contactParts.push(`📧 ${personalInfo.email}`);
         
-        const contactLine = contactParts.join(' • ');
-        if (contactLine) {
-          const contactWidth = doc.widthOfString(contactLine);
-          const contactCenterX = (pageWidth - contactWidth) / 2;
-          doc.text(contactLine, contactCenterX, yPosition);
+        // First line: Phone and Email
+        if (contactParts.length > 0) {
+          const firstLine = contactParts.join('   •   ');
+          const firstLineWidth = doc.widthOfString(firstLine);
+          doc.text(firstLine, (pageWidth - firstLineWidth) / 2, yPosition);
+          yPosition += 14;
+        }
+        
+        // Second line: LinkedIn and GitHub
+        const linkParts = [];
+        if (personalInfo.linkedin) linkParts.push(`🔗 LinkedIn: ${personalInfo.linkedin}`);
+        if (personalInfo.github) linkParts.push(`💻 GitHub: ${personalInfo.github}`);
+        
+        if (linkParts.length > 0) {
+          const secondLine = linkParts.join('   •   ');
+          const secondLineWidth = doc.widthOfString(secondLine);
+          doc.text(secondLine, (pageWidth - secondLineWidth) / 2, yPosition);
           yPosition += 25;
         }
+        
+        // Add separator line
+        doc.strokeColor('#e2e8f0').lineWidth(1);
+        doc.moveTo(leftMargin, yPosition)
+           .lineTo(pageWidth - 50, yPosition)
+           .stroke();
+        yPosition += 20;
 
         // EDUCATION SECTION (First)
         if (education && education.length > 0) {
@@ -140,21 +164,27 @@ export async function generateProfessionalResumePDF(resumeData: any): Promise<Bu
             'Databases': [] as string[]
           };
           
-          // Categorize ONLY technical skills intelligently
+          // Categorize ONLY technical skills intelligently - FIXED PRIORITIZATION
           technicalSkills.forEach((skill: string) => {
             const skillLower = skill.toLowerCase();
-            if (['java', 'python', 'c', 'html', 'css', 'javascript', 'c++', 'typescript', 'reactjs'].some(lang => skillLower.includes(lang))) {
-              skillCategories['Languages'].push(skill);
-            } else if (['react', 'angular', 'vue', 'node', 'express', 'flask', 'django', 'bootstrap', 'opencv', 'opencl'].some(fw => skillLower.includes(fw))) {
+            
+            // Check more specific matches FIRST to prevent OpenCV/VS Code going to Languages
+            if (['opencv', 'opencl'].some(cv => skillLower.includes(cv))) {
+              skillCategories['Frameworks'].push(skill); // OpenCV goes to Frameworks
+            } else if (['vs code', 'vscode', 'visual studio code'].some(tool => skillLower.includes(tool))) {
+              skillCategories['Tools'].push(skill); // VS Code goes to Tools  
+            } else if (['react', 'angular', 'vue', 'node', 'express', 'flask', 'django', 'bootstrap'].some(fw => skillLower.includes(fw))) {
               skillCategories['Frameworks'].push(skill);
-            } else if (['windows', 'linux', 'mac', 'ubuntu'].some(os => skillLower.includes(os))) {
-              skillCategories['Operating Systems'].push(skill);
-            } else if (['git', 'github', 'vs code', 'postman', 'wireshark', 'docker', 'aws'].some(tool => skillLower.includes(tool))) {
+            } else if (['git', 'github', 'postman', 'wireshark', 'docker', 'aws'].some(tool => skillLower.includes(tool))) {
               skillCategories['Tools'].push(skill);
             } else if (['mysql', 'mongodb', 'postgresql', 'sqlite', 'oracle', 'atlas'].some(db => skillLower.includes(db))) {
               skillCategories['Databases'].push(skill);
+            } else if (['windows', 'linux', 'mac', 'ubuntu'].some(os => skillLower.includes(os))) {
+              skillCategories['Operating Systems'].push(skill);
+            } else if (['java', 'python', 'c', 'html', 'css', 'javascript', 'c++', 'typescript', 'reactjs'].some(lang => skillLower.includes(lang))) {
+              skillCategories['Languages'].push(skill); // Languages checked LAST
             } else {
-              skillCategories['Tools'].push(skill); // Default changed to Tools instead of Languages
+              skillCategories['Tools'].push(skill); // Default to Tools
             }
           });
           
