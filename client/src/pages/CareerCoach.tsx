@@ -62,7 +62,8 @@ export default function CareerCoach() {
     summary: string;
     experience: any[];
     education: any[];
-    skills: string[];
+    technicalSkills: string[];
+    softSkills: string[];
     projects: any[];
     certifications: any[];
   }>({
@@ -78,7 +79,8 @@ export default function CareerCoach() {
     summary: '',
     experience: [],
     education: [],
-    skills: [],
+    technicalSkills: [],
+    softSkills: [],
     projects: [],
     certifications: []
   });
@@ -437,7 +439,8 @@ export default function CareerCoach() {
         summary: resumeBuild.summary || '',
         experience: parseIfString(resumeBuild.experience),
         education: parseIfString(resumeBuild.education),
-        skills: parseIfString(resumeBuild.skills),
+        technicalSkills: parseIfString(resumeBuild.technicalSkills || resumeBuild.skills) || [],
+        softSkills: parseIfString(resumeBuild.softSkills) || [],
         projects: parseIfString(resumeBuild.projects),
         certifications: parseIfString(resumeBuild.certifications)
       };
@@ -556,21 +559,53 @@ export default function CareerCoach() {
     }));
   };
 
-  const addSkill = (skill: string) => {
-    if (skill.trim() && !resumeData.skills.includes(skill.trim())) {
+  const addTechnicalSkill = (skill: string) => {
+    if (skill.trim() && !resumeData.technicalSkills.includes(skill.trim())) {
       setResumeData(prev => ({
         ...prev,
-        skills: [...prev.skills, skill.trim()]
+        technicalSkills: [...prev.technicalSkills, skill.trim()]
       }));
     }
   };
 
-  const removeSkill = (skill: string) => {
+  const removeTechnicalSkill = (skill: string) => {
     setResumeData(prev => ({
       ...prev,
-      skills: prev.skills.filter((s: string) => s !== skill)
+      technicalSkills: prev.technicalSkills.filter((s: string) => s !== skill)
     }));
   };
+
+  const addSoftSkill = (skill: string) => {
+    if (skill.trim() && !resumeData.softSkills.includes(skill.trim())) {
+      setResumeData(prev => ({
+        ...prev,
+        softSkills: [...prev.softSkills, skill.trim()]
+      }));
+    }
+  };
+
+  const removeSoftSkill = (skill: string) => {
+    setResumeData(prev => ({
+      ...prev,
+      softSkills: prev.softSkills.filter((s: string) => s !== skill)
+    }));
+  };
+
+  // Predefined skill options
+  const technicalSkillOptions = [
+    'JavaScript', 'Python', 'Java', 'ReactJS', 'Node.js', 'HTML', 'CSS', 'TypeScript', 'Angular', 'Vue.js',
+    'MongoDB', 'MySQL', 'PostgreSQL', 'Firebase', 'AWS', 'Azure', 'Git', 'GitHub', 'Docker', 'Kubernetes',
+    'Flask', 'Django', 'Express.js', 'Spring Boot', 'REST API', 'GraphQL', 'Linux', 'Windows Server',
+    'VS Code', 'IntelliJ IDEA', 'Postman', 'Figma', 'Photoshop', 'OpenCV', 'TensorFlow', 'PyTorch',
+    'Machine Learning', 'Data Analysis', 'Cybersecurity', 'Network Security', 'Wireshark', 'Kali Linux'
+  ];
+
+  const softSkillOptions = [
+    'Leadership', 'Team Collaboration', 'Communication', 'Problem Solving', 'Critical Thinking', 'Time Management',
+    'Project Management', 'Adaptability', 'Creativity', 'Attention to Detail', 'Public Speaking', 'Negotiation',
+    'Customer Service', 'Conflict Resolution', 'Strategic Planning', 'Decision Making', 'Mentoring', 'Networking',
+    'Cultural Awareness', 'Emotional Intelligence', 'Work Ethic', 'Initiative', 'Multitasking', 'Organization'
+  ];
 
   return (
     <div className="flex-1 flex flex-col">
@@ -1236,7 +1271,8 @@ export default function CareerCoach() {
                                 current: false,
                                 gpa: '92.2%'
                               }],
-                              skills: ['Java', 'Python', 'ReactJS', 'HTML', 'CSS', 'JavaScript', 'MongoDB Atlas', 'Flask', 'OpenCV', 'MySQL', 'Git', 'GitHub', 'VS Code', 'Postman', 'Linux', 'Wireshark'],
+                              technicalSkills: ['Java', 'Python', 'ReactJS', 'HTML', 'CSS', 'JavaScript', 'MongoDB Atlas', 'Flask', 'OpenCV', 'MySQL', 'Git', 'GitHub', 'VS Code', 'Postman', 'Linux', 'Wireshark'],
+                              softSkills: ['Leadership', 'Team Collaboration', 'Problem Solving', 'Communication', 'Time Management', 'Critical Thinking'],
                               projects: [{
                                 id: 1,
                                 name: 'Zero-Trust Cloud Security: Iris Recognition and MFA',
@@ -1858,46 +1894,139 @@ export default function CareerCoach() {
                           <CardContent className="p-6">
                             <h4 className="font-semibold text-gray-900 dark:text-white mb-4">Skills</h4>
                             
-                            <div className="space-y-4">
+                            <div className="space-y-6">
+                              {/* Technical Skills Section */}
                               <div>
-                                <Input
-                                  placeholder="Add a skill (e.g., JavaScript, React, Python)"
-                                  onKeyPress={(e) => {
-                                    if (e.key === 'Enter') {
-                                      addSkill((e.target as HTMLInputElement).value);
-                                      (e.target as HTMLInputElement).value = '';
-                                    }
-                                  }}
-                                  data-testid="input-add-skill"
-                                />
-                                <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
-                                  Press Enter to add skills
-                                </p>
-                              </div>
-                              
-                              {resumeData.skills.length > 0 ? (
-                                <div className="flex flex-wrap gap-2">
-                                  {resumeData.skills.map((skill: string, index: number) => (
-                                    <Badge 
-                                      key={index} 
-                                      variant="secondary" 
-                                      className="flex items-center space-x-1"
-                                    >
-                                      <span>{skill}</span>
-                                      <button
-                                        onClick={() => removeSkill(skill)}
-                                        className="ml-1 hover:text-red-600"
+                                <h5 className="font-medium text-gray-800 dark:text-gray-200 mb-3">Technical Skills</h5>
+                                <div className="space-y-3">
+                                  <div className="flex flex-wrap gap-2">
+                                    {technicalSkillOptions.map((skill) => (
+                                      <Button
+                                        key={skill}
+                                        variant={resumeData.technicalSkills.includes(skill) ? "default" : "outline"}
+                                        size="sm"
+                                        onClick={() => {
+                                          if (resumeData.technicalSkills.includes(skill)) {
+                                            removeTechnicalSkill(skill);
+                                          } else {
+                                            addTechnicalSkill(skill);
+                                          }
+                                        }}
+                                        className="text-xs h-8"
                                       >
-                                        <Trash2 className="w-3 h-3" />
-                                      </button>
-                                    </Badge>
-                                  ))}
+                                        {resumeData.technicalSkills.includes(skill) && 
+                                          <CheckCircle className="w-3 h-3 mr-1" />
+                                        }
+                                        {skill}
+                                      </Button>
+                                    ))}
+                                  </div>
+                                  
+                                  <div>
+                                    <Input
+                                      placeholder="Add custom technical skill"
+                                      onKeyPress={(e) => {
+                                        if (e.key === 'Enter') {
+                                          addTechnicalSkill((e.target as HTMLInputElement).value);
+                                          (e.target as HTMLInputElement).value = '';
+                                        }
+                                      }}
+                                      data-testid="input-add-technical-skill"
+                                      className="text-sm"
+                                    />
+                                  </div>
+
+                                  {resumeData.technicalSkills.length > 0 && (
+                                    <div className="flex flex-wrap gap-2">
+                                      {resumeData.technicalSkills.map((skill: string, index: number) => (
+                                        <Badge 
+                                          key={index} 
+                                          variant="secondary" 
+                                          className="flex items-center space-x-1 bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300"
+                                        >
+                                          <span>{skill}</span>
+                                          <button
+                                            onClick={() => removeTechnicalSkill(skill)}
+                                            className="ml-1 hover:text-red-600"
+                                          >
+                                            <Trash2 className="w-3 h-3" />
+                                          </button>
+                                        </Badge>
+                                      ))}
+                                    </div>
+                                  )}
                                 </div>
-                              ) : (
+                              </div>
+
+                              {/* Soft Skills Section */}
+                              <div>
+                                <h5 className="font-medium text-gray-800 dark:text-gray-200 mb-3">Soft Skills</h5>
+                                <div className="space-y-3">
+                                  <div className="flex flex-wrap gap-2">
+                                    {softSkillOptions.map((skill) => (
+                                      <Button
+                                        key={skill}
+                                        variant={resumeData.softSkills.includes(skill) ? "default" : "outline"}
+                                        size="sm"
+                                        onClick={() => {
+                                          if (resumeData.softSkills.includes(skill)) {
+                                            removeSoftSkill(skill);
+                                          } else {
+                                            addSoftSkill(skill);
+                                          }
+                                        }}
+                                        className="text-xs h-8"
+                                      >
+                                        {resumeData.softSkills.includes(skill) && 
+                                          <CheckCircle className="w-3 h-3 mr-1" />
+                                        }
+                                        {skill}
+                                      </Button>
+                                    ))}
+                                  </div>
+                                  
+                                  <div>
+                                    <Input
+                                      placeholder="Add custom soft skill"
+                                      onKeyPress={(e) => {
+                                        if (e.key === 'Enter') {
+                                          addSoftSkill((e.target as HTMLInputElement).value);
+                                          (e.target as HTMLInputElement).value = '';
+                                        }
+                                      }}
+                                      data-testid="input-add-soft-skill"
+                                      className="text-sm"
+                                    />
+                                  </div>
+
+                                  {resumeData.softSkills.length > 0 && (
+                                    <div className="flex flex-wrap gap-2">
+                                      {resumeData.softSkills.map((skill: string, index: number) => (
+                                        <Badge 
+                                          key={index} 
+                                          variant="secondary" 
+                                          className="flex items-center space-x-1 bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300"
+                                        >
+                                          <span>{skill}</span>
+                                          <button
+                                            onClick={() => removeSoftSkill(skill)}
+                                            className="ml-1 hover:text-red-600"
+                                          >
+                                            <Trash2 className="w-3 h-3" />
+                                          </button>
+                                        </Badge>
+                                      ))}
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+
+                              {/* Empty State */}
+                              {resumeData.technicalSkills.length === 0 && resumeData.softSkills.length === 0 && (
                                 <div className="text-center py-8">
                                   <Target className="w-12 h-12 text-gray-400 mx-auto mb-2" />
                                   <p className="text-gray-600 dark:text-gray-400">No skills added yet</p>
-                                  <p className="text-gray-500 dark:text-gray-500 text-sm">Add your technical and soft skills</p>
+                                  <p className="text-gray-500 dark:text-gray-500 text-sm">Select from the options above or add custom skills</p>
                                 </div>
                               )}
                             </div>
