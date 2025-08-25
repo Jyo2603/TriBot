@@ -10,7 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { Calendar, Send, Plus, Play, Pause, Clock, TrendingUp, CheckCircle, Mail, Archive, AlertCircle, Folder, Target, Edit, Trash2, ChevronDown, FolderOpen } from "lucide-react";
+import { Calendar, Send, Plus, Play, Pause, Clock, TrendingUp, CheckCircle, Mail, Archive, AlertCircle, Folder, Target, Edit, Trash2, ChevronDown, FolderOpen, Download } from "lucide-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
@@ -1764,23 +1764,22 @@ export default function FocusPlanner() {
                     <Button 
                       variant="outline" 
                       size="sm" 
-                      onClick={handleConnectGoogle}
-                      data-testid="button-connect-email"
-                      className={calendarConnected ? 'border-green-500 text-green-600' : ''}
+                      onClick={handleExportToCalendar}
+                      data-testid="button-export-calendar"
+                      className="border-blue-500 text-blue-600"
                     >
-                      <Calendar className="w-4 h-4 mr-2" />
-                      {calendarConnected ? 'Calendar Connected' : 'Connect Calendar'}
+                      <Download className="w-4 h-4 mr-2" />
+                      Export to Calendar
                     </Button>
-                    {!gmailConnected && (
-                      <Button 
-                        variant="secondary"
-                        size="sm" 
-                        onClick={handleDemoMode}
-                        data-testid="button-demo-mode"
-                      >
-                        Try Demo
-                      </Button>
-                    )}
+                    <Button 
+                      variant="secondary"
+                      size="sm" 
+                      onClick={handleAutoExport}
+                      data-testid="button-auto-export"
+                    >
+                      <Clock className="w-4 h-4 mr-2" />
+                      Auto-Export
+                    </Button>
                   </div>
                 </div>
                 
