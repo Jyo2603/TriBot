@@ -485,7 +485,7 @@ export default function FocusPlanner() {
     // Generate .ics content
     let icsContent = `BEGIN:VCALENDAR
 VERSION:2.0
-PRODID:TriBot-Gmail-Calendar
+PRODID:Focus Planner
 CALSCALE:GREGORIAN
 METHOD:PUBLISH
 `;
@@ -500,11 +500,11 @@ METHOD:PUBLISH
       };
 
       icsContent += `BEGIN:VEVENT
-UID:${task.id}@tribot-gmail-calendar.app
+UID:${task.id}@focusplanner.app
 DTSTART:${formatDate(startDate)}
 DTEND:${formatDate(endDate)}
 SUMMARY:${task.title}
-DESCRIPTION:${task.description || 'Created by TriBot-Gmail-Calendar'}
+DESCRIPTION:${task.description || 'Created by Focus Planner'}
 CATEGORIES:${task.category?.name || 'Task'}
 PRIORITY:${task.priority === 'high' ? '1' : task.priority === 'low' ? '9' : '5'}
 STATUS:CONFIRMED
@@ -524,7 +524,7 @@ END:VEVENT
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `tribot-tasks-${new Date().toISOString().split('T')[0]}.ics`;
+    link.download = `focus-planner-tasks-${new Date().toISOString().split('T')[0]}.ics`;
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
