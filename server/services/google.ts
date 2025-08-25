@@ -10,8 +10,6 @@ const REDIRECT_URI = process.env.GOOGLE_REDIRECT_URI || 'http://localhost:5000/a
 const SCOPES = [
   'https://www.googleapis.com/auth/calendar',
   'https://www.googleapis.com/auth/gmail.readonly',
-  'https://www.googleapis.com/auth/gmail.modify',
-  'https://www.googleapis.com/auth/gmail.compose',
 ];
 
 export class GoogleService {
@@ -27,19 +25,11 @@ export class GoogleService {
 
   // Generate OAuth URL for user authorization
   getAuthUrl(): string {
-    const authUrl = this.oauth2Client.generateAuthUrl({
+    return this.oauth2Client.generateAuthUrl({
       access_type: 'offline',
       scope: SCOPES,
       prompt: 'consent'
     });
-    
-    console.log('=== GOOGLE OAUTH DEBUG ===');
-    console.log('Client ID:', GOOGLE_CLIENT_ID);
-    console.log('Redirect URI:', REDIRECT_URI);
-    console.log('Generated Auth URL:', authUrl);
-    console.log('=========================');
-    
-    return authUrl;
   }
 
   // Exchange authorization code for tokens
