@@ -580,7 +580,7 @@ export default function StudyCompanion() {
             </div>
           )}
 
-          {currentStudySet ? (
+          {currentStudySet && (
             <>
               {/* Tabs */}
               <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col">
