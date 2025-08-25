@@ -611,8 +611,18 @@ export default function FocusPlanner() {
 
   // Organize tasks with category and project info
   const tasksToUse = detailedTasks || tasks || [];
-  const completedTasks = tasksToUse.filter((task: any) => task.status === 'completed');
+  
+  // Filter tasks for today only
+  const today = new Date();
+  const todayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate());
+  
   const pendingTasks = tasksToUse.filter((task: any) => task.status !== 'completed');
+  const completedTasks = tasksToUse.filter((task: any) => {
+    if (task.status !== 'completed') return false;
+    // Only show completed tasks from today
+    const taskDate = new Date(task.updatedAt);
+    return taskDate >= todayStart;
+  });
   
   // Group tasks by category for better organization
   const tasksByCategory = pendingTasks.reduce((acc: any, task: any) => {
