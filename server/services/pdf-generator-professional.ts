@@ -143,18 +143,18 @@ export async function generateProfessionalResumePDF(resumeData: any): Promise<Bu
           // Categorize ONLY technical skills intelligently
           technicalSkills.forEach((skill: string) => {
             const skillLower = skill.toLowerCase();
-            if (['java', 'python', 'c', 'html', 'css', 'javascript', 'c++', 'typescript', 'reactjs', 'opencl', 'opencv'].some(lang => skillLower.includes(lang))) {
+            if (['java', 'python', 'c', 'html', 'css', 'javascript', 'c++', 'typescript', 'reactjs'].some(lang => skillLower.includes(lang))) {
               skillCategories['Languages'].push(skill);
-            } else if (['react', 'angular', 'vue', 'node', 'express', 'flask', 'django', 'bootstrap'].some(fw => skillLower.includes(fw))) {
+            } else if (['react', 'angular', 'vue', 'node', 'express', 'flask', 'django', 'bootstrap', 'opencv', 'opencl'].some(fw => skillLower.includes(fw))) {
               skillCategories['Frameworks'].push(skill);
             } else if (['windows', 'linux', 'mac', 'ubuntu'].some(os => skillLower.includes(os))) {
               skillCategories['Operating Systems'].push(skill);
-            } else if (['git', 'github', 'vs code', 'postman', 'wireshark', 'docker', 'aws', 'vs code'].some(tool => skillLower.includes(tool))) {
+            } else if (['git', 'github', 'vs code', 'postman', 'wireshark', 'docker', 'aws'].some(tool => skillLower.includes(tool))) {
               skillCategories['Tools'].push(skill);
             } else if (['mysql', 'mongodb', 'postgresql', 'sqlite', 'oracle', 'atlas'].some(db => skillLower.includes(db))) {
               skillCategories['Databases'].push(skill);
             } else {
-              skillCategories['Languages'].push(skill); // Default for technical skills
+              skillCategories['Tools'].push(skill); // Default changed to Tools instead of Languages
             }
           });
           
