@@ -1545,7 +1545,7 @@ export default function FocusPlanner() {
                                     deleteTaskMutation.mutate(task.id);
                                   }}
                                   className="opacity-0 group-hover:opacity-100 p-1 text-gray-400 hover:text-red-500 transition-all"
-                                  data-testid={`button-delete-task-${categoryName.toLowerCase()}-${index}`}
+                                  data-testid={`button-delete-task-completed-${index}`}
                                 >
                                   <Trash2 className="w-4 h-4" />
                                 </button>
