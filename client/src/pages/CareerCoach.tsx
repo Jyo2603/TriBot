@@ -1222,7 +1222,13 @@ export default function CareerCoach() {
                         </div>
                         <Button 
                           onClick={() => {
-                            const restoredData = {
+                            if (savedResumeBuilds && Array.isArray(savedResumeBuilds) && savedResumeBuilds.length > 0) {
+                              // Load the most recent saved resume build
+                              const latestResumeBuild = savedResumeBuilds[0];
+                              loadResumeDraft(latestResumeBuild);
+                            } else {
+                              // Fallback to static data if no saved builds
+                              const restoredData = {
                               personalInfo: {
                                 fullName: 'Jyotsna P',
                                 email: 'pjyotsna2603@gmail.com',
@@ -1323,6 +1329,7 @@ export default function CareerCoach() {
                               title: "✅ All Data Restored!",
                               description: "Your complete resume data has been loaded successfully."
                             });
+                            }
                           }}
                           className="bg-green-600 hover:bg-green-700 text-white px-6"
                         >
