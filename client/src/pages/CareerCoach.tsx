@@ -1073,10 +1073,10 @@ export default function CareerCoach() {
                     <div className="text-center py-12">
                       <Target className="w-16 h-16 text-gray-400 mx-auto mb-4" />
                       <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">No Resume Uploaded</h3>
-                      <p className="text-gray-600 dark:text-gray-400 mb-6">Upload your resume first to analyze skill gaps against job requirements.</p>
-                      <Button onClick={() => setActiveTab("analyze")}>
-                        <Upload className="w-4 h-4 mr-2" />
-                        Upload Resume
+                      <p className="text-gray-600 dark:text-gray-400 mb-6">Upload your resume in the Analyze tab first to analyze skill gaps against job requirements.</p>
+                      <Button variant="outline" onClick={() => setActiveTab("analyze")}>
+                        <BarChart3 className="w-4 h-4 mr-2" />
+                        Go to Analyze Tab
                       </Button>
                     </div>
                   )}
