@@ -1123,7 +1123,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Handle Google OAuth callback (GET - actual redirect from Google)
-  app.get('/api/google/oauth/callback', async (req: any, res) => {
+  app.get('/api/auth/google/callback', async (req: any, res) => {
     try {
       const { code, error, state } = req.query;
       
