@@ -799,7 +799,7 @@ export default function FocusPlanner() {
                   })}
                 </h3>
                 <p className="text-sm text-gray-500 dark:text-gray-400" data-testid="text-task-summary">
-                  {tasks?.length || 0} tasks planned • {completedTasks.length} completed
+                  {tasksToUse?.length || 0} tasks planned • {completedTasks.length} completed
                 </p>
               </div>
               <div className="text-right">
