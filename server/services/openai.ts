@@ -622,13 +622,13 @@ Provide actionable skill development recommendations.`
             content: `You are a planning assistant. Parse the natural language input and extract individual tasks with their details. 
 
 CURRENT CONTEXT:
-- Current date and time: ${new Date().toLocaleString('en-US', { timeZone: 'America/New_York', timeZoneName: 'short' })}
-- Current timezone: User's local timezone (assume user input times are in their local timezone)
-- Today is: ${new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+- Current date and time: ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', timeZoneName: 'short' })}
+- Current timezone: India Standard Time (IST) - Bangalore timezone
+- Today is: ${new Date().toLocaleDateString('en-IN', { timeZone: 'Asia/Kolkata', weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
 
 INSTRUCTIONS:
 - Parse relative dates like "tomorrow", "next week", "Friday" based on the current date above
-- Parse times like "3pm", "2:30pm" as the user's local time (keep in local timezone, do NOT convert to UTC)
+- Parse times like "3pm", "2:30pm" as Indian Standard Time (IST/Bangalore time)
 - If time is specified without date, assume today
 - Duration should be extracted from phrases like "for 1 hour", "30 minutes", etc.
 - IMPORTANT: Return dueDate without timezone designator (no 'Z' suffix) so it's treated as local time
@@ -640,9 +640,9 @@ Respond in JSON format with a 'tasks' array containing objects with:
 - 'duration': number in minutes or null
 - 'priority': 'low' | 'medium' | 'high'
 
-EXAMPLE: If user says "meeting at 3pm tomorrow", return dueDate as "2025-08-26T15:00:00" (LOCAL TIME, no Z suffix)
+EXAMPLE: If user says "meeting at 3pm tomorrow", return dueDate as "2025-08-26T15:00:00" (IST time, no Z suffix)
 
-CRITICAL: Do NOT convert times to UTC. Keep all times in the user's local timezone.`
+CRITICAL: Times are in Indian Standard Time (IST). Do NOT convert to UTC or any other timezone.`
           },
           {
             role: "user",
