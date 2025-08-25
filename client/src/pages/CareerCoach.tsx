@@ -823,10 +823,10 @@ export default function CareerCoach() {
                           <Briefcase className="w-8 h-8 text-green-600 dark:text-green-400" />
                         </div>
                         <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2" data-testid="text-empty-state-title">
-                          Upload Your Resume
+                          Resume Performance Analytics
                         </h3>
                         <p className="text-gray-600 dark:text-gray-400 mb-6" data-testid="text-empty-state-description">
-                          Get started by uploading your resume to receive enhanced ATS analysis, skill gap insights, and personalized recommendations.
+                          Get comprehensive data insights on your resume's effectiveness, market competitiveness, and precise optimization recommendations based on industry benchmarks.
                         </p>
                         <Button 
                           onClick={() => fileInputRef.current?.click()}
