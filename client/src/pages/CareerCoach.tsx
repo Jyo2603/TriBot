@@ -254,6 +254,8 @@ export default function CareerCoach() {
     const file = event.target.files?.[0];
     if (file) {
       setSelectedFile(file);
+      // Auto-upload immediately when file is selected
+      uploadResumeMutation.mutate(file);
     }
   };
 
@@ -587,28 +589,19 @@ export default function CareerCoach() {
         />
 
         <div className="flex-1 flex flex-col">
-          {/* File Selection/Upload */}
-          {selectedFile && !currentResume && (
-            <div className="bg-white dark:bg-gray-800 px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-3">
-                  <FileText className="w-6 h-6 text-green-600 dark:text-green-400" />
-                  <div>
-                    <p className="font-medium text-gray-900 dark:text-white" data-testid="text-selected-file">
-                      {selectedFile.name}
-                    </p>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">
-                      {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
-                    </p>
-                  </div>
+          {/* Upload Progress */}
+          {uploadResumeMutation.isPending && selectedFile && (
+            <div className="bg-blue-50 dark:bg-blue-900/20 px-6 py-4 border-b border-blue-200 dark:border-blue-800">
+              <div className="flex items-center space-x-3">
+                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600"></div>
+                <div>
+                  <p className="font-medium text-blue-900 dark:text-blue-100" data-testid="text-uploading-file">
+                    Uploading {selectedFile.name}...
+                  </p>
+                  <p className="text-sm text-blue-700 dark:text-blue-300">
+                    Processing resume ({(selectedFile.size / 1024 / 1024).toFixed(2)} MB)
+                  </p>
                 </div>
-                <Button 
-                  onClick={handleUpload}
-                  disabled={uploadResumeMutation.isPending}
-                  data-testid="button-confirm-upload"
-                >
-                  {uploadResumeMutation.isPending ? "Uploading..." : "Upload"}
-                </Button>
               </div>
             </div>
           )}
