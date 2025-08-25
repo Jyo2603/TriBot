@@ -19,7 +19,16 @@ export default function FocusPlanner() {
   const queryClient = useQueryClient();
   const [taskInput, setTaskInput] = useState("");
   const [chatInput, setChatInput] = useState("");
-  const [focusTimer, setFocusTimer] = useState({ duration: 25, isRunning: false, timeLeft: 25 * 60 });
+  const [focusTimer, setFocusTimer] = useState({ 
+    duration: 25, 
+    isRunning: false, 
+    timeLeft: 25 * 60,
+    isBreak: false,
+    sessionCount: 0,
+    totalFocusTime: 0
+  });
+  const [customDuration, setCustomDuration] = useState('');
+  const [showCustomInput, setShowCustomInput] = useState(false);
   const [selectedTask, setSelectedTask] = useState<any>(null);
   const [isGoogleConnected, setIsGoogleConnected] = useState(false);
   const [emailSummary, setEmailSummary] = useState<any>(null);
@@ -389,16 +398,86 @@ export default function FocusPlanner() {
   };
 
   const handleStartFocus = (duration: number) => {
-    setFocusTimer({ duration, isRunning: true, timeLeft: duration * 60 });
+    setFocusTimer(prev => ({ 
+      ...prev, 
+      duration, 
+      isRunning: true, 
+      timeLeft: duration * 60,
+      isBreak: false
+    }));
     if (selectedTask) {
       createFocusSessionMutation.mutate({ taskId: selectedTask.id, duration });
     } else {
       createFocusSessionMutation.mutate({ taskId: null, duration });
     }
+    // Play start sound
+    playNotificationSound('start');
+  };
+
+  const handleStartBreak = (duration: number) => {
+    setFocusTimer(prev => ({ 
+      ...prev, 
+      duration, 
+      isRunning: true, 
+      timeLeft: duration * 60,
+      isBreak: true
+    }));
+    playNotificationSound('break');
   };
 
   const handleResetFocus = () => {
-    setFocusTimer({ duration: 25, isRunning: false, timeLeft: 25 * 60 });
+    setFocusTimer(prev => ({ 
+      ...prev,
+      duration: 25, 
+      isRunning: false, 
+      timeLeft: 25 * 60,
+      isBreak: false
+    }));
+  };
+
+  const handleCustomDuration = () => {
+    const duration = parseInt(customDuration);
+    if (duration > 0 && duration <= 180) {
+      handleStartFocus(duration);
+      setShowCustomInput(false);
+      setCustomDuration('');
+    } else {
+      toast({
+        title: "Invalid duration",
+        description: "Please enter a duration between 1-180 minutes",
+        variant: "destructive"
+      });
+    }
+  };
+
+  const playNotificationSound = (type: 'start' | 'break' | 'complete') => {
+    // Simple audio feedback using Web Audio API
+    try {
+      const audioContext = new AudioContext();
+      const oscillator = audioContext.createOscillator();
+      const gainNode = audioContext.createGain();
+      
+      oscillator.connect(gainNode);
+      gainNode.connect(audioContext.destination);
+      
+      // Different tones for different notifications
+      if (type === 'start') {
+        oscillator.frequency.value = 800;
+      } else if (type === 'break') {
+        oscillator.frequency.value = 600;
+      } else {
+        oscillator.frequency.value = 1000;
+      }
+      
+      gainNode.gain.setValueAtTime(0.3, audioContext.currentTime);
+      gainNode.gain.exponentialRampToValueAtTime(0.01, audioContext.currentTime + 0.5);
+      
+      oscillator.start(audioContext.currentTime);
+      oscillator.stop(audioContext.currentTime + 0.5);
+    } catch (error) {
+      // Fallback for browsers that don't support Web Audio API
+      console.log(`${type} notification`);
+    }
   };
 
   const handleSendMessage = () => {
@@ -414,6 +493,17 @@ export default function FocusPlanner() {
     const mins = Math.floor(seconds / 60);
     const secs = seconds % 60;
     return `${mins}:${secs.toString().padStart(2, '0')}`;
+  };
+
+  const getProgressPercentage = () => {
+    const totalTime = focusTimer.duration * 60;
+    const elapsed = totalTime - focusTimer.timeLeft;
+    return (elapsed / totalTime) * 100;
+  };
+
+  const getProgressColor = () => {
+    if (focusTimer.isBreak) return '#10b981'; // green for breaks
+    return '#3b82f6'; // blue for focus sessions
   };
 
   const completedTasks = tasks?.filter((task) => task.status === 'completed') || [];
@@ -456,14 +546,51 @@ export default function FocusPlanner() {
         }));
       }, 1000);
     } else if (focusTimer.timeLeft === 0) {
-      setFocusTimer(prev => ({ ...prev, isRunning: false }));
-      toast({
-        title: "Focus session complete!",
-        description: "Great work! Take a short break."
-      });
+      if (focusTimer.isBreak) {
+        // Break completed - ready for next focus session
+        setFocusTimer(prev => ({ 
+          ...prev, 
+          isRunning: false,
+          isBreak: false,
+          duration: 25,
+          timeLeft: 25 * 60
+        }));
+        playNotificationSound('complete');
+        toast({
+          title: "Break complete!",
+          description: "Ready for your next focus session?"
+        });
+      } else {
+        // Focus session completed - start break
+        const sessionCount = focusTimer.sessionCount + 1;
+        const isLongBreak = sessionCount % 4 === 0;
+        const breakDuration = isLongBreak ? 15 : 5;
+        
+        setFocusTimer(prev => ({ 
+          ...prev, 
+          sessionCount,
+          totalFocusTime: prev.totalFocusTime + prev.duration,
+          isRunning: false
+        }));
+        
+        playNotificationSound('complete');
+        toast({
+          title: `Focus session #${sessionCount} complete!`,
+          description: `Great work! ${isLongBreak ? 'Take a 15-minute long break' : 'Take a 5-minute break'}`,
+          action: (
+            <Button 
+              size="sm" 
+              onClick={() => handleStartBreak(breakDuration)}
+              className="bg-green-600 hover:bg-green-700 text-white"
+            >
+              Start {breakDuration}min Break
+            </Button>
+          )
+        });
+      }
     }
     return () => clearInterval(interval);
-  }, [focusTimer.isRunning, focusTimer.timeLeft, toast]);
+  }, [focusTimer.isRunning, focusTimer.timeLeft, focusTimer.isBreak, focusTimer.sessionCount, focusTimer.duration, toast]);
 
   return (
     <div className="flex-1 flex flex-col">
@@ -623,51 +750,59 @@ export default function FocusPlanner() {
               <CardContent className="p-6">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="font-semibold text-gray-900 dark:text-white">Focus Session</h3>
-                  <div className="flex space-x-2">
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleStartFocus(25)}
-                      disabled={focusTimer.isRunning}
-                      data-testid="button-focus-25"
-                    >
-                      25min
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleStartFocus(45)}
-                      disabled={focusTimer.isRunning}
-                      data-testid="button-focus-45"
-                    >
-                      45min
-                    </Button>
-                    <Button
-                      variant="outline"
-                      size="sm"
-                      onClick={() => handleStartFocus(90)}
-                      disabled={focusTimer.isRunning}
-                      data-testid="button-focus-90"
-                    >
-                      90min
-                    </Button>
+                  <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
+                    <span>Sessions: {focusTimer.sessionCount}</span>
+                    <span>•</span>
+                    <span>Total: {Math.floor(focusTimer.totalFocusTime / 60)}h {focusTimer.totalFocusTime % 60}m</span>
                   </div>
                 </div>
                 
+                {/* Timer Display with Circular Progress */}
                 <div className="text-center py-8">
-                  <div className="w-32 h-32 mx-auto bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center mb-4">
-                    <div className="text-3xl font-bold text-gray-900 dark:text-white" data-testid="text-timer-display">
-                      {formatTime(focusTimer.timeLeft)}
+                  <div className="relative w-40 h-40 mx-auto mb-6">
+                    {/* Background Circle */}
+                    <svg className="w-40 h-40 transform -rotate-90" viewBox="0 0 160 160">
+                      <circle
+                        cx="80"
+                        cy="80"
+                        r="70"
+                        stroke="currentColor"
+                        strokeWidth="8"
+                        fill="none"
+                        className="text-gray-200 dark:text-gray-700"
+                      />
+                      {/* Progress Circle */}
+                      <circle
+                        cx="80"
+                        cy="80"
+                        r="70"
+                        stroke={getProgressColor()}
+                        strokeWidth="8"
+                        fill="none"
+                        strokeLinecap="round"
+                        strokeDasharray={`${2 * Math.PI * 70}`}
+                        strokeDashoffset={`${2 * Math.PI * 70 * (1 - getProgressPercentage() / 100)}`}
+                        className="transition-all duration-1000 ease-in-out"
+                      />
+                    </svg>
+                    {/* Timer Text */}
+                    <div className="absolute inset-0 flex flex-col items-center justify-center">
+                      <div className="text-3xl font-bold text-gray-900 dark:text-white" data-testid="text-timer-display">
+                        {formatTime(focusTimer.timeLeft)}
+                      </div>
+                      <div className="text-sm font-medium text-gray-500 dark:text-gray-400">
+                        {focusTimer.isBreak ? 'Break Time' : 'Focus Time'}
+                      </div>
                     </div>
                   </div>
                   
                   {selectedTask && (
                     <h4 className="font-medium text-gray-900 dark:text-white mb-4" data-testid="text-focus-task">
-                      {selectedTask.title}
+                      🎯 {selectedTask.title}
                     </h4>
                   )}
                   
-                  <div className="flex space-x-3">
+                  <div className="flex justify-center space-x-3 mb-6">
                     <Button
                       onClick={() => focusTimer.isRunning ? setFocusTimer(prev => ({ ...prev, isRunning: false })) : handleStartFocus(focusTimer.duration)}
                       className="bg-primary hover:bg-primary-dark text-white px-6 py-2 rounded-lg font-medium transition-colors"
@@ -676,12 +811,12 @@ export default function FocusPlanner() {
                       {focusTimer.isRunning ? (
                         <>
                           <Pause className="w-4 h-4 mr-2" />
-                          Pause Focus
+                          Pause
                         </>
                       ) : (
                         <>
                           <Play className="w-4 h-4 mr-2" />
-                          Start Focus
+                          {focusTimer.isBreak ? 'Start Break' : 'Start Focus'}
                         </>
                       )}
                     </Button>
@@ -693,6 +828,81 @@ export default function FocusPlanner() {
                       Reset
                     </Button>
                   </div>
+                  
+                  {/* Quick Start Buttons */}
+                  {!focusTimer.isRunning && (
+                    <div className="space-y-3">
+                      <div className="flex justify-center space-x-2">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleStartFocus(25)}
+                          data-testid="button-focus-25"
+                        >
+                          🍅 25min
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleStartFocus(45)}
+                          data-testid="button-focus-45"
+                        >
+                          ⏱️ 45min
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleStartFocus(90)}
+                          data-testid="button-focus-90"
+                        >
+                          🎯 90min
+                        </Button>
+                      </div>
+                      
+                      {/* Custom Duration */}
+                      <div className="flex justify-center items-center space-x-2">
+                        {showCustomInput ? (
+                          <>
+                            <input
+                              type="number"
+                              placeholder="Minutes"
+                              value={customDuration}
+                              onChange={(e) => setCustomDuration(e.target.value)}
+                              className="w-20 px-2 py-1 text-sm border rounded text-center bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600"
+                              min="1"
+                              max="180"
+                            />
+                            <Button
+                              size="sm"
+                              onClick={handleCustomDuration}
+                              disabled={!customDuration}
+                            >
+                              Start
+                            </Button>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => {
+                                setShowCustomInput(false);
+                                setCustomDuration('');
+                              }}
+                            >
+                              Cancel
+                            </Button>
+                          </>
+                        ) : (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => setShowCustomInput(true)}
+                            className="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-white"
+                          >
+                            ✏️ Custom duration
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  )}
                 </div>
               </CardContent>
             </Card>
