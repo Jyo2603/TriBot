@@ -1212,50 +1212,6 @@ export default function StudyCompanion() {
                 </div>
               </div>
             </>
-          ) : (
-            /* Enhanced Empty State */
-            <div className="flex-1 flex items-center justify-center p-8">
-              <div className="text-center max-w-lg">
-                <div className="w-24 h-24 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto mb-6">
-                  <BookOpen className="w-12 h-12 text-blue-600 dark:text-blue-400" />
-                </div>
-                <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-3" data-testid="text-empty-state-title">
-                  Welcome to Study Companion
-                </h3>
-                <p className="text-gray-600 dark:text-gray-400 mb-8 text-lg leading-relaxed" data-testid="text-empty-state-description">
-                  Transform your documents into powerful learning tools. Upload any PDF, DOC, DOCX, or TXT file to get AI-powered summaries, flashcards, and quizzes.
-                </p>
-                <div className="grid grid-cols-3 gap-4 mb-8 text-sm">
-                  <div className="text-center">
-                    <div className="w-12 h-12 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center mx-auto mb-2">
-                      <Brain className="w-6 h-6 text-green-600 dark:text-green-400" />
-                    </div>
-                    <p className="font-medium text-gray-700 dark:text-gray-300">Smart Summaries</p>
-                  </div>
-                  <div className="text-center">
-                    <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center mx-auto mb-2">
-                      <Lightbulb className="w-6 h-6 text-purple-600 dark:text-purple-400" />
-                    </div>
-                    <p className="font-medium text-gray-700 dark:text-gray-300">Study Cards</p>
-                  </div>
-                  <div className="text-center">
-                    <div className="w-12 h-12 bg-orange-100 dark:bg-orange-900/30 rounded-lg flex items-center justify-center mx-auto mb-2">
-                      <Users className="w-6 h-6 text-orange-600 dark:text-orange-400" />
-                    </div>
-                    <p className="font-medium text-gray-700 dark:text-gray-300">AI Quizzes</p>
-                  </div>
-                </div>
-                <Button 
-                  onClick={() => fileInputRef.current?.click()}
-                  size="lg"
-                  className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-8 py-3"
-                  data-testid="button-upload-empty-state"
-                >
-                  <Upload className="w-5 h-5 mr-3" />
-                  Upload Your First Document
-                </Button>
-              </div>
-            </div>
           )}
         </div>
       </Layout>
