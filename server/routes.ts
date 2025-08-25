@@ -811,7 +811,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/career/resume/build', authenticateToken, async (req: any, res) => {
     try {
       const userId = req.user.userId;
-      const { personalInfo, summary, experience, education, skills, projects, certifications, templateId } = req.body;
+      const { personalInfo, summary, experience, education, skills, technicalSkills, softSkills, projects, certifications, templateId } = req.body;
       
       if (!personalInfo?.fullName || !personalInfo?.email) {
         return res.status(400).json({ message: 'Personal information is required' });
@@ -827,6 +827,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         experience: JSON.stringify(experience || []),
         education: JSON.stringify(education || []),
         skills: JSON.stringify(skills || []),
+        technicalSkills: JSON.stringify(technicalSkills || []),
+        softSkills: JSON.stringify(softSkills || []),
         projects: JSON.stringify(projects || []),
         certifications: JSON.stringify(certifications || []),
         templateId: templateId || null
@@ -842,7 +844,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Resume PDF Export
   app.post('/api/career/resume/export-pdf', authenticateToken, async (req: any, res) => {
     try {
-      const { personalInfo, summary, experience, education, skills, projects, certifications, templateId } = req.body;
+      const { personalInfo, summary, experience, education, skills, technicalSkills, softSkills, projects, certifications, templateId } = req.body;
       
       if (!personalInfo?.fullName || !personalInfo?.email) {
         return res.status(400).json({ message: 'Personal information is required' });
@@ -855,6 +857,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
         experience: experience || [],
         education: education || [],
         skills: skills || [],
+        technicalSkills: technicalSkills || [],
+        softSkills: softSkills || [],
         projects: projects || [],
         certifications: certifications || [],
         templateId

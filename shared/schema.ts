@@ -187,7 +187,9 @@ export const resumeBuilds = pgTable("resume_builds", {
   summary: text("summary"),
   experience: jsonb("experience"), // Work experience array
   education: jsonb("education"), // Education array
-  skills: jsonb("skills"), // Skills array
+  skills: jsonb("skills"), // Skills array (legacy)
+  technicalSkills: jsonb("technical_skills"), // Technical skills array
+  softSkills: jsonb("soft_skills"), // Soft skills array
   certifications: jsonb("certifications"), // Certifications array
   projects: jsonb("projects"), // Projects array
   awards: jsonb("awards"), // Awards array
