@@ -479,10 +479,10 @@ export default function StudyCompanion() {
                     <BookOpen className="w-12 h-12 text-blue-600 dark:text-blue-400" />
                   </div>
                   <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">
-                    Welcome to Study Companion
+                    Academic Performance Optimizer
                   </h3>
                   <p className="text-gray-600 dark:text-gray-400 mb-8 text-lg leading-relaxed">
-                    Transform your documents into powerful learning tools. Upload any PDF, DOC, DOCX, or TXT file to get AI-powered summaries, flashcards, and quizzes.
+                    Maximize your learning efficiency with intelligent document processing that generates targeted study materials, practice quizzes, and knowledge retention tools.
                   </p>
                   <div className="grid grid-cols-3 gap-4 mb-8 text-sm">
                     <div className="text-center">
