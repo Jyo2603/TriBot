@@ -77,8 +77,8 @@ export async function generateProfessionalResumePDF(resumeData: any): Promise<Bu
         const contactParts = [];
         if (personalInfo.phone) contactParts.push(personalInfo.phone);
         if (personalInfo.email) contactParts.push(personalInfo.email);
-        if (personalInfo.linkedin) contactParts.push('LinkedIn');
-        if (personalInfo.github) contactParts.push('GitHub');
+        if (personalInfo.linkedin) contactParts.push(`LinkedIn: ${personalInfo.linkedin}`);
+        if (personalInfo.github) contactParts.push(`GitHub: ${personalInfo.github}`);
         
         const contactLine = contactParts.join(' • ');
         if (contactLine) {
