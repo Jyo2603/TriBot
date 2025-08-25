@@ -18,7 +18,7 @@ import {
   Briefcase, Upload, Send, FileText, CheckCircle, AlertTriangle, Edit, MessageSquare,
   Search, TrendingUp, Target, Users, Sparkles, BookOpen, BarChart3, 
   MapPin, Calendar, Star, ChevronRight, Filter, Eye, Download, Code, Palette, Heart,
-  Plus, Trash2, Save, ArrowLeft, ArrowRight
+  Plus, Trash2, Save, ArrowLeft, ArrowRight, RotateCcw
 } from "lucide-react";
 
 export default function CareerCoach() {
@@ -1183,7 +1183,7 @@ export default function CareerCoach() {
                             <FileText className="w-4 h-4" />
                             Quick Resume Restore
                           </h3>
-                          <p className="text-sm text-gray-600 dark:text-gray-400">Click to restore all your data and export professional PDF</p>
+                          <p className="text-sm text-gray-600 dark:text-gray-400">Click to restore all your complete resume data (education, projects, experience, etc.)</p>
                         </div>
                         <Button 
                           onClick={() => {
@@ -1217,9 +1217,59 @@ export default function CareerCoach() {
                                 endDate: '2026',
                                 current: true,
                                 gpa: '8.07'
+                              }, {
+                                id: 2,
+                                institution: 'Delhi Public School',
+                                degree: 'Higher Secondary Certificate',
+                                field: 'Science (PCM)',
+                                startDate: '2020',
+                                endDate: '2022',
+                                current: false,
+                                gpa: '95.4%'
+                              }, {
+                                id: 3,
+                                institution: 'Delhi Public School',
+                                degree: 'Secondary School Certificate',
+                                field: 'All Subjects',
+                                startDate: '2018',
+                                endDate: '2020',
+                                current: false,
+                                gpa: '93.2%'
                               }],
                               skills: ['Java', 'Python', 'ReactJS', 'HTML', 'CSS', 'JavaScript', 'MongoDB Atlas', 'Flask', 'OpenCV', 'MySQL', 'Git', 'GitHub', 'VS Code', 'Postman', 'Linux', 'Wireshark'],
-                              projects: [],
+                              projects: [{
+                                id: 1,
+                                name: 'Zero Trust Security System',
+                                description: 'Developed a comprehensive security framework implementing zero-trust principles using Python and Flask. Integrated multi-factor authentication and real-time threat detection.',
+                                technologies: ['Python', 'Flask', 'MySQL', 'JWT Authentication'],
+                                startDate: 'Jan 2024',
+                                endDate: 'May 2024',
+                                url: ''
+                              }, {
+                                id: 2,
+                                name: 'Data Aggregator Platform',
+                                description: 'Built a full-stack web application for aggregating and visualizing data from multiple APIs. Features real-time updates and interactive dashboards.',
+                                technologies: ['ReactJS', 'Node.js', 'MongoDB Atlas', 'Chart.js'],
+                                startDate: 'Aug 2024',
+                                endDate: 'Nov 2024',
+                                url: ''
+                              }, {
+                                id: 3,
+                                name: 'E-commerce Website',
+                                description: 'Created a responsive e-commerce platform with user authentication, product catalog, shopping cart, and payment integration using modern web technologies.',
+                                technologies: ['ReactJS', 'Express.js', 'MongoDB', 'Stripe API'],
+                                startDate: 'Jun 2024',
+                                endDate: 'Jul 2024',
+                                url: ''
+                              }, {
+                                id: 4,
+                                name: 'Network Security Analyzer',
+                                description: 'Developed a network monitoring tool using Python and Wireshark for detecting potential security threats and analyzing network traffic patterns.',
+                                technologies: ['Python', 'Wireshark', 'OpenCV', 'Matplotlib'],
+                                startDate: 'Mar 2024',
+                                endDate: 'Apr 2024',
+                                url: ''
+                              }],
                               certifications: [{
                                 id: 1,
                                 name: 'UI/UX – Design That Sells',
@@ -1233,19 +1283,15 @@ export default function CareerCoach() {
                             setResumeData(restoredData);
                             setIsBuilding(true);
                             setCurrentStep(5);
-                            // Automatically export PDF after loading data
-                            setTimeout(() => {
-                              exportPdfMutation.mutate(restoredData);
-                            }, 500);
                             toast({
-                              title: "✅ Data restored & Exporting PDF!",
-                              description: "Your resume data is loaded and PDF is being generated..."
+                              title: "✅ All Data Restored!",
+                              description: "Your complete resume data has been loaded successfully."
                             });
                           }}
-                          className="bg-blue-600 hover:bg-blue-700 text-white px-6"
+                          className="bg-green-600 hover:bg-green-700 text-white px-6"
                         >
-                          <Download className="w-4 h-4 mr-2" />
-                          Restore & Export PDF
+                          <RotateCcw className="w-4 h-4 mr-2" />
+                          Restore Complete Data
                         </Button>
                       </div>
                     </CardContent>
