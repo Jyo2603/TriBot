@@ -419,6 +419,37 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Parse uploaded resume into structured data for builder
+  app.post('/api/career/resume/parse-structure', authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.userId;
+      const { resumeId } = req.body;
+
+      if (!resumeId) {
+        return res.status(400).json({ message: 'Resume ID is required' });
+      }
+
+      const resume = await storage.getResume(resumeId);
+      if (!resume || resume.userId !== userId) {
+        return res.status(404).json({ message: 'Resume not found' });
+      }
+
+      if (!resume.content || resume.content.length < 50) {
+        return res.status(400).json({ message: 'Resume content not found or too short' });
+      }
+
+      const parsedData = await openaiService.parseResumeStructuredData(resume.content);
+      
+      res.json({ 
+        success: true,
+        data: parsedData 
+      });
+    } catch (error) {
+      console.error('Error parsing resume structure:', error);
+      res.status(500).json({ message: 'Failed to parse resume structure' });
+    }
+  });
+
   app.post('/api/career/resume/analyze', authenticateToken, async (req: any, res) => {
     try {
       const userId = req.user.userId;

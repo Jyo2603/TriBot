@@ -211,11 +211,111 @@ export default function CareerCoach() {
         title: "Resume uploaded successfully", 
         description: `Content extracted: ${data.extractedText?.length || 0} characters`
       });
+      
+      // Auto-parse for import existing functionality
+      if (data.resume?.id) {
+        parseResumeMutation.mutate(data.resume.id);
+      }
     },
     onError: (error: Error) => {
       toast({
         title: "Upload failed",
         description: error.message,
+        variant: "destructive"
+      });
+    }
+  });
+
+  // Parse resume structure mutation for import existing functionality
+  const parseResumeMutation = useMutation({
+    mutationFn: async (resumeId: string) => {
+      return apiRequest('/api/career/resume/parse-structure', {
+        method: 'POST',
+        body: JSON.stringify({ resumeId })
+      });
+    },
+    onSuccess: (response) => {
+      if (response.success && response.data) {
+        const parsedData = response.data;
+        
+        // Convert dates from "MMM YYYY" to "YYYY-MM" format for input fields
+        const convertDateForInput = (dateStr: string) => {
+          if (!dateStr) return '';
+          try {
+            const date = new Date(dateStr + ' 01'); // Add day to make it a valid date
+            if (isNaN(date.getTime())) return '';
+            return date.getFullYear() + '-' + String(date.getMonth() + 1).padStart(2, '0');
+          } catch (error) {
+            console.error('Date conversion error:', error);
+            return '';
+          }
+        };
+
+        // Populate the resume builder form with parsed data
+        setResumeData({
+          personalInfo: {
+            fullName: parsedData.personalInfo?.fullName || '',
+            email: parsedData.personalInfo?.email || '',
+            phone: parsedData.personalInfo?.phone || '',
+            location: parsedData.personalInfo?.location || '',
+            linkedin: parsedData.personalInfo?.linkedin || '',
+            github: parsedData.personalInfo?.github || '',
+            website: parsedData.personalInfo?.website || ''
+          },
+          summary: parsedData.summary || '',
+          experience: (parsedData.experience || []).map((exp: any, index: number) => ({
+            id: index + 1,
+            title: exp.title || '',
+            company: exp.company || '',
+            location: exp.location || '',
+            startDate: convertDateForInput(exp.startDate),
+            endDate: convertDateForInput(exp.endDate),
+            current: exp.current || false,
+            description: exp.description || ''
+          })),
+          education: (parsedData.education || []).map((edu: any, index: number) => ({
+            id: index + 1,
+            institution: edu.institution || '',
+            degree: edu.degree || '',
+            field: edu.field || '',
+            startDate: convertDateForInput(edu.startDate),
+            endDate: convertDateForInput(edu.endDate),
+            current: edu.current || false,
+            gpa: edu.gpa || ''
+          })),
+          technicalSkills: parsedData.technicalSkills || [],
+          softSkills: parsedData.softSkills || [],
+          projects: (parsedData.projects || []).map((proj: any, index: number) => ({
+            id: index + 1,
+            name: proj.name || '',
+            description: proj.description || '',
+            technologies: proj.technologies || [],
+            startDate: convertDateForInput(proj.startDate),
+            endDate: convertDateForInput(proj.endDate),
+            url: proj.url || ''
+          })),
+          certifications: (parsedData.certifications || []).map((cert: any, index: number) => ({
+            id: index + 1,
+            name: cert.name || '',
+            date: convertDateForInput(cert.date)
+          }))
+        });
+
+        // Auto-switch to builder tab and start building
+        setActiveTab('builder');
+        setIsBuilding(true);
+        
+        toast({
+          title: "Resume imported successfully!",
+          description: "Your resume data has been extracted and loaded into the builder."
+        });
+      }
+    },
+    onError: (error: Error) => {
+      console.error('Parse error:', error);
+      toast({
+        title: "Failed to parse resume",
+        description: "Could not extract structured data from your resume. You can still use the builder manually.",
         variant: "destructive"
       });
     }
@@ -759,6 +859,23 @@ export default function CareerCoach() {
                   </p>
                   <p className="text-sm text-blue-700 dark:text-blue-300">
                     Processing resume ({(selectedFile.size / 1024 / 1024).toFixed(2)} MB)
+                  </p>
+                </div>
+              </div>
+            </div>
+          )}
+
+          {/* Parsing Progress */}
+          {parseResumeMutation.isPending && (
+            <div className="bg-green-50 dark:bg-green-900/20 px-6 py-4 border-b border-green-200 dark:border-green-800">
+              <div className="flex items-center space-x-3">
+                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-green-600"></div>
+                <div>
+                  <p className="font-medium text-green-900 dark:text-green-100">
+                    Extracting resume data...
+                  </p>
+                  <p className="text-sm text-green-700 dark:text-green-300">
+                    AI is parsing your resume to populate the builder form
                   </p>
                 </div>
               </div>

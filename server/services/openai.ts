@@ -1365,6 +1365,52 @@ Provide specific, actionable optimization recommendations.`
     doc.moveDown(0.8);
   }
 
+  async parseResumeStructuredData(resumeText: string) {
+    try {
+      const response = await openai.chat.completions.create({
+        model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+        messages: [
+          {
+            role: "system",
+            content: `You are an expert resume parser. Extract structured data from the resume text and return it in JSON format.
+
+Extract the following information:
+- personalInfo: fullName, email, phone, location, linkedin, github, website
+- summary: professional summary or objective (if available)
+- experience: array of work experiences with title, company, location, startDate, endDate, current, description
+- education: array of education with institution, degree, field, startDate, endDate, current, gpa
+- technicalSkills: array of technical skills (programming languages, frameworks, tools, etc.)
+- softSkills: array of soft skills (leadership, communication, etc.)  
+- projects: array of projects with name, description, technologies, startDate, endDate, url
+- certifications: array of certifications with name, date
+
+IMPORTANT FORMATTING RULES:
+- Dates should be in "MMM YYYY" format (e.g., "Jan 2023", "Mar 2021")
+- For date ranges, use separate startDate and endDate fields
+- If only year is available, use "Dec YYYY" format (e.g., "Dec 2023")  
+- Set current: true for ongoing roles/education
+- Keep descriptions concise but informative
+- Extract URLs only if clearly visible in resume
+
+Return ONLY valid JSON, no additional text.`
+          },
+          {
+            role: "user", 
+            content: resumeText
+          }
+        ],
+        response_format: { type: "json_object" },
+        temperature: 0.1
+      });
+
+      const parsed = JSON.parse(response.choices[0].message.content || '{}');
+      console.log('Resume parsing result:', JSON.stringify(parsed, null, 2));
+      return parsed;
+    } catch (error) {
+      console.error('Error parsing resume:', error);
+      throw new Error('Failed to parse resume structure');
+    }
+  }
 }
 
 export const openaiService = new OpenAIService();
