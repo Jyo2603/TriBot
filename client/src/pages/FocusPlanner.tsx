@@ -115,39 +115,34 @@ export default function FocusPlanner() {
           let icsContent = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Focus Planner//Focus Planner 1.0//EN\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\n`;
 
           tasksWithDates.forEach((task: any) => {
-            // Parse as IST time (add +05:30 offset if not present)
-            const dueDateStr = task.dueDate.includes('+') ? task.dueDate : task.dueDate + '+05:30';
-            const startDate = new Date(dueDateStr);
+            // Parse the time as IST 
+            const taskDate = new Date(task.dueDate);
+            const istOffset = 5.5 * 60 * 60 * 1000; // IST is UTC+5:30
+            const startDate = new Date(taskDate.getTime() + istOffset);
             const endDate = new Date(startDate.getTime() + (task.duration || 30) * 60000);
             
-            const formatDate = (date: Date) => {
-              // Convert to IST timezone for calendar export
-              const istDate = new Date(date.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
-              const year = istDate.getFullYear();
-              const month = String(istDate.getMonth() + 1).padStart(2, '0');
-              const day = String(istDate.getDate()).padStart(2, '0');
-              const hours = String(istDate.getHours()).padStart(2, '0');
-              const minutes = String(istDate.getMinutes()).padStart(2, '0');
-              const seconds = String(istDate.getSeconds()).padStart(2, '0');
-              return `${year}${month}${day}T${hours}${minutes}${seconds}`;
+            // Format for .ics (must be UTC for proper import)
+            const formatToUTC = (date: Date) => {
+              return date.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
             };
 
-            const startFormatted = formatDate(startDate);
-            const endFormatted = formatDate(endDate);
-            const now = formatDate(new Date());
+            const startUTC = formatToUTC(new Date(taskDate.getTime()));
+            const endUTC = formatToUTC(new Date(taskDate.getTime() + (task.duration || 30) * 60000));
+            const nowUTC = formatToUTC(new Date());
 
             icsContent += `BEGIN:VEVENT\r\n`;
             icsContent += `UID:${task.id}@focusplanner.app\r\n`;
-            icsContent += `DTSTAMP:${now}\r\n`;
-            icsContent += `DTSTART:${startFormatted}\r\n`;
-            icsContent += `DTEND:${endFormatted}\r\n`;
+            icsContent += `DTSTAMP:${nowUTC}\r\n`;
+            icsContent += `DTSTART:${startUTC}\r\n`;
+            icsContent += `DTEND:${endUTC}\r\n`;
             icsContent += `SUMMARY:${task.title}\r\n`;
-            icsContent += `DESCRIPTION:${task.description || 'Created by Focus Planner'}\r\n`;
+            icsContent += `DESCRIPTION:Created by Focus Planner\r\n`;
             icsContent += `STATUS:CONFIRMED\r\n`;
+            icsContent += `TRANSP:OPAQUE\r\n`;
             icsContent += `BEGIN:VALARM\r\n`;
-            icsContent += `TRIGGER:-PT30M\r\n`;
             icsContent += `ACTION:DISPLAY\r\n`;
-            icsContent += `DESCRIPTION:Reminder: ${task.title}\r\n`;
+            icsContent += `DESCRIPTION:Task reminder\r\n`;
+            icsContent += `TRIGGER:-PT30M\r\n`;
             icsContent += `END:VALARM\r\n`;
             icsContent += `END:VEVENT\r\n`;
           });
@@ -551,47 +546,35 @@ export default function FocusPlanner() {
     let icsContent = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Focus Planner//Focus Planner 1.0//EN\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\n`;
 
     tasksWithDates.forEach((task: any) => {
-      // Parse as IST time (add +05:30 offset if not present)
-      const dueDateStr = task.dueDate.includes('+') ? task.dueDate : task.dueDate + '+05:30';
-      const startDate = new Date(dueDateStr);
-      const endDate = new Date(startDate.getTime() + (task.duration || 30) * 60000);
-      
+      const taskDate = new Date(task.dueDate);
       console.log(`Task: ${task.title}`, {
         originalDueDate: task.dueDate,
-        parsedStartDate: startDate.toISOString(),
-        parsedEndDate: endDate.toISOString()
+        parsedTaskDate: taskDate.toISOString(),
+        localTime: taskDate.toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
       });
       
-      // Format dates for .ics in IST timezone
-      const formatDate = (date: Date) => {
-        // Convert to IST timezone for calendar export
-        const istDate = new Date(date.toLocaleString('en-US', { timeZone: 'Asia/Kolkata' }));
-        const year = istDate.getFullYear();
-        const month = String(istDate.getMonth() + 1).padStart(2, '0');
-        const day = String(istDate.getDate()).padStart(2, '0');
-        const hours = String(istDate.getHours()).padStart(2, '0');
-        const minutes = String(istDate.getMinutes()).padStart(2, '0');
-        const seconds = String(istDate.getSeconds()).padStart(2, '0');
-        return `${year}${month}${day}T${hours}${minutes}${seconds}`;
+      // Format for .ics (UTC format required for proper import)
+      const formatToUTC = (date: Date) => {
+        return date.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
       };
 
-      const startFormatted = formatDate(startDate);
-      const endFormatted = formatDate(endDate);
-      const now = formatDate(new Date());
+      const startUTC = formatToUTC(taskDate);
+      const endUTC = formatToUTC(new Date(taskDate.getTime() + (task.duration || 30) * 60000));
+      const nowUTC = formatToUTC(new Date());
 
       icsContent += `BEGIN:VEVENT\r\n`;
       icsContent += `UID:${task.id}@focusplanner.app\r\n`;
-      icsContent += `DTSTAMP:${now}\r\n`;
-      icsContent += `DTSTART:${startFormatted}\r\n`;
-      icsContent += `DTEND:${endFormatted}\r\n`;
+      icsContent += `DTSTAMP:${nowUTC}\r\n`;
+      icsContent += `DTSTART:${startUTC}\r\n`;
+      icsContent += `DTEND:${endUTC}\r\n`;
       icsContent += `SUMMARY:${task.title}\r\n`;
-      icsContent += `DESCRIPTION:${task.description || 'Created by Focus Planner'}\r\n`;
-      icsContent += `CATEGORIES:${task.category?.name || 'Task'}\r\n`;
+      icsContent += `DESCRIPTION:Created by Focus Planner\r\n`;
       icsContent += `STATUS:CONFIRMED\r\n`;
+      icsContent += `TRANSP:OPAQUE\r\n`;
       icsContent += `BEGIN:VALARM\r\n`;
-      icsContent += `TRIGGER:-PT30M\r\n`;
       icsContent += `ACTION:DISPLAY\r\n`;
-      icsContent += `DESCRIPTION:Reminder: ${task.title}\r\n`;
+      icsContent += `DESCRIPTION:Task reminder\r\n`;
+      icsContent += `TRIGGER:-PT30M\r\n`;
       icsContent += `END:VALARM\r\n`;
       icsContent += `END:VEVENT\r\n`;
     });
