@@ -501,9 +501,15 @@ export default function FocusPlanner() {
         parsedEndDate: endDate.toISOString()
       });
       
-      // Format dates for .ics (YYYYMMDDTHHMMSSZ)
+      // Format dates for .ics in local timezone (YYYYMMDDTHHMMSS)
       const formatDate = (date: Date) => {
-        return date.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        const hours = String(date.getHours()).padStart(2, '0');
+        const minutes = String(date.getMinutes()).padStart(2, '0');
+        const seconds = String(date.getSeconds()).padStart(2, '0');
+        return `${year}${month}${day}T${hours}${minutes}${seconds}`;
       };
 
       const startFormatted = formatDate(startDate);

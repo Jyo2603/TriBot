@@ -628,16 +628,19 @@ CURRENT CONTEXT:
 
 INSTRUCTIONS:
 - Parse relative dates like "tomorrow", "next week", "Friday" based on the current date above
-- Parse times like "3pm", "2:30pm" as the user's local time (don't convert timezones)  
+- Parse times like "3pm", "2:30pm" as the user's local time (keep in local timezone, do NOT convert to UTC)
 - If time is specified without date, assume today
 - Duration should be extracted from phrases like "for 1 hour", "30 minutes", etc.
+- IMPORTANT: Return dueDate without timezone designator (no 'Z' suffix) so it's treated as local time
 
 Respond in JSON format with a 'tasks' array containing objects with:
 - 'title': string (required)
 - 'description': string or null 
-- 'dueDate': ISO string in user's local timezone or null
+- 'dueDate': ISO string WITHOUT timezone (YYYY-MM-DDTHH:mm:ss format, no Z suffix) or null
 - 'duration': number in minutes or null
-- 'priority': 'low' | 'medium' | 'high'`
+- 'priority': 'low' | 'medium' | 'high'
+
+EXAMPLE: If user says "meeting at 3pm tomorrow", return dueDate as "2025-08-26T15:00:00" (not "2025-08-26T15:00:00.000Z")`
           },
           {
             role: "user",
