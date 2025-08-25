@@ -6,14 +6,53 @@ const openai = new OpenAI({
 });
 
 class OpenAIService {
+  // Helper function to chunk large text into smaller pieces
+  private chunkText(text: string, maxChunkSize: number = 15000): string[] {
+    if (text.length <= maxChunkSize) {
+      return [text];
+    }
+
+    const chunks: string[] = [];
+    let currentPos = 0;
+
+    while (currentPos < text.length) {
+      let chunkEnd = currentPos + maxChunkSize;
+      
+      // If we're not at the end, try to break at a good spot
+      if (chunkEnd < text.length) {
+        // Try to break at paragraph boundaries first
+        const paragraphBreak = text.lastIndexOf('\n\n', chunkEnd);
+        if (paragraphBreak > currentPos + maxChunkSize * 0.5) {
+          chunkEnd = paragraphBreak;
+        } else {
+          // Fall back to sentence boundaries
+          const sentenceBreak = text.lastIndexOf('.', chunkEnd);
+          if (sentenceBreak > currentPos + maxChunkSize * 0.7) {
+            chunkEnd = sentenceBreak + 1;
+          }
+        }
+      }
+
+      chunks.push(text.slice(currentPos, chunkEnd).trim());
+      currentPos = chunkEnd;
+    }
+
+    return chunks;
+  }
+
   async summarizeDocument(text: string) {
     try {
-      const response = await openai.chat.completions.create({
-        model: "gpt-4o",
-        messages: [
-          {
-            role: "system",
-            content: `You are an expert document analyzer. Create a concise, focused analysis of this document.
+      // Check if document is too large and needs chunking
+      const chunks = this.chunkText(text, 15000);
+      
+      if (chunks.length === 1) {
+        // Small document - process normally
+        const response = await openai.chat.completions.create({
+          model: "gpt-4o",
+          messages: [
+            {
+              role: "system",
+              content: `You are an expert document analyzer. Create a concise, focused analysis of this document.
 
 SUMMARY REQUIREMENTS:
 - Write a clear, concise 2-3 paragraph summary (150-200 words max)
@@ -49,16 +88,104 @@ RESPOND IN JSON FORMAT:
 }
 
 KEEP IT CONCISE. Focus on the big picture, not every detail.`
-          },
-          {
-            role: "user",
-            content: `Analyze this document and create a concise summary focusing on the main topics and key concepts:\n\n${text}`
-          }
-        ],
-        response_format: { type: "json_object" }
-      });
+            },
+            {
+              role: "user",
+              content: `Analyze this document and create a concise summary focusing on the main topics and key concepts:\n\n${text}`
+            }
+          ],
+          response_format: { type: "json_object" }
+        });
 
-      return JSON.parse(response.choices[0].message.content || '{}');
+        return JSON.parse(response.choices[0].message.content || '{}');
+      } else {
+        // Large document - process in chunks and combine
+        console.log(`Processing large document in ${chunks.length} chunks`);
+        
+        const chunkResults = [];
+        for (let i = 0; i < chunks.length; i++) {
+          console.log(`Processing chunk ${i + 1}/${chunks.length}`);
+          
+          const response = await openai.chat.completions.create({
+            model: "gpt-4o",
+            messages: [
+              {
+                role: "system",
+                content: `You are analyzing part ${i + 1} of ${chunks.length} of a large document. Extract key information from this section.
+
+EXTRACT FROM THIS SECTION:
+- Main topics and concepts covered
+- Important definitions and explanations
+- Key points students need to know
+
+RESPOND IN JSON FORMAT:
+{
+  "topics": ["Topic 1", "Topic 2", "Topic 3"],
+  "concepts": [
+    {"concept": "Important concept", "explanation": "Brief explanation"}
+  ],
+  "keyContent": "Brief summary of what this section covers (2-3 sentences max)"
+}`
+              },
+              {
+                role: "user",
+                content: `Extract key information from this document section:\n\n${chunks[i]}`
+              }
+            ],
+            response_format: { type: "json_object" }
+          });
+
+          chunkResults.push(JSON.parse(response.choices[0].message.content || '{}'));
+        }
+
+        // Combine all chunk results into final summary
+        const finalResponse = await openai.chat.completions.create({
+          model: "gpt-4o",
+          messages: [
+            {
+              role: "system",
+              content: `You are combining analysis from multiple sections of a large document. Create a unified, concise summary.
+
+FINAL SUMMARY REQUIREMENTS:
+- Write a clear, concise 2-3 paragraph summary (150-200 words max)
+- Focus on the main themes across all sections
+- Use simple, accessible language
+
+KEY IDEAS REQUIREMENTS:
+- Identify only the 6 MOST CRITICAL concepts from all sections
+- Write brief 1-2 sentence explanations
+- Focus on what students absolutely need to know
+
+MAIN TOPICS REQUIREMENTS:
+- Extract only the 8 major topics/chapters
+- Keep topic names short and clear
+- Group related concepts together
+
+RESPOND IN JSON FORMAT:
+{
+  "summary": "Unified 2-3 paragraph summary (150-200 words max) covering the entire document",
+  "detailedTopics": [
+    {
+      "mainTopic": "Major Topic Name",
+      "subtopics": ["Key subsections", "Keep high-level", "Max 3-4 items"],
+      "keyPoints": ["Important points", "Keep brief", "Max 3-4 items"]
+    }
+  ],
+  "keyIdeas": [
+    {"concept": "Critical concept", "explanation": "Brief explanation focusing on what students need to know."}
+  ]
+}`
+            },
+            {
+              role: "user",
+              content: `Combine these section analyses into a unified document summary:\n\n${JSON.stringify(chunkResults, null, 2)}`
+            }
+          ],
+          response_format: { type: "json_object" }
+        });
+
+        return JSON.parse(finalResponse.choices[0].message.content || '{}');
+      }
     } catch (error) {
       console.error("Error summarizing document:", error);
       throw new Error("Failed to summarize document");
