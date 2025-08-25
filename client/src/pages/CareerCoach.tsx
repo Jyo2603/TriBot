@@ -603,37 +603,36 @@ export default function CareerCoach() {
         endDate: exp.endDate 
       })));
       
-      // BULLETPROOF DATE RESTORATION
-      console.log('🔥 FORCING COMPLETE STATE RESET');
-      
-      // Clear all state first
-      setResumeData({
-        personalInfo: { fullName: '', email: '', phone: '', location: '', linkedin: '', github: '', website: '' },
-        summary: '',
-        experience: [],
-        education: [],
-        technicalSkills: [],
-        softSkills: [],
-        projects: [],
-        certifications: []
+      // DIRECT DATE RESTORATION - NO DELAYS OR COMPLEXITY
+      console.log('🔥 DIRECT STATE UPDATE WITH CONVERTED DATES');
+      console.log('Final loadedData before setState:', {
+        experience: loadedData.experience.map(exp => ({ 
+          title: exp.title, 
+          startDate: exp.startDate, 
+          endDate: exp.endDate 
+        })),
+        education: loadedData.education.map(edu => ({ 
+          institution: edu.institution, 
+          startDate: edu.startDate, 
+          endDate: edu.endDate 
+        }))
       });
       
-      // Force multiple re-renders to ensure React updates
-      setForceRenderKey(prev => prev + 100); // Big jump to ensure change
+      // Set data directly - no clearing, no delays
+      setResumeData(loadedData);
+      setForceRenderKey(prev => prev + 50); // Bigger jump to force re-render
+      setIsBuilding(true);
+      setCurrentStep(1);
       
-      // Set data after clearing with delay
+      // Force another re-render after a brief moment to ensure inputs update
       setTimeout(() => {
-        console.log('🔥 SETTING NEW DATA WITH CONVERTED DATES');
-        setResumeData(loadedData);
         setForceRenderKey(prev => prev + 1);
-        setIsBuilding(true);
-        setCurrentStep(1);
-        
-        toast({
-          title: "✅ Draft loaded successfully!",
-          description: "Dates and all data restored successfully."
-        });
-      }, 200);
+      }, 100);
+      
+      toast({
+        title: "✅ Draft loaded successfully!",
+        description: "Dates and all data restored successfully."
+      });
     } catch (error) {
       console.error('Error loading draft:', error);
       toast({
