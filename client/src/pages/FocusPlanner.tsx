@@ -104,6 +104,8 @@ export default function FocusPlanner() {
     onSuccess: (data) => {
       setTaskInput("");
       queryClient.invalidateQueries({ queryKey: ['/api/planner/tasks'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/planner/tasks/detailed'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/planner/projects'] });
       toast({
         title: "Tasks created",
         description: `Successfully created ${data.tasks.length} task(s).`
@@ -269,6 +271,11 @@ export default function FocusPlanner() {
 
   const handleCreateTask = () => {
     if (taskInput.trim()) {
+      console.log('Creating task with:', { 
+        text: taskInput.trim(), 
+        categoryId: selectedCategory, 
+        projectId: selectedProject 
+      });
       parseTaskMutation.mutate({
         text: taskInput.trim(),
         categoryId: selectedCategory || undefined,
