@@ -469,6 +469,87 @@ export default function FocusPlanner() {
     }
   };
 
+  // Handle calendar export to .ics file
+  const handleExportToCalendar = () => {
+    const tasksWithDates = pendingTasks.filter((task: any) => task.dueDate);
+    
+    if (tasksWithDates.length === 0) {
+      toast({
+        title: "No tasks to export",
+        description: "Add tasks with due dates to export to calendar",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    // Generate .ics content
+    let icsContent = `BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:TriBot-Gmail-Calendar
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+`;
+
+    tasksWithDates.forEach((task: any) => {
+      const startDate = new Date(task.dueDate);
+      const endDate = new Date(startDate.getTime() + (task.duration || 30) * 60000);
+      
+      // Format dates for .ics (YYYYMMDDTHHMMSSZ)
+      const formatDate = (date: Date) => {
+        return date.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+      };
+
+      icsContent += `BEGIN:VEVENT
+UID:${task.id}@tribot-gmail-calendar.app
+DTSTART:${formatDate(startDate)}
+DTEND:${formatDate(endDate)}
+SUMMARY:${task.title}
+DESCRIPTION:${task.description || 'Created by TriBot-Gmail-Calendar'}
+CATEGORIES:${task.category?.name || 'Task'}
+PRIORITY:${task.priority === 'high' ? '1' : task.priority === 'low' ? '9' : '5'}
+STATUS:CONFIRMED
+BEGIN:VALARM
+TRIGGER:-PT30M
+ACTION:DISPLAY
+DESCRIPTION:Task reminder: ${task.title}
+END:VALARM
+END:VEVENT
+`;
+    });
+
+    icsContent += 'END:VCALENDAR';
+
+    // Create and download file
+    const blob = new Blob([icsContent], { type: 'text/calendar' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `tribot-tasks-${new Date().toISOString().split('T')[0]}.ics`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+
+    toast({
+      title: "Calendar export successful!",
+      description: `Exported ${tasksWithDates.length} tasks. Import the file into macOS Calendar.`
+    });
+  };
+
+  // Handle auto-export (save to localStorage for future automation)
+  const handleAutoExport = () => {
+    const autoExport = localStorage.getItem('tribot-auto-export') === 'true';
+    const newValue = !autoExport;
+    localStorage.setItem('tribot-auto-export', newValue.toString());
+    
+    toast({
+      title: newValue ? "Auto-export enabled" : "Auto-export disabled",
+      description: newValue ? 
+        "New tasks will automatically generate .ics files for calendar import" :
+        "Auto-export has been turned off"
+    });
+  };
+
   const handleEmailAction = async (action: string) => {
     if (demoMode) {
       // Handle demo mode actions
