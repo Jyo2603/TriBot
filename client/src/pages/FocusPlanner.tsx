@@ -1066,7 +1066,7 @@ export default function FocusPlanner() {
                             ? 'border-primary bg-primary/5' 
                             : 'border-gray-200 dark:border-gray-600 hover:border-primary/50'
                         }`}
-                        style={{ borderColor: selectedCategory === category.id ? category.color : undefined }}
+                        style={{ borderColor: (selectedCategory === category.id && category.color) ? category.color : undefined }}
                         onClick={() => {
                           setSelectedCategory(selectedCategory === category.id ? '' : category.id);
                           setSelectedProject('');
@@ -1088,7 +1088,7 @@ export default function FocusPlanner() {
                           </div>
                           {allProjects?.filter(p => p.categoryId === category.id).length > 0 && (
                             <Badge variant="secondary" className="text-xs">
-                              {allProjects.filter(p => p.categoryId === category.id).length} projects
+                              {allProjects?.filter(p => p.categoryId === category.id).length} projects
                             </Badge>
                           )}
                         </div>
@@ -1111,7 +1111,7 @@ export default function FocusPlanner() {
                     </h4>
                     {allProjects?.filter(p => p.categoryId === selectedCategory).length > 0 ? (
                       <div className="space-y-2">
-                        {allProjects.filter(p => p.categoryId === selectedCategory).map((project) => (
+                        {allProjects?.filter(p => p.categoryId === selectedCategory).map((project) => (
                           <div
                             key={project.id}
                             className={`group p-3 rounded-lg border cursor-pointer transition-all ${
@@ -1125,7 +1125,7 @@ export default function FocusPlanner() {
                             <div className="flex items-center gap-3">
                               <div 
                                 className="w-6 h-6 rounded flex items-center justify-center text-white text-xs"
-                                style={{ backgroundColor: project.color }}
+                                style={{ backgroundColor: project.color || '#6366f1' }}
                               >
                                 {project.icon || '🎯'}
                               </div>
@@ -1142,7 +1142,7 @@ export default function FocusPlanner() {
                                       className="h-1.5 rounded-full transition-all duration-300" 
                                       style={{ 
                                         width: `${project.progressPercentage || 0}%`,
-                                        backgroundColor: project.color
+                                        backgroundColor: project.color || '#6366f1'
                                       }}
                                     ></div>
                                   </div>
@@ -1184,12 +1184,12 @@ export default function FocusPlanner() {
                   {(selectedCategory || selectedProject) && (
                     <div className="flex items-center gap-2 text-xs">
                       {selectedCategory && (
-                        <Badge variant="outline" style={{ borderColor: categories?.find(c => c.id === selectedCategory)?.color }}>
+                        <Badge variant="outline" style={{ borderColor: categories?.find(c => c.id === selectedCategory)?.color || '#6366f1' }}>
                           {categories?.find(c => c.id === selectedCategory)?.icon} {categories?.find(c => c.id === selectedCategory)?.name}
                         </Badge>
                       )}
                       {selectedProject && (
-                        <Badge variant="outline" style={{ borderColor: allProjects?.find(p => p.id === selectedProject)?.color }}>
+                        <Badge variant="outline" style={{ borderColor: allProjects?.find(p => p.id === selectedProject)?.color || '#6366f1' }}>
                           {allProjects?.find(p => p.id === selectedProject)?.icon} {allProjects?.find(p => p.id === selectedProject)?.name}
                         </Badge>
                       )}

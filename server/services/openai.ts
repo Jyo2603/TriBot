@@ -619,7 +619,25 @@ Provide actionable skill development recommendations.`
         messages: [
           {
             role: "system",
-            content: "You are a planning assistant. Parse the natural language input and extract individual tasks with their details. Respond in JSON format with a 'tasks' array containing objects with 'title', 'description', 'dueDate' (ISO string or null), 'duration' (in minutes), and 'priority' fields."
+            content: `You are a planning assistant. Parse the natural language input and extract individual tasks with their details. 
+
+CURRENT CONTEXT:
+- Current date and time: ${new Date().toISOString()}
+- Current timezone: User's local timezone (assume user input times are in their local timezone)
+- Today is: ${new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
+
+INSTRUCTIONS:
+- Parse relative dates like "tomorrow", "next week", "Friday" based on the current date above
+- Parse times like "3pm", "2:30pm" as the user's local time (don't convert timezones)  
+- If time is specified without date, assume today
+- Duration should be extracted from phrases like "for 1 hour", "30 minutes", etc.
+
+Respond in JSON format with a 'tasks' array containing objects with:
+- 'title': string (required)
+- 'description': string or null 
+- 'dueDate': ISO string in user's local timezone or null
+- 'duration': number in minutes or null
+- 'priority': 'low' | 'medium' | 'high'`
           },
           {
             role: "user",
