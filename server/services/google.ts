@@ -27,11 +27,19 @@ export class GoogleService {
 
   // Generate OAuth URL for user authorization
   getAuthUrl(): string {
-    return this.oauth2Client.generateAuthUrl({
+    const authUrl = this.oauth2Client.generateAuthUrl({
       access_type: 'offline',
       scope: SCOPES,
       prompt: 'consent'
     });
+    
+    console.log('=== GOOGLE OAUTH DEBUG ===');
+    console.log('Client ID:', GOOGLE_CLIENT_ID);
+    console.log('Redirect URI:', REDIRECT_URI);
+    console.log('Generated Auth URL:', authUrl);
+    console.log('=========================');
+    
+    return authUrl;
   }
 
   // Exchange authorization code for tokens
