@@ -11,6 +11,8 @@ import {
   jobPostings,
   skillAnalyses,
   resumeBuilds,
+  categories,
+  projects,
   tasks,
   focusSessions,
   conversations,
@@ -42,6 +44,10 @@ import {
   type InsertSkillAnalysis,
   type ResumeBuild,
   type InsertResumeBuild,
+  type Category,
+  type InsertCategory,
+  type Project,
+  type InsertProject,
   type Task,
   type InsertTask,
   type FocusSession,
@@ -115,10 +121,28 @@ export interface IStorage {
   updateResumeBuild(id: string, updates: Partial<InsertResumeBuild>): Promise<ResumeBuild | undefined>;
   deleteResumeBuild(id: string): Promise<boolean>;
 
+  // Category operations
+  createCategory(category: InsertCategory): Promise<Category>;
+  getCategory(id: string): Promise<Category | undefined>;
+  getUserCategories(userId: string): Promise<Category[]>;
+  updateCategory(id: string, updates: Partial<InsertCategory>): Promise<Category | undefined>;
+  deleteCategory(id: string): Promise<boolean>;
+  initializeDefaultCategories(userId: string): Promise<Category[]>;
+
+  // Project operations
+  createProject(project: InsertProject): Promise<Project>;
+  getProject(id: string): Promise<Project | undefined>;
+  getUserProjects(userId: string): Promise<Project[]>;
+  getCategoryProjects(userId: string, categoryId: string): Promise<Project[]>;
+  updateProject(id: string, updates: Partial<InsertProject>): Promise<Project | undefined>;
+  deleteProject(id: string): Promise<boolean>;
+  updateProjectProgress(projectId: string): Promise<void>;
+
   // Planning operations
   createTask(task: InsertTask): Promise<Task>;
   getTask(id: string): Promise<Task | undefined>;
   getUserTasks(userId: string): Promise<Task[]>;
+  getTasksWithDetails(userId: string): Promise<(Task & { category?: Category; project?: Project })[]>;
   updateTask(id: string, updates: Partial<InsertTask>): Promise<Task | undefined>;
   deleteTask(id: string): Promise<boolean>;
   createFocusSession(session: InsertFocusSession): Promise<FocusSession>;
@@ -291,9 +315,107 @@ export class DatabaseStorage implements IStorage {
     return analysis;
   }
 
+  // Category operations
+  async createCategory(category: InsertCategory): Promise<Category> {
+    const [created] = await db.insert(categories).values(category).returning();
+    return created;
+  }
+
+  async getCategory(id: string): Promise<Category | undefined> {
+    const [category] = await db.select().from(categories).where(eq(categories.id, id));
+    return category;
+  }
+
+  async getUserCategories(userId: string): Promise<Category[]> {
+    return db.select().from(categories).where(eq(categories.userId, userId)).orderBy(categories.sortOrder, categories.name);
+  }
+
+  async updateCategory(id: string, updates: Partial<InsertCategory>): Promise<Category | undefined> {
+    const [updated] = await db.update(categories)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(categories.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteCategory(id: string): Promise<boolean> {
+    const result = await db.delete(categories).where(eq(categories.id, id));
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  async initializeDefaultCategories(userId: string): Promise<Category[]> {
+    const defaultCategories = [
+      { name: 'Work', description: 'Professional tasks and projects', color: '#3b82f6', icon: '💼', isDefault: true },
+      { name: 'Personal', description: 'Personal tasks and activities', color: '#10b981', icon: '🏠', isDefault: true },
+      { name: 'Learning', description: 'Education and skill development', color: '#f59e0b', icon: '📚', isDefault: true },
+      { name: 'Health', description: 'Health and wellness activities', color: '#ef4444', icon: '💪', isDefault: true },
+      { name: 'Social', description: 'Social events and relationships', color: '#8b5cf6', icon: '👥', isDefault: true },
+    ];
+
+    const createdCategories = [];
+    for (let i = 0; i < defaultCategories.length; i++) {
+      const category = await this.createCategory({
+        ...defaultCategories[i],
+        userId,
+        sortOrder: i
+      });
+      createdCategories.push(category);
+    }
+    return createdCategories;
+  }
+
+  // Project operations
+  async createProject(project: InsertProject): Promise<Project> {
+    const [created] = await db.insert(projects).values(project).returning();
+    return created;
+  }
+
+  async getProject(id: string): Promise<Project | undefined> {
+    const [project] = await db.select().from(projects).where(eq(projects.id, id));
+    return project;
+  }
+
+  async getUserProjects(userId: string): Promise<Project[]> {
+    return db.select().from(projects).where(eq(projects.userId, userId)).orderBy(projects.sortOrder, projects.name);
+  }
+
+  async getCategoryProjects(userId: string, categoryId: string): Promise<Project[]> {
+    return db.select().from(projects)
+      .where(and(eq(projects.userId, userId), eq(projects.categoryId, categoryId)))
+      .orderBy(projects.sortOrder, projects.name);
+  }
+
+  async updateProject(id: string, updates: Partial<InsertProject>): Promise<Project | undefined> {
+    const [updated] = await db.update(projects)
+      .set({ ...updates, updatedAt: new Date() })
+      .where(eq(projects.id, id))
+      .returning();
+    return updated;
+  }
+
+  async deleteProject(id: string): Promise<boolean> {
+    const result = await db.delete(projects).where(eq(projects.id, id));
+    return (result.rowCount ?? 0) > 0;
+  }
+
+  async updateProjectProgress(projectId: string): Promise<void> {
+    // Calculate progress based on completed tasks
+    const allTasks = await db.select().from(tasks).where(eq(tasks.projectId, projectId));
+    const completedTasks = allTasks.filter(task => task.status === 'completed');
+    const progressPercentage = allTasks.length > 0 ? Math.round((completedTasks.length / allTasks.length) * 100) : 0;
+    
+    await db.update(projects)
+      .set({ progressPercentage, updatedAt: new Date() })
+      .where(eq(projects.id, projectId));
+  }
+
   // Planning operations
   async createTask(task: InsertTask): Promise<Task> {
     const [created] = await db.insert(tasks).values(task).returning();
+    // Update project progress if task belongs to a project
+    if (task.projectId) {
+      await this.updateProjectProgress(task.projectId);
+    }
     return created;
   }
 
@@ -306,16 +428,48 @@ export class DatabaseStorage implements IStorage {
     return db.select().from(tasks).where(eq(tasks.userId, userId)).orderBy(desc(tasks.createdAt));
   }
 
+  async getTasksWithDetails(userId: string): Promise<(Task & { category?: Category; project?: Project })[]> {
+    const results = await db.select({
+      task: tasks,
+      category: categories,
+      project: projects,
+    })
+    .from(tasks)
+    .leftJoin(categories, eq(tasks.categoryId, categories.id))
+    .leftJoin(projects, eq(tasks.projectId, projects.id))
+    .where(eq(tasks.userId, userId))
+    .orderBy(desc(tasks.createdAt));
+
+    return results.map(result => ({
+      ...result.task,
+      category: result.category || undefined,
+      project: result.project || undefined,
+    }));
+  }
+
   async updateTask(id: string, updates: Partial<InsertTask>): Promise<Task | undefined> {
     const [updated] = await db.update(tasks)
       .set({ ...updates, updatedAt: new Date() })
       .where(eq(tasks.id, id))
       .returning();
+    
+    // Update project progress if task belongs to a project
+    if (updated?.projectId) {
+      await this.updateProjectProgress(updated.projectId);
+    }
     return updated;
   }
 
   async deleteTask(id: string): Promise<boolean> {
+    // Get task info before deleting to update project progress
+    const task = await this.getTask(id);
     const result = await db.delete(tasks).where(eq(tasks.id, id));
+    
+    // Update project progress after deletion
+    if (task?.projectId && (result.rowCount ?? 0) > 0) {
+      await this.updateProjectProgress(task.projectId);
+    }
+    
     return (result.rowCount ?? 0) > 0;
   }
 

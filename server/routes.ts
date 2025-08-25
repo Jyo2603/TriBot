@@ -899,6 +899,183 @@ export async function registerRoutes(app: Express): Promise<Server> {
   });
 
   // Focus Planner routes
+  // Categories routes
+  app.get('/api/planner/categories', authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.userId;
+      const categories = await storage.getUserCategories(userId);
+      
+      // Initialize default categories if user has none
+      if (categories.length === 0) {
+        const defaultCategories = await storage.initializeDefaultCategories(userId);
+        return res.json(defaultCategories);
+      }
+      
+      res.json(categories);
+    } catch (error) {
+      console.error('Error fetching categories:', error);
+      res.status(500).json({ message: 'Failed to fetch categories' });
+    }
+  });
+
+  app.post('/api/planner/categories', authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.userId;
+      const { name, description, color, icon } = req.body;
+
+      if (!name) {
+        return res.status(400).json({ message: 'Category name is required' });
+      }
+
+      const category = await storage.createCategory({
+        userId,
+        name,
+        description,
+        color: color || '#3b82f6',
+        icon: icon || '📁',
+        isDefault: false,
+      });
+
+      res.json(category);
+    } catch (error) {
+      console.error('Error creating category:', error);
+      res.status(500).json({ message: 'Failed to create category' });
+    }
+  });
+
+  app.patch('/api/planner/categories/:id', authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.userId;
+      const { id } = req.params;
+      const updates = req.body;
+
+      const category = await storage.getCategory(id);
+      if (!category || category.userId !== userId) {
+        return res.status(404).json({ message: 'Category not found' });
+      }
+
+      const updatedCategory = await storage.updateCategory(id, updates);
+      res.json(updatedCategory);
+    } catch (error) {
+      console.error('Error updating category:', error);
+      res.status(500).json({ message: 'Failed to update category' });
+    }
+  });
+
+  app.delete('/api/planner/categories/:id', authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.userId;
+      const { id } = req.params;
+
+      const category = await storage.getCategory(id);
+      if (!category || category.userId !== userId) {
+        return res.status(404).json({ message: 'Category not found' });
+      }
+
+      const deleted = await storage.deleteCategory(id);
+      res.json({ success: deleted });
+    } catch (error) {
+      console.error('Error deleting category:', error);
+      res.status(500).json({ message: 'Failed to delete category' });
+    }
+  });
+
+  // Projects routes
+  app.get('/api/planner/projects', authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.userId;
+      const { categoryId } = req.query;
+
+      let projects;
+      if (categoryId) {
+        projects = await storage.getCategoryProjects(userId, categoryId as string);
+      } else {
+        projects = await storage.getUserProjects(userId);
+      }
+
+      res.json(projects);
+    } catch (error) {
+      console.error('Error fetching projects:', error);
+      res.status(500).json({ message: 'Failed to fetch projects' });
+    }
+  });
+
+  app.post('/api/planner/projects', authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.userId;
+      const { name, description, categoryId, color, icon, targetCompletionDate } = req.body;
+
+      if (!name || !categoryId) {
+        return res.status(400).json({ message: 'Project name and category are required' });
+      }
+
+      const project = await storage.createProject({
+        userId,
+        categoryId,
+        name,
+        description,
+        color,
+        icon,
+        targetCompletionDate: targetCompletionDate ? new Date(targetCompletionDate) : undefined,
+        status: 'active',
+      });
+
+      res.json(project);
+    } catch (error) {
+      console.error('Error creating project:', error);
+      res.status(500).json({ message: 'Failed to create project' });
+    }
+  });
+
+  app.patch('/api/planner/projects/:id', authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.userId;
+      const { id } = req.params;
+      const updates = req.body;
+
+      const project = await storage.getProject(id);
+      if (!project || project.userId !== userId) {
+        return res.status(404).json({ message: 'Project not found' });
+      }
+
+      const updatedProject = await storage.updateProject(id, updates);
+      res.json(updatedProject);
+    } catch (error) {
+      console.error('Error updating project:', error);
+      res.status(500).json({ message: 'Failed to update project' });
+    }
+  });
+
+  app.delete('/api/planner/projects/:id', authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.userId;
+      const { id } = req.params;
+
+      const project = await storage.getProject(id);
+      if (!project || project.userId !== userId) {
+        return res.status(404).json({ message: 'Project not found' });
+      }
+
+      const deleted = await storage.deleteProject(id);
+      res.json({ success: deleted });
+    } catch (error) {
+      console.error('Error deleting project:', error);
+      res.status(500).json({ message: 'Failed to delete project' });
+    }
+  });
+
+  // Enhanced tasks route with category and project details
+  app.get('/api/planner/tasks/detailed', authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.userId;
+      const tasks = await storage.getTasksWithDetails(userId);
+      res.json(tasks);
+    } catch (error) {
+      console.error('Error fetching detailed tasks:', error);
+      res.status(500).json({ message: 'Failed to fetch detailed tasks' });
+    }
+  });
+
   app.post('/api/planner/parse-task', authenticateToken, async (req: any, res) => {
     try {
       const userId = req.user.userId;

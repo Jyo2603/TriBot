@@ -199,9 +199,44 @@ export const resumeBuilds = pgTable("resume_builds", {
 });
 
 // Planning-related tables
+
+// Categories - Broad classifications for organizing tasks
+export const categories = pgTable("categories", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  name: varchar("name").notNull(),
+  description: text("description"),
+  color: varchar("color").notNull().default("#3b82f6"), // Hex color for UI
+  icon: varchar("icon").notNull().default("📁"), // Emoji or icon identifier
+  isDefault: boolean("is_default").default(false), // System-provided categories
+  sortOrder: integer("sort_order").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Projects - Specific initiatives within categories
+export const projects = pgTable("projects", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  userId: varchar("user_id").notNull().references(() => users.id),
+  categoryId: varchar("category_id").notNull().references(() => categories.id),
+  name: varchar("name").notNull(),
+  description: text("description"),
+  color: varchar("color"), // Inherits from category if null
+  icon: varchar("icon"), // Inherits from category if null
+  status: varchar("status").notNull().default("active"), // active, completed, archived
+  targetCompletionDate: timestamp("target_completion_date"),
+  progressPercentage: integer("progress_percentage").default(0),
+  isArchived: boolean("is_archived").default(false),
+  sortOrder: integer("sort_order").default(0),
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
 export const tasks = pgTable("tasks", {
   id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: varchar("user_id").notNull().references(() => users.id),
+  categoryId: varchar("category_id").references(() => categories.id),
+  projectId: varchar("project_id").references(() => projects.id),
   title: varchar("title").notNull(),
   description: text("description"),
   dueDate: timestamp("due_date"),
@@ -209,6 +244,7 @@ export const tasks = pgTable("tasks", {
   status: varchar("status").notNull().default("pending"), // pending, in_progress, completed
   priority: varchar("priority").default("medium"), // low, medium, high
   calendarEventId: varchar("calendar_event_id"),
+  sortOrder: integer("sort_order").default(0),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });
@@ -249,6 +285,8 @@ export const usersRelations = relations(users, ({ many }) => ({
   jobDescriptions: many(jobDescriptions),
   jobPostings: many(jobPostings),
   resumeBuilds: many(resumeBuilds),
+  categories: many(categories),
+  projects: many(projects),
   tasks: many(tasks),
   focusSessions: many(focusSessions),
   conversations: many(conversations),
@@ -317,6 +355,46 @@ export const atsAnalysesRelations = relations(atsAnalyses, ({ one }) => ({
   }),
 }));
 
+// Categories Relations
+export const categoriesRelations = relations(categories, ({ one, many }) => ({
+  user: one(users, {
+    fields: [categories.userId],
+    references: [users.id],
+  }),
+  projects: many(projects),
+  tasks: many(tasks),
+}));
+
+// Projects Relations
+export const projectsRelations = relations(projects, ({ one, many }) => ({
+  user: one(users, {
+    fields: [projects.userId],
+    references: [users.id],
+  }),
+  category: one(categories, {
+    fields: [projects.categoryId],
+    references: [categories.id],
+  }),
+  tasks: many(tasks),
+}));
+
+// Tasks Relations (Updated)
+export const tasksRelations = relations(tasks, ({ one, many }) => ({
+  user: one(users, {
+    fields: [tasks.userId],
+    references: [users.id],
+  }),
+  category: one(categories, {
+    fields: [tasks.categoryId],
+    references: [categories.id],
+  }),
+  project: one(projects, {
+    fields: [tasks.projectId],
+    references: [projects.id],
+  }),
+  focusSessions: many(focusSessions),
+}));
+
 export const resumeTemplatesRelations = relations(resumeTemplates, ({ many }) => ({
   resumeBuilds: many(resumeBuilds),
 }));
@@ -355,13 +433,6 @@ export const resumeBuildsRelations = relations(resumeBuilds, ({ one }) => ({
   }),
 }));
 
-export const tasksRelations = relations(tasks, ({ one, many }) => ({
-  user: one(users, {
-    fields: [tasks.userId],
-    references: [users.id],
-  }),
-  focusSessions: many(focusSessions),
-}));
 
 export const focusSessionsRelations = relations(focusSessions, ({ one }) => ({
   user: one(users, {
@@ -481,6 +552,18 @@ export const insertResumeBuildSchema = createInsertSchema(resumeBuilds).omit({
   updatedAt: true,
 });
 
+export const insertCategorySchema = createInsertSchema(categories).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertProjectSchema = createInsertSchema(projects).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
 export const insertTaskSchema = createInsertSchema(tasks).omit({
   id: true,
   createdAt: true,
@@ -535,6 +618,10 @@ export type InsertSkillAnalysis = z.infer<typeof insertSkillAnalysisSchema>;
 export type SkillAnalysis = typeof skillAnalyses.$inferSelect;
 export type InsertResumeBuild = z.infer<typeof insertResumeBuildSchema>;
 export type ResumeBuild = typeof resumeBuilds.$inferSelect;
+export type InsertCategory = z.infer<typeof insertCategorySchema>;
+export type Category = typeof categories.$inferSelect;
+export type InsertProject = z.infer<typeof insertProjectSchema>;
+export type Project = typeof projects.$inferSelect;
 export type InsertTask = z.infer<typeof insertTaskSchema>;
 export type Task = typeof tasks.$inferSelect;
 export type InsertFocusSession = z.infer<typeof insertFocusSessionSchema>;
