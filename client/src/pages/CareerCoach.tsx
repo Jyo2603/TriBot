@@ -461,6 +461,13 @@ export default function CareerCoach() {
   // Date conversion utilities
   const convertDisplayToInput = (dateStr: string) => {
     if (!dateStr) return '';
+    
+    // Check if already in input format (YYYY-MM)
+    if (/^\d{4}-\d{2}$/.test(dateStr)) {
+      console.log(`Date "${dateStr}" already in input format, no conversion needed`);
+      return dateStr;
+    }
+    
     // Convert "Sep 2024" to "2024-09"
     const months: { [key: string]: string } = {
       'Jan': '01', 'Feb': '02', 'Mar': '03', 'Apr': '04', 'May': '05', 'Jun': '06',
@@ -471,9 +478,12 @@ export default function CareerCoach() {
       const month = months[parts[0]];
       const year = parts[1];
       if (month && year) {
+        console.log(`Converting "${dateStr}" from display to input format: ${year}-${month}`);
         return `${year}-${month}`;
       }
     }
+    
+    console.log(`Could not convert date "${dateStr}", returning as-is`);
     return dateStr; // Return as-is if conversion fails
   };
 
@@ -513,19 +523,47 @@ export default function CareerCoach() {
       
       // Convert dates from display format to input format for HTML fields
       const convertExperienceDates = (experiences: any[]) => {
-        return experiences.map(exp => ({
+        console.log('Original experience dates:', experiences.map(exp => ({ 
+          title: exp.title, 
+          startDate: exp.startDate, 
+          endDate: exp.endDate 
+        })));
+        
+        const converted = experiences.map(exp => ({
           ...exp,
           startDate: convertDisplayToInput(exp.startDate || ''),
           endDate: convertDisplayToInput(exp.endDate || '')
         }));
+        
+        console.log('Converted experience dates:', converted.map(exp => ({ 
+          title: exp.title, 
+          startDate: exp.startDate, 
+          endDate: exp.endDate 
+        })));
+        
+        return converted;
       };
 
       const convertEducationDates = (educations: any[]) => {
-        return educations.map(edu => ({
+        console.log('Original education dates:', educations.map(edu => ({ 
+          institution: edu.institution, 
+          startDate: edu.startDate, 
+          endDate: edu.endDate 
+        })));
+        
+        const converted = educations.map(edu => ({
           ...edu,
           startDate: convertDisplayToInput(edu.startDate || ''),
           endDate: convertDisplayToInput(edu.endDate || '')
         }));
+        
+        console.log('Converted education dates:', converted.map(edu => ({ 
+          institution: edu.institution, 
+          startDate: edu.startDate, 
+          endDate: edu.endDate 
+        })));
+        
+        return converted;
       };
 
       const loadedData = {
