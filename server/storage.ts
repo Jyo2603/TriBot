@@ -347,9 +347,8 @@ export class DatabaseStorage implements IStorage {
     const defaultCategories = [
       { name: 'Work', description: 'Professional tasks and projects', color: '#3b82f6', icon: '💼', isDefault: true },
       { name: 'Personal', description: 'Personal tasks and activities', color: '#10b981', icon: '🏠', isDefault: true },
-      { name: 'Learning', description: 'Education and skill development', color: '#f59e0b', icon: '📚', isDefault: true },
       { name: 'Health', description: 'Health and wellness activities', color: '#ef4444', icon: '💪', isDefault: true },
-      { name: 'Social', description: 'Social events and relationships', color: '#8b5cf6', icon: '👥', isDefault: true },
+      { name: 'Goals', description: 'Long-term goals and aspirations', color: '#8b5cf6', icon: '🎯', isDefault: true },
     ];
 
     const createdCategories = [];
