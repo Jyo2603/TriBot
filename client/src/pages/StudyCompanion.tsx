@@ -573,19 +573,19 @@ export default function StudyCompanion() {
               <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col">
                 <div className="bg-white dark:bg-gray-800 px-6 border-b border-gray-200 dark:border-gray-700">
                   <TabsList className="grid w-full grid-cols-4">
-                    <TabsTrigger value="summary" data-testid="tab-summary">
+                    <TabsTrigger value="summary" className="text-xs" data-testid="tab-summary">
                       <FileText className="w-4 h-4 mr-2" />
                       Summary
                     </TabsTrigger>
-                    <TabsTrigger value="keyideas" data-testid="tab-key-ideas">
+                    <TabsTrigger value="keyideas" className="text-xs" data-testid="tab-key-ideas">
                       <Lightbulb className="w-4 h-4 mr-2" />
                       Key Ideas
                     </TabsTrigger>
-                    <TabsTrigger value="flashcards" data-testid="tab-flashcards">
+                    <TabsTrigger value="flashcards" className="text-xs" data-testid="tab-flashcards">
                       <CreditCard className="w-4 h-4 mr-2" />
                       Flashcards
                     </TabsTrigger>
-                    <TabsTrigger value="quiz" data-testid="tab-quiz">
+                    <TabsTrigger value="quiz" className="text-xs" data-testid="tab-quiz">
                       <HelpCircle className="w-4 h-4 mr-2" />
                       Quiz
                     </TabsTrigger>
