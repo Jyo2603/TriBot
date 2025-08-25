@@ -850,8 +850,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: 'Personal information is required' });
       }
 
-      // Generate PDF using HTML template
-      const pdfBuffer = await openaiService.generateResumePDF({
+      // Generate PDF using professional template
+      const { generateProfessionalResumePDF } = await import('./services/pdf-generator-professional');
+      const pdfBuffer = await generateProfessionalResumePDF({
         personalInfo,
         summary,
         experience: experience || [],
