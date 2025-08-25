@@ -1501,13 +1501,21 @@ export default function CareerCoach() {
                                 date: 'Apr 2025'
                               }]
                             };
-                            setResumeData(restoredData);
-                            setIsBuilding(true);
-                            setCurrentStep(5);
-                            toast({
-                              title: "✅ All Data Restored!",
-                              description: "Your complete resume data has been loaded successfully."
-                            });
+                            
+                            // Pass fallback data through loadResumeDraft for proper date conversion
+                            const fallbackResumeBuild = {
+                              personalInfo: JSON.stringify(restoredData.personalInfo),
+                              summary: restoredData.summary,
+                              experience: JSON.stringify(restoredData.experience),
+                              education: JSON.stringify(restoredData.education),
+                              technicalSkills: JSON.stringify(restoredData.technicalSkills || []),
+                              softSkills: JSON.stringify(restoredData.softSkills || []),
+                              projects: JSON.stringify(restoredData.projects || []),
+                              certifications: JSON.stringify(restoredData.certifications || [])
+                            };
+                            
+                            console.log('🔄 Loading fallback data through loadResumeDraft for proper date conversion');
+                            loadResumeDraft(fallbackResumeBuild);
                             }
                           }}
                           className="bg-green-600 hover:bg-green-700 text-white px-6"
