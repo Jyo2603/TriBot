@@ -778,10 +778,10 @@ export default function FocusPlanner() {
             size="sm"
             onClick={handleConnectGoogle}
             data-testid="button-connect-calendar"
-            className={gmailConnected ? 'border-green-500 text-green-600' : ''}
+            className={calendarConnected ? 'border-green-500 text-green-600' : ''}
           >
             <Calendar className="w-4 h-4 mr-2" />
-            {gmailConnected ? 'Connected' : 'Connect Google'}
+            {calendarConnected ? 'Connected' : 'Connect Calendar'}
           </Button>
         }
       >
@@ -1755,7 +1755,7 @@ export default function FocusPlanner() {
               <CardContent className="p-6">
                 <div className="flex items-center justify-between mb-4">
                   <div className="flex items-center gap-2">
-                    <h3 className="font-semibold text-gray-900 dark:text-white">Email Management</h3>
+                    <h3 className="font-semibold text-gray-900 dark:text-white">Calendar Integration</h3>
                     {demoMode && (
                       <Badge variant="secondary" className="text-xs">Demo Mode</Badge>
                     )}
@@ -1766,10 +1766,10 @@ export default function FocusPlanner() {
                       size="sm" 
                       onClick={handleConnectGoogle}
                       data-testid="button-connect-email"
-                      className={gmailConnected && !demoMode ? 'border-green-500 text-green-600' : ''}
+                      className={calendarConnected ? 'border-green-500 text-green-600' : ''}
                     >
-                      <Mail className="w-4 h-4 mr-2" />
-                      {gmailConnected && !demoMode ? 'Connected' : 'Connect Gmail'}
+                      <Calendar className="w-4 h-4 mr-2" />
+                      {calendarConnected ? 'Calendar Connected' : 'Connect Calendar'}
                     </Button>
                     {!gmailConnected && (
                       <Button 
@@ -1785,15 +1785,15 @@ export default function FocusPlanner() {
                 </div>
                 
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between p-3 bg-red-50 dark:bg-red-900/20 border border-red-200 dark:border-red-800 rounded-lg">
+                  <div className="flex items-center justify-between p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
                     <div className="flex items-center space-x-3">
-                      <AlertCircle className="w-5 h-5 text-red-500" />
+                      <Calendar className="w-5 h-5 text-blue-500" />
                       <div>
-                        <p className="font-medium text-red-900 dark:text-red-100 text-sm">Urgent Emails</p>
-                        <p className="text-red-600 dark:text-red-300 text-xs">
-                          {gmailConnected ? 
-                            (urgentEmails.length > 0 ? `${urgentEmails.length} require immediate attention${demoMode ? ' (Demo)' : ''}` : 'No urgent emails') :
-                            'Connect Gmail to check'
+                        <p className="font-medium text-blue-900 dark:text-blue-100 text-sm">Auto-Save to Calendar</p>
+                        <p className="text-blue-600 dark:text-blue-300 text-xs">
+                          {calendarConnected ? 
+                            'Tasks with due dates automatically saved to Google Calendar' :
+                            'Connect Calendar to auto-save tasks'
                           }
                         </p>
                       </div>
@@ -1801,8 +1801,8 @@ export default function FocusPlanner() {
                     <Button 
                       size="sm" 
                       variant="outline" 
-                      className="border-red-300 text-red-700 hover:bg-red-100" 
-                      onClick={() => handleEmailAction('urgent')}
+                      className="border-blue-300 text-blue-700 hover:bg-blue-100" 
+                      onClick={handleConnectGoogle}
                       data-testid="button-urgent-emails"
                     >
                       {gmailConnected ? 'Review' : 'Connect'}

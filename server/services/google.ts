@@ -9,8 +9,9 @@ const REDIRECT_URI = process.env.GOOGLE_REDIRECT_URI || 'http://localhost:5000/a
 // Scopes for Calendar and Gmail access
 const SCOPES = [
   'https://www.googleapis.com/auth/calendar',
-  'https://www.googleapis.com/auth/gmail.readonly',
-  'https://www.googleapis.com/auth/gmail.modify',
+  // Gmail scopes commented out due to Google verification requirements
+  // 'https://www.googleapis.com/auth/gmail.readonly',
+  // 'https://www.googleapis.com/auth/gmail.modify',
 ];
 
 export class GoogleService {
