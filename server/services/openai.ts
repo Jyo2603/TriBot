@@ -622,7 +622,7 @@ Provide actionable skill development recommendations.`
             content: `You are a planning assistant. Parse the natural language input and extract individual tasks with their details. 
 
 CURRENT CONTEXT:
-- Current date and time: ${new Date().toISOString()}
+- Current date and time: ${new Date().toLocaleString('en-US', { timeZone: 'America/New_York', timeZoneName: 'short' })}
 - Current timezone: User's local timezone (assume user input times are in their local timezone)
 - Today is: ${new Date().toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
 
@@ -640,7 +640,9 @@ Respond in JSON format with a 'tasks' array containing objects with:
 - 'duration': number in minutes or null
 - 'priority': 'low' | 'medium' | 'high'
 
-EXAMPLE: If user says "meeting at 3pm tomorrow", return dueDate as "2025-08-26T15:00:00" (not "2025-08-26T15:00:00.000Z")`
+EXAMPLE: If user says "meeting at 3pm tomorrow", return dueDate as "2025-08-26T15:00:00" (LOCAL TIME, no Z suffix)
+
+CRITICAL: Do NOT convert times to UTC. Keep all times in the user's local timezone.`
           },
           {
             role: "user",
