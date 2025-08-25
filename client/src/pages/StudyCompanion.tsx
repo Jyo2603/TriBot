@@ -418,20 +418,7 @@ export default function StudyCompanion() {
       <Layout 
         title="Study Companion"
         showBack={true}
-        actions={
-          // Only show header upload button when there are existing documents or current document
-          (currentStudySet || (studySets && studySets.length > 0)) ? (
-            <Button
-              onClick={() => fileInputRef.current?.click()}
-              disabled={uploadFileMutation.isPending}
-              className="bg-blue-600 hover:bg-blue-700 text-white font-medium"
-              data-testid="button-upload-pdf"
-            >
-              <Upload className="w-4 h-4 mr-2" />
-              {uploadFileMutation.isPending ? "Processing..." : "Upload Document"}
-            </Button>
-          ) : null
-        }
+        actions={null}
       >
         <input
           ref={fileInputRef}
@@ -524,7 +511,7 @@ export default function StudyCompanion() {
                     data-testid="button-upload-empty-state"
                   >
                     <Upload className="w-5 h-5 mr-3" />
-                    Upload Your First Document
+                    Upload Document
                   </Button>
                 </div>
               </div>
