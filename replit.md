@@ -83,20 +83,28 @@ User authentication state is managed on the frontend through React Query, provid
 
 ### 🎯 Priority Tasks for Next Session
 
-#### Focus Planner (MOST IMPORTANT)
+#### Profile Section (TOP PRIORITY)
+1. **Account Settings** - Implement user profile management and personal information editing
+2. **Notifications** - Build notification preferences and settings interface
+3. **Connected Apps** - Create third-party app integrations management (Gmail, Calendar, etc.)
+4. **Data and Privacy** - Implement privacy settings and data management options
+5. **Theme Toggle** - Ensure light/dark mode toggle works properly
+
+#### Overall UI Enhancement (HIGH PRIORITY)
+1. **Design System** - Enhance visual consistency across all pages
+2. **Mobile Responsiveness** - Improve mobile-first design and interactions
+3. **Animation & Transitions** - Add smooth transitions and micro-interactions
+4. **Color Scheme** - Refine color palette for better visual hierarchy
+5. **Typography** - Improve font hierarchy and readability
+
+#### Focus Planner Enhancements
 1. **Gmail Integration** - Real access to real Gmail for email management
 2. **Calendar Auto-Save** - Tasks automatically saved to calendar when added
 3. **Focus Session** - Needs improvement
 
-#### Career Coach Improvements
+#### Career Coach Future Improvements
 1. **Templates** - Show actual resume templates (2-3 for each type) from various websites
 2. **Builder Enhancements**:
    - Select template from template section
    - Build according to selected template
    - Use existing resume and enhance it
-
-#### Profile Section
-1. **Account Settings** - User profile management and preferences
-2. **Notifications** - Notification preferences and settings
-3. **Connected Apps** - Third-party app integrations (Gmail, Calendar, etc.)
-4. **Data and Privacy** - Privacy settings and data management options
