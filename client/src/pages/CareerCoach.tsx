@@ -575,16 +575,7 @@ export default function CareerCoach() {
       <Layout 
         title="Career Coach"
         showBack={true}
-        actions={
-          <Button
-            onClick={() => fileInputRef.current?.click()}
-            disabled={uploadResumeMutation.isPending}
-            data-testid="button-upload-resume"
-          >
-            <Upload className="w-4 h-4 mr-2" />
-            Upload Resume
-          </Button>
-        }
+        actions={null}
       >
         <input
           ref={fileInputRef}
@@ -842,7 +833,7 @@ export default function CareerCoach() {
                           data-testid="button-upload-empty-state"
                         >
                           <Upload className="w-4 h-4 mr-2" />
-                          Choose File
+                          Upload Resume
                         </Button>
                       </div>
                     </div>
