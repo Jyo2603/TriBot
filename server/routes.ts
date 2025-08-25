@@ -1122,7 +1122,73 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Handle Google OAuth callback
+  // Handle Google OAuth callback (GET - actual redirect from Google)
+  app.get('/api/google/oauth/callback', async (req: any, res) => {
+    try {
+      const { code, error, state } = req.query;
+      
+      if (error) {
+        return res.send(`
+          <html>
+            <body>
+              <script>
+                window.opener?.postMessage({ success: false, error: '${error}' }, '*');
+                window.close();
+              </script>
+              <p>Authorization failed: ${error}</p>
+            </body>
+          </html>
+        `);
+      }
+
+      if (!code) {
+        return res.send(`
+          <html>
+            <body>
+              <script>
+                window.opener?.postMessage({ success: false, error: 'No authorization code received' }, '*');
+                window.close();
+              </script>
+              <p>No authorization code received</p>
+            </body>
+          </html>
+        `);
+      }
+
+      // Send success message with code to opener window
+      res.send(`
+        <html>
+          <body>
+            <script>
+              window.opener?.postMessage({ 
+                success: true, 
+                code: '${code}',
+                scope: '${req.query.scope || ''}'
+              }, '*');
+              window.close();
+            </script>
+            <p>Authorization successful! Closing window...</p>
+          </body>
+        </html>
+      `);
+      
+    } catch (error) {
+      console.error('OAuth callback error:', error);
+      res.send(`
+        <html>
+          <body>
+            <script>
+              window.opener?.postMessage({ success: false, error: 'Authorization failed' }, '*');
+              window.close();
+            </script>
+            <p>Authorization failed</p>
+          </body>
+        </html>
+      `);
+    }
+  });
+
+  // Handle Google OAuth callback (POST - for manual code exchange)
   app.post('/api/google/oauth/callback', authenticateToken, async (req: any, res) => {
     try {
       const userId = req.user.userId;

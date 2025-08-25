@@ -195,15 +195,62 @@ export default function FocusPlanner() {
       // Open in popup and listen for completion
       const popup = window.open(authUrl, 'google-auth', 'width=500,height=600');
       
-      // Listen for popup closure (user completed auth)
+      // Listen for message from OAuth callback
+      const handleMessage = async (event: MessageEvent) => {
+        if (event.origin !== window.location.origin) return;
+        
+        window.removeEventListener('message', handleMessage);
+        
+        if (event.data.success && event.data.code) {
+          try {
+            // Exchange code for tokens
+            await apiRequest('/api/google/oauth/callback', {
+              method: 'POST',
+              headers: {
+                'Authorization': `Bearer ${token}`,
+                'Content-Type': 'application/json'
+              },
+              body: JSON.stringify({
+                code: event.data.code,
+                scope: event.data.scope || 'both'
+              })
+            });
+            
+            toast({
+              title: "Gmail Connected!",
+              description: "Your Google account has been successfully connected."
+            });
+            
+            // Refresh connection status and email data
+            setTimeout(() => {
+              queryClient.invalidateQueries({ queryKey: ['/api/google/gmail/summary'] });
+              queryClient.invalidateQueries({ queryKey: ['/api/google/gmail/urgent'] });
+              checkConnectionStatus();
+            }, 1000);
+            
+          } catch (exchangeError: any) {
+            toast({
+              title: "Connection failed",
+              description: exchangeError.message || "Failed to complete Google connection",
+              variant: "destructive"
+            });
+          }
+        } else {
+          toast({
+            title: "Connection failed",
+            description: event.data.error || "Google authorization was cancelled",
+            variant: "destructive"
+          });
+        }
+      };
+      
+      window.addEventListener('message', handleMessage);
+      
+      // Also listen for popup closure as fallback
       const checkClosed = setInterval(() => {
         if (popup?.closed) {
           clearInterval(checkClosed);
-          // Refresh connection status
-          setTimeout(() => {
-            queryClient.invalidateQueries({ queryKey: ['/api/google/gmail/summary'] });
-            checkConnectionStatus();
-          }, 2000);
+          window.removeEventListener('message', handleMessage);
         }
       }, 1000);
       
