@@ -1095,7 +1095,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           projectId: projectId || null,
           title: taskData.title,
           description: taskData.description,
-          dueDate: taskData.dueDate ? new Date(taskData.dueDate) : null,
+          dueDate: taskData.dueDate ? new Date(taskData.dueDate.replace(/\.000Z$/, '')) : null,
           duration: taskData.duration,
           priority: taskData.priority || 'medium',
         });

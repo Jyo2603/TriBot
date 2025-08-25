@@ -106,23 +106,78 @@ export default function FocusPlanner() {
       queryClient.invalidateQueries({ queryKey: ['/api/planner/tasks'] });
       queryClient.invalidateQueries({ queryKey: ['/api/planner/tasks/detailed'] });
       queryClient.invalidateQueries({ queryKey: ['/api/planner/projects'] });
-      toast({
-        title: "Tasks created",
-        description: `Successfully created ${data.tasks.length} task(s).`
-      });
       
-      // Auto-create calendar events for tasks with due dates
-      if (calendarConnected && data.tasks) {
-        data.tasks.forEach((task: any) => {
-          if (task.dueDate && task.duration) {
-            createCalendarEventMutation.mutate({
-              taskId: task.id,
-              title: task.title,
-              description: task.description,
-              startTime: new Date(task.dueDate).toISOString(),
-              endTime: new Date(new Date(task.dueDate).getTime() + (task.duration * 60000)).toISOString()
-            });
-          }
+      // Auto-export to calendar for tasks with dates
+      const tasksWithDates = data.tasks.filter((task: any) => task.dueDate);
+      if (tasksWithDates.length > 0) {
+        setTimeout(() => {
+          // Generate .ics content for new tasks
+          let icsContent = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Focus Planner//Focus Planner 1.0//EN\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\n`;
+
+          tasksWithDates.forEach((task: any) => {
+            const startDate = new Date(task.dueDate);
+            const endDate = new Date(startDate.getTime() + (task.duration || 30) * 60000);
+            
+            const formatDate = (date: Date) => {
+              const year = date.getFullYear();
+              const month = String(date.getMonth() + 1).padStart(2, '0');
+              const day = String(date.getDate()).padStart(2, '0');
+              const hours = String(date.getHours()).padStart(2, '0');
+              const minutes = String(date.getMinutes()).padStart(2, '0');
+              const seconds = String(date.getSeconds()).padStart(2, '0');
+              return `${year}${month}${day}T${hours}${minutes}${seconds}`;
+            };
+
+            const startFormatted = formatDate(startDate);
+            const endFormatted = formatDate(endDate);
+            const now = formatDate(new Date());
+
+            icsContent += `BEGIN:VEVENT\r\n`;
+            icsContent += `UID:${task.id}@focusplanner.app\r\n`;
+            icsContent += `DTSTAMP:${now}\r\n`;
+            icsContent += `DTSTART:${startFormatted}\r\n`;
+            icsContent += `DTEND:${endFormatted}\r\n`;
+            icsContent += `SUMMARY:${task.title}\r\n`;
+            icsContent += `DESCRIPTION:${task.description || 'Created by Focus Planner'}\r\n`;
+            icsContent += `STATUS:CONFIRMED\r\n`;
+            icsContent += `BEGIN:VALARM\r\n`;
+            icsContent += `TRIGGER:-PT30M\r\n`;
+            icsContent += `ACTION:DISPLAY\r\n`;
+            icsContent += `DESCRIPTION:Reminder: ${task.title}\r\n`;
+            icsContent += `END:VALARM\r\n`;
+            icsContent += `END:VEVENT\r\n`;
+          });
+
+          icsContent += 'END:VCALENDAR\r\n';
+
+          // Auto-download calendar file
+          const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+          const filename = `focus-task-${Date.now()}.ics`;
+          link.download = filename;
+          link.style.display = 'none';
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          URL.revokeObjectURL(url);
+
+          toast({
+            title: "Auto-exported to calendar!",
+            description: `${filename} saved. Double-click to import into Calendar & Reminders.`,
+            duration: 5000
+          });
+        }, 500);
+        
+        toast({
+          title: "Tasks created with calendar export",
+          description: `Created ${data.tasks.length} task(s) and auto-exported to calendar.`
+        });
+      } else {
+        toast({
+          title: "Tasks created",
+          description: `Successfully created ${data.tasks.length} task(s).`
         });
       }
     },
@@ -1852,108 +1907,6 @@ export default function FocusPlanner() {
               </CardContent>
             </Card>
 
-            {/* Email Management */}
-            <Card>
-              <CardContent className="p-6">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center gap-2">
-                    <h3 className="font-semibold text-gray-900 dark:text-white">Calendar Integration</h3>
-                    {demoMode && (
-                      <Badge variant="secondary" className="text-xs">Demo Mode</Badge>
-                    )}
-                  </div>
-                  <div className="flex gap-2">
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      onClick={handleExportToCalendar}
-                      data-testid="button-export-calendar"
-                      className="border-blue-500 text-blue-600"
-                    >
-                      <Download className="w-4 h-4 mr-2" />
-                      Export to Calendar
-                    </Button>
-                    <Button 
-                      variant="secondary"
-                      size="sm" 
-                      onClick={handleAutoExport}
-                      data-testid="button-auto-export"
-                    >
-                      <Clock className="w-4 h-4 mr-2" />
-                      Auto-Export
-                    </Button>
-                  </div>
-                </div>
-                
-                <div className="space-y-3">
-                  <div className="flex items-center justify-between p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-                    <div className="flex items-center space-x-3">
-                      <Calendar className="w-5 h-5 text-blue-500" />
-                      <div>
-                        <p className="font-medium text-blue-900 dark:text-blue-100 text-sm">Auto-Save to Calendar</p>
-                        <p className="text-blue-600 dark:text-blue-300 text-xs">
-                          {calendarConnected ? 
-                            'Tasks with due dates automatically saved to Google Calendar' :
-                            'Connect Calendar to auto-save tasks'
-                          }
-                        </p>
-                      </div>
-                    </div>
-                    <Button 
-                      size="sm" 
-                      variant="outline" 
-                      className="border-blue-300 text-blue-700 hover:bg-blue-100" 
-                      onClick={handleConnectGoogle}
-                      data-testid="button-urgent-emails"
-                    >
-                      {gmailConnected ? 'Review' : 'Connect'}
-                    </Button>
-                  </div>
-                  
-                  <div className="flex items-center justify-between p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
-                    <div className="flex items-center space-x-3">
-                      <Mail className="w-5 h-5 text-blue-500" />
-                      <div>
-                        <p className="font-medium text-blue-900 dark:text-blue-100 text-sm">Daily Summary</p>
-                        <p className="text-blue-600 dark:text-blue-300 text-xs">
-                          {gmailConnected ? 
-                            (emailSummary ? `${emailSummary.total || 0} emails today, ${emailSummary.unread || 0} unread${demoMode ? ' (Demo)' : ''}` : 'Loading...') :
-                            'Connect Gmail to see summary'
-                          }
-                        </p>
-                      </div>
-                    </div>
-                    <Button 
-                      size="sm" 
-                      variant="outline" 
-                      className="border-blue-300 text-blue-700 hover:bg-blue-100" 
-                      onClick={() => handleEmailAction('summary')}
-                      data-testid="button-email-summary"
-                    >
-                      {gmailConnected ? 'Generate' : 'Connect'}
-                    </Button>
-                  </div>
-                  
-                  <div className="flex items-center justify-between p-3 bg-gray-50 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-lg">
-                    <div className="flex items-center space-x-3">
-                      <Archive className="w-5 h-5 text-gray-500" />
-                      <div>
-                        <p className="font-medium text-gray-900 dark:text-gray-100 text-sm">Auto-Archive</p>
-                        <p className="text-gray-600 dark:text-gray-300 text-xs">Process promotional emails</p>
-                      </div>
-                    </div>
-                    <Button 
-                      size="sm" 
-                      variant="outline" 
-                      onClick={() => handleEmailAction('archive')}
-                      data-testid="button-auto-archive"
-                    >
-                      {gmailConnected ? 'Process' : 'Connect'}
-                    </Button>
-                  </div>
-                </div>
-              </CardContent>
-            </Card>
           </div>
 
           {/* Chat Area */}
