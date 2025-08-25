@@ -49,6 +49,7 @@ export default function CareerCoach() {
   const [selectedJobForView, setSelectedJobForView] = useState<any>(null);
   const [isBuilding, setIsBuilding] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
+  const [forceRenderKey, setForceRenderKey] = useState(0);
   const [resumeData, setResumeData] = useState<{
     personalInfo: {
       fullName: string;
@@ -545,14 +546,19 @@ export default function CareerCoach() {
         endDate: exp.endDate 
       })));
       
+      // Force React to re-render all form components with new data
       setResumeData(loadedData);
+      setForceRenderKey(prev => prev + 1); // Force re-render
       setIsBuilding(true);
       setCurrentStep(1); // Start from the first step so you can see the loaded data
       
-      toast({
-        title: "✅ Draft loaded successfully!",
-        description: "All your resume data has been restored successfully."
-      });
+      // Small delay to ensure state is updated before toast
+      setTimeout(() => {
+        toast({
+          title: "✅ Draft loaded successfully!",
+          description: "All your resume data has been restored successfully."
+        });
+      }, 100);
     } catch (error) {
       console.error('Error loading draft:', error);
       toast({
@@ -1736,8 +1742,9 @@ export default function CareerCoach() {
                                           Start Date *
                                         </label>
                                         <Input
+                                          key={`exp-start-${exp.id}-${forceRenderKey}`}
                                           type="month"
-                                          value={exp.startDate}
+                                          value={exp.startDate || ''}
                                           onChange={(e) => updateExperience(exp.id, 'startDate', e.target.value)}
                                         />
                                       </div>
@@ -1746,8 +1753,9 @@ export default function CareerCoach() {
                                           End Date
                                         </label>
                                         <Input
+                                          key={`exp-end-${exp.id}-${forceRenderKey}`}
                                           type="month"
-                                          value={exp.endDate}
+                                          value={exp.endDate || ''}
                                           onChange={(e) => updateExperience(exp.id, 'endDate', e.target.value)}
                                           disabled={exp.current}
                                         />
@@ -1870,8 +1878,9 @@ export default function CareerCoach() {
                                           Start Date
                                         </label>
                                         <Input
+                                          key={`edu-start-${edu.id}-${forceRenderKey}`}
                                           type="month"
-                                          value={edu.startDate}
+                                          value={edu.startDate || ''}
                                           onChange={(e) => updateEducation(edu.id, 'startDate', e.target.value)}
                                         />
                                       </div>
@@ -1880,8 +1889,9 @@ export default function CareerCoach() {
                                           End Date
                                         </label>
                                         <Input
+                                          key={`edu-end-${edu.id}-${forceRenderKey}`}
                                           type="month"
-                                          value={edu.endDate}
+                                          value={edu.endDate || ''}
                                           onChange={(e) => updateEducation(edu.id, 'endDate', e.target.value)}
                                           disabled={edu.current}
                                         />
