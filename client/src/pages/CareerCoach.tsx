@@ -1760,23 +1760,39 @@ export default function CareerCoach() {
                                           Start Date *
                                         </label>
                                         <Input
-                                          key={`exp-start-${exp.id}-${forceRenderKey}`}
+                                          key={`exp-start-${exp.id}-${forceRenderKey}-${JSON.stringify(exp)}`}
                                           type="month"
                                           value={exp.startDate || ''}
-                                          onChange={(e) => updateExperience(exp.id, 'startDate', e.target.value)}
+                                          onChange={(e) => {
+                                            console.log(`🔥 Start Date: "${exp.startDate}" -> "${e.target.value}"`);
+                                            updateExperience(exp.id, 'startDate', e.target.value);
+                                          }}
+                                          placeholder="YYYY-MM"
+                                          data-testid={`start-date-${exp.id}`}
                                         />
+                                        <div className="text-xs text-gray-500 mt-1">
+                                          Current value: "{exp.startDate || 'empty'}"
+                                        </div>
                                       </div>
                                       <div>
                                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                                           End Date
                                         </label>
                                         <Input
-                                          key={`exp-end-${exp.id}-${forceRenderKey}`}
+                                          key={`exp-end-${exp.id}-${forceRenderKey}-${JSON.stringify(exp)}`}
                                           type="month"
                                           value={exp.endDate || ''}
-                                          onChange={(e) => updateExperience(exp.id, 'endDate', e.target.value)}
+                                          onChange={(e) => {
+                                            console.log(`🔥 End Date: "${exp.endDate}" -> "${e.target.value}"`);
+                                            updateExperience(exp.id, 'endDate', e.target.value);
+                                          }}
                                           disabled={exp.current}
+                                          placeholder="YYYY-MM"
+                                          data-testid={`end-date-${exp.id}`}
                                         />
+                                        <div className="text-xs text-gray-500 mt-1">
+                                          Current value: "{exp.endDate || 'empty'}"
+                                        </div>
                                       </div>
                                       <div className="flex items-center space-x-2">
                                         <input
@@ -1896,22 +1912,39 @@ export default function CareerCoach() {
                                           Start Date
                                         </label>
                                         <Input
-                                          key={`edu-start-${edu.id}-${forceRenderKey}`}
+                                          key={`edu-start-${edu.id}-${forceRenderKey}-${JSON.stringify(edu)}`}
                                           type="month"
                                           value={edu.startDate || ''}
-                                          onChange={(e) => updateEducation(edu.id, 'startDate', e.target.value)}
+                                          onChange={(e) => {
+                                            console.log(`🔥 Edu Start: "${edu.startDate}" -> "${e.target.value}"`);
+                                            updateEducation(edu.id, 'startDate', e.target.value);
+                                          }}
+                                          placeholder="YYYY-MM"
+                                          data-testid={`edu-start-date-${edu.id}`}
                                         />
+                                        <div className="text-xs text-gray-500 mt-1">
+                                          Current value: "{edu.startDate || 'empty'}"
+                                        </div>
                                       </div>
                                       <div>
                                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                                           End Date
                                         </label>
                                         <Input
-                                          key={`edu-end-${edu.id}-${forceRenderKey}`}
+                                          key={`edu-end-${edu.id}-${forceRenderKey}-${JSON.stringify(edu)}`}
                                           type="month"
                                           value={edu.endDate || ''}
-                                          onChange={(e) => updateEducation(edu.id, 'endDate', e.target.value)}
+                                          onChange={(e) => {
+                                            console.log(`🔥 Edu End: "${edu.endDate}" -> "${e.target.value}"`);
+                                            updateEducation(edu.id, 'endDate', e.target.value);
+                                          }}
                                           disabled={edu.current}
+                                          placeholder="YYYY-MM"
+                                          data-testid={`edu-end-date-${edu.id}`}
+                                        />
+                                        <div className="text-xs text-gray-500 mt-1">
+                                          Current value: "{edu.endDate || 'empty'}"
+                                        </div>
                                         />
                                       </div>
                                     </div>
