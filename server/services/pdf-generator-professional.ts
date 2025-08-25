@@ -182,15 +182,7 @@ export async function generateProfessionalResumePDF(resumeData: any): Promise<Bu
           yPosition += 15;
         }
 
-        // RELEVANT COURSEWORK
-        addSectionHeader('Relevant Coursework');
-        doc.fontSize(11).font('Helvetica').fillColor('#000000');
-        doc.text('• Data Structures, Algorithms, OOPS, Operating Systems', leftMargin + 20, yPosition);
-        yPosition += 14;
-        doc.text('• DBMS, Web Development, Computer Networks', leftMargin + 20, yPosition);
-        yPosition += 14;
-        doc.text('• Cybersecurity Fundamentals', leftMargin + 20, yPosition);
-        yPosition += 25;
+        // REMOVED HARDCODED COURSEWORK - Only using your data
 
         // EXPERIENCE SECTION
         if (experience && experience.length > 0) {
