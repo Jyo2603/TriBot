@@ -23,10 +23,34 @@ export default function FocusPlanner() {
   const [selectedTask, setSelectedTask] = useState<any>(null);
   const [isGoogleConnected, setIsGoogleConnected] = useState(false);
   const [emailSummary, setEmailSummary] = useState<any>(null);
+  const [urgentEmails, setUrgentEmails] = useState<any[]>([]);
+  const [gmailConnected, setGmailConnected] = useState(false);
+  const [calendarConnected, setCalendarConnected] = useState(false);
 
   // Queries
   const { data: tasks, isLoading: tasksLoading } = useQuery<Task[]>({
     queryKey: ['/api/planner/tasks'],
+  });
+
+  // Check Gmail connection status
+  const { data: gmailStatus } = useQuery({
+    queryKey: ['/api/google/gmail/summary'],
+    retry: false,
+    meta: { errorHandler: () => {} }
+  });
+
+  // Get email summary if connected
+  const { data: emailData } = useQuery({
+    queryKey: ['/api/google/gmail/summary'],
+    enabled: gmailConnected,
+    refetchInterval: 300000 // Refresh every 5 minutes
+  });
+
+  // Get urgent emails if connected
+  const { data: urgentEmailData } = useQuery({
+    queryKey: ['/api/google/gmail/urgent'],
+    enabled: gmailConnected,
+    refetchInterval: 600000 // Refresh every 10 minutes
   });
 
   // Mutations
@@ -44,6 +68,21 @@ export default function FocusPlanner() {
         title: "Tasks created",
         description: `Successfully created ${data.tasks.length} task(s).`
       });
+      
+      // Auto-create calendar events for tasks with due dates
+      if (calendarConnected && data.tasks) {
+        data.tasks.forEach((task: any) => {
+          if (task.dueDate && task.duration) {
+            createCalendarEventMutation.mutate({
+              taskId: task.id,
+              title: task.title,
+              description: task.description,
+              startTime: new Date(task.dueDate).toISOString(),
+              endTime: new Date(new Date(task.dueDate).getTime() + (task.duration * 60000)).toISOString()
+            });
+          }
+        });
+      }
     },
     onError: (error: Error) => {
       toast({
@@ -95,6 +134,24 @@ export default function FocusPlanner() {
     }
   });
 
+  const createCalendarEventMutation = useMutation({
+    mutationFn: async (eventData: any) => {
+      return apiRequest('/api/google/calendar/create-event', {
+        method: 'POST',
+        body: JSON.stringify(eventData)
+      });
+    },
+    onSuccess: () => {
+      toast({
+        title: "Calendar event created",
+        description: "Task added to your Google Calendar"
+      });
+    },
+    onError: (error: Error) => {
+      console.error('Calendar event creation failed:', error);
+    }
+  });
+
   const sendMessageMutation = useMutation({
     mutationFn: async ({ message, conversationId }: any) => {
       return apiRequest('/api/chat/message', {
@@ -126,52 +183,105 @@ export default function FocusPlanner() {
 
   const handleConnectGoogle = async () => {
     try {
-      const response = await fetch('/api/google/auth-url');
-      const { authUrl } = await response.json();
-      window.open(authUrl, '_blank', 'width=500,height=600');
-    } catch (error) {
+      const token = localStorage.getItem('auth_token');
+      const response = await apiRequest('/api/google/auth-url', {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+      const { authUrl } = response;
+      
+      // Open in popup and listen for completion
+      const popup = window.open(authUrl, 'google-auth', 'width=500,height=600');
+      
+      // Listen for popup closure (user completed auth)
+      const checkClosed = setInterval(() => {
+        if (popup?.closed) {
+          clearInterval(checkClosed);
+          // Refresh connection status
+          setTimeout(() => {
+            queryClient.invalidateQueries({ queryKey: ['/api/google/gmail/summary'] });
+            checkConnectionStatus();
+          }, 2000);
+        }
+      }, 1000);
+      
+    } catch (error: any) {
       toast({
         title: "Connection failed",
-        description: "Failed to connect to Google services",
+        description: error.message || "Failed to connect to Google services",
         variant: "destructive"
       });
     }
   };
 
+  const checkConnectionStatus = async () => {
+    try {
+      const token = localStorage.getItem('auth_token');
+      
+      // Check Gmail connection
+      try {
+        await apiRequest('/api/google/gmail/summary', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        setGmailConnected(true);
+      } catch {
+        setGmailConnected(false);
+      }
+      
+      // Update overall connection status
+      setIsGoogleConnected(gmailConnected);
+      
+    } catch (error) {
+      setGmailConnected(false);
+      setCalendarConnected(false);
+      setIsGoogleConnected(false);
+    }
+  };
+
   const handleEmailAction = async (action: string) => {
     try {
+      const token = localStorage.getItem('auth_token');
       let response;
+      
       switch (action) {
         case 'urgent':
-          response = await fetch('/api/google/gmail/urgent');
-          const urgentData = await response.json();
+          response = await apiRequest('/api/google/gmail/urgent', {
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          setUrgentEmails(response.emails);
           toast({
             title: "Urgent emails",
-            description: `Found ${urgentData.emails.length} urgent emails`
+            description: `Found ${response.emails.length} urgent emails`
           });
           break;
         case 'summary':
-          response = await fetch('/api/google/gmail/summary');
-          const summaryData = await response.json();
-          setEmailSummary(summaryData);
+          response = await apiRequest('/api/google/gmail/summary', {
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          setEmailSummary(response);
           toast({
             title: "Email summary generated",
-            description: summaryData.summary
+            description: response.summary
           });
           break;
         case 'archive':
-          response = await fetch('/api/google/gmail/auto-archive', { method: 'POST' });
-          const archiveData = await response.json();
+          response = await apiRequest('/api/google/gmail/auto-archive', {
+            method: 'POST',
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
           toast({
             title: "Auto-archive complete",
-            description: `Archived ${archiveData.archivedCount} promotional emails`
+            description: `Archived ${response.archivedCount} promotional emails`
           });
+          // Refresh email data
+          queryClient.invalidateQueries({ queryKey: ['/api/google/gmail/summary'] });
           break;
       }
-    } catch (error) {
+    } catch (error: any) {
       toast({
         title: "Action failed",
-        description: "Please connect your Gmail first",
+        description: error.message || "Please connect your Gmail first",
         variant: "destructive"
       });
     }
@@ -217,6 +327,31 @@ export default function FocusPlanner() {
   const pendingTasks = tasks?.filter((task) => task.status !== 'completed') || [];
   const completionRate = tasks && tasks.length > 0 ? Math.round((completedTasks.length / tasks.length) * 100) : 0;
 
+  // Check connection status on mount
+  useEffect(() => {
+    checkConnectionStatus();
+  }, []);
+
+  // Update email data when Gmail connection status changes
+  useEffect(() => {
+    if (emailData) {
+      setEmailSummary(emailData);
+    }
+  }, [emailData]);
+
+  useEffect(() => {
+    if (urgentEmailData && 'emails' in urgentEmailData) {
+      setUrgentEmails(urgentEmailData.emails || []);
+    }
+  }, [urgentEmailData]);
+
+  // Update calendar connection based on successful Gmail connection
+  useEffect(() => {
+    if (gmailConnected) {
+      setCalendarConnected(true); // If Gmail works, Calendar likely works too
+    }
+  }, [gmailConnected]);
+
   // Timer countdown effect
   useEffect(() => {
     let interval: NodeJS.Timeout;
@@ -248,9 +383,10 @@ export default function FocusPlanner() {
             size="sm"
             onClick={handleConnectGoogle}
             data-testid="button-connect-calendar"
+            className={gmailConnected ? 'border-green-500 text-green-600' : ''}
           >
             <Calendar className="w-4 h-4 mr-2" />
-            {isGoogleConnected ? 'Connected' : 'Connect Google'}
+            {gmailConnected ? 'Connected' : 'Connect Google'}
           </Button>
         }
       >
@@ -473,9 +609,15 @@ export default function FocusPlanner() {
               <CardContent className="p-6">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="font-semibold text-gray-900 dark:text-white">Email Management</h3>
-                  <Button variant="outline" size="sm" data-testid="button-connect-email">
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={handleConnectGoogle}
+                    data-testid="button-connect-email"
+                    className={gmailConnected ? 'border-green-500 text-green-600' : ''}
+                  >
                     <Mail className="w-4 h-4 mr-2" />
-                    Connect
+                    {gmailConnected ? 'Connected' : 'Connect Gmail'}
                   </Button>
                 </div>
                 
@@ -485,7 +627,12 @@ export default function FocusPlanner() {
                       <AlertCircle className="w-5 h-5 text-red-500" />
                       <div>
                         <p className="font-medium text-red-900 dark:text-red-100 text-sm">Urgent Emails</p>
-                        <p className="text-red-600 dark:text-red-300 text-xs">3 require immediate attention</p>
+                        <p className="text-red-600 dark:text-red-300 text-xs">
+                          {gmailConnected ? 
+                            (urgentEmails.length > 0 ? `${urgentEmails.length} require immediate attention` : 'No urgent emails') :
+                            'Connect Gmail to check'
+                          }
+                        </p>
                       </div>
                     </div>
                     <Button 
@@ -495,7 +642,7 @@ export default function FocusPlanner() {
                       onClick={() => handleEmailAction('urgent')}
                       data-testid="button-urgent-emails"
                     >
-                      Review
+                      {gmailConnected ? 'Review' : 'Connect'}
                     </Button>
                   </div>
                   
@@ -504,7 +651,12 @@ export default function FocusPlanner() {
                       <Mail className="w-5 h-5 text-blue-500" />
                       <div>
                         <p className="font-medium text-blue-900 dark:text-blue-100 text-sm">Daily Summary</p>
-                        <p className="text-blue-600 dark:text-blue-300 text-xs">12 new emails today</p>
+                        <p className="text-blue-600 dark:text-blue-300 text-xs">
+                          {gmailConnected ? 
+                            (emailSummary ? `${emailSummary.total || 0} emails today, ${emailSummary.unread || 0} unread` : 'Loading...') :
+                            'Connect Gmail to see summary'
+                          }
+                        </p>
                       </div>
                     </div>
                     <Button 
@@ -514,7 +666,7 @@ export default function FocusPlanner() {
                       onClick={() => handleEmailAction('summary')}
                       data-testid="button-email-summary"
                     >
-                      Generate
+                      {gmailConnected ? 'Generate' : 'Connect'}
                     </Button>
                   </div>
                   
@@ -532,7 +684,7 @@ export default function FocusPlanner() {
                       onClick={() => handleEmailAction('archive')}
                       data-testid="button-auto-archive"
                     >
-                      Process
+                      {gmailConnected ? 'Process' : 'Connect'}
                     </Button>
                   </div>
                 </div>
