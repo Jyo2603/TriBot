@@ -1254,6 +1254,16 @@ export default function FocusPlanner() {
                                     ></div>
                                   )}
                                 </div>
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    deleteTaskMutation.mutate(task.id);
+                                  }}
+                                  className="p-1 text-red-500 hover:text-red-700 transition-all"
+                                  data-testid={`button-delete-task-${categoryName.toLowerCase()}-${index}`}
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
                               </div>
                             ))}
                           </div>
@@ -1379,6 +1389,16 @@ export default function FocusPlanner() {
                                       </Badge>
                                     )}
                                   </div>
+                                  <button
+                                    onClick={(e) => {
+                                      e.stopPropagation();
+                                      deleteTaskMutation.mutate(task.id);
+                                    }}
+                                    className="p-1 text-red-500 hover:text-red-700 transition-all"
+                                    data-testid={`button-delete-task-${projectName.toLowerCase().replace(/\s+/g, '-')}-${index}`}
+                                  >
+                                    <Trash2 className="w-4 h-4" />
+                                  </button>
                                 </div>
                               ))}
                             </div>
