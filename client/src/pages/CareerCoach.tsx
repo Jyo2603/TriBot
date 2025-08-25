@@ -1479,27 +1479,6 @@ export default function CareerCoach() {
                           </CardContent>
                         </Card>
 
-                        <Card 
-                          className="cursor-pointer hover:shadow-md transition-shadow"
-                          onClick={() => {
-                            fileInputRef.current?.click();
-                          }}
-                          data-testid="button-import-existing"
-                        >
-                          <CardContent className="p-6">
-                            <div className="text-center">
-                              <div className="w-16 h-16 bg-purple-100 dark:bg-purple-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
-                                <Upload className="w-8 h-8 text-purple-600 dark:text-purple-400" />
-                              </div>
-                              <h4 className="font-medium text-gray-900 dark:text-white mb-2">Import Existing</h4>
-                              <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">Upload your current resume and enhance it with our builder</p>
-                              <Button className="w-full">
-                                <Upload className="w-4 h-4 mr-2" />
-                                Upload Resume
-                              </Button>
-                            </div>
-                          </CardContent>
-                        </Card>
                       </div>
 
                       {/* Recent Builds */}
