@@ -482,57 +482,72 @@ export default function FocusPlanner() {
       return;
     }
 
-    // Generate .ics content
-    let icsContent = `BEGIN:VCALENDAR
-VERSION:2.0
-PRODID:Focus Planner
-CALSCALE:GREGORIAN
-METHOD:PUBLISH
-`;
+    console.log('Tasks to export:', tasksWithDates.map(task => ({
+      title: task.title,
+      dueDate: task.dueDate,
+      duration: task.duration
+    })));
+
+    // Generate .ics content with proper formatting
+    let icsContent = `BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Focus Planner//Focus Planner 1.0//EN\r\nCALSCALE:GREGORIAN\r\nMETHOD:PUBLISH\r\n`;
 
     tasksWithDates.forEach((task: any) => {
       const startDate = new Date(task.dueDate);
       const endDate = new Date(startDate.getTime() + (task.duration || 30) * 60000);
+      
+      console.log(`Task: ${task.title}`, {
+        originalDueDate: task.dueDate,
+        parsedStartDate: startDate.toISOString(),
+        parsedEndDate: endDate.toISOString()
+      });
       
       // Format dates for .ics (YYYYMMDDTHHMMSSZ)
       const formatDate = (date: Date) => {
         return date.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
       };
 
-      icsContent += `BEGIN:VEVENT
-UID:${task.id}@focusplanner.app
-DTSTART:${formatDate(startDate)}
-DTEND:${formatDate(endDate)}
-SUMMARY:${task.title}
-DESCRIPTION:${task.description || 'Created by Focus Planner'}
-CATEGORIES:${task.category?.name || 'Task'}
-PRIORITY:${task.priority === 'high' ? '1' : task.priority === 'low' ? '9' : '5'}
-STATUS:CONFIRMED
-BEGIN:VALARM
-TRIGGER:-PT30M
-ACTION:DISPLAY
-DESCRIPTION:Task reminder: ${task.title}
-END:VALARM
-END:VEVENT
-`;
+      const startFormatted = formatDate(startDate);
+      const endFormatted = formatDate(endDate);
+      const now = formatDate(new Date());
+
+      icsContent += `BEGIN:VEVENT\r\n`;
+      icsContent += `UID:${task.id}@focusplanner.app\r\n`;
+      icsContent += `DTSTAMP:${now}\r\n`;
+      icsContent += `DTSTART:${startFormatted}\r\n`;
+      icsContent += `DTEND:${endFormatted}\r\n`;
+      icsContent += `SUMMARY:${task.title}\r\n`;
+      icsContent += `DESCRIPTION:${task.description || 'Created by Focus Planner'}\r\n`;
+      icsContent += `CATEGORIES:${task.category?.name || 'Task'}\r\n`;
+      icsContent += `STATUS:CONFIRMED\r\n`;
+      icsContent += `BEGIN:VALARM\r\n`;
+      icsContent += `TRIGGER:-PT30M\r\n`;
+      icsContent += `ACTION:DISPLAY\r\n`;
+      icsContent += `DESCRIPTION:Reminder: ${task.title}\r\n`;
+      icsContent += `END:VALARM\r\n`;
+      icsContent += `END:VEVENT\r\n`;
     });
 
-    icsContent += 'END:VCALENDAR';
+    icsContent += 'END:VCALENDAR\r\n';
+
+    console.log('Generated .ics content:', icsContent);
 
     // Create and download file
-    const blob = new Blob([icsContent], { type: 'text/calendar' });
+    const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `focus-planner-tasks-${new Date().toISOString().split('T')[0]}.ics`;
+    const filename = `focus-planner-tasks-${new Date().toISOString().split('T')[0]}.ics`;
+    link.download = filename;
+    link.style.display = 'none';
     document.body.appendChild(link);
     link.click();
     document.body.removeChild(link);
     URL.revokeObjectURL(url);
 
     toast({
-      title: "Calendar export successful!",
-      description: `Exported ${tasksWithDates.length} tasks. Import the file into macOS Calendar.`
+      title: "Calendar file downloaded!",
+      description: `File: ${filename} saved to Downloads. Open it to import into Calendar app.`,
+      duration: 8000
     });
   };
 
