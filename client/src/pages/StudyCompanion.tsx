@@ -11,7 +11,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { BookOpen, Upload, Send, FileText, Lightbulb, Brain, Users, Download, Trash2, MoreHorizontal } from "lucide-react";
+import { BookOpen, Upload, Send, FileText, Lightbulb, Brain, Users, Download, Trash2, MoreHorizontal, CreditCard, HelpCircle } from "lucide-react";
 
 export default function StudyCompanion() {
   const { user } = useAuth();
@@ -573,10 +573,22 @@ export default function StudyCompanion() {
               <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col">
                 <div className="bg-white dark:bg-gray-800 px-6 border-b border-gray-200 dark:border-gray-700">
                   <TabsList className="grid w-full grid-cols-4">
-                    <TabsTrigger value="summary" data-testid="tab-summary">Summary</TabsTrigger>
-                    <TabsTrigger value="keyideas" data-testid="tab-key-ideas">Key Ideas</TabsTrigger>
-                    <TabsTrigger value="flashcards" data-testid="tab-flashcards">Flashcards</TabsTrigger>
-                    <TabsTrigger value="quiz" data-testid="tab-quiz">Quiz</TabsTrigger>
+                    <TabsTrigger value="summary" data-testid="tab-summary">
+                      <FileText className="w-4 h-4 mr-2" />
+                      Summary
+                    </TabsTrigger>
+                    <TabsTrigger value="keyideas" data-testid="tab-key-ideas">
+                      <Lightbulb className="w-4 h-4 mr-2" />
+                      Key Ideas
+                    </TabsTrigger>
+                    <TabsTrigger value="flashcards" data-testid="tab-flashcards">
+                      <CreditCard className="w-4 h-4 mr-2" />
+                      Flashcards
+                    </TabsTrigger>
+                    <TabsTrigger value="quiz" data-testid="tab-quiz">
+                      <HelpCircle className="w-4 h-4 mr-2" />
+                      Quiz
+                    </TabsTrigger>
                   </TabsList>
                 </div>
 
