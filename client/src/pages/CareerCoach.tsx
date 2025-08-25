@@ -1383,7 +1383,7 @@ export default function CareerCoach() {
                                 institution: 'Ramaiah Institute of Technology, Bangalore',
                                 degree: 'Bachelor of Engineering',
                                 field: 'Computer Science',
-                                startDate: '2022',
+                                startDate: 'Nov 2022',
                                 endDate: '2026',
                                 current: true,
                                 gpa: '8.07 / 10.0'
@@ -1392,8 +1392,8 @@ export default function CareerCoach() {
                                 institution: 'Sri Chaitanya PU College, Bangalore',
                                 degree: 'PUC',
                                 field: 'PCMB',
-                                startDate: '2020',
-                                endDate: '2022',
+                                startDate: 'Jun 2021',
+                                endDate: 'Apr 2022',
                                 current: false,
                                 gpa: '90.16%'
                               }, {
@@ -1401,8 +1401,8 @@ export default function CareerCoach() {
                                 institution: 'Sri Chaitanya Techno School, Bangalore',
                                 degree: '10th',
                                 field: 'CBSE',
-                                startDate: '2018',
-                                endDate: '2020',
+                                startDate: 'Jun 2019',
+                                endDate: 'Apr 2020',
                                 current: false,
                                 gpa: '92.2%'
                               }],
