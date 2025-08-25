@@ -546,19 +546,37 @@ export default function CareerCoach() {
         endDate: exp.endDate 
       })));
       
-      // Force React to re-render all form components with new data
-      setResumeData(loadedData);
-      setForceRenderKey(prev => prev + 1); // Force re-render
-      setIsBuilding(true);
-      setCurrentStep(1); // Start from the first step so you can see the loaded data
+      // BULLETPROOF DATE RESTORATION
+      console.log('🔥 FORCING COMPLETE STATE RESET');
       
-      // Small delay to ensure state is updated before toast
+      // Clear all state first
+      setResumeData({
+        personalInfo: { fullName: '', email: '', phone: '', location: '', linkedin: '', github: '', website: '' },
+        summary: '',
+        experience: [],
+        education: [],
+        technicalSkills: [],
+        softSkills: [],
+        projects: [],
+        certifications: []
+      });
+      
+      // Force multiple re-renders to ensure React updates
+      setForceRenderKey(prev => prev + 100); // Big jump to ensure change
+      
+      // Set data after clearing with delay
       setTimeout(() => {
+        console.log('🔥 SETTING NEW DATA WITH CONVERTED DATES');
+        setResumeData(loadedData);
+        setForceRenderKey(prev => prev + 1);
+        setIsBuilding(true);
+        setCurrentStep(1);
+        
         toast({
           title: "✅ Draft loaded successfully!",
-          description: "All your resume data has been restored successfully."
+          description: "Dates and all data restored successfully."
         });
-      }, 100);
+      }, 200);
     } catch (error) {
       console.error('Error loading draft:', error);
       toast({
