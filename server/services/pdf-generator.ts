@@ -232,11 +232,22 @@ export async function generateProfessionalResumePDF(resumeData: any): Promise<Bu
               
               // Technologies used
               console.log(`Project ${project.name} technologies:`, project.technologies);
-              if (project.technologies && project.technologies.trim()) {
+              
+              // Handle both array and string formats for technologies
+              let techString = '';
+              if (project.technologies) {
+                if (Array.isArray(project.technologies)) {
+                  techString = project.technologies.filter(Boolean).join(', ');
+                } else if (typeof project.technologies === 'string' && project.technologies.trim()) {
+                  techString = project.technologies.trim();
+                }
+              }
+              
+              if (techString) {
                 doc.fontSize(9).font('Helvetica-Bold').fillColor('#059669');
                 doc.text('Technologies: ', leftMargin, yPosition);
                 doc.fontSize(9).font('Helvetica').fillColor('#4a5568');
-                doc.text(project.technologies, leftMargin + 70, yPosition);
+                doc.text(techString, leftMargin + 70, yPosition);
                 yPosition += 12;
               } else {
                 console.log(`No technologies found for project ${project.name}:`, {
