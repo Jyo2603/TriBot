@@ -128,6 +128,9 @@ export async function generateProfessionalResumePDF(resumeData: any): Promise<Bu
         }
 
         // TECHNICAL SKILLS SECTION
+        console.log('PDF Generator - Technical Skills:', technicalSkills);
+        console.log('PDF Generator - Soft Skills:', softSkills);
+        
         if (technicalSkills && technicalSkills.length > 0) {
           addSectionHeader('Technical Skills');
           
