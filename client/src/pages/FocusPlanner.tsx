@@ -1060,7 +1060,7 @@ export default function FocusPlanner() {
                                   e.stopPropagation();
                                   deleteProjectMutation.mutate(project.id);
                                 }}
-                                className="opacity-0 group-hover:opacity-100 p-1 text-gray-400 hover:text-red-500 transition-all"
+                                className="p-1 text-red-500 hover:text-red-700 transition-all"
                                 data-testid={`button-delete-project-${project.name.toLowerCase().replace(/\s+/g, '-')}`}
                               >
                                 <Trash2 className="w-4 h-4" />
@@ -1472,7 +1472,7 @@ export default function FocusPlanner() {
                                 e.stopPropagation();
                                 deleteTaskMutation.mutate(task.id);
                               }}
-                              className="opacity-0 group-hover:opacity-100 p-1 text-gray-400 hover:text-red-500 transition-all"
+                              className="p-1 text-red-500 hover:text-red-700 transition-all"
                               data-testid={`button-delete-task-all-${index}`}
                             >
                               <Trash2 className="w-4 h-4" />
@@ -1544,7 +1544,7 @@ export default function FocusPlanner() {
                                     e.stopPropagation();
                                     deleteTaskMutation.mutate(task.id);
                                   }}
-                                  className="opacity-0 group-hover:opacity-100 p-1 text-gray-400 hover:text-red-500 transition-all"
+                                  className="p-1 text-red-500 hover:text-red-700 transition-all"
                                   data-testid={`button-delete-task-completed-${index}`}
                                 >
                                   <Trash2 className="w-4 h-4" />
