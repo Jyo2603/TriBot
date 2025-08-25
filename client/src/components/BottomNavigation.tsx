@@ -5,7 +5,7 @@ import { Home, BookOpen, Briefcase, Calendar, User } from "lucide-react";
 const navItems = [
   { path: "/", icon: Home, label: "Home", testId: "nav-home" },
   { path: "/study", icon: BookOpen, label: "Study", testId: "nav-study" },
-  { path: "/career", icon: Briefcase, label: "Career", testId: "nav-career" },
+  { path: "/career-coach", icon: Briefcase, label: "Career", testId: "nav-career" },
   { path: "/planner", icon: Calendar, label: "Plan", testId: "nav-planner" },
   { path: "/profile", icon: User, label: "Profile", testId: "nav-profile" },
 ];
