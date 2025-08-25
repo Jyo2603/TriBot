@@ -340,8 +340,8 @@ export default function FocusPlanner() {
   }, [emailData]);
 
   useEffect(() => {
-    if (urgentEmailData && 'emails' in urgentEmailData) {
-      setUrgentEmails(urgentEmailData.emails || []);
+    if (urgentEmailData && typeof urgentEmailData === 'object' && 'emails' in urgentEmailData) {
+      setUrgentEmails((urgentEmailData as any).emails || []);
     }
   }, [urgentEmailData]);
 
