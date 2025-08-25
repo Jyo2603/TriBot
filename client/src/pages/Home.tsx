@@ -60,7 +60,7 @@ export default function Home() {
       icon: Briefcase,
       bgColor: "bg-gradient-to-br from-emerald-50 to-green-100 dark:from-emerald-900/30 dark:to-green-900/30",
       iconColor: "text-emerald-600 dark:text-emerald-400",
-      path: "/career",
+      path: "/career-coach",
       testId: "card-career",
       gradient: "from-emerald-500 to-green-600"
     },
@@ -88,7 +88,7 @@ export default function Home() {
       title: "Paste JD",
       icon: FileText,
       iconColor: "text-green-600 dark:text-green-400",
-      action: () => setLocation("/career"),
+      action: () => setLocation("/career-coach"),
       testId: "action-paste-jd"
     },
     {

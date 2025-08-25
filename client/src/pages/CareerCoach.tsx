@@ -462,6 +462,12 @@ export default function CareerCoach() {
   const convertDisplayToInput = (dateStr: string) => {
     if (!dateStr) return '';
     
+    // Handle year-only dates (like "2026" for graduation)
+    if (/^\d{4}$/.test(dateStr)) {
+      console.log(`Year-only date "${dateStr}" found, converting to ${dateStr}-12 for December`);
+      return `${dateStr}-12`; // Default to December for year-only dates
+    }
+    
     // Check if already in input format (YYYY-MM)
     if (/^\d{4}-\d{2}$/.test(dateStr)) {
       console.log(`Date "${dateStr}" already in input format, no conversion needed`);
@@ -479,6 +485,19 @@ export default function CareerCoach() {
       const year = parts[1];
       if (month && year) {
         console.log(`Converting "${dateStr}" from display to input format: ${year}-${month}`);
+        return `${year}-${month}`;
+      }
+    }
+    
+    // Handle "Nov 2022" format or similar
+    const monthYearRegex = /^([A-Za-z]+)\s+(\d{4})$/;
+    const match = dateStr.match(monthYearRegex);
+    if (match) {
+      const monthName = match[1];
+      const year = match[2];
+      const month = months[monthName];
+      if (month) {
+        console.log(`Converting "${dateStr}" from month-year format: ${year}-${month}`);
         return `${year}-${month}`;
       }
     }
