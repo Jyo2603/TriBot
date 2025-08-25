@@ -206,6 +206,54 @@ export default function FocusPlanner() {
     },
   });
 
+  const deleteTaskMutation = useMutation({
+    mutationFn: async (taskId: string) => {
+      return apiRequest(`/api/planner/tasks/${taskId}`, {
+        method: 'DELETE'
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/planner/tasks'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/planner/tasks/detailed'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/planner/projects'] });
+      toast({
+        title: "Task deleted",
+        description: "Task has been removed successfully.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Failed to delete task",
+        description: error.message,
+        variant: "destructive"
+      });
+    }
+  });
+
+  const deleteProjectMutation = useMutation({
+    mutationFn: async (projectId: string) => {
+      return apiRequest(`/api/planner/projects/${projectId}`, {
+        method: 'DELETE'
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/planner/projects'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/planner/tasks'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/planner/tasks/detailed'] });
+      toast({
+        title: "Project deleted",
+        description: "Project and all its tasks have been removed successfully.",
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Failed to delete project",
+        description: error.message,
+        variant: "destructive"
+      });
+    }
+  });
+
   const createFocusSessionMutation = useMutation({
     mutationFn: async ({ taskId, duration }: any) => {
       return apiRequest('/api/planner/focus-session', {
@@ -970,7 +1018,7 @@ export default function FocusPlanner() {
                         {allProjects.filter(p => p.categoryId === selectedCategory).map((project) => (
                           <div
                             key={project.id}
-                            className={`p-3 rounded-lg border cursor-pointer transition-all ${
+                            className={`group p-3 rounded-lg border cursor-pointer transition-all ${
                               selectedProject === project.id 
                                 ? 'border-primary bg-primary/5' 
                                 : 'border-gray-200 dark:border-gray-600 hover:border-primary/50'
@@ -1007,6 +1055,16 @@ export default function FocusPlanner() {
                                   </span>
                                 </div>
                               </div>
+                              <button
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  deleteProjectMutation.mutate(project.id);
+                                }}
+                                className="opacity-0 group-hover:opacity-100 p-1 text-gray-400 hover:text-red-500 transition-all"
+                                data-testid={`button-delete-project-${project.name.toLowerCase().replace(/\s+/g, '-')}`}
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
                             </div>
                           </div>
                         ))}
@@ -1128,7 +1186,7 @@ export default function FocusPlanner() {
                             {(categoryTasks as any[]).map((task: any, index: number) => (
                               <div 
                                 key={task.id} 
-                                className={`flex items-center space-x-3 p-3 rounded-lg border cursor-pointer transition-all ${
+                                className={`group flex items-center space-x-3 p-3 rounded-lg border cursor-pointer transition-all ${
                                   task.status === 'completed' 
                                     ? 'bg-gray-50 dark:bg-gray-700 border-gray-200 dark:border-gray-600 opacity-75' 
                                     : selectedTask?.id === task.id
@@ -1333,7 +1391,7 @@ export default function FocusPlanner() {
                         {[...pendingTasks, ...completedTasks].map((task: any, index: number) => (
                           <div 
                             key={task.id} 
-                            className={`flex items-center space-x-3 p-3 rounded-lg border cursor-pointer transition-all ${
+                            className={`group flex items-center space-x-3 p-3 rounded-lg border cursor-pointer transition-all ${
                               task.status === 'completed' 
                                 ? 'bg-gray-50 dark:bg-gray-700 border-gray-200 dark:border-gray-600 opacity-75' 
                                 : selectedTask?.id === task.id
@@ -1409,6 +1467,16 @@ export default function FocusPlanner() {
                                 </Badge>
                               )}
                             </div>
+                            <button
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                deleteTaskMutation.mutate(task.id);
+                              }}
+                              className="opacity-0 group-hover:opacity-100 p-1 text-gray-400 hover:text-red-500 transition-all"
+                              data-testid={`button-delete-task-all-${index}`}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </button>
                           </div>
                         ))}
                       </div>
@@ -1471,6 +1539,16 @@ export default function FocusPlanner() {
                                     )}
                                   </div>
                                 </div>
+                                <button
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    deleteTaskMutation.mutate(task.id);
+                                  }}
+                                  className="opacity-0 group-hover:opacity-100 p-1 text-gray-400 hover:text-red-500 transition-all"
+                                  data-testid={`button-delete-task-${categoryName.toLowerCase()}-${index}`}
+                                >
+                                  <Trash2 className="w-4 h-4" />
+                                </button>
                               </div>
                               <CheckCircle className="w-4 h-4 text-green-600" />
                             </div>

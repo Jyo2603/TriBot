@@ -1112,7 +1112,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/planner/tasks', authenticateToken, async (req: any, res) => {
     try {
       const userId = req.user.userId;
-      const tasks = await storage.getUserTasks(userId);
+      const allTasks = await storage.getUserTasks(userId);
+      
+      // Filter out completed tasks older than 24 hours
+      const now = new Date();
+      const twentyFourHoursAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+      
+      const tasks = allTasks.filter(task => {
+        if (task.status === 'completed' && task.updatedAt) {
+          return new Date(task.updatedAt) > twentyFourHoursAgo;
+        }
+        return true; // Keep non-completed tasks and completed tasks without timestamp
+      });
+      
       res.json(tasks);
     } catch (error) {
       console.error('Error fetching tasks:', error);
@@ -1136,6 +1148,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
     } catch (error) {
       console.error('Error updating task:', error);
       res.status(500).json({ message: 'Failed to update task' });
+    }
+  });
+
+  app.delete('/api/planner/tasks/:id', authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.userId;
+      const { id } = req.params;
+
+      const task = await storage.getTask(id);
+      if (!task || task.userId !== userId) {
+        return res.status(404).json({ message: 'Task not found' });
+      }
+
+      await storage.deleteTask(id);
+      res.json({ message: 'Task deleted successfully' });
+    } catch (error) {
+      console.error('Error deleting task:', error);
+      res.status(500).json({ message: 'Failed to delete task' });
+    }
+  });
+
+  app.delete('/api/planner/projects/:id', authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.userId;
+      const { id } = req.params;
+
+      const project = await storage.getProject(id);
+      if (!project || project.userId !== userId) {
+        return res.status(404).json({ message: 'Project not found' });
+      }
+
+      await storage.deleteProject(id);
+      res.json({ message: 'Project deleted successfully' });
+    } catch (error) {
+      console.error('Error deleting project:', error);
+      res.status(500).json({ message: 'Failed to delete project' });
     }
   });
 
