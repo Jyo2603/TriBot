@@ -10,8 +10,12 @@ import { Badge } from "@/components/ui/badge";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { Calendar, Send, Plus, Play, Pause, Clock, TrendingUp, CheckCircle, Mail, Archive, AlertCircle } from "lucide-react";
-import type { Task } from "@shared/schema";
+import { Calendar, Send, Plus, Play, Pause, Clock, TrendingUp, CheckCircle, Mail, Archive, AlertCircle, Folder, Target, Edit, Trash2, ChevronDown, FolderOpen } from "lucide-react";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import type { Task, Category, Project } from "@shared/schema";
 
 export default function FocusPlanner() {
   const { user } = useAuth();
@@ -36,10 +40,36 @@ export default function FocusPlanner() {
   const [gmailConnected, setGmailConnected] = useState(false);
   const [calendarConnected, setCalendarConnected] = useState(false);
   const [demoMode, setDemoMode] = useState(false);
+  const [selectedCategory, setSelectedCategory] = useState<string>('');
+  const [selectedProject, setSelectedProject] = useState<string>('');
+  const [showCategoryDialog, setShowCategoryDialog] = useState(false);
+  const [showProjectDialog, setShowProjectDialog] = useState(false);
+  const [newCategory, setNewCategory] = useState({ name: '', description: '', color: '#3b82f6', icon: '📁' });
+  const [newProject, setNewProject] = useState({ name: '', description: '', categoryId: '', color: '', icon: '' });
+  const [taskViewMode, setTaskViewMode] = useState<'all' | 'category' | 'project'>('category');
 
   // Queries
   const { data: tasks, isLoading: tasksLoading } = useQuery<Task[]>({
     queryKey: ['/api/planner/tasks'],
+  });
+
+  const { data: detailedTasks, isLoading: detailedTasksLoading } = useQuery<(Task & { category?: Category; project?: Project })[]>({
+    queryKey: ['/api/planner/tasks/detailed'],
+  });
+
+  const { data: categories, isLoading: categoriesLoading } = useQuery<Category[]>({
+    queryKey: ['/api/planner/categories'],
+  });
+
+  const { data: projects, isLoading: projectsLoading } = useQuery<Project[]>({
+    queryKey: ['/api/planner/projects', selectedCategory],
+    queryFn: () => apiRequest(`/api/planner/projects?categoryId=${selectedCategory}`),
+    enabled: !!selectedCategory,
+  });
+
+  const { data: allProjects } = useQuery<Project[]>({
+    queryKey: ['/api/planner/projects', 'all'],
+    queryFn: () => apiRequest('/api/planner/projects'),
   });
 
   // Check Gmail connection status
@@ -112,6 +142,8 @@ export default function FocusPlanner() {
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['/api/planner/tasks'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/planner/tasks/detailed'] });
+      queryClient.invalidateQueries({ queryKey: ['/api/planner/projects'] });
     },
     onError: (error: Error) => {
       toast({
@@ -120,6 +152,56 @@ export default function FocusPlanner() {
         variant: "destructive"
       });
     }
+  });
+
+  const createCategoryMutation = useMutation({
+    mutationFn: async (category: any) => {
+      return apiRequest('/api/planner/categories', {
+        method: 'POST',
+        body: JSON.stringify(category)
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/planner/categories'] });
+      setShowCategoryDialog(false);
+      setNewCategory({ name: '', description: '', color: '#3b82f6', icon: '📁' });
+      toast({
+        title: "Category created",
+        description: "Your category has been created successfully.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to create category. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const createProjectMutation = useMutation({
+    mutationFn: async (project: any) => {
+      return apiRequest('/api/planner/projects', {
+        method: 'POST',
+        body: JSON.stringify(project)
+      });
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['/api/planner/projects'] });
+      setShowProjectDialog(false);
+      setNewProject({ name: '', description: '', categoryId: '', color: '', icon: '' });
+      toast({
+        title: "Project created",
+        description: "Your project has been created successfully.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to create project. Please try again.",
+        variant: "destructive",
+      });
+    },
   });
 
   const createFocusSessionMutation = useMutation({
@@ -187,7 +269,28 @@ export default function FocusPlanner() {
 
   const handleCreateTask = () => {
     if (taskInput.trim()) {
-      parseTaskMutation.mutate(taskInput.trim());
+      const taskText = selectedCategory || selectedProject 
+        ? `${taskInput.trim()} [Category: ${categories?.find(c => c.id === selectedCategory)?.name || 'None'}]${selectedProject ? ` [Project: ${allProjects?.find(p => p.id === selectedProject)?.name || 'None'}]` : ''}`
+        : taskInput.trim();
+      
+      parseTaskMutation.mutate(taskText);
+    }
+  };
+
+  const handleCreateCategory = () => {
+    if (newCategory.name.trim()) {
+      createCategoryMutation.mutate(newCategory);
+    }
+  };
+
+  const handleCreateProject = () => {
+    if (newProject.name.trim() && newProject.categoryId) {
+      const category = categories?.find(c => c.id === newProject.categoryId);
+      createProjectMutation.mutate({
+        ...newProject,
+        color: newProject.color || category?.color || '#3b82f6',
+        icon: newProject.icon || category?.icon || '🎯'
+      });
     }
   };
 
@@ -506,8 +609,20 @@ export default function FocusPlanner() {
     return '#3b82f6'; // blue for focus sessions
   };
 
-  const completedTasks = tasks?.filter((task) => task.status === 'completed') || [];
-  const pendingTasks = tasks?.filter((task) => task.status !== 'completed') || [];
+  // Organize tasks with category and project info
+  const tasksToUse = detailedTasks || tasks || [];
+  const completedTasks = tasksToUse.filter((task: any) => task.status === 'completed');
+  const pendingTasks = tasksToUse.filter((task: any) => task.status !== 'completed');
+  
+  // Group tasks by category for better organization
+  const tasksByCategory = pendingTasks.reduce((acc: any, task: any) => {
+    const categoryName = task.category?.name || 'Uncategorized';
+    if (!acc[categoryName]) {
+      acc[categoryName] = [];
+    }
+    acc[categoryName].push(task);
+    return acc;
+  }, {});
   const completionRate = tasks && tasks.length > 0 ? Math.round((completedTasks.length / tasks.length) * 100) : 0;
 
   // Check connection status on mount
@@ -642,33 +757,302 @@ export default function FocusPlanner() {
           </div>
 
           <div className="flex-1 p-6 space-y-6 overflow-auto">
+            {/* Categories & Projects Management */}
+            <Card>
+              <CardContent className="p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                    <FolderOpen className="w-5 h-5" />
+                    Categories & Projects
+                  </h3>
+                  <div className="flex gap-2">
+                    <Dialog open={showCategoryDialog} onOpenChange={setShowCategoryDialog}>
+                      <DialogTrigger asChild>
+                        <Button variant="outline" size="sm" data-testid="button-create-category">
+                          <Plus className="w-4 h-4 mr-1" />
+                          Category
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent>
+                        <DialogHeader>
+                          <DialogTitle>Create New Category</DialogTitle>
+                        </DialogHeader>
+                        <div className="space-y-4 pt-4">
+                          <div>
+                            <Label htmlFor="category-name">Category Name</Label>
+                            <Input
+                              id="category-name"
+                              value={newCategory.name}
+                              onChange={(e) => setNewCategory({...newCategory, name: e.target.value})}
+                              placeholder="e.g., Work Projects"
+                            />
+                          </div>
+                          <div>
+                            <Label htmlFor="category-description">Description</Label>
+                            <Textarea
+                              id="category-description"
+                              value={newCategory.description}
+                              onChange={(e) => setNewCategory({...newCategory, description: e.target.value})}
+                              placeholder="Brief description of this category"
+                              rows={2}
+                            />
+                          </div>
+                          <div className="flex gap-4">
+                            <div className="flex-1">
+                              <Label htmlFor="category-color">Color</Label>
+                              <Input
+                                id="category-color"
+                                type="color"
+                                value={newCategory.color}
+                                onChange={(e) => setNewCategory({...newCategory, color: e.target.value})}
+                              />
+                            </div>
+                            <div className="flex-1">
+                              <Label htmlFor="category-icon">Icon (Emoji)</Label>
+                              <Input
+                                id="category-icon"
+                                value={newCategory.icon}
+                                onChange={(e) => setNewCategory({...newCategory, icon: e.target.value})}
+                                placeholder="📁"
+                                maxLength={2}
+                              />
+                            </div>
+                          </div>
+                          <Button 
+                            onClick={handleCreateCategory}
+                            disabled={!newCategory.name.trim() || createCategoryMutation.isPending}
+                            className="w-full"
+                          >
+                            {createCategoryMutation.isPending ? 'Creating...' : 'Create Category'}
+                          </Button>
+                        </div>
+                      </DialogContent>
+                    </Dialog>
+
+                    <Dialog open={showProjectDialog} onOpenChange={setShowProjectDialog}>
+                      <DialogTrigger asChild>
+                        <Button variant="outline" size="sm" data-testid="button-create-project">
+                          <Target className="w-4 h-4 mr-1" />
+                          Project
+                        </Button>
+                      </DialogTrigger>
+                      <DialogContent>
+                        <DialogHeader>
+                          <DialogTitle>Create New Project</DialogTitle>
+                        </DialogHeader>
+                        <div className="space-y-4 pt-4">
+                          <div>
+                            <Label htmlFor="project-category">Category</Label>
+                            <Select 
+                              value={newProject.categoryId} 
+                              onValueChange={(value) => setNewProject({...newProject, categoryId: value})}
+                            >
+                              <SelectTrigger>
+                                <SelectValue placeholder="Select a category" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {categories?.map((category) => (
+                                  <SelectItem key={category.id} value={category.id}>
+                                    <span className="flex items-center gap-2">
+                                      <span>{category.icon}</span>
+                                      {category.name}
+                                    </span>
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </div>
+                          <div>
+                            <Label htmlFor="project-name">Project Name</Label>
+                            <Input
+                              id="project-name"
+                              value={newProject.name}
+                              onChange={(e) => setNewProject({...newProject, name: e.target.value})}
+                              placeholder="e.g., Mobile App Development"
+                            />
+                          </div>
+                          <div>
+                            <Label htmlFor="project-description">Description</Label>
+                            <Textarea
+                              id="project-description"
+                              value={newProject.description}
+                              onChange={(e) => setNewProject({...newProject, description: e.target.value})}
+                              placeholder="What is this project about?"
+                              rows={2}
+                            />
+                          </div>
+                          <Button 
+                            onClick={handleCreateProject}
+                            disabled={!newProject.name.trim() || !newProject.categoryId || createProjectMutation.isPending}
+                            className="w-full"
+                          >
+                            {createProjectMutation.isPending ? 'Creating...' : 'Create Project'}
+                          </Button>
+                        </div>
+                      </DialogContent>
+                    </Dialog>
+                  </div>
+                </div>
+                
+                {/* Categories Display */}
+                {categoriesLoading ? (
+                  <div className="animate-pulse space-y-2">
+                    <div className="h-4 bg-gray-200 dark:bg-gray-600 rounded w-1/3"></div>
+                    <div className="h-10 bg-gray-200 dark:bg-gray-600 rounded"></div>
+                  </div>
+                ) : categories && categories.length > 0 ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                    {categories.map((category) => (
+                      <div
+                        key={category.id}
+                        className={`p-3 rounded-lg border-2 cursor-pointer transition-all ${
+                          selectedCategory === category.id 
+                            ? 'border-primary bg-primary/5' 
+                            : 'border-gray-200 dark:border-gray-600 hover:border-primary/50'
+                        }`}
+                        style={{ borderColor: selectedCategory === category.id ? category.color : undefined }}
+                        onClick={() => {
+                          setSelectedCategory(selectedCategory === category.id ? '' : category.id);
+                          setSelectedProject('');
+                        }}
+                        data-testid={`category-${category.name.toLowerCase()}`}
+                      >
+                        <div className="flex items-center gap-3">
+                          <div 
+                            className="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-medium"
+                            style={{ backgroundColor: category.color }}
+                          >
+                            {category.icon}
+                          </div>
+                          <div className="flex-1">
+                            <h4 className="font-medium text-gray-900 dark:text-white">{category.name}</h4>
+                            {category.description && (
+                              <p className="text-xs text-gray-500 dark:text-gray-400">{category.description}</p>
+                            )}
+                          </div>
+                          {allProjects?.filter(p => p.categoryId === category.id).length > 0 && (
+                            <Badge variant="secondary" className="text-xs">
+                              {allProjects.filter(p => p.categoryId === category.id).length} projects
+                            </Badge>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="text-center py-6 text-gray-500 dark:text-gray-400">
+                    <Folder className="w-8 h-8 mx-auto mb-2 opacity-50" />
+                    <p className="text-sm">No categories yet. Create your first category to organize your tasks!</p>
+                  </div>
+                )}
+
+                {/* Projects Display */}
+                {selectedCategory && (
+                  <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-600">
+                    <h4 className="font-medium text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                      <Target className="w-4 h-4" />
+                      Projects in {categories?.find(c => c.id === selectedCategory)?.name}
+                    </h4>
+                    {allProjects?.filter(p => p.categoryId === selectedCategory).length > 0 ? (
+                      <div className="space-y-2">
+                        {allProjects.filter(p => p.categoryId === selectedCategory).map((project) => (
+                          <div
+                            key={project.id}
+                            className={`p-3 rounded-lg border cursor-pointer transition-all ${
+                              selectedProject === project.id 
+                                ? 'border-primary bg-primary/5' 
+                                : 'border-gray-200 dark:border-gray-600 hover:border-primary/50'
+                            }`}
+                            onClick={() => setSelectedProject(selectedProject === project.id ? '' : project.id)}
+                            data-testid={`project-${project.name.toLowerCase().replace(/\s+/g, '-')}`}
+                          >
+                            <div className="flex items-center gap-3">
+                              <div 
+                                className="w-6 h-6 rounded flex items-center justify-center text-white text-xs"
+                                style={{ backgroundColor: project.color }}
+                              >
+                                {project.icon || '🎯'}
+                              </div>
+                              <div className="flex-1">
+                                <h5 className="font-medium text-sm text-gray-900 dark:text-white">{project.name}</h5>
+                                {project.description && (
+                                  <p className="text-xs text-gray-500 dark:text-gray-400">{project.description}</p>
+                                )}
+                              </div>
+                              <div className="text-right">
+                                <div className="flex items-center gap-2">
+                                  <div className="w-16 bg-gray-200 dark:bg-gray-600 rounded-full h-1.5">
+                                    <div 
+                                      className="h-1.5 rounded-full transition-all duration-300" 
+                                      style={{ 
+                                        width: `${project.progressPercentage || 0}%`,
+                                        backgroundColor: project.color
+                                      }}
+                                    ></div>
+                                  </div>
+                                  <span className="text-xs text-gray-500 dark:text-gray-400">
+                                    {project.progressPercentage || 0}%
+                                  </span>
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    ) : (
+                      <div className="text-center py-4 text-gray-500 dark:text-gray-400">
+                        <Target className="w-6 h-6 mx-auto mb-2 opacity-50" />
+                        <p className="text-xs">No projects in this category yet.</p>
+                      </div>
+                    )}
+                  </div>
+                )}
+              </CardContent>
+            </Card>
+
             {/* Task Creation */}
             <Card>
               <CardContent className="p-6">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="font-semibold text-gray-900 dark:text-white">Add New Task</h3>
+                  {(selectedCategory || selectedProject) && (
+                    <div className="flex items-center gap-2 text-xs">
+                      {selectedCategory && (
+                        <Badge variant="outline" style={{ borderColor: categories?.find(c => c.id === selectedCategory)?.color }}>
+                          {categories?.find(c => c.id === selectedCategory)?.icon} {categories?.find(c => c.id === selectedCategory)?.name}
+                        </Badge>
+                      )}
+                      {selectedProject && (
+                        <Badge variant="outline" style={{ borderColor: allProjects?.find(p => p.id === selectedProject)?.color }}>
+                          {allProjects?.find(p => p.id === selectedProject)?.icon} {allProjects?.find(p => p.id === selectedProject)?.name}
+                        </Badge>
+                      )}
+                    </div>
+                  )}
                 </div>
-                <div className="flex space-x-3">
-                  <Input
-                    placeholder="What do you need to do today? (e.g., Study Chapter 5 for 2 hours at 3pm)"
-                    value={taskInput}
-                    onChange={(e) => setTaskInput(e.target.value)}
-                    onKeyPress={(e) => e.key === 'Enter' && handleCreateTask()}
-                    data-testid="input-new-task"
-                  />
-                  <Button 
-                    onClick={handleCreateTask}
-                    disabled={!taskInput.trim() || parseTaskMutation.isPending}
-                    data-testid="button-create-task"
-                  >
-                    <Plus className="w-4 h-4" />
-                  </Button>
+                <div className="space-y-3">
+                  <div className="flex space-x-3">
+                    <Input
+                      placeholder="What do you need to do today? (e.g., Study Chapter 5 for 2 hours at 3pm)"
+                      value={taskInput}
+                      onChange={(e) => setTaskInput(e.target.value)}
+                      onKeyPress={(e) => e.key === 'Enter' && handleCreateTask()}
+                      data-testid="input-new-task"
+                    />
+                    <Button 
+                      onClick={handleCreateTask}
+                      disabled={!taskInput.trim() || parseTaskMutation.isPending}
+                      data-testid="button-create-task"
+                    >
+                      <Plus className="w-4 h-4" />
+                    </Button>
+                  </div>
+                  {parseTaskMutation.isPending && (
+                    <p className="text-sm text-gray-500 dark:text-gray-400">
+                      Parsing your task...
+                    </p>
+                  )}
                 </div>
-                {parseTaskMutation.isPending && (
-                  <p className="text-sm text-gray-500 dark:text-gray-400 mt-2">
-                    Parsing your task...
-                  </p>
-                )}
               </CardContent>
             </Card>
 
@@ -677,62 +1061,411 @@ export default function FocusPlanner() {
               <CardContent className="p-6">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="font-semibold text-gray-900 dark:text-white">Today's Tasks</h3>
+                  <div className="flex items-center gap-2">
+                    <Select value={taskViewMode} onValueChange={(value: any) => setTaskViewMode(value)}>
+                      <SelectTrigger className="w-32">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="category">By Category</SelectItem>
+                        <SelectItem value="project">By Project</SelectItem>
+                        <SelectItem value="all">All Tasks</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
                 </div>
                 
-                {tasksLoading ? (
+                {detailedTasksLoading || tasksLoading ? (
                   <div className="text-center py-8">
                     <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
                     <p className="text-gray-600 dark:text-gray-400">Loading tasks...</p>
                   </div>
-                ) : tasks && tasks.length > 0 ? (
-                  <div className="space-y-3">
-                    {[...pendingTasks, ...completedTasks].map((task, index: number) => (
-                      <div 
-                        key={task.id} 
-                        className={`flex items-center space-x-3 p-3 rounded-lg border cursor-pointer transition-all ${
-                          task.status === 'completed' 
-                            ? 'bg-gray-50 dark:bg-gray-700 border-gray-200 dark:border-gray-600' 
-                            : selectedTask?.id === task.id
-                            ? 'bg-primary/10 border-primary'
-                            : 'bg-gray-50 dark:bg-gray-700 border-gray-200 dark:border-gray-600 hover:border-primary/50'
-                        }`}
-                        onClick={() => setSelectedTask(task)}
-                        data-testid={`task-item-${index}`}
-                      >
-                        <Checkbox
-                          checked={task.status === 'completed'}
-                          onCheckedChange={() => handleToggleTask(task)}
-                          data-testid={`checkbox-task-${index}`}
-                        />
-                        <div className="flex-1">
-                          <p className={`font-medium text-sm ${
-                            task.status === 'completed' 
-                              ? 'line-through text-gray-500 dark:text-gray-400' 
-                              : 'text-gray-900 dark:text-white'
-                          }`} data-testid={`text-task-title-${index}`}>
-                            {task.title}
-                          </p>
-                          {task.dueDate && (
-                            <p className="text-gray-500 dark:text-gray-400 text-xs" data-testid={`text-task-time-${index}`}>
-                              {new Date(task.dueDate).toLocaleTimeString('en-US', { 
-                                hour: 'numeric', 
-                                minute: '2-digit',
-                                hour12: true 
-                              })}
-                              {task.duration && ` • ${task.duration} min`}
-                            </p>
-                          )}
+                ) : tasksToUse && tasksToUse.length > 0 ? (
+                  <div className="space-y-6">
+                    {taskViewMode === 'category' ? (
+                      // Group by Category View
+                      Object.entries(tasksByCategory).map(([categoryName, categoryTasks]) => (
+                        <div key={categoryName} className="space-y-3">
+                          <div className="flex items-center gap-3 pb-2 border-b border-gray-200 dark:border-gray-600">
+                            {categoryName !== 'Uncategorized' ? (
+                              <>
+                                <div 
+                                  className="w-6 h-6 rounded-full flex items-center justify-center text-white text-xs font-medium"
+                                  style={{ backgroundColor: (categoryTasks as any)[0]?.category?.color || '#6b7280' }}
+                                >
+                                  {(categoryTasks as any)[0]?.category?.icon || '📁'}
+                                </div>
+                                <h4 className="font-medium text-gray-900 dark:text-white">{categoryName}</h4>
+                                <Badge variant="secondary" className="text-xs">
+                                  {(categoryTasks as any[]).length} tasks
+                                </Badge>
+                              </>
+                            ) : (
+                              <>
+                                <div className="w-6 h-6 rounded-full bg-gray-400 flex items-center justify-center text-white text-xs">
+                                  📋
+                                </div>
+                                <h4 className="font-medium text-gray-900 dark:text-white">Uncategorized</h4>
+                                <Badge variant="secondary" className="text-xs">
+                                  {(categoryTasks as any[]).length} tasks
+                                </Badge>
+                              </>
+                            )}
+                          </div>
+                          <div className="space-y-2 ml-9">
+                            {(categoryTasks as any[]).map((task: any, index: number) => (
+                              <div 
+                                key={task.id} 
+                                className={`flex items-center space-x-3 p-3 rounded-lg border cursor-pointer transition-all ${
+                                  task.status === 'completed' 
+                                    ? 'bg-gray-50 dark:bg-gray-700 border-gray-200 dark:border-gray-600 opacity-75' 
+                                    : selectedTask?.id === task.id
+                                    ? 'bg-primary/10 border-primary'
+                                    : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-600 hover:border-primary/50'
+                                }`}
+                                style={{ 
+                                  borderLeftColor: task.category?.color || '#6b7280',
+                                  borderLeftWidth: '3px'
+                                }}
+                                onClick={() => setSelectedTask(task)}
+                                data-testid={`task-item-${categoryName.toLowerCase()}-${index}`}
+                              >
+                                <Checkbox
+                                  checked={task.status === 'completed'}
+                                  onCheckedChange={() => handleToggleTask(task)}
+                                  data-testid={`checkbox-task-${categoryName.toLowerCase()}-${index}`}
+                                />
+                                <div className="flex-1">
+                                  <div className="flex items-center gap-2 mb-1">
+                                    <p className={`font-medium text-sm ${
+                                      task.status === 'completed' 
+                                        ? 'line-through text-gray-500 dark:text-gray-400' 
+                                        : 'text-gray-900 dark:text-white'
+                                    }`} data-testid={`text-task-title-${categoryName.toLowerCase()}-${index}`}>
+                                      {task.title}
+                                    </p>
+                                    {task.project && (
+                                      <Badge 
+                                        variant="outline" 
+                                        className="text-xs"
+                                        style={{ 
+                                          borderColor: task.project.color,
+                                          color: task.project.color
+                                        }}
+                                      >
+                                        {task.project.icon} {task.project.name}
+                                      </Badge>
+                                    )}
+                                  </div>
+                                  {task.dueDate && (
+                                    <p className="text-gray-500 dark:text-gray-400 text-xs" data-testid={`text-task-time-${categoryName.toLowerCase()}-${index}`}>
+                                      {new Date(task.dueDate).toLocaleTimeString('en-US', { 
+                                        hour: 'numeric', 
+                                        minute: '2-digit',
+                                        hour12: true 
+                                      })}
+                                      {task.duration && ` • ${task.duration} min`}
+                                    </p>
+                                  )}
+                                </div>
+                                <div className="flex items-center gap-2">
+                                  {task.priority && task.priority !== 'medium' && (
+                                    <Badge 
+                                      variant={task.priority === 'high' ? 'destructive' : 'secondary'}
+                                      className="text-xs"
+                                    >
+                                      {task.priority}
+                                    </Badge>
+                                  )}
+                                  {selectedTask?.id === task.id && (
+                                    <div 
+                                      className="w-2 h-2 rounded-full"
+                                      style={{ backgroundColor: task.category?.color || '#6b7280' }}
+                                    ></div>
+                                  )}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
                         </div>
-                        {task.priority && task.priority !== 'medium' && (
-                          <Badge 
-                            variant={task.priority === 'high' ? 'destructive' : 'secondary'}
-                            className="text-xs"
+                      ))
+                    ) : taskViewMode === 'project' ? (
+                      // Group by Project View 
+                      (() => {
+                        const tasksByProject = pendingTasks.reduce((acc: any, task: any) => {
+                          const projectName = task.project?.name || 'No Project';
+                          if (!acc[projectName]) {
+                            acc[projectName] = [];
+                          }
+                          acc[projectName].push(task);
+                          return acc;
+                        }, {});
+                        
+                        return Object.entries(tasksByProject).map(([projectName, projectTasks]) => (
+                          <div key={projectName} className="space-y-3">
+                            <div className="flex items-center gap-3 pb-2 border-b border-gray-200 dark:border-gray-600">
+                              {projectName !== 'No Project' ? (
+                                <>
+                                  <div 
+                                    className="w-6 h-6 rounded flex items-center justify-center text-white text-xs font-medium"
+                                    style={{ backgroundColor: (projectTasks as any)[0]?.project?.color || '#6b7280' }}
+                                  >
+                                    {(projectTasks as any)[0]?.project?.icon || '🎯'}
+                                  </div>
+                                  <h4 className="font-medium text-gray-900 dark:text-white">{projectName}</h4>
+                                  <Badge variant="secondary" className="text-xs">
+                                    {(projectTasks as any[]).length} tasks
+                                  </Badge>
+                                  <div className="flex items-center gap-2 ml-auto">
+                                    <div className="w-20 bg-gray-200 dark:bg-gray-600 rounded-full h-1.5">
+                                      <div 
+                                        className="h-1.5 rounded-full transition-all duration-300" 
+                                        style={{ 
+                                          width: `${(projectTasks as any)[0]?.project?.progressPercentage || 0}%`,
+                                          backgroundColor: (projectTasks as any)[0]?.project?.color
+                                        }}
+                                      ></div>
+                                    </div>
+                                    <span className="text-xs text-gray-500 dark:text-gray-400">
+                                      {(projectTasks as any)[0]?.project?.progressPercentage || 0}%
+                                    </span>
+                                  </div>
+                                </>
+                              ) : (
+                                <>
+                                  <div className="w-6 h-6 rounded bg-gray-400 flex items-center justify-center text-white text-xs">
+                                    📝
+                                  </div>
+                                  <h4 className="font-medium text-gray-900 dark:text-white">No Project</h4>
+                                  <Badge variant="secondary" className="text-xs">
+                                    {(projectTasks as any[]).length} tasks
+                                  </Badge>
+                                </>
+                              )}
+                            </div>
+                            <div className="space-y-2 ml-9">
+                              {(projectTasks as any[]).map((task: any, index: number) => (
+                                <div 
+                                  key={task.id} 
+                                  className={`flex items-center space-x-3 p-3 rounded-lg border cursor-pointer transition-all ${
+                                    task.status === 'completed' 
+                                      ? 'bg-gray-50 dark:bg-gray-700 border-gray-200 dark:border-gray-600 opacity-75' 
+                                      : selectedTask?.id === task.id
+                                      ? 'bg-primary/10 border-primary'
+                                      : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-600 hover:border-primary/50'
+                                  }`}
+                                  style={{ 
+                                    borderLeftColor: task.project?.color || '#6b7280',
+                                    borderLeftWidth: '3px'
+                                  }}
+                                  onClick={() => setSelectedTask(task)}
+                                  data-testid={`task-item-${projectName.toLowerCase().replace(/\s+/g, '-')}-${index}`}
+                                >
+                                  <Checkbox
+                                    checked={task.status === 'completed'}
+                                    onCheckedChange={() => handleToggleTask(task)}
+                                    data-testid={`checkbox-task-${projectName.toLowerCase().replace(/\s+/g, '-')}-${index}`}
+                                  />
+                                  <div className="flex-1">
+                                    <div className="flex items-center gap-2 mb-1">
+                                      <p className={`font-medium text-sm ${
+                                        task.status === 'completed' 
+                                          ? 'line-through text-gray-500 dark:text-gray-400' 
+                                          : 'text-gray-900 dark:text-white'
+                                      }`}>
+                                        {task.title}
+                                      </p>
+                                      {task.category && (
+                                        <Badge 
+                                          variant="outline" 
+                                          className="text-xs"
+                                          style={{ 
+                                            borderColor: task.category.color,
+                                            color: task.category.color
+                                          }}
+                                        >
+                                          {task.category.icon} {task.category.name}
+                                        </Badge>
+                                      )}
+                                    </div>
+                                    {task.dueDate && (
+                                      <p className="text-gray-500 dark:text-gray-400 text-xs">
+                                        {new Date(task.dueDate).toLocaleTimeString('en-US', { 
+                                          hour: 'numeric', 
+                                          minute: '2-digit',
+                                          hour12: true 
+                                        })}
+                                        {task.duration && ` • ${task.duration} min`}
+                                      </p>
+                                    )}
+                                  </div>
+                                  <div className="flex items-center gap-2">
+                                    {task.priority && task.priority !== 'medium' && (
+                                      <Badge 
+                                        variant={task.priority === 'high' ? 'destructive' : 'secondary'}
+                                        className="text-xs"
+                                      >
+                                        {task.priority}
+                                      </Badge>
+                                    )}
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        ));
+                      })()
+                    ) : (
+                      // All Tasks View
+                      <div className="space-y-3">
+                        {[...pendingTasks, ...completedTasks].map((task: any, index: number) => (
+                          <div 
+                            key={task.id} 
+                            className={`flex items-center space-x-3 p-3 rounded-lg border cursor-pointer transition-all ${
+                              task.status === 'completed' 
+                                ? 'bg-gray-50 dark:bg-gray-700 border-gray-200 dark:border-gray-600 opacity-75' 
+                                : selectedTask?.id === task.id
+                                ? 'bg-primary/10 border-primary'
+                                : 'bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-600 hover:border-primary/50'
+                            }`}
+                            style={{ 
+                              borderLeftColor: task.category?.color || task.project?.color || '#6b7280',
+                              borderLeftWidth: '3px'
+                            }}
+                            onClick={() => setSelectedTask(task)}
+                            data-testid={`task-item-${index}`}
                           >
-                            {task.priority}
-                          </Badge>
-                        )}
+                            <Checkbox
+                              checked={task.status === 'completed'}
+                              onCheckedChange={() => handleToggleTask(task)}
+                              data-testid={`checkbox-task-${index}`}
+                            />
+                            <div className="flex-1">
+                              <div className="flex items-center gap-2 mb-1">
+                                <p className={`font-medium text-sm ${
+                                  task.status === 'completed' 
+                                    ? 'line-through text-gray-500 dark:text-gray-400' 
+                                    : 'text-gray-900 dark:text-white'
+                                }`} data-testid={`text-task-title-${index}`}>
+                                  {task.title}
+                                </p>
+                                <div className="flex items-center gap-1">
+                                  {task.category && (
+                                    <Badge 
+                                      variant="outline" 
+                                      className="text-xs"
+                                      style={{ 
+                                        borderColor: task.category.color,
+                                        color: task.category.color
+                                      }}
+                                    >
+                                      {task.category.icon} {task.category.name}
+                                    </Badge>
+                                  )}
+                                  {task.project && (
+                                    <Badge 
+                                      variant="outline" 
+                                      className="text-xs"
+                                      style={{ 
+                                        borderColor: task.project.color,
+                                        color: task.project.color
+                                      }}
+                                    >
+                                      {task.project.icon} {task.project.name}
+                                    </Badge>
+                                  )}
+                                </div>
+                              </div>
+                              {task.dueDate && (
+                                <p className="text-gray-500 dark:text-gray-400 text-xs" data-testid={`text-task-time-${index}`}>
+                                  {new Date(task.dueDate).toLocaleTimeString('en-US', { 
+                                    hour: 'numeric', 
+                                    minute: '2-digit',
+                                    hour12: true 
+                                  })}
+                                  {task.duration && ` • ${task.duration} min`}
+                                </p>
+                              )}
+                            </div>
+                            <div className="flex items-center gap-2">
+                              {task.priority && task.priority !== 'medium' && (
+                                <Badge 
+                                  variant={task.priority === 'high' ? 'destructive' : 'secondary'}
+                                  className="text-xs"
+                                >
+                                  {task.priority}
+                                </Badge>
+                              )}
+                            </div>
+                          </div>
+                        ))}
                       </div>
-                    ))}
+                    )}
+                    
+                    {/* Completed Tasks Section */}
+                    {completedTasks.length > 0 && (
+                      <div className="mt-8 pt-6 border-t border-gray-200 dark:border-gray-600">
+                        <div className="flex items-center gap-3 mb-4">
+                          <CheckCircle className="w-5 h-5 text-green-600" />
+                          <h4 className="font-medium text-gray-900 dark:text-white">Completed Tasks</h4>
+                          <Badge variant="secondary" className="text-xs">
+                            {completedTasks.length} completed
+                          </Badge>
+                        </div>
+                        <div className="space-y-2">
+                          {completedTasks.map((task: any, index: number) => (
+                            <div 
+                              key={task.id} 
+                              className="flex items-center space-x-3 p-3 rounded-lg border bg-gray-50 dark:bg-gray-700 border-gray-200 dark:border-gray-600 opacity-75"
+                              style={{ 
+                                borderLeftColor: task.category?.color || task.project?.color || '#10b981',
+                                borderLeftWidth: '3px'
+                              }}
+                            >
+                              <Checkbox
+                                checked={true}
+                                onCheckedChange={() => handleToggleTask(task)}
+                                data-testid={`checkbox-completed-task-${index}`}
+                              />
+                              <div className="flex-1">
+                                <div className="flex items-center gap-2 mb-1">
+                                  <p className="font-medium text-sm line-through text-gray-500 dark:text-gray-400">
+                                    {task.title}
+                                  </p>
+                                  <div className="flex items-center gap-1">
+                                    {task.category && (
+                                      <Badge 
+                                        variant="outline" 
+                                        className="text-xs opacity-75"
+                                        style={{ 
+                                          borderColor: task.category.color,
+                                          color: task.category.color
+                                        }}
+                                      >
+                                        {task.category.icon} {task.category.name}
+                                      </Badge>
+                                    )}
+                                    {task.project && (
+                                      <Badge 
+                                        variant="outline" 
+                                        className="text-xs opacity-75"
+                                        style={{ 
+                                          borderColor: task.project.color,
+                                          color: task.project.color
+                                        }}
+                                      >
+                                        {task.project.icon} {task.project.name}
+                                      </Badge>
+                                    )}
+                                  </div>
+                                </div>
+                              </div>
+                              <CheckCircle className="w-4 h-4 text-green-600" />
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
                   </div>
                 ) : (
                   <div className="text-center py-8">
