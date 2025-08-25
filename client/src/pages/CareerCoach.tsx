@@ -170,11 +170,6 @@ export default function CareerCoach() {
     }
   });
 
-  // Resume Templates Query
-  const { data: templatesData } = useQuery({
-    queryKey: ['/api/career/templates'],
-    enabled: activeTab === "templates"
-  });
 
   // Saved Jobs Query  
   const { data: savedJobsData } = useQuery({
@@ -794,14 +789,10 @@ export default function CareerCoach() {
 
           <div className="flex-1 overflow-hidden">
             <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col">
-              <TabsList className="grid grid-cols-5 w-full bg-gray-100 dark:bg-gray-800 m-0 rounded-none">
+              <TabsList className="grid grid-cols-4 w-full bg-gray-100 dark:bg-gray-800 m-0 rounded-none">
                 <TabsTrigger value="analyze" className="text-xs">
                   <BarChart3 className="w-4 h-4 mr-1" />
                   Analyze
-                </TabsTrigger>
-                <TabsTrigger value="templates" className="text-xs">
-                  <FileText className="w-4 h-4 mr-1" />
-                  Templates
                 </TabsTrigger>
                 <TabsTrigger value="skills" className="text-xs">
                   <Target className="w-4 h-4 mr-1" />
@@ -997,139 +988,6 @@ export default function CareerCoach() {
                   )}
                 </TabsContent>
 
-                {/* TEMPLATES TAB */}
-                <TabsContent value="templates" className="p-6 space-y-6 m-0">
-                  <div className="text-center mb-6">
-                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Resume Templates</h3>
-                    <p className="text-gray-600 dark:text-gray-400">Professional templates tailored for different industries and experience levels</p>
-                  </div>
-
-                  {/* Template Categories */}
-                  <div className="grid grid-cols-1 gap-4">
-                    {[
-                      {
-                        id: 1,
-                        name: "Tech Professional",
-                        industry: "Technology",
-                        description: "Clean, ATS-friendly template for software engineers and developers",
-                        color: "blue",
-                        icon: Code,
-                        badge: "Popular",
-                        badgeVariant: "secondary" as const,
-                        suitableFor: ["Software Engineer", "Data Scientist", "DevOps Engineer"]
-                      },
-                      {
-                        id: 2,
-                        name: "Business Executive",
-                        industry: "Business",
-                        description: "Executive-level template emphasizing leadership and achievements",
-                        color: "slate",
-                        icon: Briefcase,
-                        badge: "Executive",
-                        badgeVariant: "outline" as const,
-                        suitableFor: ["Project Manager", "Business Analyst", "Operations Manager"]
-                      },
-                      {
-                        id: 3,
-                        name: "Creative Designer",
-                        industry: "Design",
-                        description: "Visually appealing template showcasing creative skills and portfolio",
-                        color: "purple",
-                        icon: Palette,
-                        badge: "Creative",
-                        badgeVariant: "outline" as const,
-                        suitableFor: ["UX Designer", "Graphic Designer", "Product Designer"]
-                      },
-                      {
-                        id: 4,
-                        name: "Marketing Professional",
-                        industry: "Marketing",
-                        description: "Results-driven template highlighting campaigns and growth metrics",
-                        color: "green",
-                        icon: TrendingUp,
-                        badge: "Growth",
-                        badgeVariant: "outline" as const,
-                        suitableFor: ["Digital Marketer", "Content Manager", "SEO Specialist"]
-                      },
-                      {
-                        id: 5,
-                        name: "Healthcare Professional",
-                        industry: "Healthcare",
-                        description: "Professional template for medical and healthcare professionals",
-                        color: "red",
-                        icon: Heart,
-                        badge: "Healthcare",
-                        badgeVariant: "outline" as const,
-                        suitableFor: ["Nurse", "Medical Assistant", "Healthcare Administrator"]
-                      },
-                      {
-                        id: 6,
-                        name: "Finance Specialist",
-                        industry: "Finance",
-                        description: "Professional template for finance and accounting professionals",
-                        color: "indigo",
-                        icon: BarChart3,
-                        badge: "Finance",
-                        badgeVariant: "outline" as const,
-                        suitableFor: ["Financial Analyst", "Accountant", "Investment Banker"]
-                      }
-                    ].map((template) => {
-                      const IconComponent = template.icon;
-                      const colorClasses = {
-                        blue: "bg-blue-100 dark:bg-blue-900/30 text-blue-600 dark:text-blue-400",
-                        slate: "bg-slate-100 dark:bg-slate-900/30 text-slate-600 dark:text-slate-400", 
-                        purple: "bg-purple-100 dark:bg-purple-900/30 text-purple-600 dark:text-purple-400",
-                        green: "bg-green-100 dark:bg-green-900/30 text-green-600 dark:text-green-400",
-                        red: "bg-red-100 dark:bg-red-900/30 text-red-600 dark:text-red-400",
-                        indigo: "bg-indigo-100 dark:bg-indigo-900/30 text-indigo-600 dark:text-indigo-400"
-                      };
-
-                      return (
-                        <Card 
-                          key={template.id} 
-                          className="cursor-pointer hover:shadow-md transition-shadow group"
-                          onClick={() => setSelectedTemplate(template)}
-                          data-testid={`template-card-${template.id}`}
-                        >
-                          <CardContent className="p-4">
-                            <div className="flex items-start justify-between">
-                              <div className="flex items-start space-x-3 flex-1">
-                                <div className={`w-12 h-12 rounded-lg flex items-center justify-center ${colorClasses[template.color as keyof typeof colorClasses]}`}>
-                                  <IconComponent className="w-6 h-6" />
-                                </div>
-                                <div className="flex-1 min-w-0">
-                                  <div className="flex items-center space-x-2 mb-1">
-                                    <h4 className="font-medium text-gray-900 dark:text-white">{template.name}</h4>
-                                    <Badge variant={template.badgeVariant}>{template.badge}</Badge>
-                                  </div>
-                                  <p className="text-gray-600 dark:text-gray-400 text-sm mb-2">{template.description}</p>
-                                  <div className="flex flex-wrap gap-1">
-                                    {template.suitableFor.slice(0, 2).map((role, index) => (
-                                      <Badge key={index} variant="outline" className="text-xs">
-                                        {role}
-                                      </Badge>
-                                    ))}
-                                    {template.suitableFor.length > 2 && (
-                                      <Badge variant="outline" className="text-xs">
-                                        +{template.suitableFor.length - 2} more
-                                      </Badge>
-                                    )}
-                                  </div>
-                                </div>
-                              </div>
-                              <ChevronRight className="w-4 h-4 text-gray-400 group-hover:text-gray-600 dark:group-hover:text-gray-300 transition-colors" />
-                            </div>
-                          </CardContent>
-                        </Card>
-                      );
-                    })}
-                  </div>
-
-                  <Button className="w-full" variant="outline" onClick={() => setActiveTab("builder")}>
-                    <Sparkles className="w-4 h-4 mr-2" />
-                    Build Custom Resume
-                  </Button>
-                </TabsContent>
 
                 {/* SKILLS TAB */}
                 <TabsContent value="skills" className="p-6 space-y-6 m-0">
@@ -1507,47 +1365,20 @@ export default function CareerCoach() {
                         <Card 
                           className="cursor-pointer hover:shadow-md transition-shadow"
                           onClick={() => {
-                            if (selectedTemplate) {
-                              setIsBuilding(true);
-                            } else {
-                              setActiveTab("templates");
-                            }
+                            fileInputRef.current?.click();
                           }}
-                          data-testid="button-use-template"
+                          data-testid="button-import-existing"
                         >
-                          <CardContent className="p-6">
-                            <div className="text-center">
-                              <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
-                                <FileText className="w-8 h-8 text-green-600 dark:text-green-400" />
-                              </div>
-                              <h4 className="font-medium text-gray-900 dark:text-white mb-2">
-                                {selectedTemplate ? `Use ${selectedTemplate.name}` : 'Choose Template'}
-                              </h4>
-                              <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">
-                                {selectedTemplate 
-                                  ? `Build using the ${selectedTemplate.name} template`
-                                  : 'Start with a professional template and customize'
-                                }
-                              </p>
-                              <Button className="w-full" variant={selectedTemplate ? "default" : "outline"}>
-                                <FileText className="w-4 h-4 mr-2" />
-                                {selectedTemplate ? 'Start Building' : 'Choose Template'}
-                              </Button>
-                            </div>
-                          </CardContent>
-                        </Card>
-
-                        <Card className="cursor-pointer hover:shadow-md transition-shadow opacity-75">
                           <CardContent className="p-6">
                             <div className="text-center">
                               <div className="w-16 h-16 bg-purple-100 dark:bg-purple-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
                                 <Upload className="w-8 h-8 text-purple-600 dark:text-purple-400" />
                               </div>
                               <h4 className="font-medium text-gray-900 dark:text-white mb-2">Import Existing</h4>
-                              <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">Upload your current resume and enhance it</p>
-                              <Button className="w-full" variant="outline" disabled>
+                              <p className="text-gray-600 dark:text-gray-400 text-sm mb-4">Upload your current resume and enhance it with our builder</p>
+                              <Button className="w-full">
                                 <Upload className="w-4 h-4 mr-2" />
-                                Coming Soon
+                                Upload Resume
                               </Button>
                             </div>
                           </CardContent>
