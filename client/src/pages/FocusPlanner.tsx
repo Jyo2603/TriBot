@@ -95,10 +95,10 @@ export default function FocusPlanner() {
 
   // Mutations
   const parseTaskMutation = useMutation({
-    mutationFn: async (text: string) => {
+    mutationFn: async ({ text, categoryId, projectId }: { text: string; categoryId?: string; projectId?: string }) => {
       return apiRequest('/api/planner/parse-task', {
         method: 'POST',
-        body: JSON.stringify({ text })
+        body: JSON.stringify({ text, categoryId, projectId })
       });
     },
     onSuccess: (data) => {
@@ -269,11 +269,11 @@ export default function FocusPlanner() {
 
   const handleCreateTask = () => {
     if (taskInput.trim()) {
-      const taskText = selectedCategory || selectedProject 
-        ? `${taskInput.trim()} [Category: ${categories?.find(c => c.id === selectedCategory)?.name || 'None'}]${selectedProject ? ` [Project: ${allProjects?.find(p => p.id === selectedProject)?.name || 'None'}]` : ''}`
-        : taskInput.trim();
-      
-      parseTaskMutation.mutate(taskText);
+      parseTaskMutation.mutate({
+        text: taskInput.trim(),
+        categoryId: selectedCategory || undefined,
+        projectId: selectedProject || undefined
+      });
     }
   };
 

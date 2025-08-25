@@ -1079,7 +1079,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/planner/parse-task', authenticateToken, async (req: any, res) => {
     try {
       const userId = req.user.userId;
-      const { text } = req.body;
+      const { text, categoryId, projectId } = req.body;
 
       if (!text) {
         return res.status(400).json({ message: 'Task text is required' });
@@ -1091,6 +1091,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       for (const taskData of parsedTasks) {
         const task = await storage.createTask({
           userId,
+          categoryId: categoryId || null,
+          projectId: projectId || null,
           title: taskData.title,
           description: taskData.description,
           dueDate: taskData.dueDate ? new Date(taskData.dueDate) : null,
