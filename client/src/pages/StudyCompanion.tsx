@@ -482,87 +482,101 @@ export default function StudyCompanion() {
             </div>
           )}
 
-          {/* Recent Study Sets */}
-          {!currentStudySet && studySets && studySets.length > 0 && (
-            <div className="p-6">
-              <div className="flex items-center space-x-2 mb-6">
-                <BookOpen className="w-5 h-5 text-blue-600 dark:text-blue-400" />
-                <h3 className="font-semibold text-gray-900 dark:text-white text-lg">Recent Documents</h3>
-              </div>
-              <div className="space-y-3">
-                {studySets.slice(0, 3).map((studySet: any) => (
-                  <Card 
-                    key={studySet.id}
-                    className="cursor-pointer hover:shadow-lg hover:scale-[1.01] transition-all duration-200 border-l-4 border-l-blue-500"
-                    onClick={() => {
-                      setCurrentStudySet(studySet);
-                      setConversationId(null); // Reset chat for each document
-                      
-                      // Set extracted text for context (use existing summary if available)
-                      if (studySet.summary) {
-                        setExtractedText(studySet.summary);
-                      } else {
-                        // Generate fallback content based on title
-                        const title = studySet.title.toLowerCase();
-                        if (title.includes('css')) {
-                          setExtractedText('CSS (Cascading Style Sheets) is used to style and layout web pages. CSS controls colors, fonts, spacing, positioning, and responsive design. Selectors target HTML elements, classes, and IDs. Properties define styling rules. CSS uses the box model with margins, borders, padding, and content. Flexbox and Grid provide powerful layout systems. Media queries enable responsive design for different screen sizes. CSS preprocessors like Sass and LESS add variables and functions. CSS frameworks like Bootstrap provide pre-built styles and components.');
-                        } else if (title.includes('html')) {
-                          setExtractedText('HTML (HyperText Markup Language) is the standard markup language for creating web pages. It describes the structure and content of web pages using elements and tags. HTML elements are the building blocks of HTML pages. Common elements include headings (h1-h6), paragraphs (p), links (a), images (img), and div containers.');
-                        } else {
-                          setExtractedText(`This document contains educational content about ${studySet.title}. The material covers key concepts, definitions, and practical applications.`);
-                        }
-                      }
-                    }}
-                    data-testid={`card-study-set-${studySet.id}`}
-                  >
-                    <CardContent className="p-4">
-                      <div className="flex items-center space-x-3">
-                        <div className="w-8 h-8 bg-red-100 dark:bg-red-900/30 rounded-lg flex items-center justify-center">
-                          <FileText className="w-4 h-4 text-red-600 dark:text-red-400" />
-                        </div>
-                        <div className="flex-1">
-                          <p className="font-medium text-gray-900 dark:text-white">{studySet.title}</p>
-                          <p className="text-sm text-gray-500 dark:text-gray-400">
-                            {studySet.summary ? 'Analysis complete' : 'Ready for analysis'}
-                          </p>
-                        </div>
-                        <DropdownMenu>
-                          <DropdownMenuTrigger asChild>
-                            <Button 
-                              variant="ghost" 
-                              size="sm"
-                              onClick={(e) => e.stopPropagation()}
-                              data-testid={`button-menu-${studySet.id}`}
-                            >
-                              <MoreHorizontal className="w-4 h-4" />
-                            </Button>
-                          </DropdownMenuTrigger>
-                          <DropdownMenuContent align="end">
-                            <DropdownMenuItem 
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                // Immediately remove from UI
-                                const currentData = queryClient.getQueryData(['/api/study/sets']) as any[];
-                                if (currentData) {
-                                  queryClient.setQueryData(['/api/study/sets'], 
-                                    currentData.filter((item: any) => item.id !== studySet.id)
-                                  );
-                                }
-                                deleteStudySetMutation.mutate(studySet.id);
-                              }}
-                              className="text-red-600 dark:text-red-400"
-                              data-testid={`button-delete-${studySet.id}`}
-                            >
-                              <Trash2 className="w-4 h-4 mr-2" />
-                              Delete
-                            </DropdownMenuItem>
-                          </DropdownMenuContent>
-                        </DropdownMenu>
+          {/* Welcome Section when no current document */}
+          {!currentStudySet && (
+            <div className="flex-1 flex flex-col">
+              {/* Welcome Hero */}
+              <div className="flex-1 flex items-center justify-center p-8">
+                <div className="text-center max-w-lg">
+                  <div className="w-24 h-24 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto mb-6">
+                    <BookOpen className="w-12 h-12 text-blue-600 dark:text-blue-400" />
+                  </div>
+                  <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-3">
+                    Welcome to Study Companion
+                  </h3>
+                  <p className="text-gray-600 dark:text-gray-400 mb-8 text-lg leading-relaxed">
+                    Transform your documents into powerful learning tools. Upload any PDF, DOC, DOCX, or TXT file to get AI-powered summaries, flashcards, and quizzes.
+                  </p>
+                  <div className="grid grid-cols-3 gap-4 mb-8 text-sm">
+                    <div className="text-center">
+                      <div className="w-12 h-12 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center mx-auto mb-2">
+                        <Brain className="w-6 h-6 text-green-600 dark:text-green-400" />
                       </div>
-                    </CardContent>
-                  </Card>
-                ))}
+                      <p className="font-medium text-gray-700 dark:text-gray-300">Smart Summaries</p>
+                    </div>
+                    <div className="text-center">
+                      <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center mx-auto mb-2">
+                        <Lightbulb className="w-6 h-6 text-purple-600 dark:text-purple-400" />
+                      </div>
+                      <p className="font-medium text-gray-700 dark:text-gray-300">Study Cards</p>
+                    </div>
+                    <div className="text-center">
+                      <div className="w-12 h-12 bg-orange-100 dark:bg-orange-900/30 rounded-lg flex items-center justify-center mx-auto mb-2">
+                        <Users className="w-6 h-6 text-orange-600 dark:text-orange-400" />
+                      </div>
+                      <p className="font-medium text-gray-700 dark:text-gray-300">AI Quizzes</p>
+                    </div>
+                  </div>
+                  <Button 
+                    onClick={() => fileInputRef.current?.click()}
+                    size="lg"
+                    className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-8 py-3"
+                    data-testid="button-upload-empty-state"
+                  >
+                    <Upload className="w-5 h-5 mr-3" />
+                    Upload Your First Document
+                  </Button>
+                </div>
               </div>
+
+              {/* Recent Documents Section - Below Welcome */}
+              {studySets && studySets.length > 0 && (
+                <div className="bg-gray-50 dark:bg-gray-900/50 border-t border-gray-200 dark:border-gray-700 p-6">
+                  <div className="flex items-center space-x-2 mb-4">
+                    <BookOpen className="w-4 h-4 text-gray-600 dark:text-gray-400" />
+                    <h4 className="font-medium text-gray-700 dark:text-gray-300">Or continue with recent documents</h4>
+                  </div>
+                  <div className="space-y-2">
+                    {studySets.slice(0, 3).map((studySet: any) => (
+                      <Card 
+                        key={studySet.id}
+                        className="cursor-pointer hover:shadow-md transition-all duration-200 border-l-2 border-l-blue-400"
+                        onClick={() => {
+                          setCurrentStudySet(studySet);
+                          setConversationId(null); // Reset chat for each document
+                          
+                          // Set extracted text for context (use existing summary if available)
+                          if (studySet.summary) {
+                            setExtractedText(studySet.summary);
+                          } else {
+                            // Generate fallback content based on title
+                            const title = studySet.title.toLowerCase();
+                            if (title.includes('css')) {
+                              setExtractedText('CSS (Cascading Style Sheets) is used to style and layout web pages. CSS controls colors, fonts, spacing, positioning, and responsive design. Selectors target HTML elements, classes, and IDs. Properties define styling rules. CSS uses the box model with margins, borders, padding, and content. Flexbox and Grid provide powerful layout systems. Media queries enable responsive design for different screen sizes. CSS preprocessors like Sass and LESS add variables and functions. CSS frameworks like Bootstrap provide pre-built styles and components.');
+                            } else if (title.includes('html')) {
+                              setExtractedText('HTML (HyperText Markup Language) is the standard markup language for creating web pages. It describes the structure and content of web pages using elements and tags. HTML elements are the building blocks of HTML pages. Common elements include headings (h1-h6), paragraphs (p), links (a), images (img), and div containers.');
+                            } else {
+                              setExtractedText(`This document contains educational content about ${studySet.title}. The material covers key concepts, definitions, and practical applications.`);
+                            }
+                          }
+                        }}
+                        data-testid={`card-study-set-${studySet.id}`}
+                      >
+                        <CardContent className="p-3">
+                          <div className="flex items-center space-x-2">
+                            <div className="w-6 h-6 bg-blue-100 dark:bg-blue-900/30 rounded flex items-center justify-center">
+                              <FileText className="w-3 h-3 text-blue-600 dark:text-blue-400" />
+                            </div>
+                            <div className="flex-1 min-w-0">
+                              <p className="font-medium text-gray-900 dark:text-white text-sm truncate">{studySet.title}</p>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           )}
 
