@@ -452,7 +452,7 @@ export default function CareerCoach() {
       
       toast({
         title: "✅ Draft loaded successfully!",
-        description: `Loaded ${loadedData.education.length} education entries, ${loadedData.projects.length} projects, and all other data.`
+        description: "All your resume data has been restored successfully."
       });
     } catch (error) {
       console.error('Error loading draft:', error);
