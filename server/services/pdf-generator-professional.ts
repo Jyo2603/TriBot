@@ -53,39 +53,39 @@ export async function generateProfessionalResumePDF(resumeData: any): Promise<Bu
         // Helper function for section headers with underline
         const addSectionHeader = (title: string) => {
           checkNewPage(40);
-          doc.fontSize(13).font('Helvetica-Bold').fillColor('#000000');
+          doc.fontSize(14).font('Helvetica-Bold').fillColor('#000000');
           doc.text(title, leftMargin, yPosition);
           
           // Add underline
           const titleWidth = doc.widthOfString(title);
           doc.strokeColor('#000000').lineWidth(1);
-          doc.moveTo(leftMargin, yPosition + 15)
-             .lineTo(leftMargin + titleWidth, yPosition + 15)
+          doc.moveTo(leftMargin, yPosition + 18)
+             .lineTo(leftMargin + titleWidth, yPosition + 18)
              .stroke();
-          yPosition += 25;
+          yPosition += 30;
         };
 
         // HEADER - Centered Professional Layout
-        doc.fontSize(20).font('Helvetica-Bold').fillColor('#000000');
+        doc.fontSize(22).font('Helvetica-Bold').fillColor('#000000');
         const nameWidth = doc.widthOfString(personalInfo.fullName || 'N/A');
         const centerX = (pageWidth - nameWidth) / 2;
         doc.text(personalInfo.fullName || 'N/A', centerX, yPosition);
         yPosition += 25;
         
-        // Contact Information - Centered
+        // Contact Information - Centered with clean separators
         doc.fontSize(11).font('Helvetica').fillColor('#000000');
         const contactParts = [];
         if (personalInfo.phone) contactParts.push(personalInfo.phone);
         if (personalInfo.email) contactParts.push(personalInfo.email);
-        if (personalInfo.linkedin) contactParts.push('🔗 LinkedIn');
-        if (personalInfo.github) contactParts.push('§ GitHub');
+        if (personalInfo.linkedin) contactParts.push('LinkedIn');
+        if (personalInfo.github) contactParts.push('GitHub');
         
-        const contactLine = contactParts.join(' 🔴 ');
+        const contactLine = contactParts.join(' • ');
         if (contactLine) {
           const contactWidth = doc.widthOfString(contactLine);
           const contactCenterX = (pageWidth - contactWidth) / 2;
           doc.text(contactLine, contactCenterX, yPosition);
-          yPosition += 20;
+          yPosition += 25;
         }
 
         // EDUCATION SECTION (First)
@@ -163,34 +163,34 @@ export async function generateProfessionalResumePDF(resumeData: any): Promise<Bu
             }
           });
           
-          // Display categorized skills
+          // Display categorized skills with proper spacing
           Object.entries(skillCategories).forEach(([category, skills]) => {
             if (skills.length > 0) {
-              checkNewPage(20);
+              checkNewPage(30);
               doc.fontSize(11).font('Helvetica-Bold').fillColor('#000000');
               doc.text(`${category}:`, leftMargin, yPosition);
               
               doc.fontSize(11).font('Helvetica').fillColor('#000000');
               const skillText = skills.join(', ');
-              const skillLines = wrapText(skillText, pageWidth - leftMargin - 120);
+              const skillLines = wrapText(skillText, pageWidth - leftMargin - 140);
               skillLines.forEach((line, index) => {
-                doc.text(line, leftMargin + 100, yPosition + (index * 12));
+                doc.text(line, leftMargin + 120, yPosition + (index * 14));
               });
-              yPosition += Math.max(12, skillLines.length * 12) + 5;
+              yPosition += Math.max(14, skillLines.length * 14) + 8;
             }
           });
-          yPosition += 10;
+          yPosition += 15;
         }
 
         // RELEVANT COURSEWORK
         addSectionHeader('Relevant Coursework');
         doc.fontSize(11).font('Helvetica').fillColor('#000000');
-        doc.text('◦ Data Structures, Algorithms, OOPS, Operating Systems', leftMargin + 15, yPosition);
-        yPosition += 12;
-        doc.text('◦ DBMS, Web Development, Computer Networks', leftMargin + 15, yPosition);
-        yPosition += 12;
-        doc.text('◦ Cybersecurity Fundamentals', leftMargin + 15, yPosition);
-        yPosition += 20;
+        doc.text('• Data Structures, Algorithms, OOPS, Operating Systems', leftMargin + 20, yPosition);
+        yPosition += 14;
+        doc.text('• DBMS, Web Development, Computer Networks', leftMargin + 20, yPosition);
+        yPosition += 14;
+        doc.text('• Cybersecurity Fundamentals', leftMargin + 20, yPosition);
+        yPosition += 25;
 
         // EXPERIENCE SECTION
         if (experience && experience.length > 0) {
@@ -218,8 +218,8 @@ export async function generateProfessionalResumePDF(resumeData: any): Promise<Bu
               const descLines = exp.description.split('\n').filter((line: string) => line.trim());
               descLines.forEach((line: string) => {
                 const cleanLine = line.trim().replace(/^[•-]\s*/, ''); // Remove existing bullets
-                doc.text(`◦ ${cleanLine}`, leftMargin + 15, yPosition);
-                yPosition += 12;
+                doc.text(`• ${cleanLine}`, leftMargin + 20, yPosition);
+                yPosition += 14;
               });
             }
             
@@ -259,8 +259,8 @@ export async function generateProfessionalResumePDF(resumeData: any): Promise<Bu
               // Description
               if (project.description) {
                 doc.fontSize(11).font('Helvetica').fillColor('#000000');
-                doc.text(`◦ ${project.description}`, leftMargin + 15, yPosition);
-                yPosition += 12;
+                doc.text(`• ${project.description}`, leftMargin + 20, yPosition);
+                yPosition += 14;
               }
               
               yPosition += 8;
@@ -276,23 +276,17 @@ export async function generateProfessionalResumePDF(resumeData: any): Promise<Bu
           certifications.forEach((cert: any) => {
             checkNewPage(20);
             doc.fontSize(11).font('Helvetica').fillColor('#000000');
-            const certText = cert.date ? `◦ ${cert.name} (${cert.date})` : `◦ ${cert.name}`;
-            doc.text(certText, leftMargin + 15, yPosition);
-            yPosition += 12;
+            const certText = cert.date ? `• ${cert.name} (${cert.date})` : `• ${cert.name}`;
+            doc.text(certText, leftMargin + 20, yPosition);
+            yPosition += 14;
           });
           
-          // Add LinkedIn links if available
-          yPosition += 5;
-          doc.fontSize(10).font('Helvetica').fillColor('#000000');
-          doc.text('View on LinkedIn:', leftMargin, yPosition);
-          yPosition += 12;
-          
-          certifications.forEach((cert: any) => {
-            if (cert.link) {
-              doc.text(`${cert.name} 🔗`, leftMargin, yPosition);
-              yPosition += 10;
-            }
-          });
+          // Add a note about LinkedIn verification if needed
+          if (certifications.some((cert: any) => cert.link)) {
+            yPosition += 10;
+            doc.fontSize(10).font('Helvetica').fillColor('#666666');
+            doc.text('View certificates on LinkedIn', leftMargin, yPosition);
+          }
         }
 
         doc.end();
