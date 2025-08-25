@@ -106,12 +106,22 @@ KEEP IT CONCISE. Focus on the big picture, not every detail.`
         for (let i = 0; i < chunks.length; i++) {
           console.log(`Processing chunk ${i + 1}/${chunks.length}`);
           
-          const response = await openai.chat.completions.create({
-            model: "gpt-4o",
-            messages: [
-              {
-                role: "system",
-                content: `You are analyzing part ${i + 1} of ${chunks.length} of a large document. Extract key information from this section.
+          // Add delay between chunks to avoid rate limiting
+          if (i > 0) {
+            await new Promise(resolve => setTimeout(resolve, 2000)); // 2 second delay
+          }
+          
+          let retries = 0;
+          const maxRetries = 3;
+          
+          while (retries < maxRetries) {
+            try {
+              const response = await openai.chat.completions.create({
+                model: "gpt-4o",
+                messages: [
+                  {
+                    role: "system",
+                    content: `You are analyzing part ${i + 1} of ${chunks.length} of a large document. Extract key information from this section.
 
 EXTRACT FROM THIS SECTION:
 - Main topics and concepts covered
@@ -126,16 +136,33 @@ RESPOND IN JSON FORMAT:
   ],
   "keyContent": "Brief summary of what this section covers (2-3 sentences max)"
 }`
-              },
-              {
-                role: "user",
-                content: `Extract key information from this document section:\n\n${chunks[i]}`
-              }
-            ],
-            response_format: { type: "json_object" }
-          });
+                  },
+                  {
+                    role: "user",
+                    content: `Extract key information from this document section:\n\n${chunks[i]}`
+                  }
+                ],
+                response_format: { type: "json_object" }
+              });
 
-          chunkResults.push(JSON.parse(response.choices[0].message.content || '{}'));
+              chunkResults.push(JSON.parse(response.choices[0].message.content || '{}'));
+              break; // Success - exit retry loop
+            } catch (error: any) {
+              retries++;
+              console.log(`Error processing chunk ${i + 1}, retry ${retries}/${maxRetries}:`, error.message);
+              
+              if (error.status === 429) {
+                // Rate limit error - wait longer
+                const waitTime = retries * 5000; // 5s, 10s, 15s
+                console.log(`Rate limited, waiting ${waitTime}ms before retry...`);
+                await new Promise(resolve => setTimeout(resolve, waitTime));
+              }
+              
+              if (retries >= maxRetries) {
+                throw error;
+              }
+            }
+          }
         }
 
         // Combine all chunk results into final summary
