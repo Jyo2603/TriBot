@@ -220,6 +220,8 @@ export default function StudyCompanion() {
     const file = event.target.files?.[0];
     if (file) {
       setSelectedFile(file);
+      // Auto-upload immediately when file is selected
+      uploadFileMutation.mutate(file);
     }
   };
 
@@ -420,10 +422,11 @@ export default function StudyCompanion() {
           <Button
             onClick={() => fileInputRef.current?.click()}
             disabled={uploadFileMutation.isPending}
+            className="bg-blue-600 hover:bg-blue-700 text-white font-medium"
             data-testid="button-upload-pdf"
           >
             <Upload className="w-4 h-4 mr-2" />
-            Upload PDF
+            {uploadFileMutation.isPending ? "Processing..." : "Upload Document"}
           </Button>
         }
       >
@@ -437,46 +440,40 @@ export default function StudyCompanion() {
         />
 
         <div className="flex-1 flex flex-col">
-          {/* File Selection/Upload */}
-          {selectedFile && !currentStudySet && (
-            <div className="bg-white dark:bg-gray-800 px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center space-x-3">
-                  <FileText className="w-6 h-6 text-blue-600 dark:text-blue-400" />
-                  <div>
-                    <p className="font-medium text-gray-900 dark:text-white" data-testid="text-selected-file">
-                      {selectedFile.name}
-                    </p>
-                    <p className="text-sm text-gray-500 dark:text-gray-400">
-                      {(selectedFile.size / 1024 / 1024).toFixed(2)} MB
-                    </p>
-                  </div>
+          {/* Upload Progress */}
+          {uploadFileMutation.isPending && selectedFile && (
+            <div className="bg-blue-50 dark:bg-blue-900/20 px-6 py-4 border-b border-blue-200 dark:border-blue-800">
+              <div className="flex items-center space-x-3">
+                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600"></div>
+                <div>
+                  <p className="font-medium text-blue-900 dark:text-blue-100" data-testid="text-uploading-file">
+                    Uploading {selectedFile.name}...
+                  </p>
+                  <p className="text-sm text-blue-700 dark:text-blue-300">
+                    Processing document ({(selectedFile.size / 1024 / 1024).toFixed(2)} MB)
+                  </p>
                 </div>
-                <Button 
-                  onClick={handleUpload}
-                  disabled={uploadFileMutation.isPending}
-                  data-testid="button-confirm-upload"
-                >
-                  {uploadFileMutation.isPending ? "Uploading..." : "Upload"}
-                </Button>
               </div>
             </div>
           )}
 
           {/* Document Info */}
           {currentStudySet && (
-            <div className="bg-white dark:bg-gray-800 px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-              <div className="flex items-center space-x-3">
-                <div className="w-10 h-10 bg-red-100 dark:bg-red-900/30 rounded-lg flex items-center justify-center">
-                  <FileText className="w-5 h-5 text-red-600 dark:text-red-400" />
+            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 px-6 py-5 border-b border-blue-200 dark:border-blue-800">
+              <div className="flex items-center space-x-4">
+                <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/50 rounded-xl flex items-center justify-center shadow-sm">
+                  <FileText className="w-6 h-6 text-blue-600 dark:text-blue-400" />
                 </div>
-                <div>
-                  <h3 className="font-medium text-gray-900 dark:text-white" data-testid="text-current-document">
+                <div className="flex-1">
+                  <h3 className="font-semibold text-gray-900 dark:text-white text-lg" data-testid="text-current-document">
                     {currentStudySet.title}
                   </h3>
-                  <p className="text-sm text-gray-500 dark:text-gray-400">
-                    Uploaded • Ready for analysis
-                  </p>
+                  <div className="flex items-center space-x-2 mt-1">
+                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                    <p className="text-sm text-blue-700 dark:text-blue-300 font-medium">
+                      Ready for AI analysis
+                    </p>
+                  </div>
                 </div>
               </div>
             </div>
@@ -485,12 +482,15 @@ export default function StudyCompanion() {
           {/* Recent Study Sets */}
           {!currentStudySet && studySets && studySets.length > 0 && (
             <div className="p-6">
-              <h3 className="font-semibold text-gray-900 dark:text-white mb-4">Recent Documents</h3>
+              <div className="flex items-center space-x-2 mb-6">
+                <BookOpen className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                <h3 className="font-semibold text-gray-900 dark:text-white text-lg">Recent Documents</h3>
+              </div>
               <div className="space-y-3">
                 {studySets.slice(0, 3).map((studySet: any) => (
                   <Card 
                     key={studySet.id}
-                    className="cursor-pointer hover:shadow-md transition-shadow"
+                    className="cursor-pointer hover:shadow-lg hover:scale-[1.01] transition-all duration-200 border-l-4 border-l-blue-500"
                     onClick={() => {
                       setCurrentStudySet(studySet);
                       setConversationId(null); // Reset chat for each document
@@ -1196,24 +1196,46 @@ export default function StudyCompanion() {
               </div>
             </>
           ) : (
-            /* Empty State */
-            <div className="flex-1 flex items-center justify-center p-6">
-              <div className="text-center max-w-md">
-                <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
-                  <BookOpen className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+            /* Enhanced Empty State */
+            <div className="flex-1 flex items-center justify-center p-8">
+              <div className="text-center max-w-lg">
+                <div className="w-24 h-24 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto mb-6">
+                  <BookOpen className="w-12 h-12 text-blue-600 dark:text-blue-400" />
                 </div>
-                <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2" data-testid="text-empty-state-title">
-                  Upload a Document
+                <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-3" data-testid="text-empty-state-title">
+                  Welcome to Study Companion
                 </h3>
-                <p className="text-gray-600 dark:text-gray-400 mb-6" data-testid="text-empty-state-description">
-                  Get started by uploading a PDF, Word document, or text file to analyze and create study materials.
+                <p className="text-gray-600 dark:text-gray-400 mb-8 text-lg leading-relaxed" data-testid="text-empty-state-description">
+                  Transform your documents into powerful learning tools. Upload any PDF, DOC, DOCX, or TXT file to get AI-powered summaries, flashcards, and quizzes.
                 </p>
+                <div className="grid grid-cols-3 gap-4 mb-8 text-sm">
+                  <div className="text-center">
+                    <div className="w-12 h-12 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center mx-auto mb-2">
+                      <Brain className="w-6 h-6 text-green-600 dark:text-green-400" />
+                    </div>
+                    <p className="font-medium text-gray-700 dark:text-gray-300">Smart Summaries</p>
+                  </div>
+                  <div className="text-center">
+                    <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center mx-auto mb-2">
+                      <Lightbulb className="w-6 h-6 text-purple-600 dark:text-purple-400" />
+                    </div>
+                    <p className="font-medium text-gray-700 dark:text-gray-300">Study Cards</p>
+                  </div>
+                  <div className="text-center">
+                    <div className="w-12 h-12 bg-orange-100 dark:bg-orange-900/30 rounded-lg flex items-center justify-center mx-auto mb-2">
+                      <Users className="w-6 h-6 text-orange-600 dark:text-orange-400" />
+                    </div>
+                    <p className="font-medium text-gray-700 dark:text-gray-300">AI Quizzes</p>
+                  </div>
+                </div>
                 <Button 
                   onClick={() => fileInputRef.current?.click()}
+                  size="lg"
+                  className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-8 py-3"
                   data-testid="button-upload-empty-state"
                 >
-                  <Upload className="w-4 h-4 mr-2" />
-                  Choose File
+                  <Upload className="w-5 h-5 mr-3" />
+                  Upload Your First Document
                 </Button>
               </div>
             </div>
