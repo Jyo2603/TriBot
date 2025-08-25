@@ -523,8 +523,6 @@ export default function CareerCoach() {
 
   const loadResumeDraft = (resumeBuild: any) => {
     try {
-      console.log('Loading resume build:', resumeBuild);
-      
       // Handle data that might already be parsed objects vs JSON strings
       const parseIfString = (data: any) => {
         if (typeof data === 'string') {
@@ -542,47 +540,19 @@ export default function CareerCoach() {
       
       // Convert dates from display format to input format for HTML fields
       const convertExperienceDates = (experiences: any[]) => {
-        console.log('Original experience dates:', experiences.map(exp => ({ 
-          title: exp.title, 
-          startDate: exp.startDate, 
-          endDate: exp.endDate 
-        })));
-        
-        const converted = experiences.map(exp => ({
+        return experiences.map(exp => ({
           ...exp,
           startDate: convertDisplayToInput(exp.startDate || ''),
           endDate: convertDisplayToInput(exp.endDate || '')
         }));
-        
-        console.log('Converted experience dates:', converted.map(exp => ({ 
-          title: exp.title, 
-          startDate: exp.startDate, 
-          endDate: exp.endDate 
-        })));
-        
-        return converted;
       };
 
       const convertEducationDates = (educations: any[]) => {
-        console.log('Original education dates:', educations.map(edu => ({ 
-          institution: edu.institution, 
-          startDate: edu.startDate, 
-          endDate: edu.endDate 
-        })));
-        
-        const converted = educations.map(edu => ({
+        return educations.map(edu => ({
           ...edu,
           startDate: convertDisplayToInput(edu.startDate || ''),
           endDate: convertDisplayToInput(edu.endDate || '')
         }));
-        
-        console.log('Converted education dates:', converted.map(edu => ({ 
-          institution: edu.institution, 
-          startDate: edu.startDate, 
-          endDate: edu.endDate 
-        })));
-        
-        return converted;
       };
 
       const loadedData = {
@@ -596,27 +566,7 @@ export default function CareerCoach() {
         certifications: parseIfString(resumeBuild.certifications)
       };
       
-      console.log('Parsed data:', loadedData);
-      console.log('Experience dates after conversion:', loadedData.experience.map(exp => ({ 
-        title: exp.title, 
-        startDate: exp.startDate, 
-        endDate: exp.endDate 
-      })));
-      
-      // DIRECT DATE RESTORATION - NO DELAYS OR COMPLEXITY
-      console.log('🔥 DIRECT STATE UPDATE WITH CONVERTED DATES');
-      console.log('Final loadedData before setState:', {
-        experience: loadedData.experience.map(exp => ({ 
-          title: exp.title, 
-          startDate: exp.startDate, 
-          endDate: exp.endDate 
-        })),
-        education: loadedData.education.map(edu => ({ 
-          institution: edu.institution, 
-          startDate: edu.startDate, 
-          endDate: edu.endDate 
-        }))
-      });
+      // DIRECT DATE RESTORATION - Clean and reliable
       
       // Set data directly - no clearing, no delays
       setResumeData(loadedData);
@@ -1514,7 +1464,7 @@ export default function CareerCoach() {
                               certifications: JSON.stringify(restoredData.certifications || [])
                             };
                             
-                            console.log('🔄 Loading fallback data through loadResumeDraft for proper date conversion');
+                            // Loading fallback data through loadResumeDraft for proper date conversion
                             loadResumeDraft(fallbackResumeBuild);
                             }
                           }}
@@ -1824,30 +1774,29 @@ export default function CareerCoach() {
                                           Start Date *
                                         </label>
                                         <Input
-                                          key={`exp-start-${exp.id}-${forceRenderKey}-${JSON.stringify(exp)}`}
+                                          key={`exp-start-${exp.id}-${forceRenderKey}`}
                                           type="month"
                                           value={exp.startDate || ''}
                                           onChange={(e) => {
-                                            console.log(`🔥 Start Date: "${exp.startDate}" -> "${e.target.value}"`);
+                                            // console.log(`🔥 Start Date: "${exp.startDate}" -> "${e.target.value}"`);
                                             updateExperience(exp.id, 'startDate', e.target.value);
                                           }}
                                           placeholder="YYYY-MM"
                                           data-testid={`start-date-${exp.id}`}
                                         />
                                         <div className="text-xs text-gray-500 mt-1">
-                                          Current value: "{exp.startDate || 'empty'}"
-                                        </div>
+                                                                                  </div>
                                       </div>
                                       <div>
                                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                                           End Date
                                         </label>
                                         <Input
-                                          key={`exp-end-${exp.id}-${forceRenderKey}-${JSON.stringify(exp)}`}
+                                          key={`exp-end-${exp.id}-${forceRenderKey}`}
                                           type="month"
                                           value={exp.endDate || ''}
                                           onChange={(e) => {
-                                            console.log(`🔥 End Date: "${exp.endDate}" -> "${e.target.value}"`);
+                                            // console.log(`🔥 End Date: "${exp.endDate}" -> "${e.target.value}"`);
                                             updateExperience(exp.id, 'endDate', e.target.value);
                                           }}
                                           disabled={exp.current}
@@ -1855,8 +1804,7 @@ export default function CareerCoach() {
                                           data-testid={`end-date-${exp.id}`}
                                         />
                                         <div className="text-xs text-gray-500 mt-1">
-                                          Current value: "{exp.endDate || 'empty'}"
-                                        </div>
+                                                                                  </div>
                                       </div>
                                       <div className="flex items-center space-x-2">
                                         <input
@@ -1976,30 +1924,29 @@ export default function CareerCoach() {
                                           Start Date
                                         </label>
                                         <Input
-                                          key={`edu-start-${edu.id}-${forceRenderKey}-${JSON.stringify(edu)}`}
+                                          key={`edu-start-${edu.id}-${forceRenderKey}`}
                                           type="month"
                                           value={edu.startDate || ''}
                                           onChange={(e) => {
-                                            console.log(`🔥 Edu Start: "${edu.startDate}" -> "${e.target.value}"`);
+                                            // console.log(`🔥 Edu Start: "${edu.startDate}" -> "${e.target.value}"`);
                                             updateEducation(edu.id, 'startDate', e.target.value);
                                           }}
                                           placeholder="YYYY-MM"
                                           data-testid={`edu-start-date-${edu.id}`}
                                         />
                                         <div className="text-xs text-gray-500 mt-1">
-                                          Current value: "{edu.startDate || 'empty'}"
-                                        </div>
+                                                                                  </div>
                                       </div>
                                       <div>
                                         <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1">
                                           End Date
                                         </label>
                                         <Input
-                                          key={`edu-end-${edu.id}-${forceRenderKey}-${JSON.stringify(edu)}`}
+                                          key={`edu-end-${edu.id}-${forceRenderKey}`}
                                           type="month"
                                           value={edu.endDate || ''}
                                           onChange={(e) => {
-                                            console.log(`🔥 Edu End: "${edu.endDate}" -> "${e.target.value}"`);
+                                            // console.log(`🔥 Edu End: "${edu.endDate}" -> "${e.target.value}"`);
                                             updateEducation(edu.id, 'endDate', e.target.value);
                                           }}
                                           disabled={edu.current}
@@ -2007,8 +1954,7 @@ export default function CareerCoach() {
                                           data-testid={`edu-end-date-${edu.id}`}
                                         />
                                         <div className="text-xs text-gray-500 mt-1">
-                                          Current value: "{edu.endDate || 'empty'}"
-                                        </div>
+                                                                                  </div>
                                       </div>
                                     </div>
                                   </div>
