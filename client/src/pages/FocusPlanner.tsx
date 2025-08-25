@@ -920,18 +920,6 @@ export default function FocusPlanner() {
       <Layout 
         title="Focus Planner"
         showBack={true}
-        actions={
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={handleConnectGoogle}
-            data-testid="button-connect-calendar"
-            className={calendarConnected ? 'border-green-500 text-green-600' : ''}
-          >
-            <Calendar className="w-4 h-4 mr-2" />
-            {calendarConnected ? 'Connected' : 'Connect Calendar'}
-          </Button>
-        }
       >
         <div className="flex-1 flex flex-col">
           {/* Today's Overview */}
