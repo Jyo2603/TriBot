@@ -448,7 +448,7 @@ export default function CareerCoach() {
       console.log('Parsed data:', loadedData);
       setResumeData(loadedData);
       setIsBuilding(true);
-      setCurrentStep(5); // Go to export step
+      setCurrentStep(1); // Start from the first step so you can see the loaded data
       
       toast({
         title: "✅ Draft loaded successfully!",
