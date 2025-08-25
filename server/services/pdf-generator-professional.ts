@@ -79,15 +79,15 @@ export async function generateProfessionalResumePDF(resumeData: any): Promise<Bu
            .stroke();
         yPosition += 15;
         
-        // Contact Information - Better formatted with icons
+        // Contact Information - Clean professional formatting
         doc.fontSize(10).font('Helvetica').fillColor('#4a5568');
         const contactParts = [];
-        if (personalInfo.phone) contactParts.push(`📞 ${personalInfo.phone}`);
-        if (personalInfo.email) contactParts.push(`📧 ${personalInfo.email}`);
+        if (personalInfo.phone) contactParts.push(personalInfo.phone);
+        if (personalInfo.email) contactParts.push(personalInfo.email);
         
         // First line: Phone and Email
         if (contactParts.length > 0) {
-          const firstLine = contactParts.join('   •   ');
+          const firstLine = contactParts.join(' • ');
           const firstLineWidth = doc.widthOfString(firstLine);
           doc.text(firstLine, (pageWidth - firstLineWidth) / 2, yPosition);
           yPosition += 14;
@@ -95,11 +95,11 @@ export async function generateProfessionalResumePDF(resumeData: any): Promise<Bu
         
         // Second line: LinkedIn and GitHub
         const linkParts = [];
-        if (personalInfo.linkedin) linkParts.push(`🔗 LinkedIn: ${personalInfo.linkedin}`);
-        if (personalInfo.github) linkParts.push(`💻 GitHub: ${personalInfo.github}`);
+        if (personalInfo.linkedin) linkParts.push(`LinkedIn: ${personalInfo.linkedin}`);
+        if (personalInfo.github) linkParts.push(`GitHub: ${personalInfo.github}`);
         
         if (linkParts.length > 0) {
-          const secondLine = linkParts.join('   •   ');
+          const secondLine = linkParts.join(' • ');
           const secondLineWidth = doc.widthOfString(secondLine);
           doc.text(secondLine, (pageWidth - secondLineWidth) / 2, yPosition);
           yPosition += 25;
