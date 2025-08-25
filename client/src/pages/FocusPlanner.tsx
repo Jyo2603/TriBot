@@ -26,6 +26,7 @@ export default function FocusPlanner() {
   const [urgentEmails, setUrgentEmails] = useState<any[]>([]);
   const [gmailConnected, setGmailConnected] = useState(false);
   const [calendarConnected, setCalendarConnected] = useState(false);
+  const [demoMode, setDemoMode] = useState(false);
 
   // Queries
   const { data: tasks, isLoading: tasksLoading } = useQuery<Task[]>({
@@ -215,6 +216,26 @@ export default function FocusPlanner() {
     }
   };
 
+  const handleDemoMode = () => {
+    setDemoMode(true);
+    setGmailConnected(true);
+    setCalendarConnected(true);
+    setEmailSummary({
+      total: 24,
+      unread: 8,
+      summary: "You have 24 emails today. 8 are unread."
+    });
+    setUrgentEmails([
+      { id: '1', subject: 'Urgent: Project Deadline Tomorrow' },
+      { id: '2', subject: 'ASAP: Client Meeting Rescheduled' },
+      { id: '3', subject: 'High Priority: Server Issues' }
+    ]);
+    toast({
+      title: "Demo Mode Activated",
+      description: "Showing demo Gmail data while Google OAuth is being configured"
+    });
+  };
+
   const checkConnectionStatus = async () => {
     try {
       const token = localStorage.getItem('auth_token');
@@ -240,6 +261,31 @@ export default function FocusPlanner() {
   };
 
   const handleEmailAction = async (action: string) => {
+    if (demoMode) {
+      // Handle demo mode actions
+      switch (action) {
+        case 'urgent':
+          toast({
+            title: "Urgent emails (Demo)",
+            description: `Found ${urgentEmails.length} urgent emails in demo mode`
+          });
+          break;
+        case 'summary':
+          toast({
+            title: "Email summary generated (Demo)",
+            description: emailSummary?.summary || "Demo email summary"
+          });
+          break;
+        case 'archive':
+          toast({
+            title: "Auto-archive complete (Demo)",
+            description: "Archived 15 promotional emails in demo mode"
+          });
+          break;
+      }
+      return;
+    }
+
     try {
       const token = localStorage.getItem('auth_token');
       let response;
@@ -608,17 +654,34 @@ export default function FocusPlanner() {
             <Card>
               <CardContent className="p-6">
                 <div className="flex items-center justify-between mb-4">
-                  <h3 className="font-semibold text-gray-900 dark:text-white">Email Management</h3>
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    onClick={handleConnectGoogle}
-                    data-testid="button-connect-email"
-                    className={gmailConnected ? 'border-green-500 text-green-600' : ''}
-                  >
-                    <Mail className="w-4 h-4 mr-2" />
-                    {gmailConnected ? 'Connected' : 'Connect Gmail'}
-                  </Button>
+                  <div className="flex items-center gap-2">
+                    <h3 className="font-semibold text-gray-900 dark:text-white">Email Management</h3>
+                    {demoMode && (
+                      <Badge variant="secondary" className="text-xs">Demo Mode</Badge>
+                    )}
+                  </div>
+                  <div className="flex gap-2">
+                    <Button 
+                      variant="outline" 
+                      size="sm" 
+                      onClick={handleConnectGoogle}
+                      data-testid="button-connect-email"
+                      className={gmailConnected && !demoMode ? 'border-green-500 text-green-600' : ''}
+                    >
+                      <Mail className="w-4 h-4 mr-2" />
+                      {gmailConnected && !demoMode ? 'Connected' : 'Connect Gmail'}
+                    </Button>
+                    {!gmailConnected && (
+                      <Button 
+                        variant="secondary"
+                        size="sm" 
+                        onClick={handleDemoMode}
+                        data-testid="button-demo-mode"
+                      >
+                        Try Demo
+                      </Button>
+                    )}
+                  </div>
                 </div>
                 
                 <div className="space-y-3">
@@ -629,7 +692,7 @@ export default function FocusPlanner() {
                         <p className="font-medium text-red-900 dark:text-red-100 text-sm">Urgent Emails</p>
                         <p className="text-red-600 dark:text-red-300 text-xs">
                           {gmailConnected ? 
-                            (urgentEmails.length > 0 ? `${urgentEmails.length} require immediate attention` : 'No urgent emails') :
+                            (urgentEmails.length > 0 ? `${urgentEmails.length} require immediate attention${demoMode ? ' (Demo)' : ''}` : 'No urgent emails') :
                             'Connect Gmail to check'
                           }
                         </p>
@@ -653,7 +716,7 @@ export default function FocusPlanner() {
                         <p className="font-medium text-blue-900 dark:text-blue-100 text-sm">Daily Summary</p>
                         <p className="text-blue-600 dark:text-blue-300 text-xs">
                           {gmailConnected ? 
-                            (emailSummary ? `${emailSummary.total || 0} emails today, ${emailSummary.unread || 0} unread` : 'Loading...') :
+                            (emailSummary ? `${emailSummary.total || 0} emails today, ${emailSummary.unread || 0} unread${demoMode ? ' (Demo)' : ''}` : 'Loading...') :
                             'Connect Gmail to see summary'
                           }
                         </p>
