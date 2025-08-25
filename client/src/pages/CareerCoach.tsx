@@ -339,10 +339,31 @@ export default function CareerCoach() {
   // Resume building functionality
   const saveResumeMutation = useMutation({
     mutationFn: async (resumeData: any) => {
+      // Convert dates from input format to display format for saving
+      const convertForSaving = (data: any) => {
+        const convertedExperience = data.experience.map((exp: any) => ({
+          ...exp,
+          startDate: convertInputToDisplay(exp.startDate || ''),
+          endDate: convertInputToDisplay(exp.endDate || '')
+        }));
+        
+        const convertedEducation = data.education.map((edu: any) => ({
+          ...edu,
+          startDate: convertInputToDisplay(edu.startDate || ''),
+          endDate: convertInputToDisplay(edu.endDate || '')
+        }));
+
+        return {
+          ...data,
+          experience: convertedExperience,
+          education: convertedEducation
+        };
+      };
+
       return await apiRequest(`/api/career/resume/build`, {
         method: 'POST',
         body: JSON.stringify({
-          ...resumeData,
+          ...convertForSaving(resumeData),
           templateId: selectedTemplate?.id
         })
       });
@@ -365,6 +386,27 @@ export default function CareerCoach() {
 
   const exportPdfMutation = useMutation({
     mutationFn: async (resumeData: any) => {
+      // Convert dates for PDF export (use display format for better readability)
+      const convertForExport = (data: any) => {
+        const convertedExperience = data.experience.map((exp: any) => ({
+          ...exp,
+          startDate: convertInputToDisplay(exp.startDate || ''),
+          endDate: convertInputToDisplay(exp.endDate || '')
+        }));
+        
+        const convertedEducation = data.education.map((edu: any) => ({
+          ...edu,
+          startDate: convertInputToDisplay(edu.startDate || ''),
+          endDate: convertInputToDisplay(edu.endDate || '')
+        }));
+
+        return {
+          ...data,
+          experience: convertedExperience,
+          education: convertedEducation
+        };
+      };
+
       const response = await fetch('/api/career/resume/export-pdf', {
         method: 'POST',
         headers: { 
@@ -372,7 +414,7 @@ export default function CareerCoach() {
           'Authorization': `Bearer ${localStorage.getItem('auth_token')}`
         },
         body: JSON.stringify({
-          ...resumeData,
+          ...convertForExport(resumeData),
           templateId: selectedTemplate?.id
         })
       });
@@ -415,6 +457,40 @@ export default function CareerCoach() {
     enabled: activeTab === "builder"
   });
 
+  // Date conversion utilities
+  const convertDisplayToInput = (dateStr: string) => {
+    if (!dateStr) return '';
+    // Convert "Sep 2024" to "2024-09"
+    const months: { [key: string]: string } = {
+      'Jan': '01', 'Feb': '02', 'Mar': '03', 'Apr': '04', 'May': '05', 'Jun': '06',
+      'Jul': '07', 'Aug': '08', 'Sep': '09', 'Oct': '10', 'Nov': '11', 'Dec': '12'
+    };
+    const parts = dateStr.split(' ');
+    if (parts.length === 2) {
+      const month = months[parts[0]];
+      const year = parts[1];
+      if (month && year) {
+        return `${year}-${month}`;
+      }
+    }
+    return dateStr; // Return as-is if conversion fails
+  };
+
+  const convertInputToDisplay = (dateStr: string) => {
+    if (!dateStr) return '';
+    // Convert "2024-09" to "Sep 2024"
+    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    const parts = dateStr.split('-');
+    if (parts.length === 2) {
+      const year = parts[0];
+      const monthIndex = parseInt(parts[1]) - 1;
+      if (monthIndex >= 0 && monthIndex < 12) {
+        return `${months[monthIndex]} ${year}`;
+      }
+    }
+    return dateStr; // Return as-is if conversion fails
+  };
+
   const loadResumeDraft = (resumeBuild: any) => {
     try {
       console.log('Loading resume build:', resumeBuild);
@@ -434,11 +510,28 @@ export default function CareerCoach() {
         return data || {};
       };
       
+      // Convert dates from display format to input format for HTML fields
+      const convertExperienceDates = (experiences: any[]) => {
+        return experiences.map(exp => ({
+          ...exp,
+          startDate: convertDisplayToInput(exp.startDate || ''),
+          endDate: convertDisplayToInput(exp.endDate || '')
+        }));
+      };
+
+      const convertEducationDates = (educations: any[]) => {
+        return educations.map(edu => ({
+          ...edu,
+          startDate: convertDisplayToInput(edu.startDate || ''),
+          endDate: convertDisplayToInput(edu.endDate || '')
+        }));
+      };
+
       const loadedData = {
         personalInfo: parseInfoIfString(resumeBuild.personalInfo || resumeBuild.personal_info),
         summary: resumeBuild.summary || '',
-        experience: parseIfString(resumeBuild.experience),
-        education: parseIfString(resumeBuild.education),
+        experience: convertExperienceDates(parseIfString(resumeBuild.experience)),
+        education: convertEducationDates(parseIfString(resumeBuild.education)),
         technicalSkills: parseIfString(resumeBuild.technicalSkills || resumeBuild.skills) || [],
         softSkills: parseIfString(resumeBuild.softSkills) || [],
         projects: parseIfString(resumeBuild.projects),
