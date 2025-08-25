@@ -438,7 +438,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         return res.status(400).json({ message: 'Resume content not found or too short' });
       }
 
+      console.log('Parse Structure Debug - Resume content length:', resume.content.length);
+      console.log('Parse Structure Debug - Calling OpenAI service...');
+      
       const parsedData = await openaiService.parseResumeStructuredData(resume.content);
+      
+      console.log('Parse Structure Debug - OpenAI response received');
       
       res.json({ 
         success: true,
