@@ -4,7 +4,7 @@ import { useToast } from "@/hooks/use-toast";
 import { isUnauthorizedError } from "@/lib/authUtils";
 import { Layout } from "@/components/Layout";
 import { BottomNavigation } from "@/components/BottomNavigation";
-import { Card, CardContent } from "@/components/ui/card";
+
 import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
 import { BookOpen, Briefcase, Calendar, Upload, FileText, Plus, ArrowRight, Sparkles, Trophy, Clock, BarChart3, Zap, Brain } from "lucide-react";
@@ -243,55 +243,49 @@ export default function Home() {
               </p>
             </div>
 
-            {/* Compact Helper Cards */}
-            <div className="grid gap-4 md:grid-cols-2 mb-12 max-w-4xl mx-auto">
-              {/* Getting Started Card - Compact */}
-              <div className="bg-gradient-to-br from-blue-50/80 via-white to-purple-50/80 dark:from-blue-900/15 dark:via-gray-800/50 dark:to-purple-900/15 border border-blue-200/60 dark:border-blue-700/40 rounded-xl p-5 shadow-md hover:shadow-lg transition-all duration-300">
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center shadow-md flex-shrink-0">
-                    <Sparkles className="w-6 h-6 text-white" />
+            {/* Quick Start Guide - No Cards */}
+            <div className="mb-12 max-w-4xl mx-auto">
+              <div className="grid gap-8 md:grid-cols-2">
+                {/* Getting Started Section */}
+                <div className="text-center space-y-4">
+                  <div className="w-16 h-16 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-3xl mx-auto flex items-center justify-center">
+                    <Sparkles className="w-8 h-8 text-white" />
                   </div>
-                  <div className="flex-1">
-                    <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">Ready to get started?</h4>
-                    <div className="space-y-2 text-sm">
-                      <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400">
-                        <BookOpen className="w-4 h-4 text-blue-500" />
-                        <span>Upload documents</span>
-                      </div>
-                      <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400">
-                        <Briefcase className="w-4 h-4 text-emerald-500" />
-                        <span>Build your resume</span>
-                      </div>
-                      <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400">
-                        <Calendar className="w-4 h-4 text-violet-500" />
-                        <span>Plan your schedule</span>
-                      </div>
+                  <h4 className="text-xl font-bold bg-gradient-to-r from-cyan-700 to-blue-700 dark:from-cyan-300 dark:to-blue-300 bg-clip-text text-transparent">Ready to get started?</h4>
+                  <div className="space-y-3">
+                    <div className="flex items-center justify-center gap-3 text-gray-700 dark:text-gray-300">
+                      <BookOpen className="w-5 h-5 text-cyan-500" />
+                      <span>Upload documents for analysis</span>
+                    </div>
+                    <div className="flex items-center justify-center gap-3 text-gray-700 dark:text-gray-300">
+                      <Briefcase className="w-5 h-5 text-emerald-500" />
+                      <span>Build and optimize resume</span>
+                    </div>
+                    <div className="flex items-center justify-center gap-3 text-gray-700 dark:text-gray-300">
+                      <Calendar className="w-5 h-5 text-purple-500" />
+                      <span>Plan your daily schedule</span>
                     </div>
                   </div>
                 </div>
-              </div>
-              
-              {/* Pro Tips Card - Compact */}
-              <div className="bg-gradient-to-br from-emerald-50/80 via-white to-green-50/80 dark:from-emerald-900/15 dark:via-gray-800/50 dark:to-green-900/15 border border-emerald-200/60 dark:border-emerald-700/40 rounded-xl p-5 shadow-md hover:shadow-lg transition-all duration-300">
-                <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-emerald-500 to-green-600 rounded-xl flex items-center justify-center shadow-md flex-shrink-0">
-                    <Trophy className="w-6 h-6 text-white" />
+                
+                {/* Pro Tips Section */}
+                <div className="text-center space-y-4">
+                  <div className="w-16 h-16 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-3xl mx-auto flex items-center justify-center">
+                    <Trophy className="w-8 h-8 text-white" />
                   </div>
-                  <div className="flex-1">
-                    <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">Pro Tips</h4>
-                    <div className="space-y-2 text-sm text-gray-600 dark:text-gray-400">
-                      <div className="flex items-start gap-2">
-                        <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full mt-2 flex-shrink-0"></div>
-                        <span>Start with document analysis</span>
-                      </div>
-                      <div className="flex items-start gap-2">
-                        <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full mt-2 flex-shrink-0"></div>
-                        <span>Optimize resume for jobs</span>
-                      </div>
-                      <div className="flex items-start gap-2">
-                        <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full mt-2 flex-shrink-0"></div>
-                        <span>Use natural language planning</span>
-                      </div>
+                  <h4 className="text-xl font-bold bg-gradient-to-r from-emerald-700 to-teal-700 dark:from-emerald-300 dark:to-teal-300 bg-clip-text text-transparent">Pro Tips</h4>
+                  <div className="space-y-3 text-gray-700 dark:text-gray-300">
+                    <div className="flex items-center justify-center gap-3">
+                      <div className="w-2 h-2 bg-emerald-500 rounded-full"></div>
+                      <span>Start with document analysis</span>
+                    </div>
+                    <div className="flex items-center justify-center gap-3">
+                      <div className="w-2 h-2 bg-emerald-500 rounded-full"></div>
+                      <span>Optimize resume for specific jobs</span>
+                    </div>
+                    <div className="flex items-center justify-center gap-3">
+                      <div className="w-2 h-2 bg-emerald-500 rounded-full"></div>
+                      <span>Use natural language planning</span>
                     </div>
                   </div>
                 </div>
@@ -340,17 +334,15 @@ export default function Home() {
                 return (
                   <div
                     key={index}
-                    className={`group cursor-pointer transition-all duration-500 hover:scale-[1.03] hover:shadow-2xl`}
+                    className={`group cursor-pointer transition-all duration-500 hover:scale-[1.03]`}
                     onClick={() => setLocation(brain.path)}
                     data-testid={brain.testId}
                   >
-                    {/* Modern Gradient Box */}
+                    {/* Modern Gradient Section - No Card */}
                     <div className={`
                       relative p-8 rounded-3xl 
                       bg-gradient-to-br ${colors.bg} 
-                      border ${colors.border}
                       backdrop-blur-xl 
-                      shadow-xl hover:shadow-2xl 
                       transition-all duration-500
                       overflow-hidden
                     `}>
