@@ -219,14 +219,14 @@ RESPOND IN JSON FORMAT:
     }
   }
 
-  async generateFlashcards(text: string, count: number = 10) {
+  async generateFlashcards(text: string, count: number = 12) {
     try {
       const response = await openai.chat.completions.create({
         model: "gpt-4o",
         messages: [
           {
             role: "system",
-            content: `You are an expert educational content creator specializing in effective learning materials. Generate ${count} high-quality flashcards from the given text.
+            content: `You are an expert educational content creator specializing in effective learning materials. Generate exactly ${count} high-quality flashcards from the given text.
 
 CRITICAL REQUIREMENT: Every flashcard MUST have front, back, AND hint fields. The hint field is MANDATORY and cannot be null, empty, or missing.
 
