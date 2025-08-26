@@ -414,7 +414,7 @@ export default function StudyCompanion() {
   };
 
   return (
-    <div className="flex-1 flex flex-col">
+    <div className="h-full flex flex-col">
       <Layout 
         title="Study Companion"
         showBack={true}

@@ -87,9 +87,11 @@ function App() {
     <QueryClientProvider client={queryClient}>
       <ThemeProvider>
         <TooltipProvider>
-          <div className="min-h-screen">
+          <div className="h-screen flex flex-col">
             <Toaster />
-            <Router />
+            <div className="flex-1 flex flex-col">
+              <Router />
+            </div>
           </div>
         </TooltipProvider>
       </ThemeProvider>
