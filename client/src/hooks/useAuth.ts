@@ -25,11 +25,20 @@ export function useAuth() {
     staleTime: 1 * 60 * 1000, // 1 minute
     refetchOnWindowFocus: true,
     enabled: hasToken, // Only run if token exists
+    gcTime: 0, // Immediate garbage collection when disabled
   });
 
   const logout = () => {
+    // Clear token first to prevent any API calls
     localStorage.removeItem('auth_token');
+    
+    // Clear all cache immediately
     queryClient.clear();
+    
+    // Cancel any pending queries to prevent unauthorized errors
+    queryClient.cancelQueries();
+    
+    // Navigate immediately without delay
     window.location.href = '/login';
   };
 

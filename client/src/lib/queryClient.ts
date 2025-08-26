@@ -3,6 +3,10 @@ import { QueryClient, QueryFunction } from "@tanstack/react-query";
 async function throwIfResNotOk(res: Response) {
   if (!res.ok) {
     const text = (await res.text()) || res.statusText;
+    // Don't throw unauthorized errors if no token (during logout)
+    if (res.status === 401 && !localStorage.getItem('auth_token')) {
+      throw new Error('No authentication token');
+    }
     throw new Error(`${res.status}: ${text}`);
   }
 }
