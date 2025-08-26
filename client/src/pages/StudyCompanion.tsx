@@ -544,13 +544,10 @@ export default function StudyCompanion() {
               {/* Welcome Hero - Landing Page Theme */}
               <div className="flex-1 flex items-center justify-center p-8">
                 <div className="text-center max-w-lg">
-                  <div className="w-16 h-16 bg-gradient-to-br from-cyan-100 via-blue-100 to-purple-100 dark:from-cyan-900/50 dark:via-blue-900/50 dark:to-purple-900/50 rounded-full flex items-center justify-center mx-auto mb-4 shadow-md">
+                  <div className="w-16 h-16 bg-gradient-to-br from-cyan-100 via-blue-100 to-purple-100 dark:from-cyan-900/50 dark:via-blue-900/50 dark:to-purple-900/50 rounded-full flex items-center justify-center mx-auto mb-6 shadow-md">
                     <BookOpen className="w-8 h-8 text-cyan-600 dark:text-cyan-400" />
                   </div>
-                  <h3 className="text-2xl font-bold bg-gradient-to-r from-cyan-800 via-blue-600 to-purple-600 dark:from-cyan-300 dark:via-blue-300 dark:to-purple-300 bg-clip-text text-transparent mb-3">
-                    Study Companion
-                  </h3>
-                  <p className="text-gray-700 dark:text-gray-300 mb-6 text-sm leading-relaxed">
+                  <p className="text-gray-700 dark:text-gray-300 mb-6 text-base leading-relaxed">
                     Transform your documents into powerful learning tools with AI-driven summaries, interactive flashcards, and adaptive quizzes.
                   </p>
                   <div className="grid grid-cols-3 gap-3 mb-6 text-xs">
