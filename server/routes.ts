@@ -781,6 +781,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Get uploaded resumes
+  app.get('/api/career/resumes', authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const resumes = await storage.getUserResumes(userId);
+      res.json(resumes);
+    } catch (error) {
+      console.error('Error fetching resumes:', error);
+      res.status(500).json({ message: 'Failed to fetch resumes' });
+    }
+  });
+
   // Resume Builder
   app.get('/api/career/resume-builds', authenticateToken, async (req: any, res) => {
     try {
