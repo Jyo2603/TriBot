@@ -177,15 +177,10 @@ export default function CareerCoach() {
     enabled: activeTab === "jobs"
   });
 
-  // Track deletions to force cache refresh
-  const [deletionCounter, setDeletionCounter] = useState(0);
-
-  // Uploaded Resumes Query with deletion tracking
+  // Uploaded Resumes Query
   const { data: uploadedResumesData, refetch: refetchResumes } = useQuery({
-    queryKey: ['/api/career/resumes', deletionCounter],
-    enabled: activeTab === "analyze",
-    staleTime: 0,
-    gcTime: 0
+    queryKey: ['/api/career/resumes'],
+    enabled: activeTab === "analyze"
   });
 
   // Helper function to deduplicate resumes by fileName, keeping only the latest version
@@ -250,8 +245,9 @@ export default function CareerCoach() {
         parseResumeMutation.mutate(data.resume.id);
       }
       
-      // Invalidate and refetch resumes to update recent resumes section
-      queryClient.invalidateQueries({ queryKey: ['/api/career/resumes'] });
+      // Force immediate refresh of resumes list
+      queryClient.removeQueries({ queryKey: ['/api/career/resumes'] });
+      queryClient.refetchQueries({ queryKey: ['/api/career/resumes'] });
     },
     onError: (error: Error) => {
       toast({
@@ -595,11 +591,9 @@ export default function CareerCoach() {
         setCurrentResume(null);
       }
       
-      // Force a complete cache refresh by incrementing counter
-      setDeletionCounter(prev => prev + 1);
-      
-      // Clear all resume queries
+      // Clear all resume queries and force refetch
       queryClient.removeQueries({ queryKey: ['/api/career/resumes'] });
+      queryClient.refetchQueries({ queryKey: ['/api/career/resumes'] });
       
       toast({
         title: "Resume deleted",
