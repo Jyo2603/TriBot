@@ -148,6 +148,33 @@ export default function StudyCompanion() {
     }
   });
 
+  // Delete study set mutation
+  const deleteStudySetMutation = useMutation({
+    mutationFn: async (studySetId: string) => {
+      return apiRequest(`/api/study/sets/${studySetId}`, {
+        method: 'DELETE'
+      });
+    },
+    onSuccess: (_, studySetId) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/study/sets'] });
+      toast({
+        title: "Document deleted",
+        description: "Document removed successfully"
+      });
+      // If deleted study set was currently selected, clear it
+      if (currentStudySet?.id === studySetId) {
+        setCurrentStudySet(null);
+      }
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Delete failed",
+        description: error.message,
+        variant: "destructive"
+      });
+    }
+  });
+
   // Create conversation mutation
   const createConversationMutation = useMutation({
     mutationFn: async (data: { userMessage: string, contextualMessage: string }) => {
@@ -165,28 +192,6 @@ export default function StudyCompanion() {
       setConversationId(data.id);
       // Refresh to show the new conversation and first message
       queryClient.invalidateQueries({ queryKey: ['/api/chat/messages', data.id] });
-    }
-  });
-
-  const deleteStudySetMutation = useMutation({
-    mutationFn: async (id: string) => {
-      return await apiRequest(`/api/study/sets/${id}`, {
-        method: 'DELETE'
-      });
-    },
-    onSuccess: () => {
-      // Just show success message - UI already updated
-      toast({
-        title: "Document deleted",
-        description: "The document has been removed from your library."
-      });
-    },
-    onError: (error: Error) => {
-      toast({
-        title: "Delete failed",
-        description: error.message,
-        variant: "destructive"
-      });
     }
   });
 
@@ -593,7 +598,7 @@ export default function StudyCompanion() {
                     {studySets.slice(0, 3).map((studySet: any) => (
                       <Card 
                         key={studySet.id}
-                        className="cursor-pointer hover:shadow-lg transition-all duration-300 border border-cyan-200/40 dark:border-cyan-700/40 bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm hover:bg-white/80 hover:dark:bg-gray-800/80"
+                        className="group cursor-pointer hover:shadow-lg transition-all duration-300 border border-cyan-200/40 dark:border-cyan-700/40 bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm hover:bg-white/80 hover:dark:bg-gray-800/80"
                         onClick={() => {
                           setCurrentStudySet(studySet);
                           setConversationId(null); // Reset chat for each document
@@ -616,13 +621,31 @@ export default function StudyCompanion() {
                         data-testid={`card-study-set-${studySet.id}`}
                       >
                         <CardContent className="p-3">
-                          <div className="flex items-center space-x-2">
-                            <div className="w-6 h-6 bg-gradient-to-br from-cyan-100 to-blue-100 dark:from-cyan-900/40 dark:to-blue-900/40 rounded flex items-center justify-center">
-                              <FileText className="w-3 h-3 text-cyan-600 dark:text-cyan-400" />
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center space-x-2 flex-1 min-w-0">
+                              <div className="w-6 h-6 bg-gradient-to-br from-cyan-100 to-blue-100 dark:from-cyan-900/40 dark:to-blue-900/40 rounded flex items-center justify-center">
+                                <FileText className="w-3 h-3 text-cyan-600 dark:text-cyan-400" />
+                              </div>
+                              <div className="flex-1 min-w-0">
+                                <p className="font-medium text-gray-900 dark:text-white text-sm truncate">{studySet.title}</p>
+                                <p className="text-xs text-gray-500 dark:text-gray-400">
+                                  {new Date(studySet.createdAt).toLocaleDateString()}
+                                </p>
+                              </div>
                             </div>
-                            <div className="flex-1 min-w-0">
-                              <p className="font-medium text-gray-900 dark:text-white text-sm truncate">{studySet.title}</p>
-                            </div>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              className="opacity-0 group-hover:opacity-100 transition-opacity p-2 h-8 w-8 text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                deleteStudySetMutation.mutate(studySet.id);
+                              }}
+                              disabled={deleteStudySetMutation.isPending}
+                              data-testid={`button-delete-${studySet.id}`}
+                            >
+                              <Trash2 className="w-4 h-4" />
+                            </Button>
                           </div>
                         </CardContent>
                       </Card>

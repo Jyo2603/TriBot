@@ -793,6 +793,25 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Delete uploaded resume
+  app.delete('/api/career/resumes/:id', authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const { id } = req.params;
+
+      const resume = await storage.getResume(id);
+      if (!resume || resume.userId !== userId) {
+        return res.status(404).json({ message: 'Resume not found' });
+      }
+
+      await storage.deleteResume(id);
+      res.json({ message: 'Resume deleted successfully' });
+    } catch (error) {
+      console.error('Error deleting resume:', error);
+      res.status(500).json({ message: 'Failed to delete resume' });
+    }
+  });
+
   // Resume Builder
   app.get('/api/career/resume-builds', authenticateToken, async (req: any, res) => {
     try {

@@ -96,6 +96,7 @@ export interface IStorage {
   getResume(id: string): Promise<Resume | undefined>;
   getUserResumes(userId: string): Promise<Resume[]>;
   updateResume(id: string, updates: Partial<InsertResume>): Promise<Resume | undefined>;
+  deleteResume(id: string): Promise<boolean>;
   createJobDescription(jobDesc: InsertJobDescription): Promise<JobDescription>;
   getJobDescription(id: string): Promise<JobDescription | undefined>;
   getUserJobDescriptions(userId: string): Promise<JobDescription[]>;
@@ -288,6 +289,11 @@ export class DatabaseStorage implements IStorage {
       .where(eq(resumes.id, id))
       .returning();
     return updated;
+  }
+
+  async deleteResume(id: string): Promise<boolean> {
+    const result = await db.delete(resumes).where(eq(resumes.id, id));
+    return result.rowCount > 0;
   }
 
   async createJobDescription(jobDesc: InsertJobDescription): Promise<JobDescription> {

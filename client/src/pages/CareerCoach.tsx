@@ -183,6 +183,28 @@ export default function CareerCoach() {
     enabled: activeTab === "analyze"
   });
 
+  // Helper function to deduplicate resumes by fileName, keeping only the latest version
+  const deduplicateResumes = (resumes: any[] = []) => {
+    const fileMap = new Map();
+    
+    // Sort by creation date (newest first) then process
+    const sortedResumes = [...resumes].sort((a, b) => 
+      new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
+    );
+    
+    // Keep only the latest version of each file name
+    sortedResumes.forEach(resume => {
+      if (!fileMap.has(resume.fileName)) {
+        fileMap.set(resume.fileName, resume);
+      }
+    });
+    
+    return Array.from(fileMap.values());
+  };
+
+  // Get deduplicated resumes
+  const uniqueResumes = deduplicateResumes(uploadedResumesData);
+
   // Original mutations (keeping existing functionality)
   const uploadResumeMutation = useMutation({
     mutationFn: async (file: File) => {
@@ -547,6 +569,33 @@ export default function CareerCoach() {
       toast({
         title: "Export failed",
         description: error.message || "Could not export PDF. Please try again.",
+        variant: "destructive"
+      });
+    }
+  });
+
+  // Delete resume mutation
+  const deleteResumeMutation = useMutation({
+    mutationFn: async (resumeId: string) => {
+      return apiRequest(`/api/career/resumes/${resumeId}`, {
+        method: 'DELETE'
+      });
+    },
+    onSuccess: (_, resumeId) => {
+      queryClient.invalidateQueries({ queryKey: ['/api/career/resumes'] });
+      toast({
+        title: "Resume deleted",
+        description: "Resume removed successfully"
+      });
+      // If deleted resume was currently selected, clear it
+      if (currentResume?.id === resumeId) {
+        setCurrentResume(null);
+      }
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Delete failed",
+        description: error.message,
         variant: "destructive"
       });
     }
@@ -1209,27 +1258,44 @@ export default function CareerCoach() {
                             <h4 className="font-medium text-gray-700 dark:text-gray-300">Or continue with recent resumes</h4>
                           </div>
                           <div className="space-y-2">
-                            {uploadedResumesData && Array.isArray(uploadedResumesData) && uploadedResumesData.length > 0 ? (
-                              uploadedResumesData.slice(0, 3).map((resume: any) => (
+                            {uniqueResumes && Array.isArray(uniqueResumes) && uniqueResumes.length > 0 ? (
+                              uniqueResumes.slice(0, 3).map((resume: any) => (
                                 <Card 
                                   key={resume.id}
-                                  className="cursor-pointer hover:shadow-lg transition-all duration-300 border border-cyan-200/40 dark:border-cyan-700/40 bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm hover:bg-white/80 hover:dark:bg-gray-800/80"
-                                  onClick={() => setCurrentResume(resume)}
+                                  className="group cursor-pointer hover:shadow-lg transition-all duration-300 border border-cyan-200/40 dark:border-cyan-700/40 bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm hover:bg-white/80 hover:dark:bg-gray-800/80"
                                   data-testid={`card-resume-${resume.id}`}
                                 >
                                   <CardContent className="p-3">
-                                    <div className="flex items-center space-x-2">
-                                      <div className="w-6 h-6 bg-gradient-to-br from-cyan-100 to-blue-100 dark:from-cyan-900/40 dark:to-blue-900/40 rounded flex items-center justify-center">
-                                        <FileText className="w-3 h-3 text-cyan-600 dark:text-cyan-400" />
+                                    <div className="flex items-center justify-between">
+                                      <div 
+                                        className="flex items-center space-x-2 flex-1 min-w-0"
+                                        onClick={() => setCurrentResume(resume)}
+                                      >
+                                        <div className="w-6 h-6 bg-gradient-to-br from-cyan-100 to-blue-100 dark:from-cyan-900/40 dark:to-blue-900/40 rounded flex items-center justify-center">
+                                          <FileText className="w-3 h-3 text-cyan-600 dark:text-cyan-400" />
+                                        </div>
+                                        <div className="flex-1 min-w-0">
+                                          <p className="font-medium text-gray-900 dark:text-white text-sm truncate">
+                                            {resume.fileName || 'Untitled Resume'}
+                                          </p>
+                                          <p className="text-xs text-gray-500 dark:text-gray-400">
+                                            {new Date(resume.createdAt).toLocaleDateString()}
+                                          </p>
+                                        </div>
                                       </div>
-                                      <div className="flex-1 min-w-0">
-                                        <p className="font-medium text-gray-900 dark:text-white text-sm truncate">
-                                          {resume.fileName || 'Untitled Resume'}
-                                        </p>
-                                        <p className="text-xs text-gray-500 dark:text-gray-400">
-                                          {new Date(resume.createdAt).toLocaleDateString()}
-                                        </p>
-                                      </div>
+                                      <Button
+                                        variant="ghost"
+                                        size="sm"
+                                        className="opacity-0 group-hover:opacity-100 transition-opacity p-2 h-8 w-8 text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-900/20"
+                                        onClick={(e) => {
+                                          e.stopPropagation();
+                                          deleteResumeMutation.mutate(resume.id);
+                                        }}
+                                        disabled={deleteResumeMutation.isPending}
+                                        data-testid={`button-delete-${resume.id}`}
+                                      >
+                                        <Trash2 className="w-4 h-4" />
+                                      </Button>
                                     </div>
                                   </CardContent>
                                 </Card>
