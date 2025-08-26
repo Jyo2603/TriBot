@@ -177,9 +177,9 @@ export default function CareerCoach() {
     enabled: activeTab === "jobs"
   });
 
-  // Resume Builds Query
-  const { data: resumeBuildsData } = useQuery({
-    queryKey: ['/api/career/resume-builds'],
+  // Uploaded Resumes Query
+  const { data: uploadedResumesData } = useQuery({
+    queryKey: ['/api/career/resumes'],
     enabled: activeTab === "analyze"
   });
 
@@ -1200,28 +1200,19 @@ export default function CareerCoach() {
                         </div>
                       </div>
 
-                      {/* Recent Resume Builds Section - Enhanced */}
-                      {resumeBuildsData && resumeBuildsData.length > 0 && (
+                      {/* Recent Uploaded Resumes Section - Enhanced */}
+                      {uploadedResumesData && uploadedResumesData.length > 0 && (
                         <div className="bg-gradient-to-br from-white/30 via-blue-50/30 to-cyan-50/30 dark:from-gray-800/30 dark:via-blue-900/20 dark:to-cyan-900/20 backdrop-blur-sm border-t border-cyan-200/30 dark:border-cyan-700/30 p-6">
                           <div className="flex items-center space-x-2 mb-4">
                             <Briefcase className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
                             <h4 className="font-medium text-gray-700 dark:text-gray-300">Or continue with recent resumes</h4>
                           </div>
                           <div className="space-y-2">
-                            {resumeBuildsData.slice(0, 3).map((resume: any) => (
+                            {uploadedResumesData.slice(0, 3).map((resume: any) => (
                               <Card 
                                 key={resume.id}
                                 className="cursor-pointer hover:shadow-lg transition-all duration-300 border border-cyan-200/40 dark:border-cyan-700/40 bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm hover:bg-white/80 hover:dark:bg-gray-800/80"
-                                onClick={() => {
-                                  // Convert resume build to resume format
-                                  const resumeData = {
-                                    id: resume.id,
-                                    fileName: `Resume Build ${new Date(resume.createdAt).toLocaleDateString()}`,
-                                    content: JSON.stringify(resume.resumeData || {}),
-                                    extractedText: `Resume for ${resume.resumeData?.personalInfo?.fullName || 'User'}`
-                                  };
-                                  setCurrentResume(resumeData);
-                                }}
+                                onClick={() => setCurrentResume(resume)}
                                 data-testid={`card-resume-${resume.id}`}
                               >
                                 <CardContent className="p-3">
@@ -1231,7 +1222,7 @@ export default function CareerCoach() {
                                     </div>
                                     <div className="flex-1 min-w-0">
                                       <p className="font-medium text-gray-900 dark:text-white text-sm truncate">
-                                        Resume Build - {resume.resumeData?.personalInfo?.fullName || 'Untitled'}
+                                        {resume.fileName || 'Untitled Resume'}
                                       </p>
                                       <p className="text-xs text-gray-500 dark:text-gray-400">
                                         {new Date(resume.createdAt).toLocaleDateString()}
