@@ -205,36 +205,36 @@ export default function VerifyOtp({ email, onBack, onVerified }: VerifyOtpProps)
       </div>
 
       {/* Content */}
-      <div className="relative z-10 min-h-screen flex items-center justify-center px-4">
+      <div className="relative z-10 min-h-screen flex items-center justify-center px-4 py-8">
         <Card className="w-full max-w-md shadow-2xl border-0 bg-white/90 dark:bg-gray-800/90 backdrop-blur-xl rounded-3xl overflow-hidden">
-          <CardHeader className="text-center pt-10 pb-8">
+          <CardHeader className="text-center pt-6 pb-6">
             <div className="w-full h-1 bg-gradient-to-r from-emerald-500 to-blue-600 absolute top-0 left-0"></div>
             
-            <div className="flex items-center justify-center mb-6">
-              <div className="relative w-20 h-20 bg-gradient-to-br from-emerald-500 via-blue-600 to-cyan-600 rounded-3xl flex items-center justify-center shadow-2xl">
-                <div className="absolute inset-0 bg-gradient-to-br from-emerald-400 to-blue-500 rounded-3xl opacity-75 animate-pulse"></div>
-                <Shield className="w-10 h-10 text-white relative z-10" />
+            <div className="flex items-center justify-center mb-4">
+              <div className="relative w-16 h-16 bg-gradient-to-br from-emerald-500 via-blue-600 to-cyan-600 rounded-2xl flex items-center justify-center shadow-2xl">
+                <div className="absolute inset-0 bg-gradient-to-br from-emerald-400 to-blue-500 rounded-2xl opacity-75 animate-pulse"></div>
+                <Shield className="w-8 h-8 text-white relative z-10" />
                 <div className="absolute -top-1 -right-1">
-                  <Sparkles className="w-5 h-5 text-yellow-400 animate-bounce" />
+                  <Sparkles className="w-4 h-4 text-yellow-400 animate-bounce" />
                 </div>
               </div>
             </div>
             
-            <CardTitle className="text-3xl font-bold bg-gradient-to-r from-cyan-800 via-cyan-600 via-blue-600 to-purple-600 dark:from-cyan-300 dark:via-cyan-200 dark:via-blue-200 dark:to-purple-300 bg-clip-text text-transparent mb-3">Check Your Email</CardTitle>
+            <CardTitle className="text-2xl font-bold bg-gradient-to-r from-cyan-800 via-cyan-600 via-blue-600 to-purple-600 dark:from-cyan-300 dark:via-cyan-200 dark:via-blue-200 dark:to-purple-300 bg-clip-text text-transparent mb-2">Check Your Email</CardTitle>
             <CardDescription className="text-gray-600 dark:text-gray-300 text-lg font-medium">
               We've sent a 6-digit verification code to
               <div className="font-bold text-emerald-600 dark:text-emerald-400 mt-1">{email}</div>
             </CardDescription>
             
-            <div className="flex items-center justify-center gap-2 mt-4">
+            <div className="flex items-center justify-center gap-2 mt-3">
               <div className="h-1 w-8 bg-gradient-to-r from-emerald-500 to-blue-600 rounded-full"></div>
               <Zap className="w-4 h-4 text-yellow-500 animate-pulse" />
               <div className="h-1 w-8 bg-gradient-to-r from-blue-600 to-emerald-500 rounded-full"></div>
             </div>
           </CardHeader>
-          <CardContent className="px-8 pb-8">
+          <CardContent className="px-6 pb-6">
             <Form {...form}>
-              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
                 <FormField
                   control={form.control}
                   name="otp"
