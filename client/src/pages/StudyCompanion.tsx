@@ -155,8 +155,23 @@ export default function StudyCompanion() {
         method: 'DELETE'
       });
     },
+    onMutate: async (studySetId) => {
+      // Cancel any outgoing refetches so they don't overwrite our optimistic update
+      await queryClient.cancelQueries({ queryKey: ['/api/study/sets'] });
+
+      // Snapshot the previous value
+      const previousStudySets = queryClient.getQueryData(['/api/study/sets']);
+
+      // Optimistically update by removing the study set from the cache
+      queryClient.setQueryData(['/api/study/sets'], (old: any) => {
+        if (!old) return old;
+        return old.filter((studySet: any) => studySet.id !== studySetId);
+      });
+
+      // Return a context object with the snapshotted value
+      return { previousStudySets };
+    },
     onSuccess: (_, studySetId) => {
-      queryClient.invalidateQueries({ queryKey: ['/api/study/sets'] });
       toast({
         title: "Document deleted",
         description: "Document removed successfully"
@@ -166,12 +181,18 @@ export default function StudyCompanion() {
         setCurrentStudySet(null);
       }
     },
-    onError: (error: any) => {
+    onError: (error: any, studySetId, context) => {
+      // If the mutation fails, use the context returned from onMutate to roll back
+      queryClient.setQueryData(['/api/study/sets'], context?.previousStudySets);
       toast({
         title: "Delete failed",
         description: error.message,
         variant: "destructive"
       });
+    },
+    onSettled: () => {
+      // Always refetch after error or success to ensure we have the latest data
+      queryClient.invalidateQueries({ queryKey: ['/api/study/sets'] });
     }
   });
 

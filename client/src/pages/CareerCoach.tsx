@@ -581,12 +581,23 @@ export default function CareerCoach() {
         method: 'DELETE'
       });
     },
+    onMutate: async (resumeId) => {
+      // Cancel any outgoing refetches so they don't overwrite our optimistic update
+      await queryClient.cancelQueries({ queryKey: ['/api/career/resumes'] });
+
+      // Snapshot the previous value
+      const previousResumes = queryClient.getQueryData(['/api/career/resumes']);
+
+      // Optimistically update by removing the resume from the cache
+      queryClient.setQueryData(['/api/career/resumes'], (old: any) => {
+        if (!old) return old;
+        return old.filter((resume: any) => resume.id !== resumeId);
+      });
+
+      // Return a context object with the snapshotted value
+      return { previousResumes };
+    },
     onSuccess: (_, resumeId) => {
-      // More aggressive cache invalidation
-      queryClient.invalidateQueries({ queryKey: ['/api/career/resumes'] });
-      queryClient.removeQueries({ queryKey: ['/api/career/resumes'] });
-      queryClient.refetchQueries({ queryKey: ['/api/career/resumes'] });
-      
       toast({
         title: "Resume deleted",
         description: "Resume removed successfully"
@@ -596,12 +607,18 @@ export default function CareerCoach() {
         setCurrentResume(null);
       }
     },
-    onError: (error: any) => {
+    onError: (error: any, resumeId, context) => {
+      // If the mutation fails, use the context returned from onMutate to roll back
+      queryClient.setQueryData(['/api/career/resumes'], context?.previousResumes);
       toast({
         title: "Delete failed",
         description: error.message,
         variant: "destructive"
       });
+    },
+    onSettled: () => {
+      // Always refetch after error or success to ensure we have the latest data
+      queryClient.invalidateQueries({ queryKey: ['/api/career/resumes'] });
     }
   });
 
