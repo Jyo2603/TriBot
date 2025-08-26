@@ -1344,8 +1344,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
           content: initialDisplayMessage, // Store clean message for display
         });
 
+        // Check if initial message is asking about flashcards and get flashcard context
+        let enhancedInitialMessage = initialMessage;
+        if (brainType === 'study' && /flashcard\s*\d+/i.test(initialMessage)) {
+          try {
+            // Extract flashcard number from the message
+            const flashcardMatch = initialMessage.match(/flashcard\s*(\d+)/i);
+            if (flashcardMatch) {
+              const flashcardNumber = parseInt(flashcardMatch[1]);
+              
+              // Get user's study sets to find the flashcard
+              const studySets = await storage.getUserStudySets(userId);
+              let flashcardFound = null;
+              
+              for (const studySet of studySets) {
+                const flashcards = await storage.getFlashcardsByStudySet(studySet.id);
+                if (flashcards.length >= flashcardNumber && flashcardNumber > 0) {
+                  flashcardFound = flashcards[flashcardNumber - 1]; // 0-indexed
+                  break;
+                }
+              }
+              
+              if (flashcardFound) {
+                enhancedInitialMessage = `${initialMessage}
+
+FLASHCARD ${flashcardNumber} DETAILS:
+Question: ${flashcardFound.front}
+Answer: ${flashcardFound.back}
+${flashcardFound.hint ? `Hint: ${flashcardFound.hint}` : ''}
+
+Please provide a detailed explanation for this specific flashcard.`;
+              }
+            }
+          } catch (error) {
+            console.error('Error fetching flashcard context for initial message:', error);
+            // Continue with original content if flashcard lookup fails
+          }
+        }
+
         // Generate AI response using full context
-        const aiResponse = await openaiService.generateChatResponse(initialMessage, brainType, []);
+        const aiResponse = await openaiService.generateChatResponse(enhancedInitialMessage, brainType, []);
 
         // Save AI response
         await storage.createMessage({
@@ -1386,8 +1424,46 @@ export async function registerRoutes(app: Express): Promise<Server> {
       // Get conversation history
       const messages = await storage.getConversationMessages(conversationId);
       
+      // Check if user is asking about flashcards and get flashcard context
+      let enhancedContent = content;
+      if (brainType === 'study' && /flashcard\s*\d+/i.test(content)) {
+        try {
+          // Extract flashcard number from the message
+          const flashcardMatch = content.match(/flashcard\s*(\d+)/i);
+          if (flashcardMatch) {
+            const flashcardNumber = parseInt(flashcardMatch[1]);
+            
+            // Get user's study sets to find the flashcard
+            const studySets = await storage.getUserStudySets(userId);
+            let flashcardFound = null;
+            
+            for (const studySet of studySets) {
+              const flashcards = await storage.getFlashcardsByStudySet(studySet.id);
+              if (flashcards.length >= flashcardNumber && flashcardNumber > 0) {
+                flashcardFound = flashcards[flashcardNumber - 1]; // 0-indexed
+                break;
+              }
+            }
+            
+            if (flashcardFound) {
+              enhancedContent = `${content}
+
+FLASHCARD ${flashcardNumber} DETAILS:
+Question: ${flashcardFound.front}
+Answer: ${flashcardFound.back}
+${flashcardFound.hint ? `Hint: ${flashcardFound.hint}` : ''}
+
+Please provide a detailed explanation for this specific flashcard.`;
+            }
+          }
+        } catch (error) {
+          console.error('Error fetching flashcard context:', error);
+          // Continue with original content if flashcard lookup fails
+        }
+      }
+      
       // Generate AI response using full context
-      const aiResponse = await openaiService.generateChatResponse(content, brainType, messages);
+      const aiResponse = await openaiService.generateChatResponse(enhancedContent, brainType, messages);
 
       // Save AI response
       const assistantMessage = await storage.createMessage({

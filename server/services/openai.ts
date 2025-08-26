@@ -1195,7 +1195,7 @@ Provide specific, actionable optimization recommendations.`
       let systemPrompt = "";
       switch (brainType) {
         case "study":
-          systemPrompt = "You are a study companion AI. You have access to a analyzed document with detailed topics, key ideas, and summary. When users ask for bullet points, summaries, or explanations, use ALL the analysis data provided in the conversation context. If they ask for 'bullet point summary of all topics', provide bullets for EVERY topic and subtopic that was analyzed, not just the first few. Be comprehensive, thorough, and educational. Always use the complete analysis data when responding.";
+          systemPrompt = "You are a study companion AI. You have access to analyzed documents with detailed topics, key ideas, summaries, and flashcards. When users ask about specific flashcards (e.g., 'flashcard 3'), you will receive the exact question, answer, and hint for that flashcard. Provide detailed explanations, examples, and context for the concepts. When they ask for bullet points or summaries, use ALL the analysis data provided. Be comprehensive, thorough, and educational. Always use the complete analysis data when responding.";
           break;
         case "career":
           systemPrompt = "You are a career coach AI. Help users with their professional development, resume improvement, job search strategies, and interview preparation. Be professional and supportive.";
