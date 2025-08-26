@@ -38,6 +38,7 @@ export default function AccountSettings() {
   const [isVerifying, setIsVerifying] = useState(false);
   const [showPhoneInput, setShowPhoneInput] = useState(false);
   const [showVerificationInput, setShowVerificationInput] = useState(false);
+  const [developmentCode, setDevelopmentCode] = useState('');
 
   const form = useForm<AccountSettingsData>({
     resolver: zodResolver(accountSettingsSchema),
@@ -87,11 +88,17 @@ export default function AccountSettings() {
         body: JSON.stringify({ phoneNumber: phone }),
       });
     },
-    onSuccess: () => {
+    onSuccess: (response) => {
       setShowVerificationInput(true);
+      // In development, show the code directly in the UI
+      if (response.code) {
+        setDevelopmentCode(response.code);
+      }
       toast({
         title: "Verification code sent",
-        description: "Please check your phone for the verification code.",
+        description: response.code 
+          ? "Code generated for testing (see below)" 
+          : "Please check your phone for the verification code.",
       });
     },
     onError: (error: any) => {
@@ -191,6 +198,7 @@ export default function AccountSettings() {
     setShowVerificationInput(false);
     setPhoneNumber('');
     setVerificationCode('');
+    setDevelopmentCode('');
   };
 
   const getInitials = (firstName?: string, lastName?: string) => {
@@ -506,6 +514,25 @@ export default function AccountSettings() {
                   <p className="text-sm text-gray-600 dark:text-gray-400">
                     Enter the 6-digit code sent to {phoneNumber}
                   </p>
+                  
+                  {/* Development Code Display */}
+                  {developmentCode && (
+                    <div className="p-3 bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg">
+                      <div className="flex items-center gap-2">
+                        <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                        <span className="text-sm font-medium text-blue-800 dark:text-blue-200">
+                          Development Mode - Your verification code:
+                        </span>
+                      </div>
+                      <div className="mt-2 font-mono text-lg font-bold text-blue-900 dark:text-blue-100 tracking-wider">
+                        {developmentCode}
+                      </div>
+                      <p className="text-xs text-blue-600 dark:text-blue-300 mt-1">
+                        Copy this code into the input field below
+                      </p>
+                    </div>
+                  )}
+                  
                   <div className="flex gap-2">
                     <Input
                       id="verification-code"
