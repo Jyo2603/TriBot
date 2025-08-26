@@ -140,14 +140,14 @@ export function setupAuthRoutes(app: Express) {
       // Update user profile (mock implementation)
       // In a real app, you would update the database here
       const updatedUser = {
-        id: req.user!.id,
+        id: (req.user as any).id,
         firstName,
         lastName,
         email,
         bio,
-        profileImageUrl: req.user!.profileImageUrl,
-        emailVerified: req.user!.emailVerified,
-        createdAt: req.user!.createdAt,
+        profileImageUrl: (req.user as any).profileImageUrl,
+        emailVerified: (req.user as any).emailVerified,
+        createdAt: (req.user as any).createdAt,
       };
 
       res.json({ 
@@ -206,7 +206,7 @@ export function setupAuthRoutes(app: Express) {
   app.get('/api/integrations/connected-apps', authenticateToken, async (req, res) => {
     try {
       // Return mock connected apps data
-      const connectedApps = [];
+      const connectedApps: any[] = [];
       res.json(connectedApps);
     } catch (error: any) {
       console.error('Get connected apps error:', error);

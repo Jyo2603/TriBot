@@ -266,7 +266,7 @@ export default function DataPrivacy() {
               <select
                 value={settings.dataRetention}
                 onChange={(e) => updateSetting('dataRetention', e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm"
+                className="w-full px-3 py-2 border border-gray-300 dark:border-gray-600 rounded-md text-sm bg-white dark:bg-gray-800 text-gray-900 dark:text-gray-100"
                 data-testid="select-data-retention"
               >
                 <option value="30days">30 days</option>

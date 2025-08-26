@@ -55,7 +55,20 @@ export default function AccountSettings() {
         title: "Profile updated",
         description: "Your profile has been successfully updated.",
       });
-      // Invalidate auth cache to refresh user data
+      // Update the cache with the new user data immediately
+      queryClient.setQueryData(['/api/auth/user'], (oldData: any) => {
+        if (oldData) {
+          return {
+            ...oldData,
+            firstName: form.getValues('firstName'),
+            lastName: form.getValues('lastName'),
+            email: form.getValues('email'),
+          };
+        }
+        return oldData;
+      });
+      
+      // Also invalidate to ensure consistency with server
       queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
     },
     onError: (error: any) => {
