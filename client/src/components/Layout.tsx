@@ -14,10 +14,16 @@ interface LayoutProps {
 export function Layout({ children, title, showBack = false, actions }: LayoutProps) {
   const { user } = useAuth();
   const { theme, toggleTheme } = useTheme();
-  const [, setLocation] = useLocation();
+  const [location, setLocation] = useLocation();
 
   const handleBack = () => {
-    setLocation('/');
+    // Profile-related pages should go back to profile
+    const profilePages = ['/account-settings', '/notification-settings', '/connected-apps', '/data-privacy'];
+    if (profilePages.includes(location)) {
+      setLocation('/profile');
+    } else {
+      setLocation('/');
+    }
   };
 
   const handleProfile = () => {
