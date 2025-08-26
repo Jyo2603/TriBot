@@ -67,9 +67,13 @@ export default function DataPrivacy() {
 
   const deleteAccountMutation = useMutation({
     mutationFn: async () => {
-      const response = await fetch('/api/user/delete-account', {
+      const token = localStorage.getItem('auth_token');
+      const response = await fetch('/api/privacy/delete-account', {
         method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' }
+        headers: { 
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`
+        }
       });
       if (!response.ok) throw new Error('Failed to delete account');
       return response.json();
