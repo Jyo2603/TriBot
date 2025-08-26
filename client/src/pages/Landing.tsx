@@ -269,24 +269,8 @@ export default function Landing() {
           </div>
         </div>
 
-        {/* Enhanced CTA Section */}
+        {/* Clean CTA Section */}
         <div className={`p-8 pt-16 pb-20 max-w-2xl mx-auto w-full space-y-8 transition-all duration-1000 delay-1100 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-          {/* Enhanced Trust Indicators */}
-          <div className="flex flex-wrap justify-center items-center gap-8 mb-12">
-            {[
-              { icon: "✨", text: "AI-Powered", color: "cyan" },
-              { icon: "🚀", text: "Instant Setup", color: "blue" }, 
-              { icon: "🔒", text: "Secure", color: "teal" }
-            ].map((feature, index) => (
-              <div key={index} className={`group flex items-center gap-3 bg-white/80 dark:bg-gray-800/80 backdrop-blur-md rounded-xl px-4 py-3 shadow-lg hover:shadow-xl transition-all duration-300 hover:scale-105 border border-${feature.color}-200/50 dark:border-${feature.color}-700/50`}>
-                <div className="flex items-center gap-2">
-                  <span className="text-lg">{feature.icon}</span>
-                  <Check className={`w-5 h-5 text-${feature.color}-500`} />
-                </div>
-                <span className="text-base font-semibold text-gray-700 dark:text-gray-300 group-hover:text-gray-900 dark:group-hover:text-white transition-colors">{feature.text}</span>
-              </div>
-            ))}
-          </div>
           
           <Button 
             onClick={handleGetStarted}
