@@ -414,7 +414,76 @@ export default function StudyCompanion() {
   };
 
   return (
-    <div className="h-full flex flex-col">
+    <div className="h-full flex flex-col relative overflow-hidden bg-gradient-to-br from-slate-50 via-blue-50 to-cyan-50 dark:from-gray-900 dark:via-blue-950 dark:to-cyan-950">
+      {/* Subtle Flowing Wave Background */}
+      <div className="absolute inset-0 z-0">
+        <svg 
+          className="absolute inset-0 w-full h-full" 
+          viewBox="0 0 1400 900" 
+          preserveAspectRatio="xMidYMid slice"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <linearGradient id="studyFlowGradient1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="rgb(20, 184, 166)" stopOpacity="0.06" />
+              <stop offset="30%" stopColor="rgb(6, 182, 212)" stopOpacity="0.05" />
+              <stop offset="70%" stopColor="rgb(59, 130, 246)" stopOpacity="0.04" />
+              <stop offset="100%" stopColor="rgb(147, 51, 234)" stopOpacity="0.03" />
+            </linearGradient>
+            <linearGradient id="studyFlowGradient2" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="rgb(6, 182, 212)" stopOpacity="0.05" />
+              <stop offset="40%" stopColor="rgb(59, 130, 246)" stopOpacity="0.04" />
+              <stop offset="60%" stopColor="rgb(139, 69, 219)" stopOpacity="0.03" />
+              <stop offset="80%" stopColor="rgb(16, 185, 129)" stopOpacity="0.03" />
+              <stop offset="100%" stopColor="rgb(20, 184, 166)" stopOpacity="0.02" />
+            </linearGradient>
+            <filter id="studyGlow">
+              <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+              <feMerge> 
+                <feMergeNode in="coloredBlur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+          
+          <path
+            d="M0,300 C150,180 300,420 450,300 C600,180 750,420 900,300 C1050,180 1200,420 1400,300 L1400,0 L0,0 Z"
+            fill="url(#studyFlowGradient1)"
+            filter="url(#studyGlow)"
+            opacity="0.5"
+          >
+            <animateTransform
+              attributeName="transform"
+              type="translate"
+              values="0,0;50,0;0,0"
+              dur="25s"
+              repeatCount="indefinite"
+            />
+          </path>
+          <path
+            d="M0,180 C200,80 400,280 600,180 C800,80 1000,280 1200,180 C1300,80 1350,180 1400,150 L1400,0 L0,0 Z"
+            fill="url(#studyFlowGradient2)"
+            filter="url(#studyGlow)"
+            opacity="0.4"
+          >
+            <animateTransform
+              attributeName="transform"
+              type="translate"
+              values="0,0;-30,0;0,0"
+              dur="30s"
+              repeatCount="indefinite"
+            />
+          </path>
+        </svg>
+        
+        <div className="absolute top-20 left-10 w-2 h-2 bg-cyan-400/15 dark:bg-cyan-400/10 rounded-full animate-pulse">
+          <div className="absolute inset-0 bg-cyan-400/20 rounded-full animate-ping" />
+        </div>
+        <div className="absolute bottom-32 right-16 w-3 h-3 bg-blue-400/10 dark:bg-blue-400/8 rounded-full animate-pulse animation-delay-2000">
+          <div className="absolute inset-0 bg-blue-400/15 rounded-full animate-ping animation-delay-2000" />
+        </div>
+      </div>
+
       <Layout 
         title="Study Companion"
         showBack={true}
@@ -429,17 +498,17 @@ export default function StudyCompanion() {
           data-testid="input-file-upload"
         />
 
-        <div className="flex-1 flex flex-col">
-          {/* Upload Progress */}
+        <div className="flex-1 flex flex-col relative z-10">
+          {/* Upload Progress - Enhanced */}
           {uploadFileMutation.isPending && selectedFile && (
-            <div className="bg-blue-50 dark:bg-blue-900/20 px-6 py-4 border-b border-blue-200 dark:border-blue-800">
+            <div className="bg-gradient-to-r from-cyan-50/80 via-blue-50/80 to-purple-50/80 dark:from-cyan-900/30 dark:via-blue-900/30 dark:to-purple-900/30 backdrop-blur-sm px-6 py-4 border-b border-cyan-200/50 dark:border-cyan-800/50">
               <div className="flex items-center space-x-3">
-                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600"></div>
+                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-cyan-600 dark:border-cyan-400"></div>
                 <div>
-                  <p className="font-medium text-blue-900 dark:text-blue-100" data-testid="text-uploading-file">
+                  <p className="font-medium text-gray-900 dark:text-white" data-testid="text-uploading-file">
                     Uploading {selectedFile.name}...
                   </p>
-                  <p className="text-sm text-blue-700 dark:text-blue-300">
+                  <p className="text-sm text-gray-600 dark:text-gray-300">
                     Processing document ({(selectedFile.size / 1024 / 1024).toFixed(2)} MB)
                   </p>
                 </div>
@@ -447,20 +516,20 @@ export default function StudyCompanion() {
             </div>
           )}
 
-          {/* Document Info */}
+          {/* Document Info - Enhanced */}
           {currentStudySet && (
-            <div className="bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 px-6 py-5 border-b border-blue-200 dark:border-blue-800">
+            <div className="bg-gradient-to-r from-white/70 via-blue-50/70 to-cyan-50/70 dark:from-gray-800/70 dark:via-blue-900/40 dark:to-cyan-900/40 backdrop-blur-sm px-6 py-5 border-b border-cyan-200/40 dark:border-cyan-800/40">
               <div className="flex items-center space-x-4">
-                <div className="w-12 h-12 bg-blue-100 dark:bg-blue-900/50 rounded-xl flex items-center justify-center shadow-sm">
-                  <FileText className="w-6 h-6 text-blue-600 dark:text-blue-400" />
+                <div className="w-12 h-12 bg-gradient-to-br from-cyan-100 to-blue-100 dark:from-cyan-900/50 dark:to-blue-900/50 rounded-xl flex items-center justify-center shadow-sm">
+                  <FileText className="w-6 h-6 text-cyan-600 dark:text-cyan-400" />
                 </div>
                 <div className="flex-1">
                   <h3 className="font-semibold text-gray-900 dark:text-white text-lg" data-testid="text-current-document">
                     {currentStudySet.title}
                   </h3>
                   <div className="flex items-center space-x-2 mt-1">
-                    <div className="w-2 h-2 bg-green-500 rounded-full"></div>
-                    <p className="text-sm text-blue-700 dark:text-blue-300 font-medium">
+                    <div className="w-2 h-2 bg-emerald-500 rounded-full"></div>
+                    <p className="text-sm text-gray-600 dark:text-gray-300 font-medium">
                       Ready for AI analysis
                     </p>
                   </div>
@@ -469,37 +538,37 @@ export default function StudyCompanion() {
             </div>
           )}
 
-          {/* Welcome Section when no current document */}
+          {/* Welcome Section when no current document - Enhanced */}
           {!currentStudySet && (
             <div className="flex-1 flex flex-col">
-              {/* Welcome Hero */}
+              {/* Welcome Hero - Landing Page Theme */}
               <div className="flex-1 flex items-center justify-center p-8">
-                <div className="text-center max-w-lg">
-                  <div className="w-16 h-16 bg-blue-100 dark:bg-blue-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
-                    <BookOpen className="w-8 h-8 text-blue-600 dark:text-blue-400" />
+                <div className="text-center max-w-lg backdrop-blur-sm bg-white/40 dark:bg-gray-800/40 rounded-2xl p-8 border border-white/20 dark:border-gray-700/30 shadow-lg">
+                  <div className="w-16 h-16 bg-gradient-to-br from-cyan-100 via-blue-100 to-purple-100 dark:from-cyan-900/50 dark:via-blue-900/50 dark:to-purple-900/50 rounded-full flex items-center justify-center mx-auto mb-4 shadow-md">
+                    <BookOpen className="w-8 h-8 text-cyan-600 dark:text-cyan-400" />
                   </div>
-                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-                    Academic Performance Optimizer
+                  <h3 className="text-2xl font-bold bg-gradient-to-r from-cyan-800 via-blue-600 to-purple-600 dark:from-cyan-300 dark:via-blue-300 dark:to-purple-300 bg-clip-text text-transparent mb-3">
+                    Study Companion
                   </h3>
-                  <p className="text-gray-600 dark:text-gray-400 mb-6">
-                    Maximize your learning efficiency with intelligent document processing that generates targeted study materials, practice quizzes, and knowledge retention tools. Upload any PDF, DOC, DOCX, or TXT file to get started.
+                  <p className="text-gray-700 dark:text-gray-300 mb-6 text-sm leading-relaxed">
+                    Transform your documents into powerful learning tools with AI-driven summaries, interactive flashcards, and adaptive quizzes.
                   </p>
-                  <div className="grid grid-cols-3 gap-4 mb-6 text-sm">
+                  <div className="grid grid-cols-3 gap-3 mb-6 text-xs">
                     <div className="text-center">
-                      <div className="w-12 h-12 bg-green-100 dark:bg-green-900/30 rounded-lg flex items-center justify-center mx-auto mb-2">
-                        <Brain className="w-6 h-6 text-green-600 dark:text-green-400" />
+                      <div className="w-10 h-10 bg-gradient-to-br from-emerald-100 to-teal-100 dark:from-emerald-900/40 dark:to-teal-900/40 rounded-lg flex items-center justify-center mx-auto mb-2">
+                        <Brain className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                       </div>
                       <p className="font-medium text-gray-700 dark:text-gray-300">Smart Summaries</p>
                     </div>
                     <div className="text-center">
-                      <div className="w-12 h-12 bg-purple-100 dark:bg-purple-900/30 rounded-lg flex items-center justify-center mx-auto mb-2">
-                        <Lightbulb className="w-6 h-6 text-purple-600 dark:text-purple-400" />
+                      <div className="w-10 h-10 bg-gradient-to-br from-purple-100 to-violet-100 dark:from-purple-900/40 dark:to-violet-900/40 rounded-lg flex items-center justify-center mx-auto mb-2">
+                        <Lightbulb className="w-5 h-5 text-purple-600 dark:text-purple-400" />
                       </div>
                       <p className="font-medium text-gray-700 dark:text-gray-300">Study Cards</p>
                     </div>
                     <div className="text-center">
-                      <div className="w-12 h-12 bg-orange-100 dark:bg-orange-900/30 rounded-lg flex items-center justify-center mx-auto mb-2">
-                        <Users className="w-6 h-6 text-orange-600 dark:text-orange-400" />
+                      <div className="w-10 h-10 bg-gradient-to-br from-blue-100 to-cyan-100 dark:from-blue-900/40 dark:to-cyan-900/40 rounded-lg flex items-center justify-center mx-auto mb-2">
+                        <HelpCircle className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                       </div>
                       <p className="font-medium text-gray-700 dark:text-gray-300">AI Quizzes</p>
                     </div>
@@ -507,7 +576,7 @@ export default function StudyCompanion() {
                   <Button 
                     onClick={() => fileInputRef.current?.click()}
                     size="lg"
-                    className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-8 py-3"
+                    className="bg-gradient-to-r from-cyan-600 via-blue-600 to-purple-600 hover:from-cyan-700 hover:via-blue-700 hover:to-purple-700 text-white font-semibold px-8 py-3 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
                     data-testid="button-upload-empty-state"
                   >
                     <Upload className="w-4 h-4 mr-2" />
@@ -516,18 +585,18 @@ export default function StudyCompanion() {
                 </div>
               </div>
 
-              {/* Recent Documents Section - Below Welcome */}
+              {/* Recent Documents Section - Enhanced */}
               {studySets && studySets.length > 0 && (
-                <div className="bg-gray-50 dark:bg-gray-900/50 border-t border-gray-200 dark:border-gray-700 p-6">
+                <div className="bg-gradient-to-br from-white/30 via-blue-50/30 to-cyan-50/30 dark:from-gray-800/30 dark:via-blue-900/20 dark:to-cyan-900/20 backdrop-blur-sm border-t border-cyan-200/30 dark:border-cyan-700/30 p-6">
                   <div className="flex items-center space-x-2 mb-4">
-                    <BookOpen className="w-4 h-4 text-gray-600 dark:text-gray-400" />
+                    <BookOpen className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
                     <h4 className="font-medium text-gray-700 dark:text-gray-300">Or continue with recent documents</h4>
                   </div>
                   <div className="space-y-2">
                     {studySets.slice(0, 3).map((studySet: any) => (
                       <Card 
                         key={studySet.id}
-                        className="cursor-pointer hover:shadow-md transition-all duration-200 border-l-2 border-l-blue-400"
+                        className="cursor-pointer hover:shadow-lg transition-all duration-300 border border-cyan-200/40 dark:border-cyan-700/40 bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm hover:bg-white/80 hover:dark:bg-gray-800/80"
                         onClick={() => {
                           setCurrentStudySet(studySet);
                           setConversationId(null); // Reset chat for each document
@@ -551,8 +620,8 @@ export default function StudyCompanion() {
                       >
                         <CardContent className="p-3">
                           <div className="flex items-center space-x-2">
-                            <div className="w-6 h-6 bg-blue-100 dark:bg-blue-900/30 rounded flex items-center justify-center">
-                              <FileText className="w-3 h-3 text-blue-600 dark:text-blue-400" />
+                            <div className="w-6 h-6 bg-gradient-to-br from-cyan-100 to-blue-100 dark:from-cyan-900/40 dark:to-blue-900/40 rounded flex items-center justify-center">
+                              <FileText className="w-3 h-3 text-cyan-600 dark:text-cyan-400" />
                             </div>
                             <div className="flex-1 min-w-0">
                               <p className="font-medium text-gray-900 dark:text-white text-sm truncate">{studySet.title}</p>
@@ -569,10 +638,10 @@ export default function StudyCompanion() {
 
           {currentStudySet && (
             <>
-              {/* Tabs */}
+              {/* Tabs - Enhanced */}
               <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col">
-                <div className="bg-white dark:bg-gray-800 px-6 border-b border-gray-200 dark:border-gray-700">
-                  <TabsList className="grid w-full grid-cols-4">
+                <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm px-6 border-b border-cyan-200/40 dark:border-cyan-700/40">
+                  <TabsList className="grid w-full grid-cols-4 bg-gradient-to-r from-cyan-50/80 to-blue-50/80 dark:from-cyan-900/30 dark:to-blue-900/30">
                     <TabsTrigger value="summary" className="text-xs" data-testid="tab-summary">
                       <FileText className="w-4 h-4 mr-2" />
                       Summary
