@@ -1201,14 +1201,14 @@ export default function CareerCoach() {
                       </div>
 
                       {/* Recent Uploaded Resumes Section - Enhanced */}
-                      {uploadedResumesData && uploadedResumesData.length > 0 && (
+                      {uploadedResumesData && Array.isArray(uploadedResumesData) && uploadedResumesData.length > 0 && (
                         <div className="bg-gradient-to-br from-white/30 via-blue-50/30 to-cyan-50/30 dark:from-gray-800/30 dark:via-blue-900/20 dark:to-cyan-900/20 backdrop-blur-sm border-t border-cyan-200/30 dark:border-cyan-700/30 p-6">
                           <div className="flex items-center space-x-2 mb-4">
                             <Briefcase className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
                             <h4 className="font-medium text-gray-700 dark:text-gray-300">Or continue with recent resumes</h4>
                           </div>
                           <div className="space-y-2">
-                            {uploadedResumesData.slice(0, 3).map((resume: any) => (
+                            {(uploadedResumesData || []).slice(0, 3).map((resume: any) => (
                               <Card 
                                 key={resume.id}
                                 className="cursor-pointer hover:shadow-lg transition-all duration-300 border border-cyan-200/40 dark:border-cyan-700/40 bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm hover:bg-white/80 hover:dark:bg-gray-800/80"
