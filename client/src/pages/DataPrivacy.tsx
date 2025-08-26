@@ -424,6 +424,7 @@ export default function DataPrivacy() {
           </div>
         </div>
         </div>
+        </div>
       </Layout>
     </div>
   );
