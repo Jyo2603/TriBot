@@ -326,9 +326,9 @@ export default function Landing() {
                             {capability.title} Features
                           </h3>
                           
-                          <div className="space-y-3">
+                          <div className="space-y-3 flex flex-col items-center">
                             {capability.features.map((feature, featureIndex) => (
-                              <div key={featureIndex} className="flex items-center justify-start text-left">
+                              <div key={featureIndex} className="flex items-center justify-center text-center">
                                 <div className={`w-2 h-2 bg-gradient-to-r ${capability.accentColor} rounded-full mr-3 flex-shrink-0`}></div>
                                 <span className="text-sm font-medium text-gray-700 dark:text-gray-300" data-testid={`text-feature-${index}-${featureIndex}`}>
                                   {feature}
