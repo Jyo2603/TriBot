@@ -1095,6 +1095,8 @@ export default function CareerCoach() {
                         </p>
                         <Button 
                           onClick={() => fileInputRef.current?.click()}
+                          size="lg"
+                          className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-8 py-3"
                           data-testid="button-upload-empty-state"
                         >
                           <Upload className="w-4 h-4 mr-2" />

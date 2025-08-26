@@ -1784,7 +1784,8 @@ export default function FocusPlanner() {
                   <div className="flex justify-center space-x-3 mb-6">
                     <Button
                       onClick={() => focusTimer.isRunning ? setFocusTimer(prev => ({ ...prev, isRunning: false })) : handleStartFocus(focusTimer.duration)}
-                      className="bg-primary hover:bg-primary-dark text-white px-6 py-2 rounded-lg font-medium transition-colors"
+                      size="lg"
+                      className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-8 py-3"
                       data-testid="button-toggle-focus"
                     >
                       {focusTimer.isRunning ? (
