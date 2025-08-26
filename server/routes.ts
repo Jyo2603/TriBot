@@ -48,7 +48,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/study/upload', authenticateToken, upload.single('file'), async (req, res) => {
     const authenticatedReq = req as AuthenticatedRequest;
     try {
-      const userId = authenticatedReq.user.userId;
+      const userId = authenticatedReq.user.id;
       const file = req.file;
       
       if (!file) {
@@ -166,7 +166,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/study/analyze', authenticateToken, async (req, res) => {
     const authenticatedReq = req as AuthenticatedRequest;
     try {
-      const userId = authenticatedReq.user.userId;
+      const userId = authenticatedReq.user.id;
       const { studySetId, text, action } = req.body;
 
       if (!studySetId || !text || !action) {
@@ -244,7 +244,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/study/sets', authenticateToken, async (req, res) => {
     const authenticatedReq = req as AuthenticatedRequest;
     try {
-      const userId = authenticatedReq.user.userId;
+      const userId = authenticatedReq.user.id;
       const studySets = await storage.getUserStudySets(userId);
       res.json(studySets);
     } catch (error) {
@@ -256,7 +256,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.delete('/api/study/sets/:id', authenticateToken, async (req, res) => {
     const authenticatedReq = req as AuthenticatedRequest;
     try {
-      const userId = authenticatedReq.user.userId;
+      const userId = authenticatedReq.user.id;
       const { id } = req.params;
 
       // Verify ownership
@@ -280,7 +280,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post('/api/study/quiz/attempt', authenticateToken, async (req, res) => {
     const authenticatedReq = req as AuthenticatedRequest;
     try {
-      const userId = authenticatedReq.user.userId;
+      const userId = authenticatedReq.user.id;
       const { quizId, answers } = req.body;
 
       const quiz = await storage.getQuiz(quizId);
@@ -308,7 +308,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Career Coach routes
   app.post('/api/career/resume/upload', authenticateToken, upload.single('resume'), async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
       const file = req.file;
       
       if (!file) {
@@ -422,7 +422,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Parse uploaded resume into structured data for builder
   app.post('/api/career/resume/parse-structure', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
       const { resumeId } = req.body;
 
       if (!resumeId) {
@@ -457,7 +457,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/career/resume/analyze', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
       const { resumeId, content } = req.body;
 
       if (!resumeId || !content) {
@@ -498,7 +498,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/career/ats-check', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
       const { resumeId, jobDescription } = req.body;
 
       if (!resumeId || !jobDescription) {
@@ -582,7 +582,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Enhanced ATS Analysis
   app.post('/api/career/enhanced-ats-analysis', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
       const { resumeId, jobDescription, industry } = req.body;
 
       if (!resumeId || !jobDescription) {
@@ -632,7 +632,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Skill Gap Analysis
   app.post('/api/career/skill-gap-analysis', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
       const { resumeId, jobDescription, jobTitle } = req.body;
 
       if (!resumeId || !jobDescription) {
@@ -713,7 +713,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Job Search Integration
   app.post('/api/career/job-search', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
       const { query, location, remote } = req.body;
 
       if (!query) {
@@ -752,7 +752,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/career/job-postings', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
       const { status, bookmarked } = req.query;
       const jobs = await storage.getUserJobPostings(userId, { status, bookmarked: bookmarked === 'true' });
       res.json(jobs);
@@ -764,7 +764,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.patch('/api/career/job-postings/:id', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
       const { id } = req.params;
       const updates = req.body;
 
@@ -784,7 +784,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Resume Builder
   app.get('/api/career/resume-builds', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
       const resumeBuilds = await storage.getUserResumeBuilds(userId);
       res.json(resumeBuilds);
     } catch (error) {
@@ -795,7 +795,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/career/resume-builds', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
       const resumeBuildData = { ...req.body, userId };
 
       const resumeBuild = await storage.createResumeBuild(resumeBuildData);
@@ -808,7 +808,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.patch('/api/career/resume-builds/:id', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
       const { id } = req.params;
       const updates = req.body;
 
@@ -827,7 +827,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete('/api/career/resume-builds/:id', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
       const { id } = req.params;
 
       const resumeBuild = await storage.getResumeBuild(id);
@@ -846,7 +846,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Resume Builder Form-based Build
   app.post('/api/career/resume/build', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
       const { personalInfo, summary, experience, education, skills, technicalSkills, softSkills, projects, certifications, templateId } = req.body;
       
       if (!personalInfo?.fullName || !personalInfo?.email) {
@@ -913,7 +913,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Resume Optimization
   app.post('/api/career/optimize-resume', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
       const { resumeId, jobDescription } = req.body;
 
       if (!resumeId || !jobDescription) {
@@ -943,7 +943,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Categories routes
   app.get('/api/planner/categories', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
       const categories = await storage.getUserCategories(userId);
       
       // Initialize default categories if user has none
@@ -961,7 +961,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/planner/categories', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
       const { name, description, color, icon } = req.body;
 
       if (!name) {
@@ -986,7 +986,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.patch('/api/planner/categories/:id', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
       const { id } = req.params;
       const updates = req.body;
 
@@ -1005,7 +1005,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete('/api/planner/categories/:id', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
       const { id } = req.params;
 
       const category = await storage.getCategory(id);
@@ -1024,7 +1024,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Projects routes
   app.get('/api/planner/projects', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
       const { categoryId } = req.query;
 
       let projects;
@@ -1043,7 +1043,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/planner/projects', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
       const { name, description, categoryId, color, icon, targetCompletionDate } = req.body;
 
       if (!name || !categoryId) {
@@ -1070,7 +1070,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.patch('/api/planner/projects/:id', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
       const { id } = req.params;
       const updates = req.body;
 
@@ -1089,7 +1089,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete('/api/planner/projects/:id', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
       const { id } = req.params;
 
       const project = await storage.getProject(id);
@@ -1108,7 +1108,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Enhanced tasks route with category and project details
   app.get('/api/planner/tasks/detailed', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
       const tasks = await storage.getTasksWithDetails(userId);
       res.json(tasks);
     } catch (error) {
@@ -1119,7 +1119,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/planner/parse-task', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
       const { text, categoryId, projectId } = req.body;
 
       if (!text) {
@@ -1152,7 +1152,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/planner/tasks', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
       const allTasks = await storage.getUserTasks(userId);
       
       // Filter out completed tasks older than 24 hours
@@ -1175,7 +1175,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.patch('/api/planner/tasks/:id', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
       const { id } = req.params;
       const updates = req.body;
 
@@ -1194,7 +1194,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete('/api/planner/tasks/:id', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
       const { id } = req.params;
 
       const task = await storage.getTask(id);
@@ -1212,7 +1212,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.delete('/api/planner/projects/:id', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
       const { id } = req.params;
 
       const project = await storage.getProject(id);
@@ -1230,7 +1230,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/planner/focus-session', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
       const { taskId, duration } = req.body;
 
       if (!duration) {
@@ -1266,7 +1266,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Chat routes
   app.post('/api/chat/conversation', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
       const { brainType, title, initialMessage, initialDisplayMessage } = req.body;
 
       if (!brainType) {
@@ -1308,7 +1308,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.post('/api/chat/message', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
       const { conversationId, content, userDisplayMessage, brainType } = req.body;
 
       if (!conversationId || !content || !brainType) {
@@ -1349,7 +1349,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/chat/conversations/:brainType', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
       const { brainType } = req.params;
 
       const conversations = await storage.getUserConversations(userId, brainType);
@@ -1362,7 +1362,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
 
   app.get('/api/chat/messages/:conversationId', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
       const { conversationId } = req.params;
 
       const conversation = await storage.getConversation(conversationId);
@@ -1459,7 +1459,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Handle Google OAuth callback (POST - for manual code exchange)
   app.post('/api/google/oauth/callback', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
       const { code, scope } = req.body;
 
       if (!code) {
@@ -1488,7 +1488,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Create calendar event for task
   app.post('/api/google/calendar/create-event', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
       const { taskId, title, description, startTime, endTime } = req.body;
 
       // Get user's Google tokens
@@ -1529,7 +1529,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get Gmail summary
   app.get('/api/google/gmail/summary', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
 
       // Get user's Google tokens
       const tokens = await storage.getGoogleTokens(userId, 'gmail');
@@ -1555,7 +1555,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get urgent emails
   app.get('/api/google/gmail/urgent', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
 
       // Get user's Google tokens
       const tokens = await storage.getGoogleTokens(userId, 'gmail');
@@ -1581,7 +1581,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Auto-archive promotional emails
   app.post('/api/google/gmail/auto-archive', authenticateToken, async (req: any, res) => {
     try {
-      const userId = req.user.userId;
+      const userId = req.user.id;
 
       // Get user's Google tokens
       const tokens = await storage.getGoogleTokens(userId, 'gmail');
