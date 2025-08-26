@@ -80,12 +80,18 @@ export default function AccountSettings() {
       const formData = new FormData();
       formData.append('avatar', file);
       
+      // Get the current token from localStorage (using the correct key)
+      const token = localStorage.getItem('auth_token');
+      if (!token) {
+        throw new Error('No authentication token found. Please log in again.');
+      }
+
       // Use fetch directly for FormData uploads instead of apiRequest
       const response = await fetch('/api/auth/upload-avatar', {
         method: 'POST',
         body: formData,
         headers: {
-          'Authorization': `Bearer ${localStorage.getItem('accessToken')}`,
+          'Authorization': `Bearer ${token}`,
         },
       });
 
