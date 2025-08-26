@@ -240,7 +240,7 @@ export default function VerifyOtp({ email, onBack, onVerified }: VerifyOtpProps)
                           {...field}
                           placeholder="000000"
                           maxLength={6}
-                          className="text-center text-3xl font-bold tracking-widest h-16 border-2 border-gray-200 dark:border-gray-600 focus:border-emerald-500 dark:focus:border-emerald-400 rounded-2xl bg-white/50 dark:bg-gray-700/50 backdrop-blur-sm transition-all duration-300 hover:bg-white/70 dark:hover:bg-gray-700/70 focus:bg-white dark:focus:bg-gray-700"
+                          className="text-center text-3xl font-bold tracking-widest h-16 border-2 border-gray-200 dark:border-gray-600 focus:border-emerald-500 dark:focus:border-emerald-400 rounded-2xl bg-white/50 dark:bg-gray-700/50 backdrop-blur-sm transition-all duration-300 hover:bg-white/70 dark:hover:bg-gray-700/70 focus:bg-white dark:focus:bg-gray-700 bg-gradient-to-r from-blue-600 via-cyan-500 to-purple-600 bg-clip-text text-transparent placeholder:text-gray-400 dark:placeholder:text-gray-500"
                           data-testid="input-otp"
                         />
                       </FormControl>

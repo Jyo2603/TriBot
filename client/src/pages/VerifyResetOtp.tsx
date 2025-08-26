@@ -211,7 +211,7 @@ export default function VerifyResetOtp() {
                     type="text"
                     placeholder="Enter 6-digit code"
                     maxLength={6}
-                    className="w-full h-12 px-4 bg-white dark:bg-gray-700 border-gray-200 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-center text-lg tracking-wider"
+                    className="w-full h-12 px-4 bg-white dark:bg-gray-700 border-gray-200 dark:border-gray-600 rounded-xl focus:ring-2 focus:ring-blue-500 focus:border-transparent transition-all duration-200 text-center text-lg tracking-wider bg-gradient-to-r from-blue-600 via-cyan-500 to-purple-600 bg-clip-text text-transparent placeholder:text-gray-400 dark:placeholder:text-gray-500"
                     data-testid="input-otp"
                     {...form.register('otp')}
                     disabled={verifyOtpMutation.isPending}
