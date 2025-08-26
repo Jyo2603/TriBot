@@ -1237,8 +1237,11 @@ export default function CareerCoach() {
                             ) : (
                               <div className="text-center py-4">
                                 <p className="text-gray-500 dark:text-gray-400 text-sm">
-                                  No uploaded resumes found. Debug data: {JSON.stringify(uploadedResumesData)}
+                                  No uploaded resumes found. 
                                 </p>
+                                <div className="mt-2 text-xs text-gray-400 dark:text-gray-500 bg-gray-100 dark:bg-gray-800 p-2 rounded font-mono">
+                                  Debug: {JSON.stringify(uploadedResumesData, null, 2)}
+                                </div>
                               </div>
                             )}
                           </div>
