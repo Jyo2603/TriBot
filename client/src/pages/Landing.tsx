@@ -216,33 +216,9 @@ export default function Landing() {
             </div>
           </div>
           
-          <p className={`text-gray-700 dark:text-gray-200 text-lg md:text-xl leading-relaxed max-w-4xl mx-auto font-semibold mb-8 transition-all duration-1000 delay-500 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`} data-testid="text-welcome-subtitle">
+          <p className={`text-gray-700 dark:text-gray-200 text-lg md:text-xl leading-relaxed max-w-4xl mx-auto font-semibold mb-12 transition-all duration-1000 delay-500 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`} data-testid="text-welcome-subtitle">
             Your personal AI trio for smarter studying, faster career growth, and effortless organization.
           </p>
-          
-          {/* Enhanced Value Propositions */}
-          <div className={`flex flex-wrap justify-center gap-4 max-w-3xl mx-auto transition-all duration-1000 delay-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-            {[
-              { icon: Target, text: "AI-Powered Learning", color: "cyan" },
-              { icon: Zap, text: "Career Acceleration", color: "blue" },
-              { icon: Sparkles, text: "Smart Organization", color: "teal" }
-            ].map((item, index) => {
-              const Icon = item.icon;
-              const delay = index * 200;
-              return (
-                <div 
-                  key={index} 
-                  className={`group flex items-center gap-2 bg-white/80 dark:bg-gray-800/80 backdrop-blur-md rounded-xl px-4 py-2 shadow-lg hover:shadow-xl transition-all duration-500 hover:scale-105 hover:bg-white/90 dark:hover:bg-gray-800/90 border border-${item.color}-200/50 dark:border-${item.color}-700/50`}
-                  style={{ animationDelay: `${delay}ms` }}
-                >
-                  <div className={`p-1.5 bg-gradient-to-br from-${item.color}-100 to-${item.color}-200 dark:from-${item.color}-900/50 dark:to-${item.color}-800/50 rounded-lg group-hover:scale-110 transition-transform duration-300`}>
-                    <Icon className={`w-4 h-4 text-${item.color}-600 dark:text-${item.color}-400`} />
-                  </div>
-                  <span className="text-sm font-semibold text-gray-800 dark:text-gray-200 group-hover:text-gray-900 dark:group-hover:text-white transition-colors">{item.text}</span>
-                </div>
-              );
-            })}
-          </div>
         </div>
 
         {/* Enhanced Core Capabilities Cards */}
