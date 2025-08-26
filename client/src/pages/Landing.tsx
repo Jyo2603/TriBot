@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 
 export default function Landing() {
   const [isVisible, setIsVisible] = useState(false);
+  const [flippedCards, setFlippedCards] = useState<{[key: number]: boolean}>({});
   
   useEffect(() => {
     setIsVisible(true);
@@ -15,30 +16,58 @@ export default function Landing() {
     window.location.href = "/register";
   };
 
+  const toggleCardFlip = (index: number) => {
+    setFlippedCards(prev => ({
+      ...prev,
+      [index]: !prev[index]
+    }));
+  };
+
   const capabilities = [
     {
       icon: Brain,
-      title: "Intelligent Processing",
-      description: "Advanced AI models understand context, extract insights, and provide meaningful analysis from your documents and data.",
+      title: "Study Companion",
+      description: "Transform documents into interactive learning experiences with AI-powered analysis and personalized study tools.",
       bgColor: "bg-gradient-to-br from-blue-50 to-cyan-100 dark:from-blue-900/40 dark:to-cyan-900/40",
       iconColor: "text-blue-600 dark:text-blue-400",
-      accentColor: "from-blue-500 to-cyan-600"
+      accentColor: "from-blue-500 to-cyan-600",
+      features: [
+        "Document analysis & smart summaries",
+        "Interactive flashcard generation",
+        "AI-powered quiz creation",
+        "Key concepts extraction",
+        "Learning progress tracking"
+      ]
     },
     {
       icon: Settings,
-      title: "Automated Workflows",
-      description: "Streamline repetitive tasks with intelligent automation that learns your patterns and optimizes your workflow.",
+      title: "Career Coach",
+      description: "Accelerate your professional growth with intelligent resume optimization and strategic career guidance.",
       bgColor: "bg-gradient-to-br from-emerald-50 to-teal-100 dark:from-emerald-900/40 dark:to-teal-900/40",
       iconColor: "text-emerald-600 dark:text-emerald-400",
-      accentColor: "from-emerald-500 to-teal-600"
+      accentColor: "from-emerald-500 to-teal-600",
+      features: [
+        "Resume analysis & optimization",
+        "Real-time job matching",
+        "Skills gap identification",
+        "Interview preparation tips",
+        "Career progression insights"
+      ]
     },
     {
       icon: Palette,
-      title: "Personalized Experience",
-      description: "Adapts to your unique working style, preferences, and goals to deliver customized solutions and recommendations.",
+      title: "Focus Planner",
+      description: "Master productivity with natural language planning and intelligent scheduling that adapts to your workflow.",
       bgColor: "bg-gradient-to-br from-teal-50 to-blue-100 dark:from-teal-900/40 dark:to-blue-900/40",
       iconColor: "text-teal-600 dark:text-teal-400",
-      accentColor: "from-teal-500 to-blue-600"
+      accentColor: "from-teal-500 to-blue-600",
+      features: [
+        "Natural language task creation",
+        "Smart schedule optimization",
+        "Productivity insights & analytics",
+        "Goal tracking & milestones",
+        "Intelligent time blocking"
+      ]
     },
   ];
 
@@ -188,7 +217,7 @@ export default function Landing() {
           </div>
           
           <p className={`text-gray-700 dark:text-gray-200 text-xl md:text-3xl leading-relaxed max-w-5xl mx-auto font-semibold mb-12 transition-all duration-1000 delay-500 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`} data-testid="text-welcome-subtitle">
-            Three specialized AI brains working together to accelerate your learning, advance your career, and organize your life.
+            Your personal AI trio for smarter studying, faster career growth, and effortless organization.
           </p>
           
           {/* Enhanced Value Propositions */}
@@ -222,52 +251,105 @@ export default function Landing() {
             {capabilities.map((capability, index) => {
               const Icon = capability.icon;
               const animationDelay = index * 200;
+              const isFlipped = flippedCards[index];
+              
               return (
-                <Card 
+                <div 
                   key={index} 
-                  className={`bg-white/95 dark:bg-gray-800/95 backdrop-blur-md border border-gray-200/60 dark:border-gray-700/60 shadow-2xl hover:shadow-3xl transition-all duration-700 hover:scale-[1.02] group overflow-hidden relative hover:-translate-y-2`}
+                  className="relative h-[400px] perspective-1000"
                   style={{ animationDelay: `${animationDelay}ms` }}
                 >
-                  {/* Enhanced gradient accent with glow */}
-                  <div className={`h-2 w-full bg-gradient-to-r ${capability.accentColor} relative`}>
-                    <div className={`absolute inset-0 bg-gradient-to-r ${capability.accentColor} blur-sm opacity-60`}></div>
-                  </div>
-                  
-                  <CardContent className="p-10 relative">
-                    {/* Enhanced background decoration */}
-                    <div className="absolute top-0 right-0 w-32 h-32 opacity-3 group-hover:opacity-8 transition-all duration-700 group-hover:scale-110 group-hover:rotate-12">
-                      <Icon className="w-full h-full text-gray-400" />
-                    </div>
+                  {/* Card Container with 3D flip */}
+                  <div className={`relative w-full h-full transition-transform duration-700 transform-style-preserve-3d ${isFlipped ? 'rotate-y-180' : ''}`}>
                     
-                    {/* Subtle corner accent */}
-                    <div className="absolute top-4 right-4 w-16 h-16 bg-gradient-to-br from-white/10 to-transparent rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
-                    
-                    <div className="text-center space-y-8 relative z-10">
-                      <div className={`w-20 h-20 ${capability.bgColor} rounded-3xl mx-auto flex items-center justify-center shadow-xl group-hover:shadow-2xl transition-all duration-500 relative group-hover:scale-110`}>
-                        <Icon className={`w-10 h-10 ${capability.iconColor} group-hover:scale-110 transition-transform duration-500`} />
-                        <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-white/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
-                        <div className={`absolute inset-0 rounded-3xl bg-gradient-to-br ${capability.accentColor.replace('from-', 'from-').replace('to-', 'to-')} opacity-0 group-hover:opacity-20 blur-xl transition-all duration-500 -z-10`}></div>
+                    {/* Front Side */}
+                    <Card className="absolute inset-0 w-full h-full bg-white/95 dark:bg-gray-800/95 backdrop-blur-md border border-gray-200/60 dark:border-gray-700/60 shadow-2xl hover:shadow-3xl transition-all duration-700 hover:scale-[1.02] group overflow-hidden backface-hidden">
+                      {/* Enhanced gradient accent with glow */}
+                      <div className={`h-2 w-full bg-gradient-to-r ${capability.accentColor} relative`}>
+                        <div className={`absolute inset-0 bg-gradient-to-r ${capability.accentColor} blur-sm opacity-60`}></div>
                       </div>
                       
-                      <div className="space-y-4">
-                        <h3 className="text-2xl font-bold text-gray-900 dark:text-white group-hover:text-gray-700 dark:group-hover:text-gray-100 transition-colors duration-300" data-testid={`text-capability-title-${index}`}>
-                          {capability.title}
-                        </h3>
-                        <p className="text-gray-600 dark:text-gray-300 leading-relaxed text-base group-hover:text-gray-700 dark:group-hover:text-gray-200 transition-colors duration-300" data-testid={`text-capability-description-${index}`}>
-                          {capability.description}
-                        </p>
-                      </div>
-                      
-                      {/* Enhanced call to action */}
-                      <div className="pt-6 opacity-0 group-hover:opacity-100 transition-all duration-500 transform translate-y-4 group-hover:translate-y-0">
-                        <div className={`inline-flex items-center space-x-3 text-base font-semibold bg-gradient-to-r ${capability.accentColor} bg-clip-text text-transparent hover:scale-105 transition-transform duration-300`}>
-                          <span>Explore Features</span>
-                          <ArrowRight className="w-5 h-5 text-gray-400 group-hover:translate-x-1 transition-transform duration-300" />
+                      <CardContent className="p-10 relative h-full flex flex-col">
+                        {/* Enhanced background decoration */}
+                        <div className="absolute top-0 right-0 w-32 h-32 opacity-3 group-hover:opacity-8 transition-all duration-700 group-hover:scale-110 group-hover:rotate-12">
+                          <Icon className="w-full h-full text-gray-400" />
                         </div>
+                        
+                        {/* Subtle corner accent */}
+                        <div className="absolute top-4 right-4 w-16 h-16 bg-gradient-to-br from-white/10 to-transparent rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-500"></div>
+                        
+                        <div className="text-center space-y-8 relative z-10 flex-1 flex flex-col justify-center">
+                          <div className={`w-20 h-20 ${capability.bgColor} rounded-3xl mx-auto flex items-center justify-center shadow-xl group-hover:shadow-2xl transition-all duration-500 relative group-hover:scale-110`}>
+                            <Icon className={`w-10 h-10 ${capability.iconColor} group-hover:scale-110 transition-transform duration-500`} />
+                            <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-white/30 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+                            <div className={`absolute inset-0 rounded-3xl bg-gradient-to-br ${capability.accentColor.replace('from-', 'from-').replace('to-', 'to-')} opacity-0 group-hover:opacity-20 blur-xl transition-all duration-500 -z-10`}></div>
+                          </div>
+                          
+                          <div className="space-y-4">
+                            <h3 className="text-2xl font-bold text-gray-900 dark:text-white group-hover:text-gray-700 dark:group-hover:text-gray-100 transition-colors duration-300" data-testid={`text-capability-title-${index}`}>
+                              {capability.title}
+                            </h3>
+                            <p className="text-gray-600 dark:text-gray-300 leading-relaxed text-base group-hover:text-gray-700 dark:group-hover:text-gray-200 transition-colors duration-300" data-testid={`text-capability-description-${index}`}>
+                              {capability.description}
+                            </p>
+                          </div>
+                          
+                          {/* Enhanced call to action */}
+                          <div className="pt-6 opacity-0 group-hover:opacity-100 transition-all duration-500 transform translate-y-4 group-hover:translate-y-0">
+                            <button
+                              onClick={() => toggleCardFlip(index)}
+                              className={`inline-flex items-center space-x-3 text-base font-semibold bg-gradient-to-r ${capability.accentColor} bg-clip-text text-transparent hover:scale-105 transition-transform duration-300 cursor-pointer`}
+                              data-testid={`button-explore-features-${index}`}
+                            >
+                              <span>Explore Features</span>
+                              <ArrowRight className="w-5 h-5 text-gray-400 group-hover:translate-x-1 transition-transform duration-300" />
+                            </button>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+
+                    {/* Back Side */}
+                    <Card className="absolute inset-0 w-full h-full bg-white/95 dark:bg-gray-800/95 backdrop-blur-md border border-gray-200/60 dark:border-gray-700/60 shadow-2xl hover:shadow-3xl transition-all duration-700 group overflow-hidden backface-hidden rotate-y-180">
+                      {/* Enhanced gradient accent with glow */}
+                      <div className={`h-2 w-full bg-gradient-to-r ${capability.accentColor} relative`}>
+                        <div className={`absolute inset-0 bg-gradient-to-r ${capability.accentColor} blur-sm opacity-60`}></div>
                       </div>
-                    </div>
-                  </CardContent>
-                </Card>
+                      
+                      <CardContent className="p-10 relative h-full flex flex-col">
+                        <div className="text-center space-y-6 relative z-10 flex-1 flex flex-col justify-center">
+                          <div className={`w-16 h-16 ${capability.bgColor} rounded-2xl mx-auto flex items-center justify-center shadow-lg`}>
+                            <Icon className={`w-8 h-8 ${capability.iconColor}`} />
+                          </div>
+                          
+                          <h3 className="text-xl font-bold text-gray-900 dark:text-white mb-6" data-testid={`text-capability-features-title-${index}`}>
+                            {capability.title} Features
+                          </h3>
+                          
+                          <div className="space-y-3">
+                            {capability.features.map((feature, featureIndex) => (
+                              <div key={featureIndex} className="flex items-center justify-start text-left">
+                                <div className={`w-2 h-2 bg-gradient-to-r ${capability.accentColor} rounded-full mr-3 flex-shrink-0`}></div>
+                                <span className="text-sm font-medium text-gray-700 dark:text-gray-300" data-testid={`text-feature-${index}-${featureIndex}`}>
+                                  {feature}
+                                </span>
+                              </div>
+                            ))}
+                          </div>
+                          
+                          <button
+                            onClick={() => toggleCardFlip(index)}
+                            className="mt-6 inline-flex items-center justify-center space-x-2 text-sm font-semibold text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 transition-colors duration-300 cursor-pointer"
+                            data-testid={`button-back-to-card-${index}`}
+                          >
+                            <ArrowRight className="w-4 h-4 rotate-180" />
+                            <span>Back to Overview</span>
+                          </button>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </div>
+                </div>
               );
             })}
           </div>
