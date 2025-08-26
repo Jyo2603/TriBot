@@ -799,13 +799,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = req.user.id;
       const { id } = req.params;
 
+      console.log(`Attempting to delete resume ${id} for user ${userId}`);
+
       const resume = await storage.getResume(id);
       if (!resume || resume.userId !== userId) {
+        console.log(`Resume not found or unauthorized: ${id}`);
         return res.status(404).json({ message: 'Resume not found' });
       }
 
-      await storage.deleteResume(id);
-      res.json({ message: 'Resume deleted successfully' });
+      const deleted = await storage.deleteResume(id);
+      console.log(`Resume deletion result for ${id}: ${deleted}`);
+      
+      if (deleted) {
+        res.json({ message: 'Resume deleted successfully', id, deleted: true });
+      } else {
+        res.status(500).json({ message: 'Resume deletion failed', id, deleted: false });
+      }
     } catch (error) {
       console.error('Error deleting resume:', error);
       res.status(500).json({ message: 'Failed to delete resume' });

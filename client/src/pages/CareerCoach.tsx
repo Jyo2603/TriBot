@@ -582,22 +582,29 @@ export default function CareerCoach() {
       });
     },
     onMutate: async (resumeId) => {
+      console.log('Starting delete mutation for resume:', resumeId);
+      
       // Cancel any outgoing refetches so they don't overwrite our optimistic update
       await queryClient.cancelQueries({ queryKey: ['/api/career/resumes'] });
 
       // Snapshot the previous value
       const previousResumes = queryClient.getQueryData(['/api/career/resumes']);
+      console.log('Previous resumes in cache:', previousResumes);
 
       // Optimistically update by removing the resume from the cache
       queryClient.setQueryData(['/api/career/resumes'], (old: any) => {
         if (!old) return old;
-        return old.filter((resume: any) => resume.id !== resumeId);
+        const filtered = old.filter((resume: any) => resume.id !== resumeId);
+        console.log('Optimistically updated cache, new data:', filtered);
+        return filtered;
       });
 
       // Return a context object with the snapshotted value
       return { previousResumes };
     },
-    onSuccess: (_, resumeId) => {
+    onSuccess: (response, resumeId) => {
+      console.log('Delete success response:', response);
+      console.log('Deleted resume ID:', resumeId);
       toast({
         title: "Resume deleted",
         description: "Resume removed successfully"
@@ -618,7 +625,13 @@ export default function CareerCoach() {
     },
     onSettled: () => {
       // Always refetch after error or success to ensure we have the latest data
+      console.log('Invalidating queries and refetching...');
       queryClient.invalidateQueries({ queryKey: ['/api/career/resumes'] });
+      setTimeout(() => {
+        queryClient.refetchQueries({ queryKey: ['/api/career/resumes'] }).then((result) => {
+          console.log('Refetch completed, new data:', result);
+        });
+      }, 100);
     }
   });
 
