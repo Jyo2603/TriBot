@@ -231,7 +231,8 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteStudySet(id: string): Promise<boolean> {
-    // Delete related flashcards first
+    // Delete related records first to avoid foreign key constraint violations
+    await db.delete(quizzes).where(eq(quizzes.studySetId, id));
     await db.delete(flashcards).where(eq(flashcards.studySetId, id));
     
     // Delete the study set
@@ -292,6 +293,11 @@ export class DatabaseStorage implements IStorage {
   }
 
   async deleteResume(id: string): Promise<boolean> {
+    // Delete related records first to avoid foreign key constraint violations
+    await db.delete(skillAnalyses).where(eq(skillAnalyses.resumeId, id));
+    await db.delete(atsAnalyses).where(eq(atsAnalyses.resumeId, id));
+    
+    // Delete the resume
     const result = await db.delete(resumes).where(eq(resumes.id, id));
     return result.rowCount > 0;
   }
