@@ -77,17 +77,21 @@ User authentication state is managed on the frontend through React Query, provid
    - Key ideas extraction
    - Flashcard generation
    - Quiz creation
+   - **Delete functionality with trash buttons working perfectly**
 
 2. **Career Coach** - Core features working (August 26, 2025 - Latest Updates)
-   - Analyze: Resume analysis fully working
+   - Analyze: Resume analysis fully working with **consistent scoring system**
    - Skills: Skills assessment fully working
    - Jobs: Real-time job search with improved query handling
    - Builder: Manual resume building from scratch working
+   - **Delete functionality with trash buttons working perfectly**
    - **Recent Fixes Applied:**
      - Visual styling now matches Study Companion exactly (background, colors, animations)
      - Upload behavior fixed: stays in Analyze section after resume upload (no auto-switch to Builder)
      - Recent resumes section updates automatically after upload with cache invalidation
      - Job search algorithm improved to preserve compound terms like "full stack developer"
+     - **Resume analyzer now gives consistent scores for the same resume content**
+     - **Fixed database foreign key constraints for proper document/resume deletion**
 
 3. **Focus Planner** - Basic functionality working
    - Add new task: Working correctly

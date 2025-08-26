@@ -582,7 +582,11 @@ export default function CareerCoach() {
       });
     },
     onSuccess: (_, resumeId) => {
+      // More aggressive cache invalidation
       queryClient.invalidateQueries({ queryKey: ['/api/career/resumes'] });
+      queryClient.removeQueries({ queryKey: ['/api/career/resumes'] });
+      queryClient.refetchQueries({ queryKey: ['/api/career/resumes'] });
+      
       toast({
         title: "Resume deleted",
         description: "Resume removed successfully"

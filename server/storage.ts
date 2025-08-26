@@ -299,7 +299,7 @@ export class DatabaseStorage implements IStorage {
     
     // Delete the resume
     const result = await db.delete(resumes).where(eq(resumes.id, id));
-    return result.rowCount > 0;
+    return (result.rowCount ?? 0) > 0;
   }
 
   async createJobDescription(jobDesc: InsertJobDescription): Promise<JobDescription> {
