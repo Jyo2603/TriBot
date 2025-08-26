@@ -137,7 +137,9 @@ export function setupAuthRoutes(app: Express) {
         return res.status(400).json({ message: 'First name, last name, and email are required' });
       }
 
-      // Update the user profile in the mock auth service
+      console.log('Update profile request for user:', (req.user as any));
+      
+      // Update the user profile in the auth service
       const result = await authService.updateProfile(
         (req.user as any).id,
         { firstName, lastName, email, bio }

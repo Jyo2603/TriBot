@@ -333,6 +333,20 @@ export class AuthService {
   async updateProfile(userId: string, profileData: { firstName: string; lastName: string; email: string; bio?: string }): Promise<{ user: User }> {
     const { firstName, lastName, email, bio } = profileData;
 
+    console.log('Updating profile for userId:', userId);
+    
+    // First check if user exists
+    const [existingUser] = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, userId));
+
+    console.log('Found existing user:', existingUser ? 'Yes' : 'No');
+
+    if (!existingUser) {
+      throw new Error('User not found');
+    }
+
     // Update user in database
     await db.update(users)
       .set({
@@ -348,10 +362,6 @@ export class AuthService {
       .select()
       .from(users)
       .where(eq(users.id, userId));
-
-    if (!updatedUser) {
-      throw new Error('User not found');
-    }
 
     return {
       user: {
