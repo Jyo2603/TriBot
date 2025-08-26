@@ -1018,12 +1018,11 @@ export default function FocusPlanner() {
         </svg>
       </div>
 
-      <div className="relative z-10 flex-1 flex flex-col">
-        <Layout 
-          title="Focus Planner"
-          showBack={true}
-        >
-          <div className="flex-1 flex flex-col">
+      <Layout 
+        title="Focus Planner"
+        showBack={true}
+      >
+        <div className="relative z-10 flex-1 flex flex-col">
             {/* Today's Overview */}
             <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-md px-6 py-4 border-b border-gray-200/30 dark:border-gray-700/30">
               <div className="flex items-center justify-between">
@@ -2045,9 +2044,8 @@ export default function FocusPlanner() {
               </div>
             </div>
           </div>
-          </div>
-        </Layout>
-      </div>
+        </div>
+      </Layout>
       
       <BottomNavigation />
     </div>
