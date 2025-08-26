@@ -205,7 +205,7 @@ export default function Landing() {
           </div>
           
           <div className={`mb-6 transition-all duration-1000 delay-300 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-            <h1 className="text-4xl md:text-6xl font-black bg-gradient-to-r from-gray-900 via-cyan-700 via-purple-700 to-teal-800 dark:from-white dark:via-cyan-200 dark:via-purple-200 dark:to-teal-200 bg-clip-text text-transparent mb-4 tracking-tight leading-tight drop-shadow-sm" data-testid="text-welcome-title">
+            <h1 className="text-4xl md:text-6xl font-black bg-gradient-to-r from-cyan-800 via-cyan-600 via-blue-600 to-purple-600 dark:from-cyan-300 dark:via-cyan-200 dark:via-blue-200 dark:to-purple-300 bg-clip-text text-transparent mb-4 tracking-tight leading-tight drop-shadow-sm" data-testid="text-welcome-title">
               Meet TriBot
             </h1>
             <div className="flex items-center justify-center gap-4 mb-6">
