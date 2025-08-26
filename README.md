@@ -3,6 +3,8 @@
 ## 🚀 Live Demo
 **Deployed on Replit**: [https://tri-bot-companion-pjyotsna2603.replit.app](https://tri-bot-companion-pjyotsna2603.replit.app)
 
+**GitHub Repository**: [https://github.com/Jyo2603/TriBot](https://github.com/Jyo2603/TriBot)
+
 ## 📋 Overview
 
 TriBot is a mobile-first AI companion web application that provides users with three specialized AI "brains" to help with different aspects of their daily life:
@@ -75,8 +77,8 @@ TriBot is a mobile-first AI companion web application that provides users with t
 
 1. Clone the repository:
 ```bash
-git clone https://github.com/yourusername/tribot-ai-companion.git
-cd tribot-ai-companion
+git clone https://github.com/Jyo2603/TriBot.git
+cd TriBot
 ```
 
 2. Install dependencies:
@@ -187,7 +189,7 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 ## 👤 Author
 
 **Pjyotsna**
-- GitHub: [@yourusername](https://github.com/yourusername)
+- GitHub: [@Jyo2603](https://github.com/Jyo2603)
 - Email: pjyotsna0326@gmail.com
 
 ## 🙏 Acknowledgments
