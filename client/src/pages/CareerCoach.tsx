@@ -307,13 +307,9 @@ export default function CareerCoach() {
           }))
         });
 
-        // Auto-switch to builder tab and start building
-        setActiveTab('builder');
-        setIsBuilding(true);
-        
         toast({
-          title: "Resume imported successfully!",
-          description: "Your resume data has been extracted and loaded into the builder."
+          title: "Resume parsed successfully!",
+          description: "Your resume structure has been analyzed and is ready for use."
         });
       }
     },
