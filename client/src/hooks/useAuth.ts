@@ -39,7 +39,7 @@ export function useAuth() {
     queryClient.cancelQueries();
     
     // Navigate immediately without delay
-    window.location.href = '/login';
+    window.location.href = '/landing';
   };
 
   // Simplified and more reliable authentication logic
