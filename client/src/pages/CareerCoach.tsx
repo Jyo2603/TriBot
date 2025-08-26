@@ -177,10 +177,15 @@ export default function CareerCoach() {
     enabled: activeTab === "jobs"
   });
 
-  // Uploaded Resumes Query
-  const { data: uploadedResumesData } = useQuery({
-    queryKey: ['/api/career/resumes'],
-    enabled: activeTab === "analyze"
+  // Track deletions to force cache refresh
+  const [deletionCounter, setDeletionCounter] = useState(0);
+
+  // Uploaded Resumes Query with deletion tracking
+  const { data: uploadedResumesData, refetch: refetchResumes } = useQuery({
+    queryKey: ['/api/career/resumes', deletionCounter],
+    enabled: activeTab === "analyze",
+    staleTime: 0,
+    gcTime: 0
   });
 
   // Helper function to deduplicate resumes by fileName, keeping only the latest version
@@ -581,61 +586,32 @@ export default function CareerCoach() {
         method: 'DELETE'
       });
     },
-    onMutate: async (resumeId) => {
-      console.log('Starting delete mutation for resume:', resumeId);
-      
-      // Cancel any outgoing refetches so they don't overwrite our optimistic update
-      await queryClient.cancelQueries({ queryKey: ['/api/career/resumes'] });
-
-      // Snapshot the previous value
-      const previousResumes = queryClient.getQueryData(['/api/career/resumes']);
-      console.log('Previous resumes in cache:', previousResumes);
-
-      // Optimistically update by removing the resume from the cache
-      queryClient.setQueryData(['/api/career/resumes'], (old: any) => {
-        if (!old) return old;
-        const filtered = old.filter((resume: any) => resume.id !== resumeId);
-        console.log('Optimistically updated cache, new data:', filtered);
-        return filtered;
-      });
-
-      // Return a context object with the snapshotted value
-      return { previousResumes };
-    },
     onSuccess: (response, resumeId) => {
       console.log('Delete success response:', response);
       console.log('Deleted resume ID:', resumeId);
-      toast({
-        title: "Resume deleted",
-        description: "Resume removed successfully"
-      });
+      
       // If deleted resume was currently selected, clear it
       if (currentResume?.id === resumeId) {
         setCurrentResume(null);
       }
+      
+      // Force a complete cache refresh by incrementing counter
+      setDeletionCounter(prev => prev + 1);
+      
+      // Clear all resume queries
+      queryClient.removeQueries({ queryKey: ['/api/career/resumes'] });
+      
+      toast({
+        title: "Resume deleted",
+        description: "Resume removed successfully"
+      });
     },
-    onError: (error: any, resumeId, context) => {
-      // If the mutation fails, use the context returned from onMutate to roll back
-      queryClient.setQueryData(['/api/career/resumes'], context?.previousResumes);
+    onError: (error: any) => {
       toast({
         title: "Delete failed",
         description: error.message,
         variant: "destructive"
       });
-    },
-    onSettled: () => {
-      // Always refetch after error or success to ensure we have the latest data
-      console.log('Invalidating queries and refetching...');
-      queryClient.removeQueries({ queryKey: ['/api/career/resumes'] });
-      queryClient.invalidateQueries({ queryKey: ['/api/career/resumes'] });
-      setTimeout(() => {
-        queryClient.refetchQueries({ 
-          queryKey: ['/api/career/resumes'],
-          type: 'active'
-        }).then((result) => {
-          console.log('Refetch completed, new data:', result);
-        });
-      }, 100);
     }
   });
 
