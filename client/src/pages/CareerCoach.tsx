@@ -203,7 +203,7 @@ export default function CareerCoach() {
   };
 
   // Get deduplicated resumes
-  const uniqueResumes = deduplicateResumes(uploadedResumesData);
+  const uniqueResumes = deduplicateResumes(uploadedResumesData as any[]);
 
   // Original mutations (keeping existing functionality)
   const uploadResumeMutation = useMutation({
