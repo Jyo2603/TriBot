@@ -60,6 +60,7 @@ function Router() {
           <Route path="/study" component={StudyCompanion} />
           <Route path="/career-coach" component={CareerCoach} />
           <Route path="/planner" component={FocusPlanner} />
+          <Route path="/focus-planner" component={FocusPlanner} />
           <Route path="/profile" component={Profile} />
           <Route path="/account-settings" component={AccountSettings} />
           <Route path="/notification-settings" component={NotificationSettings} />
