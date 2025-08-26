@@ -48,31 +48,31 @@ export default function Home() {
       title: "Study Companion",
       description: "Transform documents into interactive learning with AI-powered summaries and quizzes",
       icon: BookOpen,
-      bgColor: "bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-blue-900/30 dark:to-indigo-900/30",
-      iconColor: "text-blue-600 dark:text-blue-400",
+      bgColor: "bg-gradient-to-br from-pink-50 to-purple-100 dark:from-purple-900/30 dark:to-pink-900/30",
+      iconColor: "text-purple-600 dark:text-purple-400",
       path: "/study",
       testId: "card-study",
-      gradient: "from-blue-500 to-indigo-600"
+      gradient: "from-purple-500 to-pink-600"
     },
     {
       title: "Career Coach", 
       description: "Accelerate your career with intelligent resume optimization and job matching",
       icon: Briefcase,
-      bgColor: "bg-gradient-to-br from-emerald-50 to-green-100 dark:from-emerald-900/30 dark:to-green-900/30",
-      iconColor: "text-emerald-600 dark:text-emerald-400",
+      bgColor: "bg-gradient-to-br from-purple-50 to-pink-100 dark:from-pink-900/30 dark:to-purple-900/30",
+      iconColor: "text-pink-600 dark:text-pink-400",
       path: "/career-coach",
       testId: "card-career",
-      gradient: "from-emerald-500 to-green-600"
+      gradient: "from-pink-500 to-purple-600"
     },
     {
       title: "Focus Planner",
       description: "Master productivity with natural language planning and smart scheduling",
       icon: Calendar,
-      bgColor: "bg-gradient-to-br from-violet-50 to-purple-100 dark:from-violet-900/30 dark:to-purple-900/30",
-      iconColor: "text-violet-600 dark:text-violet-400",
+      bgColor: "bg-gradient-to-br from-indigo-50 to-purple-100 dark:from-indigo-900/30 dark:to-purple-900/30",
+      iconColor: "text-indigo-600 dark:text-indigo-400",
       path: "/planner",
       testId: "card-planner",
-      gradient: "from-violet-500 to-purple-600"
+      gradient: "from-indigo-500 to-purple-600"
     }
   ];
 
@@ -80,21 +80,21 @@ export default function Home() {
     {
       title: "Upload PDF",
       icon: Upload,
-      iconColor: "text-blue-600 dark:text-blue-400",
+      iconColor: "text-purple-600 dark:text-purple-400",
       action: () => setLocation("/study"),
       testId: "action-upload"
     },
     {
       title: "Paste JD",
       icon: FileText,
-      iconColor: "text-green-600 dark:text-green-400",
+      iconColor: "text-pink-600 dark:text-pink-400",
       action: () => setLocation("/career-coach"),
       testId: "action-paste-jd"
     },
     {
       title: "Add Task",
       icon: Plus,
-      iconColor: "text-purple-600 dark:text-purple-400",
+      iconColor: "text-indigo-600 dark:text-indigo-400",
       action: () => setLocation("/planner"),
       testId: "action-add-task"
     }
@@ -123,14 +123,14 @@ export default function Home() {
         >
           <defs>
             <linearGradient id="homeWaveGradient1" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="rgb(59, 130, 246)" stopOpacity="0.15" />
-              <stop offset="50%" stopColor="rgb(16, 185, 129)" stopOpacity="0.12" />
-              <stop offset="100%" stopColor="rgb(139, 92, 246)" stopOpacity="0.08" />
+              <stop offset="0%" stopColor="rgb(243, 200, 221)" stopOpacity="0.15" />
+              <stop offset="50%" stopColor="rgb(209, 133, 169)" stopOpacity="0.12" />
+              <stop offset="100%" stopColor="rgb(113, 85, 122)" stopOpacity="0.08" />
             </linearGradient>
             <linearGradient id="homeWaveGradient2" x1="100%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="rgb(16, 185, 129)" stopOpacity="0.12" />
-              <stop offset="50%" stopColor="rgb(139, 92, 246)" stopOpacity="0.08" />
-              <stop offset="100%" stopColor="rgb(59, 130, 246)" stopOpacity="0.05" />
+              <stop offset="0%" stopColor="rgb(209, 133, 169)" stopOpacity="0.12" />
+              <stop offset="50%" stopColor="rgb(113, 85, 122)" stopOpacity="0.08" />
+              <stop offset="100%" stopColor="rgb(58, 52, 91)" stopOpacity="0.05" />
             </linearGradient>
           </defs>
           
@@ -178,10 +178,10 @@ export default function Home() {
         </svg>
         
         {/* Floating elements */}
-        <div className="absolute top-20 left-10 w-3 h-3 bg-blue-400/10 dark:bg-blue-400/5 rounded-full animate-pulse" />
-        <div className="absolute top-40 right-20 w-4 h-4 bg-green-400/10 dark:bg-green-400/5 rounded-full animate-pulse delay-1000" />
-        <div className="absolute top-60 left-1/4 w-2 h-2 bg-purple-400/10 dark:bg-purple-400/5 rounded-full animate-pulse delay-2000" />
-        <div className="absolute bottom-1/3 right-1/3 w-3 h-3 bg-blue-400/8 dark:bg-blue-400/4 rounded-full animate-pulse delay-500" />
+        <div className="absolute top-20 left-10 w-3 h-3 bg-pink-400/10 dark:bg-pink-400/5 rounded-full animate-pulse" />
+        <div className="absolute top-40 right-20 w-4 h-4 bg-purple-400/10 dark:bg-purple-400/5 rounded-full animate-pulse delay-1000" />
+        <div className="absolute top-60 left-1/4 w-2 h-2 bg-indigo-400/10 dark:bg-indigo-400/5 rounded-full animate-pulse delay-2000" />
+        <div className="absolute bottom-1/3 right-1/3 w-3 h-3 bg-pink-400/8 dark:bg-pink-400/4 rounded-full animate-pulse delay-500" />
       </div>
       
       <Layout
@@ -192,14 +192,14 @@ export default function Home() {
             {/* Enhanced Welcome Section */}
             <div className="mb-10 text-center">
               <div className="flex items-center justify-center gap-3 mb-6">
-                <div className="relative w-14 h-14 bg-gradient-to-br from-blue-500 via-purple-600 to-indigo-600 rounded-3xl flex items-center justify-center shadow-xl">
-                  <div className="absolute inset-0 bg-gradient-to-br from-blue-400 to-purple-500 rounded-3xl opacity-75 animate-pulse"></div>
+                <div className="relative w-14 h-14 bg-gradient-to-br from-purple-500 via-pink-600 to-indigo-600 rounded-3xl flex items-center justify-center shadow-xl">
+                  <div className="absolute inset-0 bg-gradient-to-br from-pink-400 to-purple-500 rounded-3xl opacity-75 animate-pulse"></div>
                   <Brain className="w-7 h-7 text-white relative z-10" />
                   <div className="absolute -top-1 -right-1">
                     <Zap className="w-4 h-4 text-yellow-400 animate-bounce" />
                   </div>
                 </div>
-                <h2 className="text-3xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
+                <h2 className="text-3xl font-bold bg-gradient-to-r from-purple-600 to-pink-600 bg-clip-text text-transparent">
                   Welcome to TriBot
                 </h2>
               </div>
@@ -211,24 +211,24 @@ export default function Home() {
             {/* Compact Helper Cards */}
             <div className="grid gap-4 md:grid-cols-2 mb-12 max-w-4xl mx-auto">
               {/* Getting Started Card - Compact */}
-              <div className="bg-gradient-to-br from-blue-50/80 via-white to-purple-50/80 dark:from-blue-900/15 dark:via-gray-800/50 dark:to-purple-900/15 border border-blue-200/60 dark:border-blue-700/40 rounded-xl p-5 shadow-md hover:shadow-lg transition-all duration-300">
+              <div className="bg-gradient-to-br from-pink-50/80 via-white to-purple-50/80 dark:from-pink-900/15 dark:via-gray-800/50 dark:to-purple-900/15 border border-pink-200/60 dark:border-pink-700/40 rounded-xl p-5 shadow-md hover:shadow-lg transition-all duration-300">
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-blue-500 to-purple-600 rounded-xl flex items-center justify-center shadow-md flex-shrink-0">
+                  <div className="w-12 h-12 bg-gradient-to-br from-pink-500 to-purple-600 rounded-xl flex items-center justify-center shadow-md flex-shrink-0">
                     <Sparkles className="w-6 h-6 text-white" />
                   </div>
                   <div className="flex-1">
                     <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">Ready to get started?</h4>
                     <div className="space-y-2 text-sm">
                       <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400">
-                        <BookOpen className="w-4 h-4 text-blue-500" />
+                        <BookOpen className="w-4 h-4 text-purple-500" />
                         <span>Upload documents</span>
                       </div>
                       <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400">
-                        <Briefcase className="w-4 h-4 text-emerald-500" />
+                        <Briefcase className="w-4 h-4 text-pink-500" />
                         <span>Build your resume</span>
                       </div>
                       <div className="flex items-center gap-2 text-gray-600 dark:text-gray-400">
-                        <Calendar className="w-4 h-4 text-violet-500" />
+                        <Calendar className="w-4 h-4 text-indigo-500" />
                         <span>Plan your schedule</span>
                       </div>
                     </div>
@@ -237,24 +237,24 @@ export default function Home() {
               </div>
               
               {/* Pro Tips Card - Compact */}
-              <div className="bg-gradient-to-br from-emerald-50/80 via-white to-green-50/80 dark:from-emerald-900/15 dark:via-gray-800/50 dark:to-green-900/15 border border-emerald-200/60 dark:border-emerald-700/40 rounded-xl p-5 shadow-md hover:shadow-lg transition-all duration-300">
+              <div className="bg-gradient-to-br from-purple-50/80 via-white to-indigo-50/80 dark:from-purple-900/15 dark:via-gray-800/50 dark:to-indigo-900/15 border border-purple-200/60 dark:border-purple-700/40 rounded-xl p-5 shadow-md hover:shadow-lg transition-all duration-300">
                 <div className="flex items-start gap-4">
-                  <div className="w-12 h-12 bg-gradient-to-br from-emerald-500 to-green-600 rounded-xl flex items-center justify-center shadow-md flex-shrink-0">
+                  <div className="w-12 h-12 bg-gradient-to-br from-purple-500 to-indigo-600 rounded-xl flex items-center justify-center shadow-md flex-shrink-0">
                     <Trophy className="w-6 h-6 text-white" />
                   </div>
                   <div className="flex-1">
                     <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-3">Pro Tips</h4>
                     <div className="space-y-2 text-sm text-gray-600 dark:text-gray-400">
                       <div className="flex items-start gap-2">
-                        <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full mt-2 flex-shrink-0"></div>
+                        <div className="w-1.5 h-1.5 bg-purple-500 rounded-full mt-2 flex-shrink-0"></div>
                         <span>Start with document analysis</span>
                       </div>
                       <div className="flex items-start gap-2">
-                        <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full mt-2 flex-shrink-0"></div>
+                        <div className="w-1.5 h-1.5 bg-purple-500 rounded-full mt-2 flex-shrink-0"></div>
                         <span>Optimize resume for jobs</span>
                       </div>
                       <div className="flex items-start gap-2">
-                        <div className="w-1.5 h-1.5 bg-emerald-500 rounded-full mt-2 flex-shrink-0"></div>
+                        <div className="w-1.5 h-1.5 bg-purple-500 rounded-full mt-2 flex-shrink-0"></div>
                         <span>Use natural language planning</span>
                       </div>
                     </div>
