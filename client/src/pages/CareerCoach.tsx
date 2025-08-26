@@ -1114,12 +1114,7 @@ export default function CareerCoach() {
                         <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
                           <Briefcase className="w-8 h-8 text-green-600 dark:text-green-400" />
                         </div>
-                        <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2" data-testid="text-empty-state-title">
-                          Resume Performance Analytics
-                        </h3>
-                        <p className="text-gray-600 dark:text-gray-400 mb-6" data-testid="text-empty-state-description">
-                          Get comprehensive data insights on your resume's effectiveness, market competitiveness, and precise optimization recommendations based on industry benchmarks.
-                        </p>
+
                         <Button 
                           onClick={() => fileInputRef.current?.click()}
                           size="lg"
@@ -1137,10 +1132,7 @@ export default function CareerCoach() {
 
                 {/* SKILLS TAB - Enhanced */}
                 <TabsContent value="skills" className="space-y-6 mt-0">
-                  <div className="text-center mb-6">
-                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Skill Gap Analysis</h3>
-                    <p className="text-gray-600 dark:text-gray-400">Compare your skills against job requirements and get personalized learning paths</p>
-                  </div>
+
 
                   {currentResume ? (
                     <>
@@ -1246,10 +1238,7 @@ export default function CareerCoach() {
 
                 {/* JOBS TAB - Enhanced */}
                 <TabsContent value="jobs" className="space-y-6 mt-0">
-                  <div className="text-center mb-6">
-                    <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Job Search</h3>
-                    <p className="text-gray-600 dark:text-gray-400">Find relevant opportunities and track your applications</p>
-                  </div>
+
 
                   {/* Job Search - Enhanced */}
                   <Card className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-cyan-200/40 dark:border-cyan-700/40">
