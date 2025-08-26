@@ -177,6 +177,12 @@ export default function CareerCoach() {
     enabled: activeTab === "jobs"
   });
 
+  // Resume Builds Query
+  const { data: resumeBuildsData } = useQuery({
+    queryKey: ['/api/career/resume-builds'],
+    enabled: activeTab === "analyze"
+  });
+
   // Original mutations (keeping existing functionality)
   const uploadResumeMutation = useMutation({
     mutationFn: async (file: File) => {
@@ -833,27 +839,70 @@ export default function CareerCoach() {
 
   return (
     <div className="h-full flex flex-col bg-gradient-to-br from-white via-cyan-50/30 to-blue-50/30 dark:from-gray-900 dark:via-cyan-900/20 dark:to-blue-900/20 relative overflow-hidden">
-      {/* Flowing Wave Background */}
-      <div className="absolute inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute top-0 left-0 w-full h-full">
-          <svg className="w-full h-full opacity-30" viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
-            <defs>
-              <linearGradient id="waveGradient" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#06b6d4" stopOpacity="0.3"/>
-                <stop offset="50%" stopColor="#3b82f6" stopOpacity="0.2"/>
-                <stop offset="100%" stopColor="#8b5cf6" stopOpacity="0.3"/>
-              </linearGradient>
-            </defs>
-            <path d="M0,400 C200,350 400,450 600,400 C800,350 1000,450 1200,400 L1200,800 L0,800 Z" fill="url(#waveGradient)" className="animate-pulse">
-              <animateTransform
-                attributeName="transform"
-                type="translate"
-                values="0,0; 50,0; 0,0"
-                dur="20s"
-                repeatCount="indefinite"
-              />
-            </path>
-          </svg>
+      {/* Animated Background - Study Companion Style */}
+      <div className="fixed inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute inset-0 bg-gradient-to-br from-cyan-50/30 via-blue-50/20 to-purple-50/30 dark:from-cyan-900/10 dark:via-blue-900/5 dark:to-purple-900/10" />
+        
+        <svg className="absolute inset-0 w-full h-full" preserveAspectRatio="none" viewBox="0 0 1400 800">
+          <defs>
+            <linearGradient id="careerFlowGradient1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="rgb(16, 185, 129)" stopOpacity="0.06" />
+              <stop offset="40%" stopColor="rgb(59, 130, 246)" stopOpacity="0.04" />
+              <stop offset="60%" stopColor="rgb(139, 69, 219)" stopOpacity="0.03" />
+              <stop offset="80%" stopColor="rgb(16, 185, 129)" stopOpacity="0.03" />
+              <stop offset="100%" stopColor="rgb(20, 184, 166)" stopOpacity="0.02" />
+            </linearGradient>
+            <linearGradient id="careerFlowGradient2" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="rgb(139, 69, 219)" stopOpacity="0.05" />
+              <stop offset="40%" stopColor="rgb(59, 130, 246)" stopOpacity="0.04" />
+              <stop offset="60%" stopColor="rgb(139, 69, 219)" stopOpacity="0.03" />
+              <stop offset="80%" stopColor="rgb(16, 185, 129)" stopOpacity="0.03" />
+              <stop offset="100%" stopColor="rgb(20, 184, 166)" stopOpacity="0.02" />
+            </linearGradient>
+            <filter id="careerGlow">
+              <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+              <feMerge> 
+                <feMergeNode in="coloredBlur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+          
+          <path
+            d="M0,300 C150,180 300,420 450,300 C600,180 750,420 900,300 C1050,180 1200,420 1400,300 L1400,0 L0,0 Z"
+            fill="url(#careerFlowGradient1)"
+            filter="url(#careerGlow)"
+            opacity="0.5"
+          >
+            <animateTransform
+              attributeName="transform"
+              type="translate"
+              values="0,0;50,0;0,0"
+              dur="25s"
+              repeatCount="indefinite"
+            />
+          </path>
+          <path
+            d="M0,180 C200,80 400,280 600,180 C800,80 1000,280 1200,180 C1300,80 1350,180 1400,150 L1400,0 L0,0 Z"
+            fill="url(#careerFlowGradient2)"
+            filter="url(#careerGlow)"
+            opacity="0.4"
+          >
+            <animateTransform
+              attributeName="transform"
+              type="translate"
+              values="0,0;-30,0;0,0"
+              dur="30s"
+              repeatCount="indefinite"
+            />
+          </path>
+        </svg>
+        
+        <div className="absolute top-20 left-10 w-2 h-2 bg-cyan-400/15 dark:bg-cyan-400/10 rounded-full animate-pulse">
+          <div className="absolute inset-0 bg-cyan-400/20 rounded-full animate-ping" />
+        </div>
+        <div className="absolute bottom-32 right-16 w-3 h-3 bg-blue-400/10 dark:bg-blue-400/8 rounded-full animate-pulse animation-delay-2000">
+          <div className="absolute inset-0 bg-blue-400/15 rounded-full animate-ping animation-delay-2000" />
         </div>
       </div>
 
@@ -1151,7 +1200,50 @@ export default function CareerCoach() {
                         </div>
                       </div>
 
-
+                      {/* Recent Resume Builds Section - Enhanced */}
+                      {resumeBuildsData && resumeBuildsData.length > 0 && (
+                        <div className="bg-gradient-to-br from-white/30 via-blue-50/30 to-cyan-50/30 dark:from-gray-800/30 dark:via-blue-900/20 dark:to-cyan-900/20 backdrop-blur-sm border-t border-cyan-200/30 dark:border-cyan-700/30 p-6">
+                          <div className="flex items-center space-x-2 mb-4">
+                            <Briefcase className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
+                            <h4 className="font-medium text-gray-700 dark:text-gray-300">Or continue with recent resumes</h4>
+                          </div>
+                          <div className="space-y-2">
+                            {resumeBuildsData.slice(0, 3).map((resume: any) => (
+                              <Card 
+                                key={resume.id}
+                                className="cursor-pointer hover:shadow-lg transition-all duration-300 border border-cyan-200/40 dark:border-cyan-700/40 bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm hover:bg-white/80 hover:dark:bg-gray-800/80"
+                                onClick={() => {
+                                  // Convert resume build to resume format
+                                  const resumeData = {
+                                    id: resume.id,
+                                    fileName: `Resume Build ${new Date(resume.createdAt).toLocaleDateString()}`,
+                                    content: JSON.stringify(resume.resumeData || {}),
+                                    extractedText: `Resume for ${resume.resumeData?.personalInfo?.fullName || 'User'}`
+                                  };
+                                  setCurrentResume(resumeData);
+                                }}
+                                data-testid={`card-resume-${resume.id}`}
+                              >
+                                <CardContent className="p-3">
+                                  <div className="flex items-center space-x-2">
+                                    <div className="w-6 h-6 bg-gradient-to-br from-cyan-100 to-blue-100 dark:from-cyan-900/40 dark:to-blue-900/40 rounded flex items-center justify-center">
+                                      <FileText className="w-3 h-3 text-cyan-600 dark:text-cyan-400" />
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                      <p className="font-medium text-gray-900 dark:text-white text-sm truncate">
+                                        Resume Build - {resume.resumeData?.personalInfo?.fullName || 'Untitled'}
+                                      </p>
+                                      <p className="text-xs text-gray-500 dark:text-gray-400">
+                                        {new Date(resume.createdAt).toLocaleDateString()}
+                                      </p>
+                                    </div>
+                                  </div>
+                                </CardContent>
+                              </Card>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   )}
                 </TabsContent>
