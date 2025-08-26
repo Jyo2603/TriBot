@@ -231,9 +231,7 @@ export default function Home() {
                   Welcome to TriBot
                 </h2>
               </div>
-              <p className="text-gray-700 dark:text-gray-300 text-xl font-medium max-w-3xl mx-auto leading-relaxed" data-testid="text-greeting-subtitle">
-                Select your AI specialist to enhance productivity, accelerate learning, and achieve your professional goals efficiently.
-              </p>
+
             </div>
 
             {/* Quick Start Guide - No Cards */}
