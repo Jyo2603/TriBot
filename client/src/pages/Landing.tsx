@@ -58,9 +58,9 @@ export default function Landing() {
       icon: Palette,
       title: "Focus Planner",
       description: "Master productivity with natural language planning and intelligent scheduling that adapts to your workflow.",
-      bgColor: "bg-gradient-to-br from-teal-50 to-blue-100 dark:from-teal-900/40 dark:to-blue-900/40",
-      iconColor: "text-teal-600 dark:text-teal-400",
-      accentColor: "from-teal-500 to-blue-600",
+      bgColor: "bg-gradient-to-br from-purple-50 to-violet-100 dark:from-purple-900/40 dark:to-violet-900/40",
+      iconColor: "text-purple-600 dark:text-purple-400",
+      accentColor: "from-purple-500 to-violet-600",
       features: [
         "Natural language task creation",
         "Smart schedule optimization",
