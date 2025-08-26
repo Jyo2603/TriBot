@@ -227,7 +227,7 @@ export default function Home() {
             {/* Enhanced Welcome Section */}
             <div className="mb-10 text-center">
               <div className="text-center mb-6">
-                <h2 className="text-3xl font-bold bg-gradient-to-r from-cyan-800 via-cyan-600 via-blue-600 to-purple-600 dark:from-cyan-300 dark:via-cyan-200 dark:via-blue-200 dark:to-purple-300 bg-clip-text text-transparent">
+                <h2 className="text-4xl font-bold bg-gradient-to-r from-cyan-800 via-cyan-600 via-blue-600 to-purple-600 dark:from-cyan-300 dark:via-cyan-200 dark:via-blue-200 dark:to-purple-300 bg-clip-text text-transparent">
                   Welcome to TriBot
                 </h2>
               </div>
