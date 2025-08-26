@@ -2,10 +2,7 @@ import type { Request, Response, NextFunction } from 'express';
 import { authService } from '../services/auth';
 
 export interface AuthenticatedRequest extends Request {
-  user: {
-    userId: string;
-    email: string;
-  };
+  user: any;
 }
 
 export const authenticateToken = async (
@@ -22,11 +19,8 @@ export const authenticateToken = async (
       return;
     }
 
-    const decoded = await authService.verifyToken(token);
-    (req as AuthenticatedRequest).user = {
-      userId: decoded.id,
-      email: decoded.email,
-    };
+    const user = await authService.verifyToken(token);
+    (req as AuthenticatedRequest).user = user;
     next();
   } catch (error) {
     res.status(401).json({ message: 'Invalid or expired token' });
@@ -44,11 +38,8 @@ export const optionalAuth = async (
     const token = authHeader && authHeader.split(' ')[1];
 
     if (token) {
-      const decoded = await authService.verifyToken(token);
-      (req as AuthenticatedRequest).user = {
-        userId: decoded.id,
-        email: decoded.email,
-      };
+      const user = await authService.verifyToken(token);
+      (req as AuthenticatedRequest).user = user;
     }
     next();
   } catch (error) {

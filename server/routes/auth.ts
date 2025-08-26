@@ -74,9 +74,8 @@ export function setupAuthRoutes(app: Express) {
       res.set('Expires', '0');
       res.set('Surrogate-Control', 'no-store');
       
-      // Get fresh user data from database
-      const freshUser = await authService.verifyToken((req as any).token);
-      res.json(freshUser);
+      // The user is already authenticated by middleware, just return the user data
+      res.json(req.user);
     } catch (error: any) {
       console.error('Get user error:', error);
       res.status(500).json({ message: 'Failed to get user information' });
@@ -149,7 +148,7 @@ export function setupAuthRoutes(app: Express) {
       
       // Update the user profile in the auth service
       const result = await authService.updateProfile(
-        (req.user as any).userId,
+        (req.user as any).id,
         { firstName, lastName, email, bio }
       );
 
