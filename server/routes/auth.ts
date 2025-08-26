@@ -141,7 +141,7 @@ export function setupAuthRoutes(app: Express) {
       
       // Update the user profile in the auth service
       const result = await authService.updateProfile(
-        (req.user as any).id,
+        (req.user as any).userId,
         { firstName, lastName, email, bio }
       );
 
