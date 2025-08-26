@@ -626,9 +626,13 @@ export default function CareerCoach() {
     onSettled: () => {
       // Always refetch after error or success to ensure we have the latest data
       console.log('Invalidating queries and refetching...');
+      queryClient.removeQueries({ queryKey: ['/api/career/resumes'] });
       queryClient.invalidateQueries({ queryKey: ['/api/career/resumes'] });
       setTimeout(() => {
-        queryClient.refetchQueries({ queryKey: ['/api/career/resumes'] }).then((result) => {
+        queryClient.refetchQueries({ 
+          queryKey: ['/api/career/resumes'],
+          type: 'active'
+        }).then((result) => {
           console.log('Refetch completed, new data:', result);
         });
       }, 100);

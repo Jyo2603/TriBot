@@ -246,6 +246,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = authenticatedReq.user.id;
       const studySets = await storage.getUserStudySets(userId);
+      
+      // Prevent caching to ensure fresh data after deletions
+      res.set({
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        'Pragma': 'no-cache',
+        'Expires': '0'
+      });
+      
       res.json(studySets);
     } catch (error) {
       console.error('Error fetching study sets:', error);
@@ -786,6 +794,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const userId = req.user.id;
       const resumes = await storage.getUserResumes(userId);
+      
+      // Prevent caching to ensure fresh data after deletions
+      res.set({
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        'Pragma': 'no-cache',
+        'Expires': '0'
+      });
+      
       res.json(resumes);
     } catch (error) {
       console.error('Error fetching resumes:', error);
