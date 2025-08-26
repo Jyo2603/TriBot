@@ -40,9 +40,9 @@ function Router() {
       <Route path="/reset-password" component={ResetPassword} />
       <Route path="/landing" component={Landing} />
       
-      {/* Loading state */}
+      {/* Loading state - catch all routes during loading */}
       {isLoading && (
-        <Route path="/" component={() => 
+        <Route component={() => 
           <div className="min-h-screen flex items-center justify-center bg-gray-50 dark:bg-gray-900">
             <div className="text-center">
               <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
@@ -70,10 +70,14 @@ function Router() {
       
       {/* Unauthenticated routes */}
       {!isAuthenticated && !isLoading && (
-        <Route path="/" component={Landing} />
+        <>
+          <Route path="/" component={Landing} />
+          <Route path="/home" component={Landing} />
+        </>
       )}
       
-      <Route component={NotFound} />
+      {/* Default catch-all route */}
+      {!isLoading && <Route component={NotFound} />}
     </Switch>
   );
 }
