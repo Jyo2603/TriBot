@@ -291,7 +291,6 @@ export default function NotificationSettings() {
               <Calendar className="w-5 h-5" />
               Frequency
             </h3>
-            <div>
             <div className="space-y-3">
               <Label htmlFor="frequency">How often would you like to receive notifications?</Label>
               <Select value={settings.frequency} onValueChange={updateFrequency}>
@@ -394,8 +393,8 @@ export default function NotificationSettings() {
           </div>
         </div>
         </div>
-        </div>
       </Layout>
+      </div>
     </div>
   );
 }
