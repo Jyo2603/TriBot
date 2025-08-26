@@ -95,17 +95,78 @@ export default function AccountSettings() {
   };
 
   return (
-    <Layout title="Account Settings" showBack={true}>
-      <div className="max-w-2xl mx-auto p-6 space-y-6">
+    <div className="h-full flex flex-col relative overflow-hidden bg-gradient-to-br from-slate-50 via-blue-50 to-cyan-50 dark:from-gray-900 dark:via-blue-950 dark:to-cyan-950">
+      {/* Subtle Flowing Wave Background */}
+      <div className="absolute inset-0 z-0">
+        <svg 
+          className="absolute inset-0 w-full h-full" 
+          viewBox="0 0 1400 900" 
+          preserveAspectRatio="xMidYMid slice"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <linearGradient id="accountFlowGradient1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="rgb(20, 184, 166)" stopOpacity="0.06" />
+              <stop offset="30%" stopColor="rgb(6, 182, 212)" stopOpacity="0.05" />
+              <stop offset="70%" stopColor="rgb(59, 130, 246)" stopOpacity="0.04" />
+              <stop offset="100%" stopColor="rgb(147, 51, 234)" stopOpacity="0.03" />
+            </linearGradient>
+            <linearGradient id="accountFlowGradient2" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="rgb(6, 182, 212)" stopOpacity="0.05" />
+              <stop offset="40%" stopColor="rgb(59, 130, 246)" stopOpacity="0.04" />
+              <stop offset="60%" stopColor="rgb(139, 69, 219)" stopOpacity="0.03" />
+              <stop offset="80%" stopColor="rgb(16, 185, 129)" stopOpacity="0.03" />
+              <stop offset="100%" stopColor="rgb(20, 184, 166)" stopOpacity="0.02" />
+            </linearGradient>
+            <filter id="accountGlow">
+              <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+              <feMerge> 
+                <feMergeNode in="coloredBlur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+          
+          <path
+            d="M0,400 C200,320 400,280 600,300 C800,320 1000,360 1200,340 C1300,330 1400,320 1400,320 L1400,0 L0,0 Z"
+            fill="url(#accountFlowGradient1)"
+            filter="url(#accountGlow)"
+          >
+            <animateTransform
+              attributeName="transform"
+              type="translate"
+              values="0,0; 50,0; 0,0"
+              dur="20s"
+              repeatCount="indefinite"
+            />
+          </path>
+          
+          <path
+            d="M0,600 C300,540 500,520 700,550 C900,580 1100,620 1300,600 C1350,595 1400,590 1400,590 L1400,900 L0,900 Z"
+            fill="url(#accountFlowGradient2)"
+            filter="url(#accountGlow)"
+          >
+            <animateTransform
+              attributeName="transform"
+              type="translate"
+              values="0,0; -30,0; 0,0"
+              dur="25s"
+              repeatCount="indefinite"
+            />
+          </path>
+        </svg>
+      </div>
+
+      <Layout title="Account Settings" showBack={true}>
+        <div className="relative z-10 max-w-2xl mx-auto p-6 space-y-6">
         {/* Profile Picture Section */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+        <div className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-xl rounded-xl border border-white/20 dark:border-gray-700/30 shadow-lg">
+          <div className="p-6">
+            <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2 mb-4">
               <User className="w-5 h-5" />
               Profile Picture
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
+            </h3>
+            <div className="space-y-4">
             <div className="flex items-center gap-6">
               <Avatar className="w-20 h-20">
                 <AvatarImage src={user?.profileImageUrl || undefined} alt="Profile" />
@@ -123,18 +184,18 @@ export default function AccountSettings() {
                 </Button>
               </div>
             </div>
-          </CardContent>
-        </Card>
+            </div>
+          </div>
+        </div>
 
         {/* Personal Information */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+        <div className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-xl rounded-xl border border-white/20 dark:border-gray-700/30 shadow-lg">
+          <div className="p-6">
+            <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2 mb-4">
               <Mail className="w-5 h-5" />
               Personal Information
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
+            </h3>
+            <div className="space-y-4">
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -236,15 +297,15 @@ export default function AccountSettings() {
                 </div>
               </form>
             </Form>
-          </CardContent>
-        </Card>
+            </div>
+          </div>
+        </div>
 
         {/* Security Settings */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Security</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
+        <div className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-xl rounded-xl border border-white/20 dark:border-gray-700/30 shadow-lg">
+          <div className="p-6">
+            <h3 className="font-semibold text-gray-900 dark:text-white mb-4">Security</h3>
+            <div className="space-y-4">
             <div className="flex items-center justify-between p-4 border rounded-lg">
               <div>
                 <h4 className="font-medium">Password</h4>
@@ -273,15 +334,14 @@ export default function AccountSettings() {
                 Coming Soon
               </Button>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
         {/* Account Information */}
-        <Card>
-          <CardHeader>
-            <CardTitle>Account Information</CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
+        <div className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-xl rounded-xl border border-white/20 dark:border-gray-700/30 shadow-lg">
+          <div className="p-6">
+            <h3 className="font-semibold text-gray-900 dark:text-white mb-4">Account Information</h3>
+            <div className="space-y-3">
             <div className="flex justify-between">
               <span className="text-sm text-gray-600 dark:text-gray-400">Account Status</span>
               <span className="text-sm font-medium text-green-600">Active</span>
@@ -298,9 +358,12 @@ export default function AccountSettings() {
                 {user?.emailVerified ? 'Verified' : 'Pending'}
               </span>
             </div>
-          </CardContent>
-        </Card>
-      </div>
-    </Layout>
+            </div>
+          </div>
+        </div>
+        </div>
+        </div>
+      </Layout>
+    </div>
   );
 }

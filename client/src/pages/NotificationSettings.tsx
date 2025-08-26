@@ -148,17 +148,78 @@ export default function NotificationSettings() {
   }
 
   return (
-    <Layout title="Notification Settings" showBack={true}>
-      <div className="max-w-2xl mx-auto p-6 space-y-6">
+    <div className="h-full flex flex-col relative overflow-hidden bg-gradient-to-br from-slate-50 via-blue-50 to-cyan-50 dark:from-gray-900 dark:via-blue-950 dark:to-cyan-950">
+      {/* Subtle Flowing Wave Background */}
+      <div className="absolute inset-0 z-0">
+        <svg 
+          className="absolute inset-0 w-full h-full" 
+          viewBox="0 0 1400 900" 
+          preserveAspectRatio="xMidYMid slice"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <linearGradient id="notifFlowGradient1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="rgb(20, 184, 166)" stopOpacity="0.06" />
+              <stop offset="30%" stopColor="rgb(6, 182, 212)" stopOpacity="0.05" />
+              <stop offset="70%" stopColor="rgb(59, 130, 246)" stopOpacity="0.04" />
+              <stop offset="100%" stopColor="rgb(147, 51, 234)" stopOpacity="0.03" />
+            </linearGradient>
+            <linearGradient id="notifFlowGradient2" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="rgb(6, 182, 212)" stopOpacity="0.05" />
+              <stop offset="40%" stopColor="rgb(59, 130, 246)" stopOpacity="0.04" />
+              <stop offset="60%" stopColor="rgb(139, 69, 219)" stopOpacity="0.03" />
+              <stop offset="80%" stopColor="rgb(16, 185, 129)" stopOpacity="0.03" />
+              <stop offset="100%" stopColor="rgb(20, 184, 166)" stopOpacity="0.02" />
+            </linearGradient>
+            <filter id="notifGlow">
+              <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+              <feMerge> 
+                <feMergeNode in="coloredBlur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+          
+          <path
+            d="M0,400 C200,320 400,280 600,300 C800,320 1000,360 1200,340 C1300,330 1400,320 1400,320 L1400,0 L0,0 Z"
+            fill="url(#notifFlowGradient1)"
+            filter="url(#notifGlow)"
+          >
+            <animateTransform
+              attributeName="transform"
+              type="translate"
+              values="0,0; 50,0; 0,0"
+              dur="20s"
+              repeatCount="indefinite"
+            />
+          </path>
+          
+          <path
+            d="M0,600 C300,540 500,520 700,550 C900,580 1100,620 1300,600 C1350,595 1400,590 1400,590 L1400,900 L0,900 Z"
+            fill="url(#notifFlowGradient2)"
+            filter="url(#notifGlow)"
+          >
+            <animateTransform
+              attributeName="transform"
+              type="translate"
+              values="0,0; -30,0; 0,0"
+              dur="25s"
+              repeatCount="indefinite"
+            />
+          </path>
+        </svg>
+      </div>
+
+      <Layout title="Notification Settings" showBack={true}>
+        <div className="relative z-10 max-w-2xl mx-auto p-6 space-y-6">
         {/* Email Notifications */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+        <div className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-xl rounded-xl border border-white/20 dark:border-gray-700/30 shadow-lg">
+          <div className="p-6">
+            <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2 mb-4">
               <Mail className="w-5 h-5" />
               Email Notifications
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
+            </h3>
+            <div className="space-y-4">
             {Object.entries(settings.email).map(([key, value]) => (
               <div key={key} className="flex items-center justify-between">
                 <div>
@@ -185,18 +246,18 @@ export default function NotificationSettings() {
                 />
               </div>
             ))}
-          </CardContent>
-        </Card>
+            </div>
+          </div>
+        </div>
 
         {/* Push Notifications */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+        <div className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-xl rounded-xl border border-white/20 dark:border-gray-700/30 shadow-lg">
+          <div className="p-6">
+            <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2 mb-4">
               <Bell className="w-5 h-5" />
               Push Notifications
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
+            </h3>
+            <div className="space-y-4">
             {Object.entries(settings.push).map(([key, value]) => (
               <div key={key} className="flex items-center justify-between">
                 <div>
@@ -219,18 +280,18 @@ export default function NotificationSettings() {
                 />
               </div>
             ))}
-          </CardContent>
-        </Card>
+            </div>
+          </div>
+        </div>
 
         {/* Notification Frequency */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+        <div className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-xl rounded-xl border border-white/20 dark:border-gray-700/30 shadow-lg">
+          <div className="p-6">
+            <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2 mb-4">
               <Calendar className="w-5 h-5" />
               Frequency
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
+            </h3>
+            <div>
             <div className="space-y-3">
               <Label htmlFor="frequency">How often would you like to receive notifications?</Label>
               <Select value={settings.frequency} onValueChange={updateFrequency}>
@@ -249,18 +310,17 @@ export default function NotificationSettings() {
                 {settings.frequency === 'weekly' && 'Receive a weekly roundup of all notifications'}
               </p>
             </div>
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
         {/* Quiet Hours */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+        <div className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-xl rounded-xl border border-white/20 dark:border-gray-700/30 shadow-lg">
+          <div className="p-6">
+            <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2 mb-4">
               <MessageSquare className="w-5 h-5" />
               Quiet Hours
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
+            </h3>
+            <div className="space-y-4">
             <div className="flex items-center justify-between">
               <div>
                 <Label htmlFor="quiet-hours" className="text-sm font-medium">
@@ -304,18 +364,17 @@ export default function NotificationSettings() {
                 </div>
               </div>
             )}
-          </CardContent>
-        </Card>
+          </div>
+        </div>
 
         {/* Test Notification */}
-        <Card>
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+        <div className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-xl rounded-xl border border-white/20 dark:border-gray-700/30 shadow-lg">
+          <div className="p-6">
+            <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2 mb-4">
               <CheckCircle2 className="w-5 h-5" />
               Test Notification
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
+            </h3>
+            <div>
             <p className="text-sm text-gray-600 dark:text-gray-400 mb-4">
               Send a test notification to verify your settings are working correctly.
             </p>
@@ -331,9 +390,11 @@ export default function NotificationSettings() {
             >
               Send Test Notification
             </Button>
-          </CardContent>
-        </Card>
-      </div>
-    </Layout>
+            </div>
+          </div>
+        </div>
+        </div>
+      </Layout>
+    </div>
   );
 }

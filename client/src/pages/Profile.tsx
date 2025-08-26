@@ -134,12 +134,73 @@ export default function Profile() {
   };
 
   return (
-    <div className="flex-1 flex flex-col">
+    <div className="h-full flex flex-col relative overflow-hidden bg-gradient-to-br from-slate-50 via-blue-50 to-cyan-50 dark:from-gray-900 dark:via-blue-950 dark:to-cyan-950">
+      {/* Subtle Flowing Wave Background */}
+      <div className="absolute inset-0 z-0">
+        <svg 
+          className="absolute inset-0 w-full h-full" 
+          viewBox="0 0 1400 900" 
+          preserveAspectRatio="xMidYMid slice"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <linearGradient id="profileFlowGradient1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="rgb(20, 184, 166)" stopOpacity="0.06" />
+              <stop offset="30%" stopColor="rgb(6, 182, 212)" stopOpacity="0.05" />
+              <stop offset="70%" stopColor="rgb(59, 130, 246)" stopOpacity="0.04" />
+              <stop offset="100%" stopColor="rgb(147, 51, 234)" stopOpacity="0.03" />
+            </linearGradient>
+            <linearGradient id="profileFlowGradient2" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="rgb(6, 182, 212)" stopOpacity="0.05" />
+              <stop offset="40%" stopColor="rgb(59, 130, 246)" stopOpacity="0.04" />
+              <stop offset="60%" stopColor="rgb(139, 69, 219)" stopOpacity="0.03" />
+              <stop offset="80%" stopColor="rgb(16, 185, 129)" stopOpacity="0.03" />
+              <stop offset="100%" stopColor="rgb(20, 184, 166)" stopOpacity="0.02" />
+            </linearGradient>
+            <filter id="profileGlow">
+              <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+              <feMerge> 
+                <feMergeNode in="coloredBlur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+          
+          <path
+            d="M0,400 C200,320 400,280 600,300 C800,320 1000,360 1200,340 C1300,330 1400,320 1400,320 L1400,0 L0,0 Z"
+            fill="url(#profileFlowGradient1)"
+            filter="url(#profileGlow)"
+          >
+            <animateTransform
+              attributeName="transform"
+              type="translate"
+              values="0,0; 50,0; 0,0"
+              dur="20s"
+              repeatCount="indefinite"
+            />
+          </path>
+          
+          <path
+            d="M0,600 C300,540 500,520 700,550 C900,580 1100,620 1300,600 C1350,595 1400,590 1400,590 L1400,900 L0,900 Z"
+            fill="url(#profileFlowGradient2)"
+            filter="url(#profileGlow)"
+          >
+            <animateTransform
+              attributeName="transform"
+              type="translate"
+              values="0,0; -30,0; 0,0"
+              dur="25s"
+              repeatCount="indefinite"
+            />
+          </path>
+        </svg>
+      </div>
+
       <Layout title="Profile" showBack={true}>
-        <div className="flex-1 p-6 space-y-6 overflow-auto">
+        <div className="relative z-10 flex-1 p-6 space-y-6 overflow-auto">
           {/* User Info */}
-          <Card>
-            <CardContent className="p-6">
+          <div className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-xl rounded-xl border border-white/20 dark:border-gray-700/30 shadow-lg">
+            <div className="p-6">
               <div className="flex items-center space-x-4">
                 <div className="w-16 h-16 bg-primary rounded-full flex items-center justify-center">
                   <span className="text-2xl font-bold text-white" data-testid="text-user-initials">
@@ -158,12 +219,12 @@ export default function Profile() {
                   </p>
                 </div>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
 
           {/* Settings Menu */}
-          <Card>
-            <CardContent className="p-0">
+          <div className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-xl rounded-xl border border-white/20 dark:border-gray-700/30 shadow-lg">
+            <div className="p-0">
               {menuItems.map((item, index) => {
                 const Icon = item.icon;
                 return (
@@ -194,12 +255,12 @@ export default function Profile() {
                   </div>
                 );
               })}
-            </CardContent>
-          </Card>
+            </div>
+          </div>
 
           {/* Theme Toggle */}
-          <Card>
-            <CardContent className="p-6">
+          <div className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-xl rounded-xl border border-white/20 dark:border-gray-700/30 shadow-lg">
+            <div className="p-6">
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
                   {theme === 'dark' ? (
@@ -222,12 +283,12 @@ export default function Profile() {
                   data-testid="switch-theme-toggle"
                 />
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
 
           {/* App Info */}
-          <Card>
-            <CardContent className="p-6">
+          <div className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-xl rounded-xl border border-white/20 dark:border-gray-700/30 shadow-lg">
+            <div className="p-6">
               <div className="text-center">
                 <h4 className="font-medium text-gray-900 dark:text-white mb-2">TriBot AI Companion</h4>
                 <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
@@ -237,8 +298,8 @@ export default function Profile() {
                   Made with ❤️ for productivity and learning
                 </p>
               </div>
-            </CardContent>
-          </Card>
+            </div>
+          </div>
 
           {/* Logout */}
           <Button 
