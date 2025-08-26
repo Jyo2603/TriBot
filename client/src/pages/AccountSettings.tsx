@@ -80,12 +80,21 @@ export default function AccountSettings() {
       const formData = new FormData();
       formData.append('avatar', file);
       
-      return await apiRequest('/api/auth/upload-avatar', {
+      // Use fetch directly for FormData uploads instead of apiRequest
+      const response = await fetch('/api/auth/upload-avatar', {
         method: 'POST',
         body: formData,
-        // Don't set content-type, let browser set it with boundary for FormData
-        headers: {},
+        headers: {
+          'Authorization': `Bearer ${localStorage.getItem('accessToken')}`,
+        },
       });
+
+      if (!response.ok) {
+        const errorData = await response.json();
+        throw new Error(errorData.message || 'Upload failed');
+      }
+
+      return await response.json();
     },
     onSuccess: (response) => {
       toast({
@@ -143,6 +152,11 @@ export default function AccountSettings() {
       }
 
       uploadAvatarMutation.mutate(file);
+    }
+    
+    // Clear the file input
+    if (fileInputRef.current) {
+      fileInputRef.current.value = '';
     }
   };
 
