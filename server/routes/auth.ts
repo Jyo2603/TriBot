@@ -137,22 +137,15 @@ export function setupAuthRoutes(app: Express) {
         return res.status(400).json({ message: 'First name, last name, and email are required' });
       }
 
-      // Update user profile (mock implementation)
-      // In a real app, you would update the database here
-      const updatedUser = {
-        id: (req.user as any).id,
-        firstName,
-        lastName,
-        email,
-        bio,
-        profileImageUrl: (req.user as any).profileImageUrl,
-        emailVerified: (req.user as any).emailVerified,
-        createdAt: (req.user as any).createdAt,
-      };
+      // Update the user profile in the mock auth service
+      const result = await authService.updateProfile(
+        (req.user as any).id,
+        { firstName, lastName, email, bio }
+      );
 
       res.json({ 
         message: 'Profile updated successfully',
-        user: updatedUser 
+        user: result.user 
       });
     } catch (error: any) {
       console.error('Update profile error:', error);

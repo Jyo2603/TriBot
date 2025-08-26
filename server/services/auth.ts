@@ -329,6 +329,43 @@ export class AuthService {
       message: 'Password reset successfully. You can now login with your new password.',
     };
   }
+
+  async updateProfile(userId: string, profileData: { firstName: string; lastName: string; email: string; bio?: string }): Promise<{ user: User }> {
+    const { firstName, lastName, email, bio } = profileData;
+
+    // Update user in database
+    await db.update(users)
+      .set({
+        firstName,
+        lastName,
+        email,
+        updatedAt: new Date(),
+      })
+      .where(eq(users.id, userId));
+
+    // Get updated user
+    const [updatedUser] = await db
+      .select()
+      .from(users)
+      .where(eq(users.id, userId));
+
+    if (!updatedUser) {
+      throw new Error('User not found');
+    }
+
+    return {
+      user: {
+        id: updatedUser.id,
+        email: updatedUser.email,
+        firstName: updatedUser.firstName,
+        lastName: updatedUser.lastName,
+        profileImageUrl: updatedUser.profileImageUrl,
+        emailVerified: updatedUser.emailVerified,
+        createdAt: updatedUser.createdAt,
+        updatedAt: updatedUser.updatedAt,
+      } as User,
+    };
+  }
 }
 
 export const authService = new AuthService();
