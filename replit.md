@@ -8,6 +8,13 @@ TriBot is a mobile-first web application that provides users with three speciali
 
 Preferred communication style: Simple, everyday language.
 
+### Critical Design Requirements (August 26, 2025)
+- **NO CARDS anywhere in the application** - User emphasized this repeatedly as critical requirement
+- **Career Coach must look EXACTLY like Study Companion** - All styling, colors, backgrounds, logos, text, buttons must be identical
+- **Recent resumes section should show only uploaded resumes, not resume builds**
+- **After uploading resume, user should stay in Analyze section** - No automatic redirect to Builder section
+- **Glass morphism styling with cyan-purple gradients and flowing wave backgrounds** must be consistent between pages
+
 ## System Architecture
 
 ### Frontend Architecture
@@ -71,11 +78,16 @@ User authentication state is managed on the frontend through React Query, provid
    - Flashcard generation
    - Quiz creation
 
-2. **Career Coach** - Core features working
+2. **Career Coach** - Core features working (August 26, 2025 - Latest Updates)
    - Analyze: Resume analysis fully working
    - Skills: Skills assessment fully working
-   - Jobs: Real-time job search fully working
+   - Jobs: Real-time job search with improved query handling
    - Builder: Manual resume building from scratch working
+   - **Recent Fixes Applied:**
+     - Visual styling now matches Study Companion exactly (background, colors, animations)
+     - Upload behavior fixed: stays in Analyze section after resume upload (no auto-switch to Builder)
+     - Recent resumes section updates automatically after upload with cache invalidation
+     - Job search algorithm improved to preserve compound terms like "full stack developer"
 
 3. **Focus Planner** - Basic functionality working
    - Add new task: Working correctly
