@@ -725,7 +725,14 @@ export class DatabaseStorage implements IStorage {
       }
 
       // Delete ATS analyses (reference resumes and job descriptions)
-      await db.delete(atsAnalyses).where(eq(atsAnalyses.userId, userId));
+      const userResumesForATS = await db.select({ id: resumes.id }).from(resumes).where(eq(resumes.userId, userId));
+      for (const resume of userResumesForATS) {
+        await db.delete(atsAnalyses).where(eq(atsAnalyses.resumeId, resume.id));
+      }
+      const userJobDescs = await db.select({ id: jobDescriptions.id }).from(jobDescriptions).where(eq(jobDescriptions.userId, userId));
+      for (const jobDesc of userJobDescs) {
+        await db.delete(atsAnalyses).where(eq(atsAnalyses.jobDescriptionId, jobDesc.id));
+      }
 
       // Delete skill analyses (reference resumes)
       const userResumes = await db.select({ id: resumes.id }).from(resumes).where(eq(resumes.userId, userId));
