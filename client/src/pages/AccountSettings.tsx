@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
@@ -32,6 +32,7 @@ export default function AccountSettings() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [isChangingPassword, setIsChangingPassword] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const form = useForm<AccountSettingsData>({
     resolver: zodResolver(accountSettingsSchema),
@@ -74,6 +75,36 @@ export default function AccountSettings() {
     },
   });
 
+  const uploadAvatarMutation = useMutation({
+    mutationFn: async (file: File) => {
+      const formData = new FormData();
+      formData.append('avatar', file);
+      
+      return await apiRequest('/api/auth/upload-avatar', {
+        method: 'POST',
+        body: formData,
+        // Don't set content-type, let browser set it with boundary for FormData
+        headers: {},
+      });
+    },
+    onSuccess: (response) => {
+      toast({
+        title: "Profile picture updated",
+        description: "Your profile picture has been successfully updated.",
+      });
+      
+      // Refresh user data to show new avatar
+      queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || 'Failed to upload profile picture',
+        variant: "destructive",
+      });
+    },
+  });
+
   const onSubmit = (data: AccountSettingsData) => {
     updateProfileMutation.mutate(data);
   };
@@ -82,6 +113,37 @@ export default function AccountSettings() {
     setIsChangingPassword(true);
     // Navigate to forgot password flow for password change
     setLocation('/forgot-password');
+  };
+
+  const handleAvatarClick = () => {
+    fileInputRef.current?.click();
+  };
+
+  const handleFileChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      // Validate file type
+      if (!file.type.startsWith('image/')) {
+        toast({
+          title: "Invalid file type",
+          description: "Please select an image file.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      // Validate file size (max 5MB)
+      if (file.size > 5 * 1024 * 1024) {
+        toast({
+          title: "File too large",
+          description: "Please select an image smaller than 5MB.",
+          variant: "destructive",
+        });
+        return;
+      }
+
+      uploadAvatarMutation.mutate(file);
+    }
   };
 
   const getInitials = (firstName?: string, lastName?: string) => {
@@ -178,10 +240,26 @@ export default function AccountSettings() {
                 <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
                   Upload a profile picture to personalize your account.
                 </p>
-                <Button variant="outline" size="sm" data-testid="button-upload-avatar">
-                  <Camera className="w-4 h-4 mr-2" />
-                  Change Picture
-                </Button>
+                <div>
+                  <input
+                    type="file"
+                    ref={fileInputRef}
+                    onChange={handleFileChange}
+                    accept="image/*"
+                    className="hidden"
+                  />
+                  <Button 
+                    type="button"
+                    variant="outline" 
+                    size="sm" 
+                    onClick={handleAvatarClick}
+                    disabled={uploadAvatarMutation.isPending}
+                    data-testid="button-upload-avatar"
+                  >
+                    <Camera className="w-4 h-4 mr-2" />
+                    {uploadAvatarMutation.isPending ? 'Uploading...' : 'Change Picture'}
+                  </Button>
+                </div>
               </div>
             </div>
             </div>

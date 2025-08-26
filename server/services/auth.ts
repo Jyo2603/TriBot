@@ -334,8 +334,8 @@ export class AuthService {
     };
   }
 
-  async updateProfile(userId: string, profileData: { firstName: string; lastName: string; email: string; bio?: string }): Promise<{ user: User }> {
-    const { firstName, lastName, email, bio } = profileData;
+  async updateProfile(userId: string, profileData: { firstName?: string; lastName?: string; email?: string; bio?: string; profileImageUrl?: string }): Promise<{ user: User }> {
+    const { firstName, lastName, email, bio, profileImageUrl } = profileData;
 
     console.log('Updating profile for userId:', userId);
     
@@ -351,14 +351,19 @@ export class AuthService {
       throw new Error('User not found');
     }
 
+    // Create update object with only provided fields
+    const updateData: any = {
+      updatedAt: new Date(),
+    };
+    
+    if (firstName !== undefined) updateData.firstName = firstName;
+    if (lastName !== undefined) updateData.lastName = lastName;
+    if (email !== undefined) updateData.email = email;
+    if (profileImageUrl !== undefined) updateData.profileImageUrl = profileImageUrl;
+
     // Update user in database
     await db.update(users)
-      .set({
-        firstName,
-        lastName,
-        email,
-        updatedAt: new Date(),
-      })
+      .set(updateData)
       .where(eq(users.id, userId));
 
     // Get updated user

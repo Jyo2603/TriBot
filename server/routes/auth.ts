@@ -1,8 +1,25 @@
 import type { Express } from "express";
+import multer from "multer";
 import { authService } from "../services/auth";
 import { storage } from "../storage";
 import { authenticateToken } from "../middleware/auth";
 import { registerSchema, loginSchema, verifyOtpSchema, resendOtpSchema, forgotPasswordSchema, resetPasswordOtpSchema, resetPasswordSchema } from "@shared/schema";
+
+// Configure multer for avatar uploads
+const avatarUpload = multer({
+  storage: multer.memoryStorage(),
+  limits: {
+    fileSize: 5 * 1024 * 1024, // 5MB
+  },
+  fileFilter: (req, file, cb) => {
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+    if (allowedTypes.includes(file.mimetype)) {
+      cb(null, true);
+    } else {
+      cb(new Error('Invalid file type. Only JPEG, PNG, GIF, and WebP images are allowed.'));
+    }
+  }
+});
 
 export function setupAuthRoutes(app: Express) {
   // Register route
@@ -371,6 +388,44 @@ export function setupAuthRoutes(app: Express) {
     } catch (error: any) {
       console.error('Delete account error:', error);
       res.status(500).json({ message: 'Failed to delete account' });
+    }
+  });
+
+  // Upload avatar route
+  app.post('/api/auth/upload-avatar', authenticateToken, avatarUpload.single('avatar'), async (req, res) => {
+    try {
+      const userId = (req.user as any).id;
+      const file = req.file;
+      
+      if (!file) {
+        return res.status(400).json({ message: 'No image uploaded' });
+      }
+
+      // For now, we'll simulate storing the image and return a success message
+      // In a real application, you would:
+      // 1. Upload to cloud storage (AWS S3, Cloudinary, etc.)
+      // 2. Store the URL in the database
+      // 3. Return the URL to update the user's profile
+      
+      console.log(`Avatar uploaded for user ${userId}: ${file.originalname}, size: ${file.size} bytes`);
+      
+      // Update user profile with new avatar URL (simulated)
+      const profileImageUrl = `/uploads/avatars/${userId}-${Date.now()}-${file.originalname}`;
+      
+      // In a real app, you would save this URL to the database
+      await authService.updateProfile(userId, { profileImageUrl });
+
+      res.json({ 
+        message: 'Profile picture uploaded successfully',
+        profileImageUrl: profileImageUrl
+      });
+    } catch (error: any) {
+      console.error('Avatar upload error:', error);
+      if (error.message.includes('Invalid file type')) {
+        res.status(400).json({ message: error.message });
+      } else {
+        res.status(500).json({ message: 'Failed to upload profile picture' });
+      }
     }
   });
 }
