@@ -190,38 +190,38 @@ export default function Landing() {
 
       {/* Content */}
       <div className="relative z-10 flex flex-col min-h-screen">
-        {/* Enhanced Header with Entrance Animation */}
-        <div className={`px-6 pt-20 pb-16 text-center transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-          <div className="relative w-28 h-28 bg-gradient-to-br from-cyan-500 via-blue-600 to-teal-600 rounded-3xl mx-auto mb-10 flex items-center justify-center shadow-2xl hover:shadow-cyan-500/25 transition-all duration-500 hover:scale-105 group">
+        {/* Compact Header with Entrance Animation */}
+        <div className={`px-6 pt-12 pb-8 text-center transition-all duration-1000 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+          <div className="relative w-20 h-20 bg-gradient-to-br from-cyan-500 via-blue-600 to-teal-600 rounded-3xl mx-auto mb-6 flex items-center justify-center shadow-2xl hover:shadow-cyan-500/25 transition-all duration-500 hover:scale-105 group">
             <div className="absolute inset-0 bg-gradient-to-br from-cyan-400 to-blue-500 rounded-3xl opacity-75 animate-pulse group-hover:opacity-90 transition-opacity"></div>
             <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-            <Lightbulb className="w-14 h-14 text-white relative z-10 group-hover:scale-110 transition-transform duration-300" />
-            <div className="absolute -top-2 -right-2">
-              <Sparkles className="w-7 h-7 text-yellow-400 animate-bounce group-hover:text-yellow-300 transition-colors" />
+            <Lightbulb className="w-10 h-10 text-white relative z-10 group-hover:scale-110 transition-transform duration-300" />
+            <div className="absolute -top-1 -right-1">
+              <Sparkles className="w-5 h-5 text-yellow-400 animate-bounce group-hover:text-yellow-300 transition-colors" />
             </div>
             <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-cyan-500/50 to-blue-600/50 blur-xl opacity-50 group-hover:opacity-75 transition-opacity -z-10"></div>
           </div>
           
-          <div className={`mb-8 transition-all duration-1000 delay-300 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
-            <h1 className="text-6xl md:text-8xl font-black bg-gradient-to-r from-gray-900 via-cyan-700 to-teal-800 dark:from-white dark:via-cyan-200 dark:to-teal-200 bg-clip-text text-transparent mb-6 tracking-tight leading-tight drop-shadow-sm" data-testid="text-welcome-title">
+          <div className={`mb-6 transition-all duration-1000 delay-300 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+            <h1 className="text-4xl md:text-6xl font-black bg-gradient-to-r from-gray-900 via-cyan-700 to-teal-800 dark:from-white dark:via-cyan-200 dark:to-teal-200 bg-clip-text text-transparent mb-4 tracking-tight leading-tight drop-shadow-sm" data-testid="text-welcome-title">
               Meet TriBot
             </h1>
-            <div className="flex items-center justify-center gap-6 mb-8">
-              <div className="h-1.5 w-16 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-full animate-pulse"></div>
+            <div className="flex items-center justify-center gap-4 mb-6">
+              <div className="h-1 w-12 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-full animate-pulse"></div>
               <div className="relative">
-                <Zap className="w-8 h-8 text-yellow-500 animate-bounce drop-shadow-lg" />
-                <div className="absolute inset-0 w-8 h-8 bg-yellow-400/50 rounded-full blur-md animate-pulse"></div>
+                <Zap className="w-6 h-6 text-yellow-500 animate-bounce drop-shadow-lg" />
+                <div className="absolute inset-0 w-6 h-6 bg-yellow-400/50 rounded-full blur-md animate-pulse"></div>
               </div>
-              <div className="h-1.5 w-16 bg-gradient-to-r from-blue-600 to-teal-500 rounded-full animate-pulse delay-500"></div>
+              <div className="h-1 w-12 bg-gradient-to-r from-blue-600 to-teal-500 rounded-full animate-pulse delay-500"></div>
             </div>
           </div>
           
-          <p className={`text-gray-700 dark:text-gray-200 text-xl md:text-3xl leading-relaxed max-w-5xl mx-auto font-semibold mb-12 transition-all duration-1000 delay-500 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`} data-testid="text-welcome-subtitle">
+          <p className={`text-gray-700 dark:text-gray-200 text-lg md:text-xl leading-relaxed max-w-4xl mx-auto font-semibold mb-8 transition-all duration-1000 delay-500 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`} data-testid="text-welcome-subtitle">
             Your personal AI trio for smarter studying, faster career growth, and effortless organization.
           </p>
           
           {/* Enhanced Value Propositions */}
-          <div className={`flex flex-wrap justify-center gap-6 max-w-4xl mx-auto transition-all duration-1000 delay-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
+          <div className={`flex flex-wrap justify-center gap-4 max-w-3xl mx-auto transition-all duration-1000 delay-700 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
             {[
               { icon: Target, text: "AI-Powered Learning", color: "cyan" },
               { icon: Zap, text: "Career Acceleration", color: "blue" },
@@ -232,13 +232,13 @@ export default function Landing() {
               return (
                 <div 
                   key={index} 
-                  className={`group flex items-center gap-3 bg-white/80 dark:bg-gray-800/80 backdrop-blur-md rounded-2xl px-6 py-4 shadow-xl hover:shadow-2xl transition-all duration-500 hover:scale-105 hover:bg-white/90 dark:hover:bg-gray-800/90 border border-${item.color}-200/50 dark:border-${item.color}-700/50`}
+                  className={`group flex items-center gap-2 bg-white/80 dark:bg-gray-800/80 backdrop-blur-md rounded-xl px-4 py-2 shadow-lg hover:shadow-xl transition-all duration-500 hover:scale-105 hover:bg-white/90 dark:hover:bg-gray-800/90 border border-${item.color}-200/50 dark:border-${item.color}-700/50`}
                   style={{ animationDelay: `${delay}ms` }}
                 >
-                  <div className={`p-2 bg-gradient-to-br from-${item.color}-100 to-${item.color}-200 dark:from-${item.color}-900/50 dark:to-${item.color}-800/50 rounded-xl group-hover:scale-110 transition-transform duration-300`}>
-                    <Icon className={`w-5 h-5 text-${item.color}-600 dark:text-${item.color}-400`} />
+                  <div className={`p-1.5 bg-gradient-to-br from-${item.color}-100 to-${item.color}-200 dark:from-${item.color}-900/50 dark:to-${item.color}-800/50 rounded-lg group-hover:scale-110 transition-transform duration-300`}>
+                    <Icon className={`w-4 h-4 text-${item.color}-600 dark:text-${item.color}-400`} />
                   </div>
-                  <span className="text-base font-semibold text-gray-800 dark:text-gray-200 group-hover:text-gray-900 dark:group-hover:text-white transition-colors">{item.text}</span>
+                  <span className="text-sm font-semibold text-gray-800 dark:text-gray-200 group-hover:text-gray-900 dark:group-hover:text-white transition-colors">{item.text}</span>
                 </div>
               );
             })}
