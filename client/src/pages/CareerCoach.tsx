@@ -222,6 +222,9 @@ export default function CareerCoach() {
       if (data.resume?.id) {
         parseResumeMutation.mutate(data.resume.id);
       }
+      
+      // Invalidate and refetch resumes to update recent resumes section
+      queryClient.invalidateQueries({ queryKey: ['/api/career/resumes'] });
     },
     onError: (error: Error) => {
       toast({
