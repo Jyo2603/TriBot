@@ -394,6 +394,7 @@ export default function NotificationSettings() {
           </div>
         </div>
         </div>
+        </div>
       </Layout>
     </div>
   );
