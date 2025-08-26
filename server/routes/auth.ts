@@ -68,7 +68,15 @@ export function setupAuthRoutes(app: Express) {
   // Get current user route (protected)
   app.get('/api/auth/user', authenticateToken, async (req: any, res) => {
     try {
-      res.json(req.user);
+      // Prevent caching to ensure fresh user data
+      res.set('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+      res.set('Pragma', 'no-cache');
+      res.set('Expires', '0');
+      res.set('Surrogate-Control', 'no-store');
+      
+      // Get fresh user data from database
+      const freshUser = await authService.verifyToken((req as any).token);
+      res.json(freshUser);
     } catch (error: any) {
       console.error('Get user error:', error);
       res.status(500).json({ message: 'Failed to get user information' });

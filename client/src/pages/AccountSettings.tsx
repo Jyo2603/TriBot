@@ -56,13 +56,14 @@ export default function AccountSettings() {
         description: "Your profile has been successfully updated.",
       });
       
-      // Update the cache with the actual response from server
-      if (response.user) {
-        queryClient.setQueryData(['/api/auth/user'], response.user);
-      }
-      
-      // Also invalidate to ensure consistency with server
+      // Force a complete cache refresh
+      queryClient.removeQueries({ queryKey: ['/api/auth/user'] });
       queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
+      
+      // Force a refetch with fresh data
+      setTimeout(() => {
+        queryClient.refetchQueries({ queryKey: ['/api/auth/user'] });
+      }, 100);
     },
     onError: (error: any) => {
       toast({
