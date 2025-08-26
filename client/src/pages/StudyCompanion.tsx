@@ -543,7 +543,7 @@ export default function StudyCompanion() {
             <div className="flex-1 flex flex-col">
               {/* Welcome Hero - Landing Page Theme */}
               <div className="flex-1 flex items-center justify-center p-8">
-                <div className="text-center max-w-lg backdrop-blur-sm bg-white/40 dark:bg-gray-800/40 rounded-2xl p-8 border border-white/20 dark:border-gray-700/30 shadow-lg">
+                <div className="text-center max-w-lg">
                   <div className="w-16 h-16 bg-gradient-to-br from-cyan-100 via-blue-100 to-purple-100 dark:from-cyan-900/50 dark:via-blue-900/50 dark:to-purple-900/50 rounded-full flex items-center justify-center mx-auto mb-4 shadow-md">
                     <BookOpen className="w-8 h-8 text-cyan-600 dark:text-cyan-400" />
                   </div>
