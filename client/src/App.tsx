@@ -56,6 +56,7 @@ function Router() {
       {isAuthenticated && !isLoading && (
         <>
           <Route path="/" component={Home} />
+          <Route path="/home" component={Home} />
           <Route path="/study" component={StudyCompanion} />
           <Route path="/career-coach" component={CareerCoach} />
           <Route path="/planner" component={FocusPlanner} />

@@ -44,7 +44,7 @@ export default function Login() {
       
       // Force page reload to ensure auth state is properly updated
       setTimeout(() => {
-        window.location.href = '/';
+        window.location.href = '/home';
       }, 500);
     },
     onError: (error: any) => {

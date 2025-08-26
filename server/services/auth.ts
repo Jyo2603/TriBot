@@ -198,12 +198,15 @@ export class AuthService {
   async verifyToken(token: string): Promise<User> {
     try {
       const decoded = jwt.verify(token, JWT_SECRET) as any;
+      console.log('Decoded token:', decoded);
       
       // Get user from database
       const [user] = await db
         .select()
         .from(users)
         .where(eq(users.id, decoded.userId));
+
+      console.log('Found user in verifyToken:', user ? 'Yes' : 'No');
 
       if (!user) {
         throw new Error('User not found');
@@ -220,6 +223,7 @@ export class AuthService {
         updatedAt: user.updatedAt,
       } as User;
     } catch (error) {
+      console.error('Token verification error:', error);
       throw new Error('Invalid token');
     }
   }
