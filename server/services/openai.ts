@@ -941,7 +941,7 @@ Provide a complete, professional template with realistic examples.`
   }
 
   private simplifyJobQuery(query: string): string {
-    // Remove common phrases that might limit results
+    // Remove common phrases that might limit results but keep important specifics
     let simplified = query
       .replace(/\s*-\s*web development/i, '')
       .replace(/junior\s+/i, '')
@@ -949,7 +949,23 @@ Provide a complete, professional template with realistic examples.`
       .replace(/entry\s+level\s+/i, '')
       .trim();
     
-    // If still too specific, extract key terms
+    // Preserve important compound terms like "full stack", "front end", "back end"
+    const importantTerms = [
+      'full stack', 'fullstack', 'frontend', 'front end', 'front-end',
+      'backend', 'back end', 'back-end', 'devops', 'data scientist',
+      'machine learning', 'artificial intelligence', 'mobile developer',
+      'ios developer', 'android developer', 'react developer',
+      'python developer', 'java developer', 'javascript developer'
+    ];
+    
+    const lowerQuery = simplified.toLowerCase();
+    for (const term of importantTerms) {
+      if (lowerQuery.includes(term)) {
+        return term;
+      }
+    }
+    
+    // If still too specific and not an important compound term, extract key terms
     if (simplified.split(' ').length > 2) {
       const keyTerms = ['software engineer', 'developer', 'programmer', 'engineer'];
       for (const term of keyTerms) {
