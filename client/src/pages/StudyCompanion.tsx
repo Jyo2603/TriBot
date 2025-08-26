@@ -658,10 +658,10 @@ export default function StudyCompanion() {
                   </TabsList>
                 </div>
 
-                {/* Tab Content */}
-                <div className="flex-1 p-6 overflow-auto">
+                {/* Tab Content - Enhanced */}
+                <div className="flex-1 p-6 overflow-auto bg-gradient-to-br from-white/20 via-cyan-50/20 to-blue-50/20 dark:from-gray-800/20 dark:via-cyan-900/10 dark:to-blue-900/10">
                   <TabsContent value="summary" className="space-y-6 mt-0">
-                    <Card>
+                    <Card className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-cyan-200/40 dark:border-cyan-700/40">
                       <CardContent className="p-6">
                         <div className="flex items-center justify-between mb-4">
                           <h3 className="font-semibold text-gray-900 dark:text-white">Document Summary</h3>
@@ -671,12 +671,13 @@ export default function StudyCompanion() {
                               size="sm"
                               onClick={() => handleAnalyze('summarize')}
                               disabled={analyzeContentMutation.isPending}
+                              className="border-cyan-300 dark:border-cyan-600 hover:bg-cyan-50 dark:hover:bg-cyan-900/30"
                               data-testid="button-generate-summary"
                             >
                               <Brain className="w-4 h-4 mr-2" />
                               Generate
                             </Button>
-                            <Button variant="outline" size="sm" data-testid="button-export-summary">
+                            <Button variant="outline" size="sm" className="border-cyan-300 dark:border-cyan-600 hover:bg-cyan-50 dark:hover:bg-cyan-900/30" data-testid="button-export-summary">
                               <Download className="w-4 h-4 mr-2" />
                               Export
                             </Button>
@@ -706,8 +707,8 @@ export default function StudyCompanion() {
                   </TabsContent>
 
                   <TabsContent value="keyideas" className="space-y-6 mt-0">
-                    {/* Detailed Topics Section */}
-                    <Card>
+                    {/* Detailed Topics Section - Enhanced */}
+                    <Card className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-cyan-200/40 dark:border-cyan-700/40">
                       <CardContent className="p-6">
                         <div className="flex items-center justify-between mb-4">
                           <h3 className="font-semibold text-gray-900 dark:text-white">Document Topics & Structure</h3>
@@ -716,6 +717,7 @@ export default function StudyCompanion() {
                             size="sm"
                             onClick={() => handleAnalyze('summarize')}
                             disabled={analyzeContentMutation.isPending}
+                            className="border-cyan-300 dark:border-cyan-600 hover:bg-cyan-50 dark:hover:bg-cyan-900/30"
                             data-testid="button-extract-concepts"
                           >
                             <Lightbulb className="w-4 h-4 mr-2" />
@@ -731,7 +733,7 @@ export default function StudyCompanion() {
                         ) : currentStudySet?.detailedTopics && Array.isArray(currentStudySet.detailedTopics) ? (
                           <div className="space-y-6">
                             {currentStudySet.detailedTopics.map((topic: any, index: number) => (
-                              <Card key={index} className="border-l-4 border-l-blue-500">
+                              <Card key={index} className="border-l-4 border-l-cyan-500 bg-white/40 dark:bg-gray-800/40 backdrop-blur-sm">
                                 <CardContent className="p-4">
                                   <h4 className="font-bold text-lg text-gray-900 dark:text-white mb-3">
                                     {index + 1}. {topic.mainTopic}
@@ -770,7 +772,7 @@ export default function StudyCompanion() {
                           <div className="space-y-4">
                             <h4 className="font-medium text-gray-800 dark:text-gray-200 mb-3">Key Concepts:</h4>
                             {currentStudySet.keyIdeas.map((idea: any, index: number) => (
-                              <Card key={index}>
+                              <Card key={index} className="bg-white/40 dark:bg-gray-800/40 backdrop-blur-sm border border-cyan-200/30 dark:border-cyan-700/30">
                                 <CardContent className="p-4">
                                   <h4 className="font-medium text-gray-900 dark:text-white mb-2">
                                     {idea.concept}
@@ -882,34 +884,34 @@ export default function StudyCompanion() {
                   </TabsContent>
 
                   <TabsContent value="quiz" className="space-y-6 mt-0">
-                    {/* Quiz Type Selector */}
+                    {/* Quiz Type Selector - Enhanced */}
                     <div className="flex justify-center mb-6">
-                      <div className="bg-gray-100 dark:bg-gray-800 p-1 rounded-lg flex">
+                      <div className="bg-white/40 dark:bg-gray-800/40 backdrop-blur-sm p-1 rounded-lg flex border border-cyan-200/40 dark:border-cyan-700/40">
                         <Button
                           variant={quizType === 'basic' ? 'default' : 'ghost'}
                           size="sm"
                           onClick={() => setQuizType('basic')}
-                          className="px-6"
+                          className={`px-6 ${quizType === 'basic' ? 'bg-gradient-to-r from-cyan-600 to-blue-600 text-white' : 'hover:bg-cyan-50 dark:hover:bg-cyan-900/30'}`}
                         >
-                          📚 Basic Quiz
+                          Basic Quiz
                         </Button>
                         <Button
                           variant={quizType === 'advanced' ? 'default' : 'ghost'}
                           size="sm"
                           onClick={() => setQuizType('advanced')}
                           disabled={!advancedUnlocked}
-                          className={`px-6 ${!advancedUnlocked ? 'opacity-50' : ''}`}
+                          className={`px-6 ${quizType === 'advanced' ? 'bg-gradient-to-r from-cyan-600 to-blue-600 text-white' : 'hover:bg-cyan-50 dark:hover:bg-cyan-900/30'} ${!advancedUnlocked ? 'opacity-50' : ''}`}
                         >
-                          🎯 Advanced Quiz
+                          Advanced Quiz
                           {!advancedUnlocked && <span className="ml-1">🔒</span>}
                         </Button>
                       </div>
                     </div>
 
                     {!advancedUnlocked && quizType === 'advanced' && (
-                      <Card className="bg-orange-50 dark:bg-orange-900/20 border-orange-200 dark:border-orange-800">
+                      <Card className="bg-orange-50/80 dark:bg-orange-900/20 border-orange-200/60 dark:border-orange-800 backdrop-blur-sm">
                         <CardContent className="p-4 text-center">
-                          <h3 className="font-semibold text-orange-800 dark:text-orange-200 mb-2">🔒 Advanced Quiz Locked</h3>
+                          <h3 className="font-semibold text-orange-800 dark:text-orange-200 mb-2">Advanced Quiz Locked</h3>
                           <p className="text-orange-700 dark:text-orange-300 text-sm">
                             Score 80% or higher on the Basic Quiz to unlock Advanced Quiz
                           </p>
@@ -922,7 +924,7 @@ export default function StudyCompanion() {
                       </Card>
                     )}
 
-                    <Card>
+                    <Card className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-cyan-200/40 dark:border-cyan-700/40">
                       <CardContent className="p-6">
                         <div className="flex items-center justify-between mb-4">
                           <h3 className="font-semibold text-gray-900 dark:text-white">
@@ -938,6 +940,7 @@ export default function StudyCompanion() {
                                 questionCount: 5 
                               })}
                               disabled={analyzeContentMutation.isPending}
+                              className="border-cyan-300 dark:border-cyan-600 hover:bg-cyan-50 dark:hover:bg-cyan-900/30"
                               data-testid="button-generate-quiz"
                             >
                               <Brain className="w-4 h-4 mr-2" />
@@ -987,10 +990,10 @@ export default function StudyCompanion() {
                                 </div>
                                 <Button
                                   onClick={startQuiz}
-                                  className="bg-green-600 hover:bg-green-700 text-white px-8 py-2"
+                                  className="bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white px-8 py-2"
                                   data-testid="button-start-quiz"
                                 >
-                                  🚀 Start Quiz
+                                  Start Quiz
                                 </Button>
                               </div>
                             );
@@ -1026,9 +1029,9 @@ export default function StudyCompanion() {
                                     </span>
                                   </div>
                                   
-                                  {/* Current Question */}
+                                  {/* Current Question - Enhanced */}
                                   {currentQuiz.questions[currentQuestionIndex] && (
-                                    <Card className="bg-blue-50 dark:bg-blue-900/20">
+                                    <Card className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-cyan-200/40 dark:border-cyan-700/40">
                                       <CardContent className="p-4">
                                         <h4 className="text-base font-medium text-gray-900 dark:text-white mb-4 leading-tight">
                                           {currentQuiz.questions[currentQuestionIndex].question}
