@@ -1,7 +1,7 @@
 import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/contexts/ThemeContext";
 import { Button } from "@/components/ui/button";
-import { Sun, Moon, User } from "lucide-react";
+import { Sun, Moon, User, Home, BookOpen, Briefcase, Calendar, UserCircle } from "lucide-react";
 import { useLocation } from "wouter";
 
 interface LayoutProps {
@@ -28,6 +28,20 @@ export function Layout({ children, title, showBack = false, actions }: LayoutPro
 
   const handleProfile = () => {
     setLocation('/profile');
+  };
+
+  const navigationItems = [
+    { icon: Home, label: 'Home', path: '/', testId: 'nav-home' },
+    { icon: BookOpen, label: 'Study', path: '/study', testId: 'nav-study' },
+    { icon: Briefcase, label: 'Career', path: '/career-coach', testId: 'nav-career' },
+    { icon: Calendar, label: 'Plan', path: '/planner', testId: 'nav-plan' },
+    { icon: UserCircle, label: 'Profile', path: '/profile', testId: 'nav-profile' }
+  ];
+
+  const isActiveRoute = (path: string) => {
+    if (path === '/' && (location === '/' || location === '/home')) return true;
+    if (path === '/planner' && (location === '/planner' || location === '/focus-planner')) return true;
+    return location === path;
   };
 
   return (
@@ -96,8 +110,36 @@ export function Layout({ children, title, showBack = false, actions }: LayoutPro
       </div>
 
       {/* Content */}
-      <div className="flex-1 overflow-hidden">
+      <div className="flex-1 overflow-hidden pb-20">
         {children}
+      </div>
+
+      {/* Global Footer Navigation */}
+      <div className="fixed bottom-0 left-0 right-0 bg-white/95 dark:bg-gray-800/95 backdrop-blur-xl border-t border-gray-200/30 dark:border-gray-700/30 shadow-lg z-50">
+        <div className="flex items-center justify-around px-4 py-3">
+          {navigationItems.map((item) => {
+            const isActive = isActiveRoute(item.path);
+            const IconComponent = item.icon;
+            
+            return (
+              <button
+                key={item.path}
+                onClick={() => setLocation(item.path)}
+                className={`flex flex-col items-center space-y-1 p-2 rounded-xl transition-all duration-300 ${
+                  isActive 
+                    ? 'text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-900/30' 
+                    : 'text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700/30'
+                }`}
+                data-testid={item.testId}
+              >
+                <IconComponent className={`w-6 h-6 ${isActive ? 'drop-shadow-sm' : ''}`} />
+                <span className={`text-xs font-medium ${isActive ? 'font-semibold' : ''}`}>
+                  {item.label}
+                </span>
+              </button>
+            );
+          })}
+        </div>
       </div>
     </div>
   );
