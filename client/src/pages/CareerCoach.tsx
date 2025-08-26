@@ -1109,22 +1109,78 @@ export default function CareerCoach() {
                       </Card>
                     </>
                   ) : (
-                    <div className="flex-1 flex items-center justify-center">
-                      <div className="text-center max-w-md">
-                        <div className="w-16 h-16 bg-green-100 dark:bg-green-900/30 rounded-full flex items-center justify-center mx-auto mb-4">
-                          <Briefcase className="w-8 h-8 text-green-600 dark:text-green-400" />
+                    <div className="flex-1 flex flex-col">
+                      {/* Welcome Hero - Landing Page Theme */}
+                      <div className="flex-1 flex items-center justify-center p-8">
+                        <div className="text-center max-w-lg">
+                          <div className="w-16 h-16 bg-gradient-to-br from-cyan-100 via-blue-100 to-purple-100 dark:from-cyan-900/50 dark:via-blue-900/50 dark:to-purple-900/50 rounded-full flex items-center justify-center mx-auto mb-6 shadow-md">
+                            <Briefcase className="w-8 h-8 text-cyan-600 dark:text-cyan-400" />
+                          </div>
+                          <p className="text-gray-700 dark:text-gray-300 mb-6 text-base leading-relaxed">
+                            Transform your career with AI-powered resume analysis, skill gap insights, and personalized job recommendations.
+                          </p>
+                          <div className="grid grid-cols-3 gap-3 mb-6 text-xs">
+                            <div className="text-center">
+                              <div className="w-10 h-10 bg-gradient-to-br from-emerald-100 to-teal-100 dark:from-emerald-900/40 dark:to-teal-900/40 rounded-lg flex items-center justify-center mx-auto mb-2">
+                                <BarChart3 className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
+                              </div>
+                              <p className="font-medium text-gray-700 dark:text-gray-300">Resume Analysis</p>
+                            </div>
+                            <div className="text-center">
+                              <div className="w-10 h-10 bg-gradient-to-br from-purple-100 to-violet-100 dark:from-purple-900/40 dark:to-violet-900/40 rounded-lg flex items-center justify-center mx-auto mb-2">
+                                <Target className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+                              </div>
+                              <p className="font-medium text-gray-700 dark:text-gray-300">Skill Insights</p>
+                            </div>
+                            <div className="text-center">
+                              <div className="w-10 h-10 bg-gradient-to-br from-blue-100 to-cyan-100 dark:from-blue-900/40 dark:to-cyan-900/40 rounded-lg flex items-center justify-center mx-auto mb-2">
+                                <Search className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                              </div>
+                              <p className="font-medium text-gray-700 dark:text-gray-300">Job Search</p>
+                            </div>
+                          </div>
+                          <Button 
+                            onClick={() => fileInputRef.current?.click()}
+                            size="lg"
+                            className="bg-gradient-to-r from-cyan-600 via-blue-600 to-purple-600 hover:from-cyan-700 hover:via-blue-700 hover:to-purple-700 text-white font-semibold px-8 py-3 rounded-xl shadow-lg hover:shadow-xl transition-all duration-300"
+                            data-testid="button-upload-empty-state"
+                          >
+                            <Upload className="w-4 h-4 mr-2" />
+                            Upload Resume
+                          </Button>
                         </div>
-
-                        <Button 
-                          onClick={() => fileInputRef.current?.click()}
-                          size="lg"
-                          className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white font-semibold px-8 py-3"
-                          data-testid="button-upload-empty-state"
-                        >
-                          <Upload className="w-4 h-4 mr-2" />
-                          Upload Resume
-                        </Button>
                       </div>
+
+                      {/* Recent Resumes Section - Enhanced */}
+                      {savedResumes && savedResumes.length > 0 && (
+                        <div className="bg-gradient-to-br from-white/30 via-blue-50/30 to-cyan-50/30 dark:from-gray-800/30 dark:via-blue-900/20 dark:to-cyan-900/20 backdrop-blur-sm border-t border-cyan-200/30 dark:border-cyan-700/30 p-6">
+                          <div className="flex items-center space-x-2 mb-4">
+                            <Briefcase className="w-4 h-4 text-cyan-600 dark:text-cyan-400" />
+                            <h4 className="font-medium text-gray-700 dark:text-gray-300">Or continue with recent resumes</h4>
+                          </div>
+                          <div className="space-y-2">
+                            {savedResumes.slice(0, 3).map((resume: any) => (
+                              <Card 
+                                key={resume.id}
+                                className="cursor-pointer hover:shadow-lg transition-all duration-300 border border-cyan-200/40 dark:border-cyan-700/40 bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm hover:bg-white/80 hover:dark:bg-gray-800/80"
+                                onClick={() => setCurrentResume(resume)}
+                                data-testid={`card-resume-${resume.id}`}
+                              >
+                                <CardContent className="p-3">
+                                  <div className="flex items-center space-x-2">
+                                    <div className="w-6 h-6 bg-gradient-to-br from-cyan-100 to-blue-100 dark:from-cyan-900/40 dark:to-blue-900/40 rounded flex items-center justify-center">
+                                      <FileText className="w-3 h-3 text-cyan-600 dark:text-cyan-400" />
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                      <p className="font-medium text-gray-900 dark:text-white text-sm truncate">{resume.fileName}</p>
+                                    </div>
+                                  </div>
+                                </CardContent>
+                              </Card>
+                            ))}
+                          </div>
+                        </div>
+                      )}
                     </div>
                   )}
                 </TabsContent>
