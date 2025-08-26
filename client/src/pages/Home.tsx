@@ -226,14 +226,7 @@ export default function Home() {
           <div className="max-w-6xl mx-auto">
             {/* Enhanced Welcome Section */}
             <div className="mb-10 text-center">
-              <div className="flex items-center justify-center gap-3 mb-6">
-                <div className="relative w-14 h-14 bg-gradient-to-br from-cyan-500 via-blue-600 to-purple-600 rounded-3xl flex items-center justify-center shadow-xl">
-                  <div className="absolute inset-0 bg-gradient-to-br from-cyan-400 to-purple-500 rounded-3xl opacity-75 animate-pulse"></div>
-                  <Brain className="w-7 h-7 text-white relative z-10" />
-                  <div className="absolute -top-1 -right-1">
-                    <Zap className="w-4 h-4 text-yellow-400 animate-bounce" />
-                  </div>
-                </div>
+              <div className="text-center mb-6">
                 <h2 className="text-3xl font-bold bg-gradient-to-r from-cyan-800 via-cyan-600 via-blue-600 to-purple-600 dark:from-cyan-300 dark:via-cyan-200 dark:via-blue-200 dark:to-purple-300 bg-clip-text text-transparent">
                   Welcome to TriBot
                 </h2>
@@ -305,7 +298,7 @@ export default function Home() {
               </div>
             </div>
             
-            <div className="grid gap-8 md:grid-cols-1 lg:grid-cols-3 max-w-6xl mx-auto">
+            <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-3 max-w-5xl mx-auto">
               {brainCards.map((brain, index) => {
                 const Icon = brain.icon;
                 const gradientColors = {
@@ -340,53 +333,51 @@ export default function Home() {
                   >
                     {/* Modern Gradient Section - No Card */}
                     <div className={`
-                      relative p-8 rounded-3xl 
+                      relative p-6 rounded-3xl 
                       bg-gradient-to-br ${colors.bg} 
                       backdrop-blur-xl 
                       transition-all duration-500
                       overflow-hidden
                     `}>
                       {/* Floating Icon */}
-                      <div className="text-center mb-6">
+                      <div className="text-center mb-4">
                         <div className={`
-                          relative w-20 h-20 mx-auto
+                          relative w-16 h-16 mx-auto
                           bg-gradient-to-br ${colors.iconBg}
                           rounded-3xl flex items-center justify-center 
-                          shadow-2xl group-hover:shadow-3xl
                           transform group-hover:scale-110 transition-all duration-500
                         `}>
                           <div className={`absolute inset-0 bg-gradient-to-br ${colors.iconBg} rounded-3xl opacity-75 animate-pulse`}></div>
-                          <Icon className="w-10 h-10 text-white relative z-10" />
+                          <Icon className="w-8 h-8 text-white relative z-10" />
                           <div className="absolute -top-1 -right-1">
-                            <Sparkles className="w-5 h-5 text-yellow-400 animate-bounce" />
+                            <Sparkles className="w-4 h-4 text-yellow-400 animate-bounce" />
                           </div>
                         </div>
                       </div>
                       
                       {/* Content */}
-                      <div className="text-center space-y-4">
+                      <div className="text-center space-y-3">
                         <h3 className={`
-                          text-2xl font-bold mb-3 
+                          text-xl font-bold mb-2 
                           bg-gradient-to-r ${colors.textGrad} 
                           bg-clip-text text-transparent
                         `} data-testid={`text-brain-title-${index}`}>
                           {brain.title}
                         </h3>
-                        <p className="text-gray-700 dark:text-gray-300 leading-relaxed text-lg" data-testid={`text-brain-description-${index}`}>
+                        <p className="text-gray-700 dark:text-gray-300 leading-relaxed text-base" data-testid={`text-brain-description-${index}`}>
                           {brain.description}
                         </p>
                         
                         {/* Enhanced Call to Action */}
-                        <div className="pt-6">
+                        <div className="pt-4">
                           <div className={`
-                            inline-flex items-center gap-3 px-6 py-3
+                            inline-flex items-center gap-2 px-5 py-2.5
                             bg-gradient-to-r ${colors.iconBg} 
-                            rounded-2xl text-white font-semibold
-                            shadow-lg hover:shadow-xl
+                            rounded-2xl text-white font-medium text-sm
                             transform group-hover:scale-105 transition-all duration-300
                           `}>
                             <span>Explore Now</span>
-                            <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
                           </div>
                         </div>
                       </div>
