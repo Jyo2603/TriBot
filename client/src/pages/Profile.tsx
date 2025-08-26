@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { useLocation } from "wouter";
 import { useAuth } from "@/hooks/useAuth";
 import { useTheme } from "@/contexts/ThemeContext";
 import { useToast } from "@/hooks/use-toast";
@@ -14,6 +15,7 @@ export default function Profile() {
   const { user, isAuthenticated, isLoading } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const { toast } = useToast();
+  const [, setLocation] = useLocation();
 
   useEffect(() => {
     if (!isLoading && !isAuthenticated) {
@@ -78,10 +80,7 @@ export default function Profile() {
       title: "Account Settings",
       description: "Manage your personal information",
       action: () => {
-        toast({
-          title: "Coming Soon",
-          description: "Account settings will be available soon."
-        });
+        setLocation('/account-settings');
       },
       testId: "button-account-settings"
     },
@@ -90,10 +89,7 @@ export default function Profile() {
       title: "Notifications",
       description: "Configure your notification preferences",
       action: () => {
-        toast({
-          title: "Coming Soon",
-          description: "Notification settings will be available soon."
-        });
+        setLocation('/notification-settings');
       },
       testId: "button-notifications"
     },
@@ -102,10 +98,7 @@ export default function Profile() {
       title: "Connected Apps",
       description: "Manage third-party integrations",
       action: () => {
-        toast({
-          title: "Coming Soon",
-          description: "Connected apps management will be available soon."
-        });
+        setLocation('/connected-apps');
       },
       testId: "button-connected-apps"
     },
@@ -114,10 +107,7 @@ export default function Profile() {
       title: "Data & Privacy",
       description: "Control your data and privacy settings",
       action: () => {
-        toast({
-          title: "Coming Soon",
-          description: "Privacy settings will be available soon."
-        });
+        setLocation('/data-privacy');
       },
       testId: "button-privacy"
     }

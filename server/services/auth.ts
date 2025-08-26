@@ -223,6 +223,112 @@ export class AuthService {
       throw new Error('Invalid token');
     }
   }
+
+  async requestPasswordReset(email: string): Promise<{ message: string }> {
+    // Check if user exists
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.email, email));
+
+    if (!user) {
+      // Don't reveal if email exists or not for security
+      return {
+        message: 'If an account with this email exists, you will receive a password reset code.',
+      };
+    }
+
+    // Create password reset OTP
+    const otp = await this.createPasswordResetOtp(email);
+    await emailService.sendPasswordResetOtp(
+      email,
+      otp,
+      user.firstName || undefined
+    );
+
+    return {
+      message: 'If an account with this email exists, you will receive a password reset code.',
+    };
+  }
+
+  async createPasswordResetOtp(email: string): Promise<string> {
+    const otp = emailService.generateOtp();
+    const expiresAt = new Date(Date.now() + 10 * 60 * 1000); // 10 minutes
+
+    // Delete any existing password reset OTP for this email
+    await db.delete(verificationTokens).where(eq(verificationTokens.email, email));
+
+    await db.insert(verificationTokens).values({
+      email,
+      otp,
+      expiresAt,
+    });
+
+    return otp;
+  }
+
+  async verifyPasswordResetOtp(email: string, otp: string): Promise<{ message: string }> {
+    const [verificationToken] = await db
+      .select()
+      .from(verificationTokens)
+      .where(and(
+        eq(verificationTokens.email, email),
+        eq(verificationTokens.otp, otp)
+      ));
+
+    if (!verificationToken || verificationToken.expiresAt < new Date()) {
+      throw new Error('Invalid or expired OTP code');
+    }
+
+    return {
+      message: 'OTP verified successfully. You can now reset your password.',
+    };
+  }
+
+  async resetPassword(email: string, otp: string, newPassword: string): Promise<{ message: string }> {
+    // Verify OTP first
+    const [verificationToken] = await db
+      .select()
+      .from(verificationTokens)
+      .where(and(
+        eq(verificationTokens.email, email),
+        eq(verificationTokens.otp, otp)
+      ));
+
+    if (!verificationToken || verificationToken.expiresAt < new Date()) {
+      throw new Error('Invalid or expired OTP code');
+    }
+
+    // Check if user exists
+    const [user] = await db
+      .select()
+      .from(users)
+      .where(eq(users.email, email));
+
+    if (!user) {
+      throw new Error('User not found');
+    }
+
+    // Hash new password
+    const saltRounds = 12;
+    const hashedPassword = await bcrypt.hash(newPassword, saltRounds);
+
+    // Update user password
+    await db
+      .update(users)
+      .set({ 
+        password: hashedPassword,
+        updatedAt: new Date()
+      })
+      .where(eq(users.email, email));
+
+    // Delete the used OTP
+    await db.delete(verificationTokens).where(eq(verificationTokens.email, email));
+
+    return {
+      message: 'Password reset successfully. You can now login with your new password.',
+    };
+  }
 }
 
 export const authService = new AuthService();

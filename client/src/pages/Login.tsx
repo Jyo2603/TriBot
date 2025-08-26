@@ -139,6 +139,14 @@ export default function Login() {
                   )}
                 />
 
+                <div className="flex justify-end">
+                  <Link href="/forgot-password">
+                    <Button variant="ghost" className="text-sm text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 p-0 h-auto" data-testid="link-forgot-password">
+                      Forgot Password?
+                    </Button>
+                  </Link>
+                </div>
+
                 <Button
                   type="submit"
                   className="w-full h-14 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white font-bold rounded-2xl transition-all duration-500 shadow-2xl hover:shadow-blue-500/25 hover:scale-105 transform"

@@ -15,6 +15,13 @@ import Profile from "@/pages/Profile";
 import Register from "@/pages/Register";
 import Login from "@/pages/Login";
 import VerifyEmail from "@/pages/VerifyEmail";
+import ForgotPassword from "@/pages/ForgotPassword";
+import VerifyResetOtp from "@/pages/VerifyResetOtp";
+import ResetPassword from "@/pages/ResetPassword";
+import AccountSettings from "@/pages/AccountSettings";
+import NotificationSettings from "@/pages/NotificationSettings";
+import ConnectedApps from "@/pages/ConnectedApps";
+import DataPrivacy from "@/pages/DataPrivacy";
 
 function Router() {
   const { isAuthenticated, isLoading } = useAuth();
@@ -28,6 +35,9 @@ function Router() {
       <Route path="/register" component={Register} />
       <Route path="/login" component={Login} />
       <Route path="/verify-email" component={VerifyEmail} />
+      <Route path="/forgot-password" component={ForgotPassword} />
+      <Route path="/verify-reset-otp" component={VerifyResetOtp} />
+      <Route path="/reset-password" component={ResetPassword} />
       <Route path="/landing" component={Landing} />
       
       {/* Loading state */}
@@ -50,6 +60,10 @@ function Router() {
           <Route path="/career-coach" component={CareerCoach} />
           <Route path="/planner" component={FocusPlanner} />
           <Route path="/profile" component={Profile} />
+          <Route path="/account-settings" component={AccountSettings} />
+          <Route path="/notification-settings" component={NotificationSettings} />
+          <Route path="/connected-apps" component={ConnectedApps} />
+          <Route path="/data-privacy" component={DataPrivacy} />
         </>
       )}
       
