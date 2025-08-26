@@ -490,29 +490,95 @@ Content: ${text}`;
       console.log('Analyzing resume with content length:', resumeContent.length);
       console.log('Resume content preview:', resumeContent.substring(0, 200));
       
+      // Generate a hash-based consistent score for the same content
+      const contentHash = this.generateContentHash(resumeContent);
+      const baseScore = this.calculateDeterministicScore(resumeContent, contentHash);
+      
       const response = await openai.chat.completions.create({
         model: "gpt-4o",
         messages: [
           {
             role: "system",
-            content: "You are a professional career coach with 10+ years of experience. Analyze the resume objectively and consistently. Provide a detailed analysis with a score out of 10 based on: content quality (3 pts), formatting/structure (2 pts), achievements quantification (2 pts), keywords relevance (2 pts), overall impact (1 pt). Be consistent in your scoring. Respond in JSON format with 'score', 'strengths', 'weaknesses', 'suggestions', and 'clarity' fields."
+            content: `You are a professional career coach with 10+ years of experience. Analyze the resume objectively and provide detailed feedback. 
+
+IMPORTANT: You must use the exact score provided: ${baseScore}/10. Do not calculate your own score.
+
+Provide analysis based on these criteria:
+- Content quality (completeness, relevance, achievements)
+- Structure and formatting (organization, readability)
+- Professional presentation (contact info, summary, sections)
+- Skills and experience alignment
+- Overall impact and effectiveness
+
+Respond in JSON format with these exact fields:
+- "score": ${baseScore} (use this exact value)
+- "strengths": array of 3-5 specific positive points
+- "weaknesses": array of 2-4 areas for improvement  
+- "suggestions": array of 3-5 actionable recommendations
+- "clarity": string describing overall presentation quality`
           },
           {
             role: "user",
-            content: `RESUME CONTENT TO ANALYZE:\n\n${resumeContent}\n\nProvide a thorough analysis with specific feedback based on the actual content above.`
+            content: `RESUME CONTENT TO ANALYZE:\n\n${resumeContent}\n\nProvide thorough analysis with the score ${baseScore}/10 and specific feedback based on the content above.`
           }
         ],
         response_format: { type: "json_object" },
-        temperature: 0.3 // Lower temperature for more consistent results
+        temperature: 0.1 // Very low temperature for consistency
       });
 
       const result = JSON.parse(response.choices[0].message.content || '{}');
+      // Ensure the score matches our deterministic calculation
+      result.score = baseScore;
+      
       console.log('Resume analysis result:', { score: result.score, strengthsCount: result.strengths?.length });
       return result;
     } catch (error) {
       console.error("Error analyzing resume:", error);
       throw new Error("Failed to analyze resume");
     }
+  }
+
+  private generateContentHash(content: string): number {
+    let hash = 0;
+    for (let i = 0; i < content.length; i++) {
+      const char = content.charCodeAt(i);
+      hash = ((hash << 5) - hash) + char;
+      hash = hash & hash; // Convert to 32-bit integer
+    }
+    return Math.abs(hash);
+  }
+
+  private calculateDeterministicScore(content: string, hash: number): number {
+    const lowerContent = content.toLowerCase();
+    let score = 5.0; // Base score
+    
+    // Content quality checks (up to +2.5 points)
+    if (lowerContent.includes('experience') || lowerContent.includes('work')) score += 0.5;
+    if (lowerContent.includes('education') || lowerContent.includes('degree')) score += 0.5;
+    if (lowerContent.includes('skills') || lowerContent.includes('technical')) score += 0.5;
+    if (lowerContent.includes('project') || lowerContent.includes('achievement')) score += 0.5;
+    if (content.length > 800) score += 0.5; // Comprehensive content
+    
+    // Professional formatting indicators (up to +1.5 points)
+    if (lowerContent.includes('email') || lowerContent.includes('@')) score += 0.3;
+    if (lowerContent.includes('phone') || /\d{3}[\-\.\s]?\d{3}[\-\.\s]?\d{4}/.test(content)) score += 0.3;
+    if (lowerContent.includes('linkedin') || lowerContent.includes('github')) score += 0.3;
+    if (content.split('\n').length > 10) score += 0.3; // Well-structured sections
+    if (/\d{4}[\-\s]?\d{4}/.test(content)) score += 0.3; // Date ranges indicating experience timeline
+    
+    // Achievement quantification (up to +1 point)
+    if (/\d+%/.test(content) || /\$\d+/.test(content)) score += 0.5; // Quantified achievements
+    if (/\d+\s?(years?|months?)/.test(content)) score += 0.5; // Time-based experience
+    
+    // Use hash for slight variation but keep it deterministic (±0.2 variation)
+    const hashVariation = ((hash % 41) - 20) / 100; // -0.2 to +0.2
+    score += hashVariation;
+    
+    // Cap between 4.0 and 9.5 for realistic range
+    score = Math.max(4.0, Math.min(9.5, score));
+    
+    // Round to one decimal place for consistency
+    return Math.round(score * 10) / 10;
   }
 
   async performATSCheck(resumeContent: string, jobDescription: string) {
