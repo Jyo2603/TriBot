@@ -164,6 +164,9 @@ export interface IStorage {
   createCalendarEvent(event: InsertCalendarEvent): Promise<CalendarEvent>;
   getCalendarEventByTask(taskId: string): Promise<CalendarEvent | undefined>;
   deleteCalendarEvent(taskId: string): Promise<boolean>;
+
+  // Account deletion operation
+  deleteAllUserData(userId: string): Promise<void>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -694,6 +697,81 @@ export class DatabaseStorage implements IStorage {
   async deleteResumeBuild(id: string): Promise<boolean> {
     const result = await db.delete(resumeBuilds).where(eq(resumeBuilds.id, id));
     return (result.rowCount ?? 0) > 0;
+  }
+
+  // Account deletion operation - hard delete all user data
+  async deleteAllUserData(userId: string): Promise<void> {
+    try {
+      // Delete in order to respect foreign key constraints
+      // Start with child tables that reference other tables
+      
+      // Delete flashcards (reference studySets)
+      const userStudySets = await db.select({ id: studySets.id }).from(studySets).where(eq(studySets.userId, userId));
+      for (const studySet of userStudySets) {
+        await db.delete(flashcards).where(eq(flashcards.studySetId, studySet.id));
+      }
+
+      // Delete quiz attempts (reference quizzes)
+      const userQuizzes = await db.select({ id: quizzes.id }).from(quizzes)
+        .innerJoin(studySets, eq(quizzes.studySetId, studySets.id))
+        .where(eq(studySets.userId, userId));
+      for (const quiz of userQuizzes) {
+        await db.delete(quizAttempts).where(eq(quizAttempts.quizId, quiz.id));
+      }
+
+      // Delete quizzes (reference studySets)
+      for (const studySet of userStudySets) {
+        await db.delete(quizzes).where(eq(quizzes.studySetId, studySet.id));
+      }
+
+      // Delete ATS analyses (reference resumes and job descriptions)
+      await db.delete(atsAnalyses).where(eq(atsAnalyses.userId, userId));
+
+      // Delete skill analyses (reference resumes)
+      const userResumes = await db.select({ id: resumes.id }).from(resumes).where(eq(resumes.userId, userId));
+      for (const resume of userResumes) {
+        await db.delete(skillAnalyses).where(eq(skillAnalyses.resumeId, resume.id));
+      }
+
+      // Delete messages (reference conversations)
+      const userConversations = await db.select({ id: conversations.id }).from(conversations).where(eq(conversations.userId, userId));
+      for (const conversation of userConversations) {
+        await db.delete(messages).where(eq(messages.conversationId, conversation.id));
+      }
+
+      // Delete calendar events (reference tasks)
+      const userTasks = await db.select({ id: tasks.id }).from(tasks).where(eq(tasks.userId, userId));
+      for (const task of userTasks) {
+        await db.delete(calendarEvents).where(eq(calendarEvents.taskId, task.id));
+      }
+
+      // Now delete the main tables
+      await db.delete(studySets).where(eq(studySets.userId, userId));
+      await db.delete(resumes).where(eq(resumes.userId, userId));
+      await db.delete(resumeBuilds).where(eq(resumeBuilds.userId, userId));
+      await db.delete(jobDescriptions).where(eq(jobDescriptions.userId, userId));
+      await db.delete(jobPostings).where(eq(jobPostings.userId, userId));
+      await db.delete(categories).where(eq(categories.userId, userId));
+      await db.delete(projects).where(eq(projects.userId, userId));
+      await db.delete(tasks).where(eq(tasks.userId, userId));
+      await db.delete(focusSessions).where(eq(focusSessions.userId, userId));
+      await db.delete(conversations).where(eq(conversations.userId, userId));
+      await db.delete(googleTokens).where(eq(googleTokens.userId, userId));
+
+      // Delete verification tokens by email
+      const user = await this.getUser(userId);
+      if (user?.email) {
+        await db.delete(verificationTokens).where(eq(verificationTokens.email, user.email));
+      }
+
+      // Finally delete the user record
+      await db.delete(users).where(eq(users.id, userId));
+
+      console.log(`Successfully deleted all data for user ${userId}`);
+    } catch (error) {
+      console.error('Error during user data deletion:', error);
+      throw error;
+    }
   }
 }
 

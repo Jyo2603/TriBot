@@ -1,5 +1,6 @@
 import type { Express } from "express";
 import { authService } from "../services/auth";
+import { storage } from "../storage";
 import { authenticateToken } from "../middleware/auth";
 import { registerSchema, loginSchema, verifyOtpSchema, resendOtpSchema, forgotPasswordSchema, resetPasswordOtpSchema, resetPasswordSchema } from "@shared/schema";
 
@@ -359,8 +360,14 @@ export function setupAuthRoutes(app: Express) {
 
   app.delete('/api/privacy/delete-account', authenticateToken, async (req, res) => {
     try {
-      // Mock account deletion
-      res.json({ message: 'Account deletion initiated. Your account will be deleted within 30 days.' });
+      const userId = (req.user as any).id;
+      
+      // Delete all user-related data from database
+      await storage.deleteAllUserData(userId);
+      
+      res.json({ 
+        message: 'Account and all associated data have been permanently deleted. You can register again with the same email if desired.' 
+      });
     } catch (error: any) {
       console.error('Delete account error:', error);
       res.status(500).json({ message: 'Failed to delete account' });
