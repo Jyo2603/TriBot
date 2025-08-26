@@ -1,0 +1,26 @@
+Explain the answer to flashcard 3 in more detail
+
+To provide a more detailed explanation for flashcard 3, I would need to know the specific question or topic covered in that flashcard. However, based on the document "Fundamentals of CSS-1," I can offer an in-depth explanation related to some of the topics that could be relevant:
+
+If flashcard 3 is related to **CSS Specificity**, here's a detailed explanation:
+
+- **CSS Specificity**: Specificity is a mechanism that determines which CSS rules apply to an element when multiple rules could match. It is calculated based on the composition of the selectors. The specificity hierarchy is as follows:
+  - **Inline Styles**: These have the highest specificity. They are applied directly to an element using the `style` attribute.
+  - **ID Selectors**: These have a high specificity score and are used to target a specific element with a unique identifier.
+  - **Class, Pseudo-Class, and Attribute Selectors**: These have a medium level of specificity. They target groups of elements or elements with specific attributes.
+  - **Element and Pseudo-Element Selectors**: These have the lowest specificity.
+
+The specificity score can be thought of in terms of a numerical value, often represented as a series of numbers (e.g., 0,1,0,0 for one class selector). When multiple rules apply to an element, the rule with the highest specificity will be applied.
+
+If flashcard 3 is about **CSS Colors**, here's an elaboration:
+
+- **CSS Colors**: CSS offers several ways to define colors for elements. These include:
+  - **Named Colors**: Simple names like "red," "blue," etc., which are predefined in CSS.
+  - **Hexadecimal Colors**: A six-digit code prefixed by `#`, representing the red, green, and blue components of a color (e.g., `#ff0000` for red).
+  - **RGB and RGBA**: RGB defines colors using the Red, Green, and Blue components with values from 0 to 255. RGBA adds an alpha channel for transparency (e.g., `rgba(255, 0, 0, 0.5)` for a half-transparent red).
+  - **HSL and HSLA**: HSL stands for Hue, Saturation, and Lightness. HSLA adds an alpha channel for transparency, similar to RGBA.
+
+These color definitions allow for a wide range of customization, contributing to the visual appeal and usability of web pages.
+
+If you can provide the specific question or topic of flashcard 3, I can offer a more precise explanation.
+
