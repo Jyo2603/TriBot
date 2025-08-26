@@ -58,9 +58,9 @@ export default function Landing() {
       icon: Palette,
       title: "Focus Planner",
       description: "Master productivity with natural language planning and intelligent scheduling that adapts to your workflow.",
-      bgColor: "bg-gradient-to-br from-orange-50 to-amber-100 dark:from-orange-900/40 dark:to-amber-900/40",
-      iconColor: "text-orange-600 dark:text-orange-400",
-      accentColor: "from-orange-500 to-amber-600",
+      bgColor: "bg-gradient-to-br from-purple-50 to-violet-100 dark:from-purple-900/40 dark:to-violet-900/40",
+      iconColor: "text-purple-600 dark:text-purple-400",
+      accentColor: "from-purple-500 to-violet-600",
       features: [
         "Natural language task creation",
         "Smart schedule optimization",
@@ -87,17 +87,19 @@ export default function Landing() {
               <stop offset="0%" stopColor="rgb(20, 184, 166)" stopOpacity="0.12" />
               <stop offset="30%" stopColor="rgb(6, 182, 212)" stopOpacity="0.10" />
               <stop offset="70%" stopColor="rgb(59, 130, 246)" stopOpacity="0.08" />
-              <stop offset="100%" stopColor="rgb(99, 102, 241)" stopOpacity="0.06" />
+              <stop offset="100%" stopColor="rgb(147, 51, 234)" stopOpacity="0.06" />
             </linearGradient>
             <linearGradient id="flowGradient2" x1="100%" y1="0%" x2="0%" y2="100%">
               <stop offset="0%" stopColor="rgb(6, 182, 212)" stopOpacity="0.10" />
               <stop offset="40%" stopColor="rgb(59, 130, 246)" stopOpacity="0.08" />
+              <stop offset="60%" stopColor="rgb(139, 69, 219)" stopOpacity="0.07" />
               <stop offset="80%" stopColor="rgb(16, 185, 129)" stopOpacity="0.06" />
               <stop offset="100%" stopColor="rgb(20, 184, 166)" stopOpacity="0.04" />
             </linearGradient>
             <linearGradient id="flowGradient3" x1="50%" y1="0%" x2="50%" y2="100%">
               <stop offset="0%" stopColor="rgb(16, 185, 129)" stopOpacity="0.08" />
-              <stop offset="50%" stopColor="rgb(6, 182, 212)" stopOpacity="0.06" />
+              <stop offset="30%" stopColor="rgb(139, 69, 219)" stopOpacity="0.07" />
+              <stop offset="70%" stopColor="rgb(6, 182, 212)" stopOpacity="0.06" />
               <stop offset="100%" stopColor="rgb(59, 130, 246)" stopOpacity="0.04" />
             </linearGradient>
             
@@ -350,7 +352,7 @@ export default function Landing() {
           
           <Button 
             onClick={handleGetStarted}
-            className="w-full bg-gradient-to-r from-cyan-600 via-blue-600 to-teal-600 hover:from-cyan-700 hover:via-blue-700 hover:to-teal-700 text-white font-bold py-8 px-10 rounded-3xl transition-all duration-500 shadow-2xl hover:shadow-cyan-500/25 hover:scale-[1.02] text-xl relative overflow-hidden group border-2 border-white/20"
+            className="w-full bg-gradient-to-r from-cyan-600 via-blue-600 via-purple-600 to-teal-600 hover:from-cyan-700 hover:via-blue-700 hover:via-purple-700 hover:to-teal-700 text-white font-bold py-8 px-10 rounded-3xl transition-all duration-500 shadow-2xl hover:shadow-purple-500/25 hover:scale-[1.02] text-xl relative overflow-hidden group border-2 border-white/20"
             data-testid="button-get-started"
           >
             <div className="absolute inset-0 bg-gradient-to-r from-white/0 via-white/15 to-white/0 -skew-x-12 translate-x-[-200%] group-hover:translate-x-[200%] transition-transform duration-1200"></div>
@@ -368,7 +370,7 @@ export default function Landing() {
                 Already have an account?{" "}
               </span>
               <Link href="/login">
-                <Button variant="link" className="p-0 h-auto text-base font-bold text-cyan-600 dark:text-cyan-400 hover:text-cyan-700 dark:hover:text-cyan-300 transition-colors duration-300" data-testid="link-login">
+                <Button variant="link" className="p-0 h-auto text-base font-bold bg-gradient-to-r from-cyan-600 to-purple-600 dark:from-cyan-400 dark:to-purple-400 bg-clip-text text-transparent hover:from-cyan-700 hover:to-purple-700 dark:hover:from-cyan-300 dark:hover:to-purple-300 transition-all duration-300" data-testid="link-login">
                   Sign in →
                 </Button>
               </Link>
