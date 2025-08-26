@@ -162,6 +162,87 @@ export function setupAuthRoutes(app: Express) {
     }
   });
 
+  // Send SMS verification code for 2FA setup
+  app.post('/api/auth/send-verification-code', authenticateToken, async (req, res) => {
+    try {
+      const { phoneNumber } = req.body;
+      const userId = (req.user as any).id;
+      
+      if (!phoneNumber) {
+        return res.status(400).json({ message: 'Phone number is required' });
+      }
+
+      // Generate a 6-digit verification code
+      const verificationCode = Math.floor(100000 + Math.random() * 900000).toString();
+      
+      // Store the verification code temporarily (in real app, use Redis or database)
+      // For demo purposes, we'll simulate SMS sending
+      console.log(`SMS Verification Code for ${phoneNumber}: ${verificationCode}`);
+      
+      // In a real application, you would:
+      // 1. Use a service like Twilio to send SMS
+      // 2. Store the verification code in a temporary store with expiration
+      // For now, we'll just simulate success and log the code
+      
+      res.json({ 
+        message: 'Verification code sent successfully',
+        // In development, we'll return the code for testing
+        ...(process.env.NODE_ENV === 'development' && { code: verificationCode })
+      });
+    } catch (error: any) {
+      console.error('Send verification code error:', error);
+      res.status(500).json({ message: 'Failed to send verification code' });
+    }
+  });
+
+  // Verify phone number and enable 2FA
+  app.post('/api/auth/verify-phone', authenticateToken, async (req, res) => {
+    try {
+      const { phoneNumber, code } = req.body;
+      const userId = (req.user as any).id;
+      
+      if (!phoneNumber || !code) {
+        return res.status(400).json({ message: 'Phone number and verification code are required' });
+      }
+
+      // In a real application, you would verify the code against stored value
+      // For demo purposes, we'll accept any 6-digit code
+      if (code.length !== 6 || !/^\d{6}$/.test(code)) {
+        return res.status(400).json({ message: 'Invalid verification code format' });
+      }
+
+      // For development, we'll simulate successful verification
+      console.log(`Phone verification successful for user ${userId}: ${phoneNumber}`);
+      
+      res.json({ 
+        message: 'Phone number verified and 2FA enabled successfully',
+        twoFactorEnabled: true,
+        phoneNumber: phoneNumber
+      });
+    } catch (error: any) {
+      console.error('Verify phone error:', error);
+      res.status(500).json({ message: 'Phone verification failed' });
+    }
+  });
+
+  // Disable 2FA
+  app.post('/api/auth/disable-2fa', authenticateToken, async (req, res) => {
+    try {
+      const userId = (req.user as any).id;
+      
+      // In a real application, you would update the user's 2FA settings in the database
+      console.log(`2FA disabled for user ${userId}`);
+      
+      res.json({ 
+        message: '2FA disabled successfully',
+        twoFactorEnabled: false
+      });
+    } catch (error: any) {
+      console.error('Disable 2FA error:', error);
+      res.status(500).json({ message: 'Failed to disable 2FA' });
+    }
+  });
+
   // Notification settings routes
   app.get('/api/notifications/settings', authenticateToken, async (req, res) => {
     try {

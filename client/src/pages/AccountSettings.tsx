@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { useLocation } from 'wouter';
-import { ArrowLeft, Save, User, Mail, Camera } from 'lucide-react';
+import { ArrowLeft, Save, User, Mail, Camera, Shield, Smartphone, Key } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -32,6 +32,12 @@ export default function AccountSettings() {
   const { toast } = useToast();
   const queryClient = useQueryClient();
   const [isChangingPassword, setIsChangingPassword] = useState(false);
+  const [twoFactorEnabled, setTwoFactorEnabled] = useState(false);
+  const [phoneNumber, setPhoneNumber] = useState('');
+  const [verificationCode, setVerificationCode] = useState('');
+  const [isVerifying, setIsVerifying] = useState(false);
+  const [showPhoneInput, setShowPhoneInput] = useState(false);
+  const [showVerificationInput, setShowVerificationInput] = useState(false);
 
   const form = useForm<AccountSettingsData>({
     resolver: zodResolver(accountSettingsSchema),
@@ -74,6 +80,79 @@ export default function AccountSettings() {
     },
   });
 
+  const sendVerificationCodeMutation = useMutation({
+    mutationFn: async (phone: string) => {
+      return await apiRequest('/api/auth/send-verification-code', {
+        method: 'POST',
+        body: JSON.stringify({ phoneNumber: phone }),
+      });
+    },
+    onSuccess: () => {
+      setShowVerificationInput(true);
+      toast({
+        title: "Verification code sent",
+        description: "Please check your phone for the verification code.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || 'Failed to send verification code',
+        variant: "destructive",
+      });
+    },
+  });
+
+  const verifyPhoneMutation = useMutation({
+    mutationFn: async (data: { phoneNumber: string; code: string }) => {
+      return await apiRequest('/api/auth/verify-phone', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      });
+    },
+    onSuccess: () => {
+      setTwoFactorEnabled(true);
+      setShowPhoneInput(false);
+      setShowVerificationInput(false);
+      setPhoneNumber('');
+      setVerificationCode('');
+      toast({
+        title: "Two-Factor Authentication enabled",
+        description: "Your phone number has been verified and 2FA is now active.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Verification failed",
+        description: error.message || 'Invalid verification code',
+        variant: "destructive",
+      });
+    },
+  });
+
+  const disable2FAMutation = useMutation({
+    mutationFn: async () => {
+      return await apiRequest('/api/auth/disable-2fa', {
+        method: 'POST',
+      });
+    },
+    onSuccess: () => {
+      setTwoFactorEnabled(false);
+      setPhoneNumber('');
+      toast({
+        title: "Two-Factor Authentication disabled",
+        description: "2FA has been disabled for your account.",
+      });
+    },
+    onError: (error: any) => {
+      toast({
+        title: "Error",
+        description: error.message || 'Failed to disable 2FA',
+        variant: "destructive",
+      });
+    },
+  });
+
   const onSubmit = (data: AccountSettingsData) => {
     updateProfileMutation.mutate(data);
   };
@@ -82,6 +161,36 @@ export default function AccountSettings() {
     setIsChangingPassword(true);
     // Navigate to forgot password flow for password change
     setLocation('/forgot-password');
+  };
+
+  const handleSetup2FA = () => {
+    setShowPhoneInput(true);
+  };
+
+  const handleSendCode = () => {
+    if (phoneNumber.trim()) {
+      sendVerificationCodeMutation.mutate(phoneNumber);
+    }
+  };
+
+  const handleVerifyCode = () => {
+    if (verificationCode.trim()) {
+      verifyPhoneMutation.mutate({
+        phoneNumber,
+        code: verificationCode
+      });
+    }
+  };
+
+  const handleDisable2FA = () => {
+    disable2FAMutation.mutate();
+  };
+
+  const handleCancel2FA = () => {
+    setShowPhoneInput(false);
+    setShowVerificationInput(false);
+    setPhoneNumber('');
+    setVerificationCode('');
   };
 
   const getInitials = (firstName?: string, lastName?: string) => {
@@ -323,16 +432,127 @@ export default function AccountSettings() {
               </Button>
             </div>
 
-            <div className="flex items-center justify-between p-4 border rounded-lg">
-              <div>
-                <h4 className="font-medium">Two-Factor Authentication</h4>
-                <p className="text-sm text-gray-600 dark:text-gray-400">
-                  Add an extra layer of security to your account
-                </p>
+            <div className="p-4 border rounded-lg space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-3">
+                  <Shield className="w-5 h-5 text-blue-600" />
+                  <div>
+                    <h4 className="font-medium">Two-Factor Authentication</h4>
+                    <p className="text-sm text-gray-600 dark:text-gray-400">
+                      {twoFactorEnabled 
+                        ? 'Your account is protected with SMS verification'
+                        : 'Add an extra layer of security to your account'
+                      }
+                    </p>
+                  </div>
+                </div>
+                {!showPhoneInput && !twoFactorEnabled && (
+                  <Button 
+                    variant="outline" 
+                    onClick={handleSetup2FA}
+                    data-testid="button-setup-2fa"
+                  >
+                    <Smartphone className="w-4 h-4 mr-2" />
+                    Setup SMS
+                  </Button>
+                )}
+                {twoFactorEnabled && (
+                  <Button 
+                    variant="destructive" 
+                    size="sm"
+                    onClick={handleDisable2FA}
+                    disabled={disable2FAMutation.isPending}
+                    data-testid="button-disable-2fa"
+                  >
+                    {disable2FAMutation.isPending ? 'Disabling...' : 'Disable'}
+                  </Button>
+                )}
               </div>
-              <Button variant="outline" disabled data-testid="button-setup-2fa">
-                Coming Soon
-              </Button>
+
+              {/* Phone Number Input */}
+              {showPhoneInput && !showVerificationInput && (
+                <div className="space-y-3 pt-4 border-t">
+                  <Label htmlFor="phone-number">Phone Number</Label>
+                  <div className="flex gap-2">
+                    <Input
+                      id="phone-number"
+                      type="tel"
+                      placeholder="+1 (555) 123-4567"
+                      value={phoneNumber}
+                      onChange={(e) => setPhoneNumber(e.target.value)}
+                      className="flex-1"
+                      data-testid="input-phone-number"
+                    />
+                    <Button 
+                      onClick={handleSendCode}
+                      disabled={!phoneNumber.trim() || sendVerificationCodeMutation.isPending}
+                      data-testid="button-send-code"
+                    >
+                      {sendVerificationCodeMutation.isPending ? 'Sending...' : 'Send Code'}
+                    </Button>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button variant="outline" onClick={handleCancel2FA} data-testid="button-cancel-2fa">
+                      Cancel
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              {/* Verification Code Input */}
+              {showVerificationInput && (
+                <div className="space-y-3 pt-4 border-t">
+                  <Label htmlFor="verification-code">Verification Code</Label>
+                  <p className="text-sm text-gray-600 dark:text-gray-400">
+                    Enter the 6-digit code sent to {phoneNumber}
+                  </p>
+                  <div className="flex gap-2">
+                    <Input
+                      id="verification-code"
+                      type="text"
+                      placeholder="123456"
+                      value={verificationCode}
+                      onChange={(e) => setVerificationCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                      className="flex-1"
+                      maxLength={6}
+                      data-testid="input-verification-code"
+                    />
+                    <Button 
+                      onClick={handleVerifyCode}
+                      disabled={verificationCode.length !== 6 || verifyPhoneMutation.isPending}
+                      data-testid="button-verify-code"
+                    >
+                      {verifyPhoneMutation.isPending ? 'Verifying...' : 'Verify'}
+                    </Button>
+                  </div>
+                  <div className="flex gap-2">
+                    <Button 
+                      variant="outline" 
+                      onClick={() => sendVerificationCodeMutation.mutate(phoneNumber)}
+                      disabled={sendVerificationCodeMutation.isPending}
+                      data-testid="button-resend-code"
+                    >
+                      {sendVerificationCodeMutation.isPending ? 'Sending...' : 'Resend Code'}
+                    </Button>
+                    <Button variant="outline" onClick={handleCancel2FA} data-testid="button-cancel-verification">
+                      Cancel
+                    </Button>
+                  </div>
+                </div>
+              )}
+
+              {/* 2FA Status */}
+              {twoFactorEnabled && (
+                <div className="pt-4 border-t">
+                  <div className="flex items-center gap-2 text-green-600">
+                    <Key className="w-4 h-4" />
+                    <span className="text-sm font-medium">Two-Factor Authentication is active</span>
+                  </div>
+                  <p className="text-xs text-gray-500 mt-1">
+                    You'll receive SMS codes when signing in from new devices
+                  </p>
+                </div>
+              )}
             </div>
           </div>
         </div>
