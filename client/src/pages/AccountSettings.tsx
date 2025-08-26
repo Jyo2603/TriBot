@@ -50,23 +50,16 @@ export default function AccountSettings() {
         body: JSON.stringify(data),
       });
     },
-    onSuccess: (data) => {
+    onSuccess: (response) => {
       toast({
         title: "Profile updated",
         description: "Your profile has been successfully updated.",
       });
-      // Update the cache with the new user data immediately
-      queryClient.setQueryData(['/api/auth/user'], (oldData: any) => {
-        if (oldData) {
-          return {
-            ...oldData,
-            firstName: form.getValues('firstName'),
-            lastName: form.getValues('lastName'),
-            email: form.getValues('email'),
-          };
-        }
-        return oldData;
-      });
+      
+      // Update the cache with the actual response from server
+      if (response.user) {
+        queryClient.setQueryData(['/api/auth/user'], response.user);
+      }
       
       // Also invalidate to ensure consistency with server
       queryClient.invalidateQueries({ queryKey: ['/api/auth/user'] });
