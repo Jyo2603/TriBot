@@ -838,22 +838,24 @@ export default function CareerCoach() {
   ];
 
   return (
-    <div className="h-full flex flex-col bg-gradient-to-br from-gray-50 via-cyan-50/50 to-blue-50/50 dark:from-gray-900 dark:via-cyan-900/30 dark:to-blue-900/30 relative overflow-hidden">
-      {/* Animated Background - Study Companion Style */}
-      <div className="fixed inset-0 overflow-hidden pointer-events-none">
-        <div className="absolute inset-0 bg-gradient-to-br from-cyan-50/40 via-blue-50/30 to-purple-50/40 dark:from-cyan-900/20 dark:via-blue-900/15 dark:to-purple-900/20" />
-        
-        <svg className="absolute inset-0 w-full h-full" preserveAspectRatio="none" viewBox="0 0 1400 800">
+    <div className="h-full flex flex-col relative overflow-hidden bg-gradient-to-br from-slate-50 via-blue-50 to-cyan-50 dark:from-gray-900 dark:via-blue-950 dark:to-cyan-950">
+      {/* Subtle Flowing Wave Background */}
+      <div className="absolute inset-0 z-0">
+        <svg 
+          className="absolute inset-0 w-full h-full" 
+          viewBox="0 0 1400 900" 
+          preserveAspectRatio="xMidYMid slice"
+          xmlns="http://www.w3.org/2000/svg"
+        >
           <defs>
             <linearGradient id="careerFlowGradient1" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="rgb(16, 185, 129)" stopOpacity="0.06" />
-              <stop offset="40%" stopColor="rgb(59, 130, 246)" stopOpacity="0.04" />
-              <stop offset="60%" stopColor="rgb(139, 69, 219)" stopOpacity="0.03" />
-              <stop offset="80%" stopColor="rgb(16, 185, 129)" stopOpacity="0.03" />
-              <stop offset="100%" stopColor="rgb(20, 184, 166)" stopOpacity="0.02" />
+              <stop offset="0%" stopColor="rgb(20, 184, 166)" stopOpacity="0.06" />
+              <stop offset="30%" stopColor="rgb(6, 182, 212)" stopOpacity="0.05" />
+              <stop offset="70%" stopColor="rgb(59, 130, 246)" stopOpacity="0.04" />
+              <stop offset="100%" stopColor="rgb(147, 51, 234)" stopOpacity="0.03" />
             </linearGradient>
-            <linearGradient id="careerFlowGradient2" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="rgb(139, 69, 219)" stopOpacity="0.05" />
+            <linearGradient id="careerFlowGradient2" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="rgb(6, 182, 212)" stopOpacity="0.05" />
               <stop offset="40%" stopColor="rgb(59, 130, 246)" stopOpacity="0.04" />
               <stop offset="60%" stopColor="rgb(139, 69, 219)" stopOpacity="0.03" />
               <stop offset="80%" stopColor="rgb(16, 185, 129)" stopOpacity="0.03" />
@@ -920,17 +922,17 @@ export default function CareerCoach() {
           data-testid="input-file-upload"
         />
 
-        <div className="flex-1 flex flex-col">
-          {/* Upload Progress */}
+        <div className="flex-1 flex flex-col relative z-10">
+          {/* Upload Progress - Enhanced */}
           {uploadResumeMutation.isPending && selectedFile && (
-            <div className="bg-blue-50 dark:bg-blue-900/20 px-6 py-4 border-b border-blue-200 dark:border-blue-800">
+            <div className="bg-gradient-to-r from-cyan-50/80 via-blue-50/80 to-purple-50/80 dark:from-cyan-900/30 dark:via-blue-900/30 dark:to-purple-900/30 backdrop-blur-sm px-6 py-4 border-b border-cyan-200/50 dark:border-cyan-800/50">
               <div className="flex items-center space-x-3">
-                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-blue-600"></div>
+                <div className="animate-spin rounded-full h-5 w-5 border-b-2 border-cyan-600 dark:border-cyan-400"></div>
                 <div>
-                  <p className="font-medium text-blue-900 dark:text-blue-100" data-testid="text-uploading-file">
+                  <p className="font-medium text-gray-900 dark:text-white" data-testid="text-uploading-file">
                     Uploading {selectedFile.name}...
                   </p>
-                  <p className="text-sm text-blue-700 dark:text-blue-300">
+                  <p className="text-sm text-gray-600 dark:text-gray-300">
                     Processing resume ({(selectedFile.size / 1024 / 1024).toFixed(2)} MB)
                   </p>
                 </div>
