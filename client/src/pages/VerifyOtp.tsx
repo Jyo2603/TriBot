@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useToast } from "@/hooks/use-toast";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -21,6 +21,7 @@ interface VerifyOtpProps {
 export default function VerifyOtp({ email, onBack, onVerified }: VerifyOtpProps) {
   const [, navigate] = useLocation();
   const { toast } = useToast();
+  const queryClient = useQueryClient();
 
   const form = useForm<VerifyOtpData>({
     resolver: zodResolver(verifyOtpSchema),
@@ -42,13 +43,18 @@ export default function VerifyOtp({ email, onBack, onVerified }: VerifyOtpProps)
       // Store the JWT token for automatic login
       localStorage.setItem('auth_token', response.accessToken);
       
+      // Invalidate auth query to trigger immediate refetch with new token
+      queryClient.invalidateQueries({ queryKey: ["/api/auth/user"] });
+      
       toast({
         title: "Email Verified!",
         description: response.message,
       });
       
-      // Navigate to home page instead of login
-      navigate('/');
+      // Small delay to ensure auth state updates before navigation
+      setTimeout(() => {
+        navigate('/');
+      }, 100);
     },
     onError: (error: any) => {
       toast({
