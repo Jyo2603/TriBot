@@ -956,15 +956,77 @@ export default function FocusPlanner() {
   }, [focusTimer.isRunning, focusTimer.timeLeft, focusTimer.isBreak, focusTimer.sessionCount, focusTimer.duration, toast]);
 
   return (
-    <div className="flex-1 flex flex-col">
-      <Layout 
-        title="Focus Planner"
-        showBack={true}
-      >
-        <div className="flex-1 flex flex-col">
-          {/* Today's Overview */}
-          <div className="bg-white dark:bg-gray-800 px-6 py-4 border-b border-gray-200 dark:border-gray-700">
-            <div className="flex items-center justify-between">
+    <div className="h-full flex flex-col relative overflow-hidden bg-gradient-to-br from-slate-50 via-blue-50 to-cyan-50 dark:from-gray-900 dark:via-blue-950 dark:to-cyan-950">
+      {/* Subtle Flowing Wave Background */}
+      <div className="absolute inset-0 z-0">
+        <svg 
+          className="absolute inset-0 w-full h-full" 
+          viewBox="0 0 1400 900" 
+          preserveAspectRatio="xMidYMid slice"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <linearGradient id="focusFlowGradient1" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="rgb(20, 184, 166)" stopOpacity="0.06" />
+              <stop offset="30%" stopColor="rgb(6, 182, 212)" stopOpacity="0.05" />
+              <stop offset="70%" stopColor="rgb(59, 130, 246)" stopOpacity="0.04" />
+              <stop offset="100%" stopColor="rgb(147, 51, 234)" stopOpacity="0.03" />
+            </linearGradient>
+            <linearGradient id="focusFlowGradient2" x1="100%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="rgb(6, 182, 212)" stopOpacity="0.05" />
+              <stop offset="40%" stopColor="rgb(59, 130, 246)" stopOpacity="0.04" />
+              <stop offset="60%" stopColor="rgb(139, 69, 219)" stopOpacity="0.03" />
+              <stop offset="80%" stopColor="rgb(16, 185, 129)" stopOpacity="0.03" />
+              <stop offset="100%" stopColor="rgb(20, 184, 166)" stopOpacity="0.02" />
+            </linearGradient>
+            <filter id="focusGlow">
+              <feGaussianBlur stdDeviation="2" result="coloredBlur"/>
+              <feMerge> 
+                <feMergeNode in="coloredBlur"/>
+                <feMergeNode in="SourceGraphic"/>
+              </feMerge>
+            </filter>
+          </defs>
+          
+          <path
+            d="M0,400 C200,320 400,280 600,300 C800,320 1000,360 1200,340 C1300,330 1400,320 1400,320 L1400,0 L0,0 Z"
+            fill="url(#focusFlowGradient1)"
+            filter="url(#focusGlow)"
+          >
+            <animateTransform
+              attributeName="transform"
+              type="translate"
+              values="0,0; 50,0; 0,0"
+              dur="20s"
+              repeatCount="indefinite"
+            />
+          </path>
+          
+          <path
+            d="M0,600 C300,540 500,520 700,550 C900,580 1100,620 1300,600 C1350,595 1400,590 1400,590 L1400,900 L0,900 Z"
+            fill="url(#focusFlowGradient2)"
+            filter="url(#focusGlow)"
+          >
+            <animateTransform
+              attributeName="transform"
+              type="translate"
+              values="0,0; -30,0; 0,0"
+              dur="25s"
+              repeatCount="indefinite"
+            />
+          </path>
+        </svg>
+      </div>
+
+      <div className="relative z-10 flex-1 flex flex-col">
+        <Layout 
+          title="Focus Planner"
+          showBack={true}
+        >
+          <div className="flex-1 flex flex-col">
+            {/* Today's Overview */}
+            <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-md px-6 py-4 border-b border-gray-200/30 dark:border-gray-700/30">
+              <div className="flex items-center justify-between">
               <div>
                 <h3 className="font-medium text-gray-900 dark:text-white" data-testid="text-today-date">
                   Today - {new Date().toLocaleDateString('en-US', { 
@@ -989,13 +1051,13 @@ export default function FocusPlanner() {
                   ></div>
                 </div>
               </div>
+              </div>
             </div>
-          </div>
 
-          <div className="flex-1 p-6 space-y-6 overflow-auto">
+            <div className="flex-1 p-6 space-y-6 overflow-auto">
             {/* Categories & Projects Management */}
-            <Card>
-              <CardContent className="p-6">
+            <div className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-xl rounded-xl border border-white/20 dark:border-gray-700/30 shadow-lg">
+              <div className="p-6">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
                     <FolderOpen className="w-5 h-5" />
@@ -1253,12 +1315,12 @@ export default function FocusPlanner() {
                     )}
                   </div>
                 )}
-              </CardContent>
-            </Card>
+              </div>
+            </div>
 
             {/* Task Creation */}
-            <Card>
-              <CardContent className="p-6">
+            <div className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-xl rounded-xl border border-white/20 dark:border-gray-700/30 shadow-lg">
+              <div className="p-6">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="font-semibold text-gray-900 dark:text-white">Add New Task</h3>
                   {(selectedCategory || selectedProject) && (
@@ -1299,12 +1361,12 @@ export default function FocusPlanner() {
                     </p>
                   )}
                 </div>
-              </CardContent>
-            </Card>
+              </div>
+            </div>
 
             {/* Task List */}
-            <Card>
-              <CardContent className="p-6">
+            <div className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-xl rounded-xl border border-white/20 dark:border-gray-700/30 shadow-lg">
+              <div className="p-6">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="font-semibold text-gray-900 dark:text-white">Today's Tasks</h3>
                   <div className="flex items-center gap-2">
@@ -1761,12 +1823,12 @@ export default function FocusPlanner() {
                     </p>
                   </div>
                 )}
-              </CardContent>
-            </Card>
+              </div>
+            </div>
 
             {/* Focus Session */}
-            <Card>
-              <CardContent className="p-6">
+            <div className="bg-white/70 dark:bg-gray-800/70 backdrop-blur-xl rounded-xl border border-white/20 dark:border-gray-700/30 shadow-lg">
+              <div className="p-6">
                 <div className="flex items-center justify-between mb-4">
                   <h3 className="font-semibold text-gray-900 dark:text-white">Focus Session</h3>
                   <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
@@ -1924,13 +1986,12 @@ export default function FocusPlanner() {
                     </div>
                   )}
                 </div>
-              </CardContent>
-            </Card>
-
-          </div>
+              </div>
+            </div>
+            </div>
 
           {/* Chat Area */}
-          <div className="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
+          <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-md border-t border-gray-200/30 dark:border-gray-700/30">
             {/* Chat Messages */}
             {messages && messages.length > 0 && (
               <div className="max-h-60 overflow-y-auto p-4 space-y-3 border-b border-gray-200 dark:border-gray-700">
@@ -1984,8 +2045,9 @@ export default function FocusPlanner() {
               </div>
             </div>
           </div>
-        </div>
-      </Layout>
+          </div>
+        </Layout>
+      </div>
       
       <BottomNavigation />
     </div>
