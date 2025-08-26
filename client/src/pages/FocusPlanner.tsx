@@ -371,6 +371,7 @@ export default function FocusPlanner() {
     },
     onSuccess: (data) => {
       setConversationId(data.id);
+      setChatInput(""); // Clear input after creating conversation
       // Refresh to show the new conversation and first message
       queryClient.invalidateQueries({ queryKey: ['/api/chat/messages', data.id] });
     }
