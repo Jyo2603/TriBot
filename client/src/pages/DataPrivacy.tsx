@@ -420,7 +420,6 @@ export default function DataPrivacy() {
                 Cancel
               </Button>
             )}
-            </div>
           </div>
         </div>
         </div>
