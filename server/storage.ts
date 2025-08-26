@@ -752,15 +752,15 @@ export class DatabaseStorage implements IStorage {
         await db.delete(calendarEvents).where(eq(calendarEvents.taskId, task.id));
       }
 
-      // Now delete the main tables
+      // Now delete the main tables in correct order (children first, parents last)
       await db.delete(studySets).where(eq(studySets.userId, userId));
       await db.delete(resumes).where(eq(resumes.userId, userId));
       await db.delete(resumeBuilds).where(eq(resumeBuilds.userId, userId));
       await db.delete(jobDescriptions).where(eq(jobDescriptions.userId, userId));
       await db.delete(jobPostings).where(eq(jobPostings.userId, userId));
-      await db.delete(categories).where(eq(categories.userId, userId));
-      await db.delete(projects).where(eq(projects.userId, userId));
-      await db.delete(tasks).where(eq(tasks.userId, userId));
+      await db.delete(tasks).where(eq(tasks.userId, userId)); // Delete tasks before projects
+      await db.delete(projects).where(eq(projects.userId, userId)); // Delete projects before categories
+      await db.delete(categories).where(eq(categories.userId, userId)); // Delete categories last
       await db.delete(focusSessions).where(eq(focusSessions.userId, userId));
       await db.delete(conversations).where(eq(conversations.userId, userId));
       await db.delete(googleTokens).where(eq(googleTokens.userId, userId));
