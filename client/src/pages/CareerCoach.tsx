@@ -832,7 +832,31 @@ export default function CareerCoach() {
   ];
 
   return (
-    <div className="h-full flex flex-col">
+    <div className="h-full flex flex-col bg-gradient-to-br from-white via-cyan-50/30 to-blue-50/30 dark:from-gray-900 dark:via-cyan-900/20 dark:to-blue-900/20 relative overflow-hidden">
+      {/* Flowing Wave Background */}
+      <div className="absolute inset-0 overflow-hidden pointer-events-none">
+        <div className="absolute top-0 left-0 w-full h-full">
+          <svg className="w-full h-full opacity-30" viewBox="0 0 1200 800" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="waveGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#06b6d4" stopOpacity="0.3"/>
+                <stop offset="50%" stopColor="#3b82f6" stopOpacity="0.2"/>
+                <stop offset="100%" stopColor="#8b5cf6" stopOpacity="0.3"/>
+              </linearGradient>
+            </defs>
+            <path d="M0,400 C200,350 400,450 600,400 C800,350 1000,450 1200,400 L1200,800 L0,800 Z" fill="url(#waveGradient)" className="animate-pulse">
+              <animateTransform
+                attributeName="transform"
+                type="translate"
+                values="0,0; 50,0; 0,0"
+                dur="20s"
+                repeatCount="indefinite"
+              />
+            </path>
+          </svg>
+        </div>
+      </div>
+
       <Layout 
         title="Career Coach"
         showBack={true}
@@ -906,32 +930,34 @@ export default function CareerCoach() {
 
           <div className="flex-1 overflow-hidden">
             <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col">
-              <TabsList className="grid grid-cols-4 w-full bg-gray-100 dark:bg-gray-800 m-0 rounded-none">
-                <TabsTrigger value="analyze" className="text-xs">
-                  <BarChart3 className="w-4 h-4 mr-1" />
-                  Analyze
-                </TabsTrigger>
-                <TabsTrigger value="skills" className="text-xs">
-                  <Target className="w-4 h-4 mr-1" />
-                  Skills
-                </TabsTrigger>
-                <TabsTrigger value="jobs" className="text-xs">
-                  <Search className="w-4 h-4 mr-1" />
-                  Jobs
-                </TabsTrigger>
-                <TabsTrigger value="builder" className="text-xs">
-                  <Edit className="w-4 h-4 mr-1" />
-                  Builder
-                </TabsTrigger>
-              </TabsList>
+              <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm px-6 border-b border-cyan-200/40 dark:border-cyan-700/40">
+                <TabsList className="grid w-full grid-cols-4 bg-gradient-to-r from-cyan-50/80 to-blue-50/80 dark:from-cyan-900/30 dark:to-blue-900/30">
+                  <TabsTrigger value="analyze" className="text-xs" data-testid="tab-analyze">
+                    <BarChart3 className="w-4 h-4 mr-2" />
+                    Analyze
+                  </TabsTrigger>
+                  <TabsTrigger value="skills" className="text-xs" data-testid="tab-skills">
+                    <Target className="w-4 h-4 mr-2" />
+                    Skills
+                  </TabsTrigger>
+                  <TabsTrigger value="jobs" className="text-xs" data-testid="tab-jobs">
+                    <Search className="w-4 h-4 mr-2" />
+                    Jobs
+                  </TabsTrigger>
+                  <TabsTrigger value="builder" className="text-xs" data-testid="tab-builder">
+                    <Edit className="w-4 h-4 mr-2" />
+                    Builder
+                  </TabsTrigger>
+                </TabsList>
+              </div>
 
-              <div className="flex-1 overflow-auto">
-                {/* ANALYZE TAB */}
-                <TabsContent value="analyze" className="p-6 space-y-6 m-0">
+              <div className="flex-1 p-6 overflow-auto bg-gradient-to-br from-white/20 via-cyan-50/20 to-blue-50/20 dark:from-gray-800/20 dark:via-cyan-900/10 dark:to-blue-900/10">
+                {/* ANALYZE TAB - Enhanced */}
+                <TabsContent value="analyze" className="space-y-6 mt-0">
                   {currentResume ? (
                     <>
-                      {/* Resume Analysis */}
-                      <Card>
+                      {/* Resume Analysis - Enhanced */}
+                      <Card className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-cyan-200/40 dark:border-cyan-700/40">
                         <CardContent className="p-6">
                           <div className="flex items-center justify-between mb-4">
                             <h3 className="font-semibold text-gray-900 dark:text-white">Resume Analysis</h3>
@@ -940,6 +966,7 @@ export default function CareerCoach() {
                               size="sm"
                               onClick={handleAnalyzeResume}
                               disabled={analyzeResumeMutation.isPending}
+                              className="border-cyan-300 dark:border-cyan-600 hover:bg-cyan-50 dark:hover:bg-cyan-900/30"
                               data-testid="button-analyze-resume"
                             >
                               {analyzeResumeMutation.isPending ? "Analyzing..." : "Analyze"}
@@ -981,8 +1008,8 @@ export default function CareerCoach() {
                         </CardContent>
                       </Card>
 
-                      {/* Enhanced ATS Analysis */}
-                      <Card>
+                      {/* Enhanced ATS Analysis - Enhanced */}
+                      <Card className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-cyan-200/40 dark:border-cyan-700/40">
                         <CardContent className="p-6">
                           <div className="flex items-center justify-between mb-4">
                             <h3 className="font-semibold text-gray-900 dark:text-white">Enhanced ATS Analysis</h3>
@@ -1096,7 +1123,7 @@ export default function CareerCoach() {
                         <Button 
                           onClick={() => fileInputRef.current?.click()}
                           size="lg"
-                          className="bg-blue-600 hover:bg-blue-700 text-white font-semibold px-8 py-3"
+                          className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white font-semibold px-8 py-3"
                           data-testid="button-upload-empty-state"
                         >
                           <Upload className="w-4 h-4 mr-2" />
@@ -1108,8 +1135,8 @@ export default function CareerCoach() {
                 </TabsContent>
 
 
-                {/* SKILLS TAB */}
-                <TabsContent value="skills" className="p-6 space-y-6 m-0">
+                {/* SKILLS TAB - Enhanced */}
+                <TabsContent value="skills" className="space-y-6 mt-0">
                   <div className="text-center mb-6">
                     <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Skill Gap Analysis</h3>
                     <p className="text-gray-600 dark:text-gray-400">Compare your skills against job requirements and get personalized learning paths</p>
@@ -1117,7 +1144,7 @@ export default function CareerCoach() {
 
                   {currentResume ? (
                     <>
-                      <Card>
+                      <Card className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-cyan-200/40 dark:border-cyan-700/40">
                         <CardContent className="p-6">
                           <div className="flex items-center justify-between mb-4">
                             <h3 className="font-semibold text-gray-900 dark:text-white">Job Requirements</h3>
@@ -1126,6 +1153,7 @@ export default function CareerCoach() {
                               size="sm"
                               onClick={handleSkillGapAnalysis}
                               disabled={skillGapMutation.isPending || !jobDescription.trim()}
+                              className="border-cyan-300 dark:border-cyan-600 hover:bg-cyan-50 dark:hover:bg-cyan-900/30"
                             >
                               <Target className="w-4 h-4 mr-2" />
                               {skillGapMutation.isPending ? "Analyzing..." : "Analyze Skills"}
@@ -1216,15 +1244,15 @@ export default function CareerCoach() {
                   )}
                 </TabsContent>
 
-                {/* JOBS TAB */}
-                <TabsContent value="jobs" className="p-6 space-y-6 m-0">
+                {/* JOBS TAB - Enhanced */}
+                <TabsContent value="jobs" className="space-y-6 mt-0">
                   <div className="text-center mb-6">
                     <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">Job Search</h3>
                     <p className="text-gray-600 dark:text-gray-400">Find relevant opportunities and track your applications</p>
                   </div>
 
-                  {/* Job Search */}
-                  <Card>
+                  {/* Job Search - Enhanced */}
+                  <Card className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-cyan-200/40 dark:border-cyan-700/40">
                     <CardContent className="p-6">
                       <div className="space-y-4">
                         <div className="flex space-x-2">
@@ -1237,6 +1265,7 @@ export default function CareerCoach() {
                           <Button
                             onClick={handleJobSearch}
                             disabled={jobSearchMutation.isPending}
+                            className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white"
                           >
                             <Search className="w-4 h-4 mr-2" />
                             {jobSearchMutation.isPending ? "Searching..." : "Search"}
@@ -1260,7 +1289,7 @@ export default function CareerCoach() {
                       </div>
                       
                       {jobSearchResults.map((job, index) => (
-                        <Card key={index} className="cursor-pointer hover:shadow-md transition-shadow">
+                        <Card key={index} className="cursor-pointer hover:shadow-md transition-shadow bg-white/40 dark:bg-gray-800/40 backdrop-blur-sm border border-cyan-200/30 dark:border-cyan-700/30">
                           <CardContent className="p-4">
                             <div className="flex items-start justify-between">
                               <div className="flex-1">
@@ -1287,10 +1316,10 @@ export default function CareerCoach() {
                                 </div>
                               </div>
                               <div className="flex space-x-2">
-                                <Button size="sm" variant="outline" onClick={() => handleBookmarkJob(job.id)}>
+                                <Button size="sm" variant="outline" className="border-cyan-300 dark:border-cyan-600 hover:bg-cyan-50 dark:hover:bg-cyan-900/30" onClick={() => handleBookmarkJob(job.id)}>
                                   <Star className="w-3 h-3" />
                                 </Button>
-                                <Button size="sm" onClick={() => handleViewJob(job)}>
+                                <Button size="sm" className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700 text-white" onClick={() => handleViewJob(job)}>
                                   <Eye className="w-3 h-3 mr-1" />
                                   View
                                 </Button>
@@ -1312,11 +1341,11 @@ export default function CareerCoach() {
                   )}
                 </TabsContent>
 
-                {/* BUILDER TAB */}
-                <TabsContent value="builder" className="p-6 space-y-6 m-0">
+                {/* BUILDER TAB - Enhanced */}
+                <TabsContent value="builder" className="space-y-6 mt-0">
 
-                  {/* RESTORE DATA BUTTON */}
-                  <Card className="mb-4 bg-gradient-to-r from-blue-50 to-green-50 dark:from-blue-900/20 dark:to-green-900/20 border-blue-200 dark:border-blue-800">
+                  {/* RESTORE DATA BUTTON - Enhanced */}
+                  <Card className="mb-4 bg-gradient-to-r from-cyan-50/80 to-blue-50/80 dark:from-cyan-900/30 dark:to-blue-900/30 border border-cyan-200/40 dark:border-cyan-700/40 backdrop-blur-sm">
                     <CardContent className="pt-4">
                       <div className="flex items-center justify-between">
                         <div>
