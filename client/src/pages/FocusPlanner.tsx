@@ -47,6 +47,7 @@ export default function FocusPlanner() {
   const [newCategory, setNewCategory] = useState({ name: '', description: '', color: '#3b82f6', icon: '📁' });
   const [newProject, setNewProject] = useState({ name: '', description: '', categoryId: '', color: '', icon: '' });
   const [taskViewMode, setTaskViewMode] = useState<'all' | 'category' | 'project'>('category');
+  const [conversationId, setConversationId] = useState<string | null>(null);
 
   // Queries
   const { data: tasks, isLoading: tasksLoading } = useQuery<Task[]>({
@@ -70,6 +71,13 @@ export default function FocusPlanner() {
   const { data: allProjects } = useQuery<Project[]>({
     queryKey: ['/api/planner/projects', 'all'],
     queryFn: () => apiRequest('/api/planner/projects'),
+  });
+
+  // Chat messages query
+  const { data: messages, isLoading: messagesLoading } = useQuery({
+    queryKey: ['/api/chat/messages', conversationId],
+    queryFn: () => apiRequest(`/api/chat/messages/${conversationId}`),
+    enabled: !!conversationId,
   });
 
   // Check Gmail connection status
@@ -348,6 +356,26 @@ export default function FocusPlanner() {
     }
   });
 
+  // Create conversation mutation
+  const createConversationMutation = useMutation({
+    mutationFn: async (data: { userMessage: string }) => {
+      return apiRequest('/api/chat/conversation', {
+        method: 'POST',
+        body: JSON.stringify({
+          brainType: 'planner',
+          title: `Focus Planning: ${new Date().toLocaleDateString()}`,
+          initialMessage: data.userMessage,
+          initialDisplayMessage: data.userMessage
+        })
+      });
+    },
+    onSuccess: (data) => {
+      setConversationId(data.id);
+      // Refresh to show the new conversation and first message
+      queryClient.invalidateQueries({ queryKey: ['/api/chat/messages', data.id] });
+    }
+  });
+
   const sendMessageMutation = useMutation({
     mutationFn: async ({ message, conversationId }: any) => {
       return apiRequest('/api/chat/message', {
@@ -361,6 +389,10 @@ export default function FocusPlanner() {
     },
     onSuccess: () => {
       setChatInput("");
+      // Refresh messages
+      if (conversationId) {
+        queryClient.invalidateQueries({ queryKey: ['/api/chat/messages', conversationId] });
+      }
     },
     onError: (error: Error) => {
       toast({
@@ -783,10 +815,17 @@ export default function FocusPlanner() {
 
   const handleSendMessage = () => {
     if (chatInput.trim()) {
-      sendMessageMutation.mutate({
-        message: chatInput,
-        conversationId: 'mock-planner-conversation-id'
-      });
+      const userMessage = chatInput.trim();
+      
+      if (!conversationId) {
+        // Create conversation first, then send message
+        createConversationMutation.mutate({ userMessage });
+      } else {
+        sendMessageMutation.mutate({
+          message: userMessage,
+          conversationId: conversationId
+        });
+      }
     }
   };
 
@@ -1890,22 +1929,58 @@ export default function FocusPlanner() {
           </div>
 
           {/* Chat Area */}
-          <div className="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 p-4">
-            <div className="flex space-x-3">
-              <Input
-                placeholder="What do you need to plan today?"
-                value={chatInput}
-                onChange={(e) => setChatInput(e.target.value)}
-                onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
-                data-testid="input-chat-message"
-              />
-              <Button 
-                onClick={handleSendMessage}
-                disabled={!chatInput.trim() || sendMessageMutation.isPending}
-                data-testid="button-send-message"
-              >
-                <Send className="w-5 h-5" />
-              </Button>
+          <div className="bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
+            {/* Chat Messages */}
+            {messages && messages.length > 0 && (
+              <div className="max-h-60 overflow-y-auto p-4 space-y-3 border-b border-gray-200 dark:border-gray-700">
+                {messages.map((message: any) => (
+                  <div
+                    key={message.id}
+                    className={`flex ${message.role === 'user' ? 'justify-end' : 'justify-start'}`}
+                    data-testid={`message-${message.role}-${message.id}`}
+                  >
+                    <div
+                      className={`max-w-[80%] p-3 rounded-lg ${
+                        message.role === 'user'
+                          ? 'bg-blue-500 text-white'
+                          : 'bg-gray-100 dark:bg-gray-700 text-gray-900 dark:text-white'
+                      }`}
+                    >
+                      <p className="text-sm whitespace-pre-wrap">{message.content}</p>
+                    </div>
+                  </div>
+                ))}
+                {(sendMessageMutation.isPending || createConversationMutation.isPending) && (
+                  <div className="flex justify-start">
+                    <div className="bg-gray-100 dark:bg-gray-700 p-3 rounded-lg">
+                      <div className="flex items-center space-x-2">
+                        <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-blue-500"></div>
+                        <p className="text-sm text-gray-600 dark:text-gray-400">AI is thinking...</p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            )}
+            
+            {/* Chat Input */}
+            <div className="p-4">
+              <div className="flex space-x-3">
+                <Input
+                  placeholder="What do you need to plan today?"
+                  value={chatInput}
+                  onChange={(e) => setChatInput(e.target.value)}
+                  onKeyPress={(e) => e.key === 'Enter' && handleSendMessage()}
+                  data-testid="input-chat-message"
+                />
+                <Button 
+                  onClick={handleSendMessage}
+                  disabled={!chatInput.trim() || sendMessageMutation.isPending || createConversationMutation.isPending}
+                  data-testid="button-send-message"
+                >
+                  <Send className="w-5 h-5" />
+                </Button>
+              </div>
             </div>
           </div>
         </div>
