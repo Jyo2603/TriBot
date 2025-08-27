@@ -1514,6 +1514,241 @@ export async function registerRoutes(app: Express): Promise<Server> {
           price: "$49/month",
           url: "https://www.coursera.org/specializations/algorithms",
           keywords: ["algorithms", "data structures", "computer science", "mathematics", "optimization"]
+        },
+        
+        // History & Social Sciences
+        {
+          title: "World History",
+          provider: "University of Virginia (Coursera)",
+          description: "Explore world history from ancient civilizations to modern times with global perspectives.",
+          level: "Beginner",
+          rating: 4.5,
+          duration: "8 weeks",
+          price: "Free",
+          url: "https://www.coursera.org/learn/world-history",
+          keywords: ["history", "world history", "civilizations", "culture", "society", "ancient", "modern"]
+        },
+        {
+          title: "American Government",
+          provider: "Harvard University (edX)",
+          description: "Introduction to American political institutions, processes, and democratic governance.",
+          level: "Beginner",
+          rating: 4.4,
+          duration: "12 weeks",
+          price: "Free",
+          url: "https://www.edx.org/course/introduction-to-american-government",
+          keywords: ["political science", "government", "politics", "democracy", "constitution", "governance"]
+        },
+        
+        // Literature & Language Arts
+        {
+          title: "Modern Poetry",
+          provider: "University of Pennsylvania (Coursera)",
+          description: "Explore modern and contemporary poetry through critical analysis and interpretation.",
+          level: "Intermediate",
+          rating: 4.6,
+          duration: "10 weeks",
+          price: "Free",
+          url: "https://www.coursera.org/learn/modern-contemporary-american-poetry",
+          keywords: ["literature", "poetry", "english", "writing", "literary analysis", "creative writing"]
+        },
+        {
+          title: "Shakespeare's Life and Work",
+          provider: "University of Warwick (FutureLearn)",
+          description: "Comprehensive study of Shakespeare's plays, sonnets, and historical context.",
+          level: "Intermediate",
+          rating: 4.7,
+          duration: "6 weeks",
+          price: "Free",
+          url: "https://www.futurelearn.com/courses/shakespeare",
+          keywords: ["shakespeare", "literature", "drama", "english literature", "renaissance", "theatre"]
+        },
+        
+        // Environmental Science & Geography
+        {
+          title: "Climate Change Science",
+          provider: "University of British Columbia (edX)",
+          description: "Scientific understanding of climate change causes, impacts, and mitigation strategies.",
+          level: "Intermediate",
+          rating: 4.8,
+          duration: "7 weeks",
+          price: "Free",
+          url: "https://www.edx.org/course/climate-change-science",
+          keywords: ["climate change", "environmental science", "sustainability", "global warming", "ecology"]
+        },
+        {
+          title: "Introduction to Geography",
+          provider: "Ohio State University (Coursera)",
+          description: "Fundamental concepts in human and physical geography including spatial analysis.",
+          level: "Beginner",
+          rating: 4.3,
+          duration: "4 weeks",
+          price: "Free",
+          url: "https://www.coursera.org/learn/geography",
+          keywords: ["geography", "spatial analysis", "cartography", "human geography", "physical geography"]
+        },
+        
+        // Philosophy & Ethics
+        {
+          title: "Introduction to Philosophy",
+          provider: "University of Edinburgh (Coursera)",
+          description: "Explore fundamental philosophical questions about knowledge, reality, and ethics.",
+          level: "Beginner",
+          rating: 4.7,
+          duration: "6 weeks",
+          price: "Free",
+          url: "https://www.coursera.org/learn/philosophy",
+          keywords: ["philosophy", "ethics", "logic", "metaphysics", "epistemology", "moral philosophy"]
+        },
+        {
+          title: "Moral Philosophy",
+          provider: "Harvard University (edX)",
+          description: "Examination of major ethical theories and contemporary moral issues.",
+          level: "Intermediate",
+          rating: 4.6,
+          duration: "12 weeks",
+          price: "Free",
+          url: "https://www.edx.org/course/introduction-to-moral-philosophy",
+          keywords: ["ethics", "moral philosophy", "justice", "virtue ethics", "utilitarianism", "deontology"]
+        },
+        
+        // Anthropology & Archaeology
+        {
+          title: "Introduction to Anthropology",
+          provider: "Wellesley College (edX)",
+          description: "Study of human culture, evolution, and diversity across time and space.",
+          level: "Beginner",
+          rating: 4.4,
+          duration: "7 weeks",
+          price: "Free",
+          url: "https://www.edx.org/course/introduction-to-anthropology",
+          keywords: ["anthropology", "culture", "archaeology", "human evolution", "society", "ethnography"]
+        },
+        
+        // Sociology & Social Work
+        {
+          title: "Introduction to Sociology",
+          provider: "University of Amsterdam (Coursera)",
+          description: "Sociological perspectives on social institutions, inequality, and social change.",
+          level: "Beginner",
+          rating: 4.5,
+          duration: "8 weeks",
+          price: "Free",
+          url: "https://www.coursera.org/learn/sociology",
+          keywords: ["sociology", "social institutions", "social inequality", "social theory", "society", "social change"]
+        },
+        
+        // Music & Arts
+        {
+          title: "Introduction to Classical Music",
+          provider: "Yale University (Coursera)",
+          description: "Appreciation and understanding of Western classical music from Bach to the present.",
+          level: "Beginner",
+          rating: 4.8,
+          duration: "9 weeks",
+          price: "Free",
+          url: "https://www.coursera.org/learn/classical-music",
+          keywords: ["music", "classical music", "music theory", "composers", "music history", "appreciation"]
+        },
+        {
+          title: "Art History",
+          provider: "The Museum of Modern Art (Coursera)",
+          description: "Survey of Western art from medieval to contemporary periods.",
+          level: "Beginner",
+          rating: 4.6,
+          duration: "5 weeks",
+          price: "Free",
+          url: "https://www.coursera.org/learn/art-history",
+          keywords: ["art history", "visual arts", "painting", "sculpture", "renaissance", "modern art"]
+        },
+        
+        // Health & Medicine
+        {
+          title: "Introduction to Public Health",
+          provider: "Yale University (Coursera)",
+          description: "Foundational concepts in public health including epidemiology and health policy.",
+          level: "Beginner",
+          rating: 4.7,
+          duration: "4 weeks",
+          price: "Free",
+          url: "https://www.coursera.org/learn/public-health",
+          keywords: ["public health", "epidemiology", "health policy", "disease prevention", "healthcare", "medicine"]
+        },
+        {
+          title: "Anatomy & Physiology",
+          provider: "Duke University (Coursera)",
+          description: "Structure and function of human body systems.",
+          level: "Intermediate",
+          rating: 4.6,
+          duration: "10 weeks",
+          price: "Free",
+          url: "https://www.coursera.org/learn/anatomy-physiology",
+          keywords: ["anatomy", "physiology", "human body", "biology", "medicine", "health sciences"]
+        },
+        
+        // Law & Criminal Justice
+        {
+          title: "Introduction to Criminal Law",
+          provider: "University of London (Coursera)",
+          description: "Fundamental principles of criminal law including elements of crimes and defenses.",
+          level: "Intermediate",
+          rating: 4.5,
+          duration: "6 weeks",
+          price: "Free",
+          url: "https://www.coursera.org/learn/criminal-law",
+          keywords: ["law", "criminal law", "legal studies", "justice", "legal system", "jurisprudence"]
+        },
+        
+        // Education & Pedagogy
+        {
+          title: "Learning Theory and Practice",
+          provider: "University of Illinois (Coursera)",
+          description: "Educational psychology and learning theories for effective teaching.",
+          level: "Intermediate",
+          rating: 4.4,
+          duration: "6 weeks",
+          price: "Free",
+          url: "https://www.coursera.org/learn/learning-theory",
+          keywords: ["education", "pedagogy", "learning theory", "teaching", "educational psychology", "curriculum"]
+        },
+        
+        // Agriculture & Food Science
+        {
+          title: "Sustainable Agriculture",
+          provider: "University of Florida (edX)",
+          description: "Principles of sustainable farming practices and food security.",
+          level: "Intermediate",
+          rating: 4.5,
+          duration: "8 weeks",
+          price: "Free",
+          url: "https://www.edx.org/course/sustainable-agriculture",
+          keywords: ["agriculture", "sustainability", "farming", "food science", "crop production", "food security"]
+        },
+        
+        // Astronomy & Space Science
+        {
+          title: "Introduction to Astronomy",
+          provider: "Duke University (Coursera)",
+          description: "Survey of the universe including stars, galaxies, and cosmic phenomena.",
+          level: "Beginner",
+          rating: 4.8,
+          duration: "9 weeks",
+          price: "Free",
+          url: "https://www.coursera.org/learn/astronomy",
+          keywords: ["astronomy", "astrophysics", "space", "universe", "stars", "planets", "cosmology"]
+        },
+        
+        // Linguistics & Communication
+        {
+          title: "Introduction to Linguistics",
+          provider: "Leiden University (Coursera)",
+          description: "Scientific study of language including phonetics, syntax, and semantics.",
+          level: "Intermediate",
+          rating: 4.4,
+          duration: "7 weeks",
+          price: "Free",
+          url: "https://www.coursera.org/learn/linguistics",
+          keywords: ["linguistics", "language", "phonetics", "syntax", "semantics", "communication", "grammar"]
         }
       ];
 
