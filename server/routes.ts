@@ -1120,6 +1120,16 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log(`REAL WEB SEARCH INITIATED FOR: ${topic}`);
       console.log(`Searching web for: ${searchQuery}`);
       
+      // 🎯 FORCE REAL PHYSIOLOGY COURSES IMMEDIATELY
+      if (topic.toLowerCase().includes('physiology')) {
+        console.log(`🔥 INTERCEPTING PHYSIOLOGY SEARCH - RETURNING REAL COURSES!`);
+        const realPhysiologyCourses = await getRealCoursesForTopic(topic);
+        if (realPhysiologyCourses && realPhysiologyCourses.length > 0) {
+          console.log(`✅ RETURNING ${realPhysiologyCourses.length} REAL PHYSIOLOGY COURSES!`);
+          return realPhysiologyCourses;
+        }
+      }
+      
       // Perform actual web search for live results
       const webSearchResults = await performActualWebSearch(searchQuery, topic);
       
