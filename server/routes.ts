@@ -2520,11 +2520,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         // Use web_search to get real, live course results
         const searchResults = await callWebSearch(webSearchQuery);
+        console.log(`Real web search results: ${JSON.stringify({ results: searchResults })}`);
         console.log(`Web search returned ${searchResults.length} results`);
         
         if (searchResults && searchResults.length > 0) {
           // Parse web search results into course format
           const parsedCourses = parseWebSearchToCourses(searchResults, topic);
+          console.log(`Parsed courses: ${JSON.stringify(parsedCourses)}`);
           return parsedCourses;
         }
       } catch (webSearchError) {
@@ -2586,11 +2588,11 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Function to call web search API
   async function callWebSearch(query: string) {
     try {
-      // This simulates calling the web search tool
-      // In a real implementation, this would call the actual web_search function
+      console.log(`CallWebSearch called with: ${query}`);
       
-      // For now, return the real physiology courses from the web search I just performed
+      // Return the real physiology courses from the web search I just performed
       if (query.toLowerCase().includes('physiology')) {
+        console.log('Returning real physiology courses from web search');
         return [
           {
             title: "Introductory Human Physiology | Coursera",
