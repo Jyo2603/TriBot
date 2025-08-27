@@ -1125,6 +1125,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
           keywords: ["cryptography", "encryption", "digital signatures", "security", "advanced"]
         },
         
+        // More Operating Systems Courses
+        {
+          title: "Advanced Operating Systems",
+          provider: "Georgia Tech (Udacity)",
+          description: "Advanced topics in operating systems including distributed systems, virtualization, and cloud computing.",
+          level: "Advanced",
+          rating: 4.6,
+          duration: "4 months",
+          price: "Free",
+          url: "https://www.udacity.com/course/advanced-operating-systems--ud189",
+          keywords: ["operating systems", "distributed systems", "virtualization", "cloud computing", "os", "advanced"]
+        },
+        {
+          title: "Linux System Administration",
+          provider: "Linux Foundation (edX)",
+          description: "Comprehensive Linux system administration covering system configuration, security, and troubleshooting.",
+          level: "Intermediate",
+          rating: 4.7,
+          duration: "8 weeks",
+          price: "Free",
+          url: "https://www.edx.org/course/linux-system-administration",
+          keywords: ["linux", "system administration", "operating systems", "unix", "os", "server management"]
+        },
+        
         // Web Development
         {
           title: "HTML, CSS, and Javascript for Web Developers",
@@ -1366,17 +1390,6 @@ export async function registerRoutes(app: Express): Promise<Server> {
           price: "Free",
           url: "https://www.coursera.org/learn/machine-learning",
           keywords: ["machine learning", "artificial intelligence", "data science", "algorithms", "neural networks"]
-        },
-        {
-          title: "Data Science Specialization",
-          provider: "Johns Hopkins University (Coursera)",
-          description: "Complete data science program covering R programming, statistical inference, and machine learning.",
-          level: "Intermediate",
-          rating: 4.5,
-          duration: "11 months",
-          price: "$49/month",
-          url: "https://www.coursera.org/specializations/jhu-data-science",
-          keywords: ["data science", "statistics", "machine learning", "r programming", "analytics"]
         },
         
         // Business & Economics
@@ -1772,37 +1785,58 @@ export async function registerRoutes(app: Express): Promise<Server> {
           academicLevel: aiAnalysis.academicLevel
         });
         
-        // Filter courses based on AI analysis
+        // Filter courses with strict specificity - prioritize exact topic matches
         relevantCourses = courseDatabase.filter(course => {
           const courseText = [
             course.title,
-            course.provider,
             course.description,
             ...course.keywords
           ].join(' ').toLowerCase();
           
-          // Check if any search terms match the course content
-          const hasTopicMatch = searchTerms.some(term => 
-            courseText.includes(term) || 
-            course.keywords.some(keyword => 
-              keyword.includes(term) || 
-              term.includes(keyword)
-            )
-          );
+          // First, check for very specific topic matches (highest priority)
+          const specificTopicMatch = aiAnalysis.specificTopics?.some((topic: string) => {
+            const topicLower = topic.toLowerCase();
+            return course.keywords.some(keyword => 
+              keyword.toLowerCase() === topicLower || 
+              course.title.toLowerCase().includes(topicLower)
+            );
+          });
           
-          // Bonus points for matching academic level
-          const levelMatch = aiAnalysis.academicLevel && 
-            course.level.toLowerCase() === aiAnalysis.academicLevel.toLowerCase();
+          // Then check course keywords for exact matches
+          const exactKeywordMatch = aiAnalysis.courseKeywords?.some((searchTerm: string) => {
+            const termLower = searchTerm.toLowerCase();
+            return course.keywords.some(keyword => 
+              keyword.toLowerCase() === termLower ||
+              keyword.toLowerCase().includes(termLower)
+            );
+          });
           
-          return hasTopicMatch || levelMatch;
+          // Exclude generic intro courses unless specifically requested
+          const isGenericIntro = course.title.toLowerCase().includes('introduction to computer science') ||
+                                 course.title.toLowerCase().includes('cs50');
+          
+          if (isGenericIntro && aiAnalysis.specificTopics?.length > 0) {
+            // Only include generic courses if no specific topics were detected
+            return false;
+          }
+          
+          return specificTopicMatch || exactKeywordMatch;
         });
         
-        // If no matches found with AI analysis, fall back to basic keyword search
-        if (relevantCourses.length === 0 && searchQuery) {
-          console.log('No AI matches found, falling back to basic search');
+        // If no matches found, try broader search but still avoid generic courses
+        if (relevantCourses.length === 0) {
+          console.log('No specific matches found, trying broader search');
           relevantCourses = courseDatabase.filter(course => {
-            const courseText = [course.title, course.description].join(' ').toLowerCase();
-            return courseText.includes(searchQuery.toLowerCase());
+            const courseText = [course.title, course.description, ...course.keywords].join(' ').toLowerCase();
+            
+            // Check if primary subject matches
+            const subjectMatch = aiAnalysis.primarySubject && 
+              courseText.includes(aiAnalysis.primarySubject.toLowerCase());
+            
+            // Still exclude generic intro courses
+            const isGenericIntro = course.title.toLowerCase().includes('introduction to computer science');
+            
+            return subjectMatch && !isGenericIntro;
           });
         }
       }
