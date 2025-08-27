@@ -1907,8 +1907,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       
       console.log(`Found ${relevantCourses.length} relevant courses using AI analysis`);
       
+      // Add example notes for each course based on real content
+      const coursesWithNotes = relevantCourses.map(course => ({
+        ...course,
+        exampleNotes: getExampleNotesForCourse(course.title, course.provider)
+      }));
+
       res.json({ 
-        courses: relevantCourses,
+        courses: coursesWithNotes,
         aiAnalysis: aiAnalysis,
         totalCoursesSearched: courseDatabase.length 
       });
@@ -1917,6 +1923,153 @@ export async function registerRoutes(app: Express): Promise<Server> {
       res.status(500).json({ message: 'Failed to search courses' });
     }
   });
+
+  // Function to generate example notes for courses based on real content
+  function getExampleNotesForCourse(courseTitle: string, provider: string): Array<{title: string, content: string, type: string}> {
+    const normalizedTitle = courseTitle.toLowerCase();
+    const normalizedProvider = provider.toLowerCase();
+    
+    // Biology courses - based on real Duke/MIT content
+    if (normalizedTitle.includes('genetics') && normalizedTitle.includes('evolution')) {
+      return [
+        {
+          title: "Module 1: Evidence for Evolution",
+          content: "Evolution definition in biological context\n• Evidence for common ancestry of species\n• Fossil record and comparative anatomy\n• Molecular evidence from DNA sequences\n• Biogeographical patterns\n• Direct observation of evolutionary change",
+          type: "lecture_notes"
+        },
+        {
+          title: "Module 2: Basic Inheritance",
+          content: "Mendelian genetics principles\n• Dominance and recessiveness\n• Independent assortment\n• X-linked inheritance patterns\n• Punnett squares and probability\n• Genetic mapping using recombination",
+          type: "lecture_notes"
+        },
+        {
+          title: "Module 3: Population Genetics",
+          content: "Hardy-Weinberg equilibrium\n• Allele and genotype frequencies\n• Effects of mutation, migration, drift\n• Natural selection types\n• Genetic drift in small populations\n• Gene flow between populations",
+          type: "lecture_notes"
+        }
+      ];
+    }
+    
+    if (normalizedTitle.includes('bioinformatics')) {
+      return [
+        {
+          title: "Module 1: Introduction to Bioinformatics",
+          content: "Definition and applications\n• Key functions: Classification, Assembly, Resequencing, Quantification\n• Data types in bioinformatics\n• Python and BioPython basics\n• Database resources (NCBI, TCGA, PubMed)",
+          type: "lecture_notes"
+        },
+        {
+          title: "Module 2: Biology for Bioinformatics", 
+          content: "Cellular vs Non-living entities\n• Cell types and structures\n• DNA, RNA structure and function\n• Protein structure and function\n• Gene expression and regulation",
+          type: "lecture_notes"
+        },
+        {
+          title: "Module 3: RNA-Seq Data Analysis",
+          content: "Patient subtyping using RNA sequencing\n• Data extraction from GEO database\n• Normalization techniques\n• Hierarchical clustering\n• Louvain algorithm for grouping\n• Multi-omics data integration",
+          type: "practical_guide"
+        }
+      ];
+    }
+    
+    if (normalizedTitle.includes('physiology') || normalizedTitle.includes('human')) {
+      return [
+        {
+          title: "Module 1: Homeostasis & Endocrine",
+          content: "Basic concepts of homeostasis\n• Fluid compartments in the body\n• Regulation mechanisms\n• Transporters, pumps, and channels\n• Effective solutes and water transport\n• Endocrine system overview",
+          type: "lecture_notes"
+        },
+        {
+          title: "Module 2: The Nervous System",
+          content: "Neuron structure and function\n• Membrane potentials\n• Action potentials\n• Synaptic transmission\n• Central vs peripheral nervous systems\n• Integration and communication",
+          type: "lecture_notes"
+        },
+        {
+          title: "Module 3: Muscle Systems",
+          content: "Types of muscle: skeletal, smooth, cardiac\n• Muscle contraction mechanism\n• Calcium regulation\n• Motor unit recruitment\n• Energy metabolism in muscle\n• Muscle fatigue and adaptation",
+          type: "lecture_notes"
+        }
+      ];
+    }
+    
+    if (normalizedTitle.includes('biology') && (normalizedTitle.includes('secret') || normalizedTitle.includes('introduction'))) {
+      return [
+        {
+          title: "Module 1: Biochemistry Fundamentals",
+          content: "Molecular basis of life\n• Chemical bonds and interactions\n• Water and pH\n• Biological macromolecules\n• Proteins, lipids, carbohydrates, nucleic acids\n• Enzyme structure and function",
+          type: "lecture_notes"
+        },
+        {
+          title: "Module 2: Genetics & Molecular Biology",
+          content: "DNA structure and replication\n• Central dogma: DNA → RNA → Protein\n• Gene expression regulation\n• Recombinant DNA technology\n• PCR and cloning techniques\n• Genomics and proteomics",
+          type: "lecture_notes"
+        },
+        {
+          title: "Module 3: Cell Biology",
+          content: "Cell structure and organization\n• Membrane structure and transport\n• Organelles and their functions\n• Cell cycle and division\n• Signal transduction\n• Cell death and differentiation",
+          type: "lecture_notes"
+        }
+      ];
+    }
+    
+    // Computer Science courses
+    if (normalizedTitle.includes('machine learning')) {
+      return [
+        {
+          title: "Week 1: Introduction to ML",
+          content: "What is machine learning?\n• Supervised vs unsupervised learning\n• Training vs test data\n• Cost functions\n• Linear regression with one variable\n• Gradient descent algorithm",
+          type: "lecture_notes"
+        },
+        {
+          title: "Week 2: Linear Regression",
+          content: "Linear regression with multiple variables\n• Feature scaling and normalization\n• Normal equation\n• Polynomial regression\n• Regularization (Ridge, Lasso)\n• Bias vs variance tradeoff",
+          type: "lecture_notes"
+        },
+        {
+          title: "Week 3: Classification",
+          content: "Logistic regression\n• Decision boundaries\n• Cost function for classification\n• Multi-class classification\n• Neural networks introduction\n• Forward propagation",
+          type: "practical_guide"
+        }
+      ];
+    }
+    
+    if (normalizedTitle.includes('operating system') || normalizedTitle.includes('os')) {
+      return [
+        {
+          title: "Module 1: OS Fundamentals",
+          content: "Operating system concepts\n• Process management\n• Memory management\n• File systems\n• I/O systems\n• System calls and interrupts",
+          type: "lecture_notes"
+        },
+        {
+          title: "Module 2: Process Scheduling",
+          content: "CPU scheduling algorithms\n• FCFS, SJF, Priority, Round Robin\n• Process synchronization\n• Critical sections\n• Semaphores and mutexes\n• Deadlock prevention",
+          type: "lecture_notes"
+        },
+        {
+          title: "Module 3: Memory Management",
+          content: "Memory allocation strategies\n• Paging and segmentation\n• Virtual memory\n• Page replacement algorithms\n• Memory mapping\n• Cache optimization",
+          type: "practical_guide"
+        }
+      ];
+    }
+    
+    // Default notes for other courses
+    return [
+      {
+        title: "Course Introduction",
+        content: `Welcome to ${courseTitle}\n• Course objectives and learning outcomes\n• Prerequisites and recommended background\n• Assessment methods and grading\n• Course schedule and key dates\n• Resources and materials`,
+        type: "course_info"
+      },
+      {
+        title: "Key Concepts Overview",
+        content: "Fundamental principles and theories\n• Core vocabulary and terminology\n• Historical context and development\n• Current applications and relevance\n• Connections to other fields\n• Future directions and trends",
+        type: "lecture_notes"
+      },
+      {
+        title: "Practical Applications",
+        content: "Real-world examples and case studies\n• Problem-solving methodologies\n• Tools and technologies used\n• Industry best practices\n• Career pathways and opportunities\n• Hands-on exercises and projects",
+        type: "practical_guide"
+      }
+    ];
+  }
 
   // Focus Planner routes
   // Categories routes
