@@ -1080,7 +1080,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         topic.toLowerCase().includes('quantum')
       );
       
-      // Determine the main topic based on specific content detection
+      // Determine the main topic based on specific content detection (prioritize more specific topics)
       let mainTopic;
       if (hasPhysiologyContent) {
         mainTopic = 'Physiology';
@@ -1088,14 +1088,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         mainTopic = 'Anatomy';
       } else if (hasMicrobiologyContent) {
         mainTopic = 'Microbiology';
-      } else if (hasCloudComputingContent) {
-        mainTopic = 'Cloud Computing';
       } else if (hasDevOpsContent) {
         mainTopic = 'DevOps';
-      } else if (hasDSAContent) {
-        mainTopic = 'Data Structures and Algorithms';
       } else if (hasQuantumContent) {
         mainTopic = 'Quantum Computing';
+      } else if (hasDSAContent) {
+        mainTopic = 'Data Structures and Algorithms';
+      } else if (hasCloudComputingContent) {
+        mainTopic = 'Cloud Computing';
       } else {
         mainTopic = aiAnalysis.primarySubject || aiAnalysis.specificTopics?.[0];
       }
