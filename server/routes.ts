@@ -1785,15 +1785,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
           academicLevel: aiAnalysis.academicLevel
         });
         
-        // Filter courses with strict specificity - prioritize exact topic matches
+        // Ultra-strict filtering: ONLY show courses that exactly match the detected subject
         relevantCourses = courseDatabase.filter(course => {
-          const courseText = [
-            course.title,
-            course.description,
-            ...course.keywords
-          ].join(' ').toLowerCase();
+          // For Operating Systems documents, ONLY show OS courses
+          const hasOSTopic = aiAnalysis.specificTopics?.some((topic: string) => 
+            topic.toLowerCase().includes('operating system')
+          );
           
-          // First, check for very specific topic matches (highest priority)
+          if (hasOSTopic) {
+            // STRICT: Only operating systems courses
+            const isOSCourse = course.keywords.some(keyword => 
+              keyword.toLowerCase() === 'operating systems' ||
+              keyword.toLowerCase() === 'os' ||
+              keyword.toLowerCase() === 'system programming' ||
+              keyword.toLowerCase() === 'linux' ||
+              keyword.toLowerCase() === 'unix'
+            ) || course.title.toLowerCase().includes('operating system');
+            
+            return isOSCourse;
+          }
+          
+          // For other subjects, check for very specific topic matches
           const specificTopicMatch = aiAnalysis.specificTopics?.some((topic: string) => {
             const topicLower = topic.toLowerCase();
             return course.keywords.some(keyword => 
@@ -1811,27 +1823,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
             );
           });
           
-          // Exclude irrelevant courses when specific topics are detected
-          const isIrrelevantCourse = course.title.toLowerCase().includes('introduction to computer science') ||
-                                     course.title.toLowerCase().includes('cs50') ||
-                                     course.title.toLowerCase().includes('classical music') ||
-                                     course.title.toLowerCase().includes('astronomy') ||
-                                     course.title.toLowerCase().includes('philosophy');
+          // Exclude completely unrelated courses
+          const isCompletelyIrrelevant = 
+            (aiAnalysis.primarySubject === 'Computer Science' && 
+             (course.keywords.includes('music') || course.keywords.includes('astronomy') || 
+              course.keywords.includes('philosophy') || course.keywords.includes('art history'))) ||
+            (course.title.toLowerCase().includes('cs50') && aiAnalysis.specificTopics?.length > 0);
           
-          // For highly specific topics like Operating Systems, only show directly related courses
-          const hasSpecificOSTopic = aiAnalysis.specificTopics?.some((topic: string) => 
-            topic.toLowerCase().includes('operating system') ||
-            topic.toLowerCase().includes('process management') ||
-            topic.toLowerCase().includes('memory management')
-          );
-          
-          if (hasSpecificOSTopic && !specificTopicMatch && !exactKeywordMatch) {
-            // For OS topics, only show courses that specifically match OS keywords
-            return false;
-          }
-          
-          if (isIrrelevantCourse && aiAnalysis.specificTopics?.length > 0) {
-            // Only include generic courses if no specific topics were detected
+          if (isCompletelyIrrelevant) {
             return false;
           }
           
