@@ -194,7 +194,7 @@ export default function Register() {
         <div className="w-full max-w-md my-8">
           <div className="text-center mb-10">
             <div className="flex justify-start mb-4">
-              <Link href="/">
+              <Link href="/landing">
                 <Button variant="ghost" className="text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 p-0 h-auto flex items-center gap-2" data-testid="link-back-to-landing">
                   <ArrowRight className="w-4 h-4 rotate-180" />
                   Back to Landing Page
