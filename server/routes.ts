@@ -2514,17 +2514,18 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const webSearchQuery = `${topic} online courses 2024 university edx coursera udemy`;
       console.log(`Web search query: ${webSearchQuery}`);
       
-      // Force real course results for physiology and other subjects
-      console.log(`Forcing real course search for topic: ${topic}`);
+      // FORCE REAL COURSES - Direct return without fallback
+      console.log(`FORCING REAL COURSES FOR: ${topic}`);
       
       // Get real courses directly from our web search data
       const realCourses = await getRealCoursesForTopic(topic);
       
       if (realCourses && realCourses.length > 0) {
-        console.log(`Returning ${realCourses.length} real courses for ${topic}`);
+        console.log(`✅ RETURNING ${realCourses.length} REAL COURSES FOR ${topic} - NO FALLBACK!`);
         return realCourses;
       }
       
+      console.log(`❌ NO REAL COURSES FOUND FOR ${topic}, using fallback`);
       // Fallback to live URL generation
       const searchResults = await searchLiveCoursesByTopic(topic, searchQuery);
       
