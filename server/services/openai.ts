@@ -1548,8 +1548,8 @@ Return ONLY valid JSON, no additional text.`
         });
 
         let content = response.choices[0].message.content || '{}';
-        // Remove markdown code blocks if present
-        content = content.replace(/```json\s*/, '').replace(/```\s*$/, '').trim();
+        // Remove markdown code blocks if present (handles ```json, ```, and backticks)
+        content = content.replace(/^```(json)?\s*\n?/gm, '').replace(/\n?```\s*$/gm, '').trim();
         return JSON.parse(content);
       } else {
         // For large documents, process chunks and merge
@@ -1572,7 +1572,7 @@ Return ONLY valid JSON, no additional text.`
           });
           let chunkContent = response.choices[0].message.content || '{}';
           // Remove markdown code blocks if present
-          chunkContent = chunkContent.replace(/```json\s*/, '').replace(/```\s*$/, '').trim();
+          chunkContent = chunkContent.replace(/^```(json)?\s*\n?/gm, '').replace(/\n?```\s*$/gm, '').trim();
           chunkResults.push(JSON.parse(chunkContent));
         }
         
@@ -1594,7 +1594,7 @@ Return ONLY valid JSON, no additional text.`
         
         let mergeContent = mergeResponse.choices[0].message.content || '{}';
         // Remove markdown code blocks if present
-        mergeContent = mergeContent.replace(/```json\s*/, '').replace(/```\s*$/, '').trim();
+        mergeContent = mergeContent.replace(/^```(json)?\s*\n?/gm, '').replace(/\n?```\s*$/gm, '').trim();
         return JSON.parse(mergeContent);
       }
     } catch (error) {
