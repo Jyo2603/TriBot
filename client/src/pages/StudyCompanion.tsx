@@ -1553,6 +1553,35 @@ export default function StudyCompanion() {
                                     <span>{course.duration}</span>
                                     {course.price && <span className="font-semibold text-green-600">{course.price}</span>}
                                   </div>
+                                  
+                                  {/* Example Notes Section */}
+                                  {course.exampleNotes && course.exampleNotes.length > 0 && (
+                                    <div className="mb-3 p-3 bg-gradient-to-r from-cyan-50/50 to-blue-50/50 dark:from-cyan-900/10 dark:to-blue-900/10 rounded-lg border border-cyan-200/40 dark:border-cyan-700/40">
+                                      <h5 className="text-xs font-semibold text-gray-700 dark:text-gray-300 mb-2 flex items-center gap-1">
+                                        <FileText className="w-3 h-3" />
+                                        Example Course Notes
+                                      </h5>
+                                      <div className="space-y-2">
+                                        {course.exampleNotes.slice(0, 2).map((note: any, noteIndex: number) => (
+                                          <div key={noteIndex} className="bg-white/60 dark:bg-gray-800/60 rounded p-2">
+                                            <h6 className="text-xs font-medium text-gray-800 dark:text-gray-200">{note.title}</h6>
+                                            <p className="text-xs text-gray-600 dark:text-gray-400 mt-1 line-clamp-2">{note.content.split('\n')[0]}...</p>
+                                            <Badge variant="secondary" className="text-xs mt-1 h-4">
+                                              {note.type === 'lecture_notes' ? '📝 Lecture' : 
+                                               note.type === 'practical_guide' ? '🛠️ Practical' : 
+                                               note.type === 'course_info' ? 'ℹ️ Course Info' : '📖 Notes'}
+                                            </Badge>
+                                          </div>
+                                        ))}
+                                        {course.exampleNotes.length > 2 && (
+                                          <p className="text-xs text-gray-500 dark:text-gray-400">
+                                            +{course.exampleNotes.length - 2} more modules available
+                                          </p>
+                                        )}
+                                      </div>
+                                    </div>
+                                  )}
+                                  
                                   <Button 
                                     size="sm" 
                                     className="w-full bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700"
