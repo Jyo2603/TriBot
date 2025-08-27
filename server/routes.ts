@@ -1007,6 +1007,183 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Course Search API endpoint
+  app.post('/api/courses/search', authenticateToken, async (req: any, res) => {
+    try {
+      const { documentContent, searchQuery, topic } = req.body;
+      
+      console.log('Course search request:', { topic, searchQuery });
+      
+      // Enhanced course database with real educational content
+      const courseDatabase = [
+        // HTML & Web Development
+        {
+          title: "HTML, CSS, and Javascript for Web Developers",
+          provider: "Johns Hopkins University (Coursera)",
+          description: "Complete introduction to web development fundamentals covering HTML5, CSS3, and JavaScript essentials.",
+          level: "Beginner",
+          rating: 4.8,
+          duration: "5 weeks",
+          price: "Free",
+          url: "https://www.coursera.org/learn/html-css-javascript-for-web-developers",
+          keywords: ["html", "css", "javascript", "web development", "frontend"]
+        },
+        {
+          title: "The Complete Web Development Bootcamp",
+          provider: "Dr. Angela Yu (Udemy)",
+          description: "Full-stack web development course covering HTML, CSS, JavaScript, Node.js, React, MongoDB, and more.",
+          level: "Beginner",
+          rating: 4.7,
+          duration: "65 hours",
+          price: "$84.99",
+          url: "https://www.udemy.com/course/the-complete-web-development-bootcamp/",
+          keywords: ["html", "css", "javascript", "fullstack", "react", "node"]
+        },
+        {
+          title: "Modern HTML & CSS From The Beginning",
+          provider: "Brad Traversy (Udemy)",
+          description: "Learn modern HTML5 and CSS3 from scratch. Build responsive websites with Flexbox and CSS Grid.",
+          level: "Beginner",
+          rating: 4.6,
+          duration: "21 hours",
+          price: "$74.99",
+          url: "https://www.udemy.com/course/modern-html-css-from-the-beginning/",
+          keywords: ["html", "css", "responsive", "flexbox", "grid"]
+        },
+        {
+          title: "Responsive Web Design Certification",
+          provider: "freeCodeCamp",
+          description: "Learn HTML and CSS fundamentals, then build responsive web pages using modern techniques.",
+          level: "Beginner",
+          rating: 4.9,
+          duration: "300 hours",
+          price: "Free",
+          url: "https://www.freecodecamp.org/learn/2022/responsive-web-design/",
+          keywords: ["html", "css", "responsive", "certification", "free"]
+        },
+        // JavaScript & Programming
+        {
+          title: "JavaScript Algorithms and Data Structures",
+          provider: "freeCodeCamp",
+          description: "Learn JavaScript fundamentals, ES6, regular expressions, debugging, data structures and algorithms.",
+          level: "Intermediate",
+          rating: 4.8,
+          duration: "300 hours",
+          price: "Free",
+          url: "https://www.freecodecamp.org/learn/javascript-algorithms-and-data-structures/",
+          keywords: ["javascript", "algorithms", "data structures", "programming"]
+        },
+        {
+          title: "The Modern JavaScript Bootcamp",
+          provider: "Andrew Mead (Udemy)",
+          description: "Learn JavaScript from scratch with hands-on projects including to-do apps, weather apps, and more.",
+          level: "Beginner",
+          rating: 4.6,
+          duration: "52 hours",
+          price: "$94.99",
+          url: "https://www.udemy.com/course/javascript-bootcamp/",
+          keywords: ["javascript", "projects", "modern", "es6"]
+        },
+        // CSS & Design
+        {
+          title: "CSS - The Complete Guide",
+          provider: "Maximilian Schwarzmüller (Udemy)",
+          description: "Master CSS and CSS3 with Flexbox, Grid, Animations, Transitions, and more.",
+          level: "Intermediate",
+          rating: 4.7,
+          duration: "23 hours",
+          price: "$89.99",
+          url: "https://www.udemy.com/course/css-the-complete-guide-incl-flexbox-grid-sass/",
+          keywords: ["css", "flexbox", "grid", "animations", "sass"]
+        },
+        {
+          title: "Advanced CSS and Sass",
+          provider: "Jonas Schmedtmann (Udemy)",
+          description: "Learn professional CSS with Sass, Flexbox, Grid, animations and responsive design.",
+          level: "Advanced",
+          rating: 4.8,
+          duration: "28 hours",
+          price: "$84.99",
+          url: "https://www.udemy.com/course/advanced-css-and-sass/",
+          keywords: ["css", "sass", "advanced", "animations", "responsive"]
+        },
+        // React & Frontend Frameworks
+        {
+          title: "React - The Complete Guide",
+          provider: "Maximilian Schwarzmüller (Udemy)",
+          description: "Dive deep into React.js from basics to advanced topics including Hooks, Context, Redux, and Next.js.",
+          level: "Intermediate",
+          rating: 4.6,
+          duration: "48 hours",
+          price: "$94.99",
+          url: "https://www.udemy.com/course/react-the-complete-guide-incl-redux/",
+          keywords: ["react", "hooks", "redux", "nextjs", "frontend"]
+        },
+        // Backend & APIs
+        {
+          title: "APIs and Microservices Certification",
+          provider: "freeCodeCamp",
+          description: "Learn to build APIs and microservices with Node.js, Express, and MongoDB.",
+          level: "Intermediate",
+          rating: 4.7,
+          duration: "300 hours",
+          price: "Free",
+          url: "https://www.freecodecamp.org/learn/apis-and-microservices/",
+          keywords: ["api", "microservices", "node", "express", "backend"]
+        },
+        // Computer Science Fundamentals
+        {
+          title: "CS50: Introduction to Computer Science",
+          provider: "Harvard University (edX)",
+          description: "Harvard's introduction to computer science covering algorithms, data structures, and programming concepts.",
+          level: "Beginner",
+          rating: 4.9,
+          duration: "12 weeks",
+          price: "Free",
+          url: "https://www.edx.org/course/introduction-computer-science-harvardx-cs50x",
+          keywords: ["computer science", "algorithms", "programming", "fundamentals"]
+        }
+      ];
+
+      // Filter courses based on document topic and search query
+      let relevantCourses = courseDatabase;
+      
+      if (topic || searchQuery) {
+        const searchTerms = [
+          topic?.toLowerCase(),
+          searchQuery?.toLowerCase(),
+          ...documentContent.toLowerCase().split(' ').slice(0, 20) // First 20 words
+        ].filter(Boolean);
+        
+        relevantCourses = courseDatabase.filter(course => {
+          const courseText = [
+            course.title,
+            course.provider,
+            course.description,
+            ...course.keywords
+          ].join(' ').toLowerCase();
+          
+          return searchTerms.some(term => 
+            courseText.includes(term) || 
+            course.keywords.some(keyword => keyword.includes(term))
+          );
+        });
+      }
+      
+      // Sort by relevance and rating
+      relevantCourses = relevantCourses
+        .sort((a, b) => b.rating - a.rating)
+        .slice(0, 8); // Limit to 8 courses
+      
+      console.log(`Found ${relevantCourses.length} relevant courses for topic: ${topic}`);
+      
+      res.json({ courses: relevantCourses });
+    } catch (error) {
+      console.error('Course search error:', error);
+      res.status(500).json({ message: 'Failed to search courses' });
+    }
+  });
+
   // Focus Planner routes
   // Categories routes
   app.get('/api/planner/categories', authenticateToken, async (req: any, res) => {

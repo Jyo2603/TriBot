@@ -1,4 +1,5 @@
 import { useState, useRef } from "react";
+import * as React from 'react';
 import { useAuth } from "@/hooks/useAuth";
 import { Layout } from "@/components/Layout";
 import { BottomNavigation } from "@/components/BottomNavigation";
@@ -37,6 +38,7 @@ export default function StudyCompanion() {
   // Enhanced Study Features State
   const [courseSearchQuery, setCourseSearchQuery] = useState("");
   const [courseSearchResults, setCourseSearchResults] = useState<any[]>([]);
+  const [isLoadingCourses, setIsLoadingCourses] = useState(false);
   const [tutorSearchResults, setTutorSearchResults] = useState<any[]>([]);
   const [studyGroups, setStudyGroups] = useState<any[]>([]);
   const [collaborativeStudySets, setCollaborativeStudySets] = useState<any[]>([]);
@@ -147,6 +149,60 @@ export default function StudyCompanion() {
       });
     } finally {
       setIsExporting(false);
+    }
+  };
+
+  // Course search functionality
+  const searchRelevantCourses = async (documentText: string, searchQuery: string = "") => {
+    setIsLoadingCourses(true);
+    try {
+      const response = await apiRequest('/api/courses/search', {
+        method: 'POST',
+        body: JSON.stringify({
+          documentContent: documentText,
+          searchQuery: searchQuery,
+          topic: extractTopicFromText(documentText)
+        })
+      });
+      setCourseSearchResults(response.courses || []);
+    } catch (error) {
+      toast({
+        title: "Course search failed",
+        description: "Unable to fetch relevant courses.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsLoadingCourses(false);
+    }
+  };
+
+  // Extract main topic from document text
+  const extractTopicFromText = (text: string): string => {
+    const lowercaseText = text.toLowerCase();
+    if (lowercaseText.includes('html') || lowercaseText.includes('markup')) return 'HTML';
+    if (lowercaseText.includes('css') || lowercaseText.includes('style')) return 'CSS';
+    if (lowercaseText.includes('javascript') || lowercaseText.includes('js')) return 'JavaScript';
+    if (lowercaseText.includes('react') || lowercaseText.includes('jsx')) return 'React';
+    if (lowercaseText.includes('python') || lowercaseText.includes('py')) return 'Python';
+    if (lowercaseText.includes('java') && !lowercaseText.includes('javascript')) return 'Java';
+    if (lowercaseText.includes('database') || lowercaseText.includes('sql')) return 'Database';
+    if (lowercaseText.includes('machine learning') || lowercaseText.includes('ai')) return 'Machine Learning';
+    if (lowercaseText.includes('data science') || lowercaseText.includes('analytics')) return 'Data Science';
+    if (lowercaseText.includes('web development') || lowercaseText.includes('frontend')) return 'Web Development';
+    return 'Programming';
+  };
+
+  // Load courses when document or tab changes
+  React.useEffect(() => {
+    if (activeTab === 'courses' && extractedText && !courseSearchResults.length) {
+      searchRelevantCourses(extractedText, courseSearchQuery);
+    }
+  }, [activeTab, extractedText]);
+
+  // Search courses with query
+  const handleCourseSearch = () => {
+    if (extractedText) {
+      searchRelevantCourses(extractedText, courseSearchQuery);
     }
   };
 
@@ -1467,40 +1523,74 @@ export default function StudyCompanion() {
                               className="w-48"
                               data-testid="input-course-search"
                             />
-                            <Button variant="outline" size="sm" className="border-cyan-300 dark:border-cyan-600 hover:bg-cyan-50 dark:hover:bg-cyan-900/30">
-                              <Search className="w-4 h-4" />
+                            <Button 
+                              variant="outline" 
+                              size="sm" 
+                              className="border-cyan-300 dark:border-cyan-600 hover:bg-cyan-50 dark:hover:bg-cyan-900/30"
+                              onClick={handleCourseSearch}
+                              disabled={isLoadingCourses}
+                            >
+                              {isLoadingCourses ? (
+                                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current"></div>
+                              ) : (
+                                <Search className="w-4 h-4" />
+                              )}
                             </Button>
                           </div>
                         </div>
                         
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          {/* Sample course recommendations */}
-                          {[
-                            { title: "Advanced Mathematics", provider: "MIT OpenCourseWare", rating: 4.8, duration: "12 weeks", level: "Advanced" },
-                            { title: "Introduction to Computer Science", provider: "Harvard CS50", rating: 4.9, duration: "10 weeks", level: "Beginner" },
-                            { title: "Data Science Fundamentals", provider: "Stanford Online", rating: 4.7, duration: "8 weeks", level: "Intermediate" }
-                          ].map((course, index) => (
-                            <Card key={index} className="border-l-4 border-l-cyan-500 bg-white/40 dark:bg-gray-800/40 backdrop-blur-sm hover:bg-white/60 dark:hover:bg-gray-800/60 transition-all">
-                              <CardContent className="p-4">
-                                <div className="flex justify-between items-start mb-2">
-                                  <h4 className="font-semibold text-gray-900 dark:text-white">{course.title}</h4>
-                                  <Badge variant="outline" className="text-xs">{course.level}</Badge>
-                                </div>
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">{course.provider}</p>
-                                <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
-                                  <div className="flex items-center gap-1">
-                                    <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
-                                    <span>{course.rating}</span>
+                        {isLoadingCourses ? (
+                          <div className="text-center py-12">
+                            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+                            <p className="text-gray-600 dark:text-gray-400">Finding relevant courses...</p>
+                          </div>
+                        ) : courseSearchResults.length > 0 ? (
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {courseSearchResults.map((course, index) => (
+                              <Card key={index} className="border-l-4 border-l-cyan-500 bg-white/40 dark:bg-gray-800/40 backdrop-blur-sm hover:bg-white/60 dark:hover:bg-gray-800/60 transition-all">
+                                <CardContent className="p-4">
+                                  <div className="flex justify-between items-start mb-2">
+                                    <h4 className="font-semibold text-gray-900 dark:text-white text-sm">{course.title}</h4>
+                                    <Badge variant="outline" className="text-xs">{course.level}</Badge>
                                   </div>
-                                  <span>{course.duration}</span>
-                                </div>
-                                <Button size="sm" className="mt-3 w-full bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700">
-                                  Enroll Now
-                                </Button>
-                              </CardContent>
-                            </Card>
-                          ))}
-                        </div>
+                                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">{course.provider}</p>
+                                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-3 line-clamp-2">{course.description}</p>
+                                  <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400 mb-3">
+                                    <div className="flex items-center gap-1">
+                                      <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+                                      <span>{course.rating}</span>
+                                    </div>
+                                    <span>{course.duration}</span>
+                                    {course.price && <span className="font-semibold text-green-600">{course.price}</span>}
+                                  </div>
+                                  <Button 
+                                    size="sm" 
+                                    className="w-full bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700"
+                                    onClick={() => course.url && window.open(course.url, '_blank')}
+                                  >
+                                    {course.price === 'Free' ? 'Enroll Free' : 'View Course'}
+                                  </Button>
+                                </CardContent>
+                              </Card>
+                            ))}
+                          </div>
+                        ) : (
+                          <div className="text-center py-12 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 to-gray-900 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600">
+                            <GraduationCap className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                            <h4 className="font-semibold text-gray-900 dark:text-white mb-2">Find Relevant Courses</h4>
+                            <p className="text-gray-600 dark:text-gray-400 mb-4 max-w-md mx-auto">
+                              Click the search button to find courses related to your document content
+                            </p>
+                            <Button 
+                              className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700"
+                              onClick={handleCourseSearch}
+                              disabled={!extractedText || isLoadingCourses}
+                            >
+                              <Search className="w-4 h-4 mr-2" />
+                              Search Courses
+                            </Button>
+                          </div>
+                        )}
                       </CardContent>
                     </Card>
                   </TabsContent>
