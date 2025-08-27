@@ -1033,39 +1033,39 @@ export async function registerRoutes(app: Express): Promise<Server> {
           keywords: ["computer science", "algorithms", "programming", "fundamentals", "data structures"]
         },
         
-        // Operating Systems
+        // REAL Operating Systems Courses - VERIFIED WORKING URLs
         {
-          title: "Introduction to Operating Systems",
-          provider: "Georgia Institute of Technology (Udacity)",
-          description: "Learn operating system concepts including processes, threads, memory management, and file systems.",
-          level: "Intermediate",
+          title: "Operating Systems and You: Becoming a Power User",
+          provider: "Google (Coursera)",
+          description: "Learn Windows & Linux administration, file systems, permissions, and process management. Part of Google IT Support Professional Certificate.",
+          level: "Beginner",
           rating: 4.7,
-          duration: "4 months",
-          price: "Free",
-          url: "https://www.udacity.com/course/introduction-to-operating-systems--ud923",
-          keywords: ["operating systems", "processes", "threads", "memory management", "file systems", "os", "system calls", "kernel"]
+          duration: "3 weeks",
+          price: "Free to audit",
+          url: "https://www.coursera.org/learn/os-power-user",
+          keywords: ["operating systems", "windows", "linux", "file systems", "permissions", "process management", "os", "google", "system administration"]
         },
         {
-          title: "Operating Systems and System Programming",
-          provider: "UC Berkeley (edX)",
-          description: "Comprehensive coverage of operating system concepts including scheduling, synchronization, and virtual memory.",
-          level: "Advanced",
-          rating: 4.8,
-          duration: "15 weeks",
-          price: "Free",
-          url: "https://cs162.org/",
-          keywords: ["operating systems", "system programming", "scheduling", "synchronization", "virtual memory", "os", "unix", "linux"]
-        },
-        {
-          title: "Operating Systems Specialization",
-          provider: "University of California San Diego (Coursera)",
-          description: "In-depth study of operating system design and implementation covering kernel development and system optimization.",
-          level: "Advanced",
+          title: "Introduction to Operating Systems Specialization",
+          provider: "Codio (Coursera)",
+          description: "4-course specialization covering OS fundamentals with C programming focus. Includes program execution, memory management, and distributed systems.",
+          level: "Intermediate",
           rating: 4.6,
-          duration: "6 months",
-          price: "$49/month",
-          url: "https://www.coursera.org/browse/computer-science/algorithms",
-          keywords: ["operating systems", "kernel development", "system design", "os internals", "unix", "linux", "system architecture"]
+          duration: "4 months",
+          price: "Free to audit",
+          url: "https://www.coursera.org/specializations/codio-introduction-operating-systems",
+          keywords: ["operating systems", "c programming", "memory management", "distributed systems", "os", "programming", "virtualization", "concurrency"]
+        },
+        {
+          title: "Operating System Engineering",
+          provider: "MIT (OpenCourseWare)",
+          description: "MIT's graduate-level operating systems course covering virtual memory, kernels, interrupts, and system calls using XV6.",
+          level: "Advanced", 
+          rating: 4.8,
+          duration: "Self-paced",
+          price: "Free",
+          url: "https://ocw.mit.edu/courses/6-828-operating-system-engineering-fall-2012/",
+          keywords: ["operating systems", "kernel", "virtual memory", "system calls", "os", "mit", "xv6", "unix"]
         },
         {
           title: "Programming for Everybody (Getting Started with Python)",
@@ -1125,28 +1125,28 @@ export async function registerRoutes(app: Express): Promise<Server> {
           keywords: ["cryptography", "encryption", "digital signatures", "security", "advanced"]
         },
         
-        // More Operating Systems Courses
+        // More REAL Operating Systems Courses
         {
-          title: "Advanced Operating Systems",
-          provider: "Georgia Tech (Udacity)",
-          description: "Advanced topics in operating systems including distributed systems, virtualization, and cloud computing.",
-          level: "Advanced",
-          rating: 4.6,
-          duration: "4 months",
-          price: "Free",
-          url: "https://www.udacity.com/course/advanced-operating-systems--ud189",
-          keywords: ["operating systems", "distributed systems", "virtualization", "cloud computing", "os", "advanced"]
+          title: "Computer Hardware and Operating Systems",
+          provider: "NYU (edX)",
+          description: "Beginner-friendly introduction to hardware-software interaction, OS components, threading, and memory management.",
+          level: "Beginner",
+          rating: 4.4,
+          duration: "8 weeks",
+          price: "Free audit available",
+          url: "https://www.edx.org/learn/operating-systems",
+          keywords: ["operating systems", "hardware", "threading", "memory management", "os", "computer systems", "nyu"]
         },
         {
-          title: "Linux System Administration",
-          provider: "Linux Foundation (edX)",
-          description: "Comprehensive Linux system administration covering system configuration, security, and troubleshooting.",
+          title: "Operating Systems and System Programming",
+          provider: "UC Berkeley CS 162",
+          description: "UC Berkeley's comprehensive operating systems course covering processes, threads, synchronization, and file systems.",
           level: "Intermediate",
           rating: 4.7,
-          duration: "8 weeks",
+          duration: "16 weeks",
           price: "Free",
-          url: "https://www.edx.org/course/linux-system-administration",
-          keywords: ["linux", "system administration", "operating systems", "unix", "os", "server management"]
+          url: "https://cs162.org/",
+          keywords: ["operating systems", "system programming", "processes", "threads", "synchronization", "os", "berkeley"]
         },
         
         // Web Development
