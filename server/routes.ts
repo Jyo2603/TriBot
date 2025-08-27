@@ -1054,6 +1054,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
         topic.toLowerCase().includes('bacterial')
       );
       
+      // Check for more specific topics
+      const hasCloudComputingContent = aiAnalysis.specificTopics?.some((topic: string) => 
+        topic.toLowerCase().includes('cloud computing') ||
+        topic.toLowerCase().includes('cloud architecture') ||
+        topic.toLowerCase().includes('aws') || 
+        topic.toLowerCase().includes('azure')
+      );
+      
+      const hasDevOpsContent = aiAnalysis.specificTopics?.some((topic: string) => 
+        topic.toLowerCase().includes('devops') ||
+        topic.toLowerCase().includes('ci/cd') ||
+        topic.toLowerCase().includes('docker') ||
+        topic.toLowerCase().includes('kubernetes')
+      );
+      
+      const hasDSAContent = aiAnalysis.specificTopics?.some((topic: string) => 
+        topic.toLowerCase().includes('algorithms') ||
+        topic.toLowerCase().includes('data structures') ||
+        topic.toLowerCase().includes('dsa')
+      );
+      
+      const hasQuantumContent = aiAnalysis.specificTopics?.some((topic: string) => 
+        topic.toLowerCase().includes('quantum computing') ||
+        topic.toLowerCase().includes('quantum')
+      );
+      
       // Determine the main topic based on specific content detection
       let mainTopic;
       if (hasPhysiologyContent) {
@@ -1062,6 +1088,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         mainTopic = 'Anatomy';
       } else if (hasMicrobiologyContent) {
         mainTopic = 'Microbiology';
+      } else if (hasCloudComputingContent) {
+        mainTopic = 'Cloud Computing';
+      } else if (hasDevOpsContent) {
+        mainTopic = 'DevOps';
+      } else if (hasDSAContent) {
+        mainTopic = 'Data Structures and Algorithms';
+      } else if (hasQuantumContent) {
+        mainTopic = 'Quantum Computing';
       } else {
         mainTopic = aiAnalysis.primarySubject || aiAnalysis.specificTopics?.[0];
       }
@@ -1071,7 +1105,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log(`Performing real-time web search for ${mainTopic} courses...`);
       console.log(`Primary subject: ${aiAnalysis.primarySubject}, Specific topics: ${JSON.stringify(aiAnalysis.specificTopics)}`);
       console.log(`Topic detection - Physiology: ${hasPhysiologyContent}, Anatomy: ${hasAnatomyContent}, Microbiology: ${hasMicrobiologyContent}`);
-      console.log(`Using topic: ${mainTopic}`);
+      console.log(`Advanced topic detection - Cloud: ${hasCloudComputingContent}, DevOps: ${hasDevOpsContent}, DSA: ${hasDSAContent}, Quantum: ${hasQuantumContent}`);
+      console.log(`✅ FINAL TOPIC SELECTED: ${mainTopic}`);
       
       // Search for courses on multiple platforms
       const searchQueries = [
