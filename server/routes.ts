@@ -1080,33 +1080,56 @@ export async function registerRoutes(app: Express): Promise<Server> {
         topic.toLowerCase().includes('quantum')
       );
       
-      // Determine the main topic based on specific content detection (prioritize more specific topics)
+      // Determine the main topic based on EXACT document content detection
       let mainTopic;
-      if (hasPhysiologyContent) {
-        mainTopic = 'Physiology';
-      } else if (hasAnatomyContent) {
-        mainTopic = 'Anatomy';
-      } else if (hasMicrobiologyContent) {
-        mainTopic = 'Microbiology';
-      } else if (hasDevOpsContent) {
-        mainTopic = 'DevOps';
-      } else if (hasQuantumContent) {
-        mainTopic = 'Quantum Computing';
-      } else if (hasDSAContent) {
-        mainTopic = 'Data Structures and Algorithms';
-      } else if (hasCloudComputingContent) {
-        mainTopic = 'Cloud Computing';
+      
+      // Use the FIRST and MOST PROMINENT topic from AI analysis
+      const firstSpecificTopic = aiAnalysis.specificTopics?.[0];
+      
+      if (firstSpecificTopic) {
+        const topicLower = firstSpecificTopic.toLowerCase();
+        
+        // Map the detected topic to our course categories
+        if (topicLower.includes('physiology')) {
+          mainTopic = 'Physiology';
+        } else if (topicLower.includes('anatomy')) {
+          mainTopic = 'Anatomy';
+        } else if (topicLower.includes('microbiology')) {
+          mainTopic = 'Microbiology';
+        } else if (topicLower.includes('devops')) {
+          mainTopic = 'DevOps';
+        } else if (topicLower.includes('cloud computing')) {
+          mainTopic = 'Cloud Computing';
+        } else if (topicLower.includes('quantum')) {
+          mainTopic = 'Quantum Computing';
+        } else if (topicLower.includes('algorithms') || topicLower.includes('data structures')) {
+          mainTopic = 'Data Structures and Algorithms';
+        } else if (topicLower.includes('operating system') || topicLower.includes('linux')) {
+          mainTopic = 'Operating Systems';
+        } else if (topicLower.includes('computer networks') || topicLower.includes('network security')) {
+          mainTopic = 'Computer Networks and Security';
+        } else if (topicLower.includes('python') || topicLower.includes('programming')) {
+          mainTopic = 'Python Programming';
+        } else if (topicLower.includes('robotics')) {
+          mainTopic = 'Robotics';
+        } else if (topicLower.includes('engineering mathematics') || topicLower.includes('calculus') || topicLower.includes('linear algebra')) {
+          mainTopic = 'Engineering Mathematics';
+        } else if (topicLower.includes('biology')) {
+          mainTopic = 'Biology';
+        } else {
+          // If no specific match, use the exact topic from AI analysis
+          mainTopic = firstSpecificTopic;
+        }
       } else {
-        mainTopic = aiAnalysis.primarySubject || aiAnalysis.specificTopics?.[0];
+        mainTopic = aiAnalysis.primarySubject || 'General';
       }
       
       const academicLevel = aiAnalysis.academicLevel || 'Intermediate';
       
       console.log(`Performing real-time web search for ${mainTopic} courses...`);
       console.log(`Primary subject: ${aiAnalysis.primarySubject}, Specific topics: ${JSON.stringify(aiAnalysis.specificTopics)}`);
-      console.log(`Topic detection - Physiology: ${hasPhysiologyContent}, Anatomy: ${hasAnatomyContent}, Microbiology: ${hasMicrobiologyContent}`);
-      console.log(`Advanced topic detection - Cloud: ${hasCloudComputingContent}, DevOps: ${hasDevOpsContent}, DSA: ${hasDSAContent}, Quantum: ${hasQuantumContent}`);
-      console.log(`✅ FINAL TOPIC SELECTED: ${mainTopic}`);
+      console.log(`📄 DOCUMENT-DRIVEN DETECTION: First topic from AI = "${firstSpecificTopic}"`);
+      console.log(`🎯 MAPPED TO COURSE CATEGORY: ${mainTopic}`);
       
       // Search for courses on multiple platforms
       const searchQueries = [
