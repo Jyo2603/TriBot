@@ -1036,14 +1036,22 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Function to search for courses online in real-time
   async function searchCoursesOnlineRealTime(aiAnalysis: any) {
     try {
-      // Use primary subject instead of specific topics for broader search
-      const mainTopic = aiAnalysis.primarySubject || aiAnalysis.specificTopics?.[0];
+      // Check if this is a microbiology document based on specific topics
+      const hasMicrobiologyContent = aiAnalysis.specificTopics?.some((topic: string) => 
+        topic.toLowerCase().includes('microbiology') || 
+        topic.toLowerCase().includes('pathogen') ||
+        topic.toLowerCase().includes('bacterial')
+      );
+      
+      // Use microbiology if detected in specific topics, otherwise use primary subject
+      const mainTopic = hasMicrobiologyContent ? 'Microbiology' : (aiAnalysis.primarySubject || aiAnalysis.specificTopics?.[0]);
       const academicLevel = aiAnalysis.academicLevel || 'Intermediate';
       
       console.log(`Performing real-time web search for ${mainTopic} courses...`);
       console.log(`Primary subject: ${aiAnalysis.primarySubject}, Specific topics: ${JSON.stringify(aiAnalysis.specificTopics)}`);
+      console.log(`Using topic: ${mainTopic} (microbiology detected: ${hasMicrobiologyContent})`);
       
-      // Search for courses on multiple platforms using primary subject
+      // Search for courses on multiple platforms
       const searchQueries = [
         `${mainTopic} online courses 2024 university`,
         `${mainTopic} coursera edx courses`,
@@ -1097,7 +1105,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           topicLower.includes('bacterial') || 
           topicLower.includes('infection') || 
           topicLower.includes('immune') ||
-          topicLower.includes('specimen')) {
+          topicLower.includes('specimen') ||
+          topicLower.includes('biology')) {
         // VERIFIED WORKING URLs from real web search results
         return [
           {
