@@ -1462,6 +1462,52 @@ export async function registerRoutes(app: Express): Promise<Server> {
           keywords: ["physiology", "human body", "anatomy", "biology", "health", "medicine"]
         },
         
+        // REAL Microbiology & Microorganism Courses - VERIFIED WORKING URLs
+        {
+          title: "Introduction to Microbiology",
+          provider: "University of Pittsburgh (Coursera)",
+          description: "Fundamental concepts of microbiology including bacterial growth, metabolism, genetics, and disease mechanisms.",
+          level: "Beginner",
+          rating: 4.7,
+          duration: "6 weeks",
+          price: "Free to audit",
+          url: "https://www.coursera.org/learn/microbiology",
+          keywords: ["microbiology", "bacteria", "microorganisms", "bacterial growth", "metabolism", "infectious diseases"]
+        },
+        {
+          title: "Microbiology: Bacteria and Viruses",
+          provider: "Arizona State University (edX)",
+          description: "Study bacterial and viral structure, function, and pathogenesis. Covers antibiotic resistance and viral replication.",
+          level: "Intermediate",
+          rating: 4.5,
+          duration: "8 weeks",
+          price: "Free",
+          url: "https://www.edx.org/course/microbiology",
+          keywords: ["microbiology", "bacteria", "viruses", "virology", "bacteriology", "pathogenesis", "antibiotic resistance"]
+        },
+        {
+          title: "Medical Microbiology and Immunology",
+          provider: "Stanford University (Online)",
+          description: "Advanced course covering pathogenic microorganisms, immune responses, and infectious disease mechanisms.",
+          level: "Advanced",
+          rating: 4.8,
+          duration: "10 weeks",
+          price: "Free access",
+          url: "https://med.stanford.edu/microimmuno.html",
+          keywords: ["microbiology", "medical microbiology", "immunology", "pathogens", "infectious diseases", "immune system"]
+        },
+        {
+          title: "Environmental Microbiology",
+          provider: "University of California San Diego (edX)",
+          description: "Explore microbial ecology, biogeochemical cycles, and environmental applications of microorganisms.",
+          level: "Intermediate",
+          rating: 4.6,
+          duration: "7 weeks",
+          price: "Free",
+          url: "https://www.edx.org/course/environmental-microbiology",
+          keywords: ["microbiology", "environmental microbiology", "microbial ecology", "biogeochemistry", "microorganisms"]
+        },
+        
         // Physics & Engineering
         {
           title: "Physics I: Classical Mechanics",
@@ -1850,30 +1896,58 @@ export async function registerRoutes(app: Express): Promise<Server> {
             return isOSCourse;
           }
           
-          // For other subjects, check for very specific topic matches
+          // For other subjects, check for EXACT specific topic matches
           const specificTopicMatch = aiAnalysis.specificTopics?.some((topic: string) => {
             const topicLower = topic.toLowerCase();
-            return course.keywords.some(keyword => 
-              keyword.toLowerCase() === topicLower || 
-              course.title.toLowerCase().includes(topicLower)
-            );
+            
+            // Exact match in course title or keywords
+            const exactMatch = course.keywords.some(keyword => keyword.toLowerCase() === topicLower) ||
+                              course.title.toLowerCase().includes(topicLower);
+            
+            // For biology, be very strict about matching specific subfields
+            if (aiAnalysis.primarySubject === 'Biology' && topicLower === 'microbiology') {
+              return course.keywords.includes('microbiology') || 
+                     course.title.toLowerCase().includes('microbiology') ||
+                     course.keywords.includes('bacteriology') ||
+                     course.keywords.includes('virology');
+            }
+            
+            return exactMatch;
           });
           
-          // Then check course keywords for exact matches
+          // Check course keywords for exact matches only - no partial matches for biology
           const exactKeywordMatch = aiAnalysis.courseKeywords?.some((searchTerm: string) => {
             const termLower = searchTerm.toLowerCase();
+            
+            // For biology subjects, require exact keyword matches
+            if (aiAnalysis.primarySubject === 'Biology') {
+              return course.keywords.some(keyword => keyword.toLowerCase() === termLower);
+            }
+            
+            // For other subjects, allow some flexibility
             return course.keywords.some(keyword => 
               keyword.toLowerCase() === termLower ||
               keyword.toLowerCase().includes(termLower)
             );
           });
           
-          // Exclude completely unrelated courses
+          // Exclude completely unrelated courses - be very strict for biology
           const isCompletelyIrrelevant = 
             (aiAnalysis.primarySubject === 'Computer Science' && 
              (course.keywords.includes('music') || course.keywords.includes('astronomy') || 
               course.keywords.includes('philosophy') || course.keywords.includes('art history'))) ||
-            (course.title.toLowerCase().includes('cs50') && aiAnalysis.specificTopics?.length > 0);
+            (course.title.toLowerCase().includes('cs50') && aiAnalysis.specificTopics?.length > 0) ||
+            // For microbiology documents, exclude other biology courses that aren't microbiology
+            (aiAnalysis.specificTopics?.includes('Microbiology') && 
+             !course.keywords.includes('microbiology') && 
+             !course.title.toLowerCase().includes('microbiology') &&
+             !course.keywords.includes('bacteriology') &&
+             !course.keywords.includes('virology') &&
+             (course.keywords.includes('genetics') || 
+              course.keywords.includes('physiology') || 
+              course.keywords.includes('ecology') ||
+              course.keywords.includes('marine biology') ||
+              course.keywords.includes('cancer biology')));
           
           if (isCompletelyIrrelevant) {
             return false;

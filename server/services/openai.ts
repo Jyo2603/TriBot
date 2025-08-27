@@ -1618,20 +1618,29 @@ Return ONLY valid JSON, no additional text.`
 
 TASK: Analyze the document content and identify:
 1. Primary subject area (e.g., "Computer Science", "Mathematics", "Business", "Biology", etc.)
-2. Specific topics covered (be very specific - e.g., "Operating Systems", "Cryptography", "Calculus", "Marketing", "Genetics", "Network Security")
+2. Specific topics covered (be EXTREMELY specific - e.g., "Microbiology", "Operating Systems", "Cryptography", "Calculus", "Marketing", "Genetics", "Network Security")
 3. Academic level (Beginner, Intermediate, Advanced)
 4. Key concepts and skills mentioned
-5. Suggest 5-8 relevant course search keywords (include both broad and specific terms)
+5. Suggest 5-8 relevant course search keywords (focus on EXACT specific terms)
 
-IMPORTANT: Be very specific about topics. If the content is about operating systems, include "operating systems", "os", "system programming" in keywords. If about networks, include "networking", "network security". If about databases, include "database", "sql", etc.
+CRITICAL SPECIFICITY RULES:
+- For Biology: Be EXTREMELY specific about subfields. If content mentions microorganisms, bacteria, viruses, or microbiology concepts, identify it as "Microbiology" NOT general "Biology"
+- For Computer Science: If about OS, use "Operating Systems". If networking, use "Network Security" or "Computer Networks"
+- For Mathematics: If calculus, use "Calculus". If statistics, use "Statistics"
+- NEVER use broad terms when specific subfields are clear from content
+
+EXAMPLES OF GOOD SPECIFICITY:
+- Document about bacteria/microorganisms → "Microbiology" not "Biology"
+- Document about processes/scheduling → "Operating Systems" not "Computer Science"  
+- Document about derivatives/integrals → "Calculus" not "Mathematics"
 
 RESPOND IN JSON FORMAT:
 {
   "primarySubject": "Main academic field",
-  "specificTopics": ["topic1", "topic2", "topic3"],
+  "specificTopics": ["very_specific_topic1", "very_specific_topic2", "very_specific_topic3"],
   "academicLevel": "Beginner/Intermediate/Advanced",
   "keyConcepts": ["concept1", "concept2", "concept3"],
-  "courseKeywords": ["keyword1", "keyword2", "keyword3", "keyword4", "keyword5", "keyword6", "keyword7", "keyword8"]
+  "courseKeywords": ["exact_keyword1", "exact_keyword2", "exact_keyword3", "exact_keyword4", "exact_keyword5", "exact_keyword6", "exact_keyword7", "exact_keyword8"]
 }`
           },
           {
