@@ -11,7 +11,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { BookOpen, Upload, Send, FileText, Lightbulb, Brain, Users, Download, Trash2, MoreHorizontal, CreditCard, HelpCircle, Search, MapPin, Star, Calendar, GraduationCap, Video, MessageCircle, Share2, Network, Wand2 } from "lucide-react";
+import { BookOpen, Upload, Send, FileText, Lightbulb, Brain, Users, Download, Trash2, MoreHorizontal, CreditCard, HelpCircle, Search, MapPin, Star, Calendar, GraduationCap, Video, MessageCircle, Share2, Network, Wand2, ArrowRight } from "lucide-react";
 
 export default function StudyCompanion() {
   const { user } = useAuth();
@@ -139,6 +139,12 @@ export default function StudyCompanion() {
           setCurrentStudySet({
             ...currentStudySet,
             advancedQuiz: data.advancedQuiz
+          });
+        } else if (variables.action === 'mind_map') {
+          setMindMapData(data);
+          setCurrentStudySet({
+            ...currentStudySet,
+            mindMap: data
           });
         }
       }
@@ -1520,13 +1526,63 @@ export default function StudyCompanion() {
                               <h4 className="font-semibold text-gray-900 dark:text-white mb-2">Document Concept Map</h4>
                               <p className="text-sm text-gray-600 dark:text-gray-400">Visual representation of key concepts and relationships</p>
                             </div>
-                            {/* Placeholder for mind map visualization */}
-                            <div className="bg-white dark:bg-gray-800 rounded-lg p-8 min-h-[300px] flex items-center justify-center border-2 border-dashed border-gray-300 dark:border-gray-600">
-                              <div className="text-center">
-                                <Network className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                                <p className="text-gray-600 dark:text-gray-400">Interactive mind map will appear here</p>
-                                <p className="text-sm text-gray-500 dark:text-gray-500 mt-2">Click Generate to create visual concept mapping</p>
+                            {/* Mind Map Visualization */}
+                            <div className="bg-white dark:bg-gray-800 rounded-lg p-6 min-h-[400px] border border-gray-200 dark:border-gray-700">
+                              <div className="text-center mb-6">
+                                <h4 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">{mindMapData.centralTopic}</h4>
                               </div>
+                              
+                              {/* Mind Map Branches */}
+                              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                                {mindMapData.branches?.map((branch: any, index: number) => (
+                                  <div key={index} className={`p-4 rounded-lg border-l-4 ${
+                                    branch.color === 'blue' ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20' :
+                                    branch.color === 'green' ? 'border-green-500 bg-green-50 dark:bg-green-900/20' :
+                                    branch.color === 'purple' ? 'border-purple-500 bg-purple-50 dark:bg-purple-900/20' :
+                                    branch.color === 'orange' ? 'border-orange-500 bg-orange-50 dark:bg-orange-900/20' :
+                                    branch.color === 'red' ? 'border-red-500 bg-red-50 dark:bg-red-900/20' :
+                                    'border-teal-500 bg-teal-50 dark:bg-teal-900/20'
+                                  }`}>
+                                    <h5 className="font-semibold text-gray-900 dark:text-white mb-3">{branch.title}</h5>
+                                    <div className="space-y-3">
+                                      {branch.subtopics?.map((subtopic: any, subIndex: number) => (
+                                        <div key={subIndex} className="bg-white dark:bg-gray-800 p-3 rounded border">
+                                          <h6 className="font-medium text-gray-800 dark:text-gray-200 text-sm mb-2">{subtopic.title}</h6>
+                                          <ul className="space-y-1">
+                                            {subtopic.details?.map((detail: string, detailIndex: number) => (
+                                              <li key={detailIndex} className="text-xs text-gray-600 dark:text-gray-400 flex items-start gap-2">
+                                                <div className="w-1.5 h-1.5 bg-gray-400 rounded-full mt-1.5 flex-shrink-0"></div>
+                                                {detail}
+                                              </li>
+                                            ))}
+                                          </ul>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                              
+                              {/* Connections */}
+                              {mindMapData.connections && mindMapData.connections.length > 0 && (
+                                <div className="mt-6 p-4 bg-gray-50 dark:bg-gray-900 rounded-lg">
+                                  <h5 className="font-semibold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                                    <ArrowRight className="w-4 h-4" />
+                                    Key Relationships
+                                  </h5>
+                                  <div className="space-y-2">
+                                    {mindMapData.connections.map((connection: any, index: number) => (
+                                      <div key={index} className="text-sm text-gray-600 dark:text-gray-400 flex items-center gap-2">
+                                        <span className="font-medium">{connection.from}</span>
+                                        <ArrowRight className="w-3 h-3" />
+                                        <span className="italic">{connection.relationship}</span>
+                                        <ArrowRight className="w-3 h-3" />
+                                        <span className="font-medium">{connection.to}</span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </div>
+                              )}
                             </div>
                             <div className="flex justify-center gap-4 mt-4">
                               <Button variant="outline" size="sm">
