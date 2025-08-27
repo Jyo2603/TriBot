@@ -1,0 +1,89 @@
+1. Technology & Computer Science
+
+Courses: Computer Science, Software Engineering, Data Science, Artificial Intelligence, Cybersecurity, Cloud Computing, IT & Networking, Game Development, Web Development.
+
+Keywords: Programming, Algorithms, Data Structures, Python, Java, C++, SQL, Machine Learning, AI, Neural Networks, Security, Ethical Hacking, DevOps, Cloud, React, Node.js, Unity, Blockchain.
+
+2. Engineering & Applied Sciences
+
+Courses: Mechanical Engineering, Civil Engineering, Electrical Engineering, Electronics & Communication, Aerospace, Chemical, Industrial, Robotics, Mechatronics.
+
+Keywords: CAD, Thermodynamics, Circuits, Structural Design, Materials Science, Fluid Mechanics, Automation, Robotics, Manufacturing, Control Systems.
+
+3. Medical & Healthcare
+
+Courses: MBBS (Medicine), Nursing, Pharmacy, Physiotherapy, Dentistry, Public Health, Biotechnology, Biomedical Engineering, Ayurveda & Alternative Medicine.
+
+Keywords: Anatomy, Physiology, Pathology, Pharmacology, Clinical Trials, Surgery, Diagnostics, Nursing Care, Rehabilitation, Epidemiology, Healthcare Systems.
+
+4. Business & Management
+
+Courses: BBA, MBA (Finance, Marketing, HR, Operations, Strategy), International Business, Supply Chain Management, Entrepreneurship, Business Analytics.
+
+Keywords: Leadership, Strategy, Accounting, Investment, Market Research, Branding, Organizational Behavior, Logistics, Negotiation, Analytics, Startups.
+
+5. Finance & Economics
+
+Courses: Economics, Finance, Chartered Accountancy (CA), CFA, Actuarial Science, Banking, FinTech, Investment Banking.
+
+Keywords: Microeconomics, Macroeconomics, Financial Modeling, Risk, Derivatives, Stock Market, Portfolio Management, Taxation, Audit, Financial Regulations.
+
+6. Arts, Humanities & Social Sciences
+
+Courses: Literature, History, Political Science, Sociology, Psychology, Philosophy, Anthropology, Gender Studies, Languages, Performing Arts.
+
+Keywords: Critical Thinking, Writing, Culture, Society, Governance, Human Behavior, Counseling, Theatre, Music, Anthropology, Research.
+
+7. Law & Legal Studies
+
+Courses: LLB, Corporate Law, International Law, Criminal Law, Intellectual Property Rights (IPR), Human Rights Law.
+
+Keywords: Constitution, Contracts, Litigation, Arbitration, Legal Writing, Intellectual Property, Ethics, Jurisprudence, Case Law.
+
+8. Education & Teaching
+
+Courses: B.Ed., M.Ed., Educational Psychology, Curriculum Development, Special Education, Instructional Design.
+
+Keywords: Pedagogy, Learning Theories, Child Development, Assessment, Educational Technology, Teaching Methods.
+
+9. Design, Media & Communication
+
+Courses: Graphic Design, UI/UX Design, Fashion Design, Animation, Film Studies, Journalism, Mass Communication, Advertising, Photography.
+
+Keywords: Visual Design, Typography, Branding, Storytelling, Editing, Media Ethics, Public Relations, Digital Marketing, 3D Modeling.
+
+10. Natural & Pure Sciences
+
+Courses: Physics, Chemistry, Mathematics, Biology, Statistics, Environmental Science, Astronomy, Nanotechnology, Geology.
+
+Keywords: Quantum Mechanics, Organic Chemistry, Calculus, Genetics, Probability, Ecology, Climate Change, Big Data, Laboratory Research.
+
+11. Hospitality, Tourism & Culinary Arts
+
+Courses: Hotel Management, Travel & Tourism, Culinary Arts, Event Management.
+
+Keywords: Customer Service, Food Science, Hospitality, Travel Operations, Event Planning, Catering, Cultural Tourism.
+
+12. Sports, Fitness & Recreation
+
+Courses: Sports Science, Physical Education, Physiotherapy, Coaching, Kinesiology.
+
+Keywords: Exercise Physiology, Nutrition, Sports Medicine, Training, Biomechanics, Rehabilitation.
+
+13. Agriculture & Environmental Sciences
+
+Courses: Agriculture, Horticulture, Forestry, Fisheries, Sustainable Development, Environmental Engineering.
+
+Keywords: Crop Science, Soil, Irrigation, Food Security, Conservation, Renewable Energy, Sustainability, Climate Action.
+
+14. Government & Public Services
+
+Courses: Public Administration, International Relations, Political Science, UPSC/IAS Coaching, Defense Studies.
+
+Keywords: Policy, Diplomacy, Governance, International Law, Defense Strategy, Civil Services, Leadership, Administration.
+
+15. Emerging & Future Careers
+
+Courses: Artificial Intelligence Ethics, Quantum Computing, Metaverse Development, Space Exploration, Bioinformatics, Genetic Engineering, Renewable Energy Tech.
+
+Keywords: Quantum Algorithms, AR/VR, Space Tech, CRISPR, Genomics, Renewable Systems, Digital Twins, BioTech, Nanotech, AI Governance.
