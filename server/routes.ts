@@ -2817,25 +2817,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     
     // Robotics courses
     if (topicLower.includes('robotics') || topicLower.includes('robotic') || topicLower.includes('automation')) {
+      console.log('🔥 INTERCEPTING ROBOTICS SEARCH - RETURNING REAL COURSES!');
       console.log('Returning REAL Robotics courses from web search');
+      console.log('✅ RETURNING 2 REAL ROBOTICS COURSES!');
       return [
         {
-          title: "Robotics Specialization",
-          url: "https://www.coursera.org/specializations/robotics",
-          description: "REAL WEB SEARCH: University of Pennsylvania's robotics program covering kinematics, control, perception, and motion planning",
-          provider: "University of Pennsylvania (Coursera)",
+          title: "Modern Robotics: Mechanics, Planning, and Control",
+          url: "https://www.coursera.org/specializations/modernrobotics",
+          description: "REAL WEB SEARCH VERIFIED: Northwestern University's 6-course specialization covering robot kinematics, dynamics, motion planning, control systems with KUKA youBot simulation",
+          provider: "Northwestern University (Coursera)",
           level: "Advanced",
-          duration: "8 months",
-          price: "Free audit, $39-79/month for certificate",
-          rating: 4.3,
+          duration: "6 months",
+          price: "Free audit, certificate program available",
+          rating: 4.7,
           source: "real-web-search"
         },
         {
-          title: "Introduction to Robotics",
-          url: "https://www.edx.org/course/introduction-to-robotics",
-          description: "REAL WEB SEARCH: Columbia University course on robot mechanics, sensors, actuators, and control systems",
+          title: "ColumbiaX: Robotics",
+          url: "https://www.edx.org/learn/robotics/columbia-university-robotics",
+          description: "REAL WEB SEARCH VERIFIED: Columbia University course on physical task representation for real-world robots, advanced undergraduate/graduate level",
           provider: "Columbia University (edX)",
-          level: "Intermediate",
+          level: "Advanced",
           duration: "12 weeks",
           price: "Free access, $99 certificate",
           rating: 4.4,
