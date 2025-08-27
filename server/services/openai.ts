@@ -1547,7 +1547,10 @@ Return ONLY valid JSON, no additional text.`
           temperature: 0.7,
         });
 
-        return JSON.parse(response.choices[0].message.content || '{}');
+        let content = response.choices[0].message.content || '{}';
+        // Remove markdown code blocks if present
+        content = content.replace(/```json\s*/, '').replace(/```\s*$/, '').trim();
+        return JSON.parse(content);
       } else {
         // For large documents, process chunks and merge
         const chunkResults = [];
@@ -1567,7 +1570,10 @@ Return ONLY valid JSON, no additional text.`
             ],
             temperature: 0.3,
           });
-          chunkResults.push(JSON.parse(response.choices[0].message.content || '{}'));
+          let chunkContent = response.choices[0].message.content || '{}';
+          // Remove markdown code blocks if present
+          chunkContent = chunkContent.replace(/```json\s*/, '').replace(/```\s*$/, '').trim();
+          chunkResults.push(JSON.parse(chunkContent));
         }
         
         // Merge all chunk results into final mind map
@@ -1586,7 +1592,10 @@ Return ONLY valid JSON, no additional text.`
           temperature: 0.5,
         });
         
-        return JSON.parse(mergeResponse.choices[0].message.content || '{}');
+        let mergeContent = mergeResponse.choices[0].message.content || '{}';
+        // Remove markdown code blocks if present
+        mergeContent = mergeContent.replace(/```json\s*/, '').replace(/```\s*$/, '').trim();
+        return JSON.parse(mergeContent);
       }
     } catch (error) {
       console.error('Error generating mind map:', error);
