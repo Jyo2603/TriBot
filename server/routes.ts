@@ -1142,18 +1142,136 @@ export async function registerRoutes(app: Express): Promise<Server> {
           price: "Free",
           url: "https://www.edx.org/course/introduction-computer-science-harvardx-cs50x",
           keywords: ["computer science", "algorithms", "programming", "fundamentals"]
+        },
+        // Cybersecurity & Network Security
+        {
+          title: "Introduction to Cyber Security",
+          provider: "New York University (Coursera)",
+          description: "Learn cybersecurity fundamentals including network security, cryptography, and risk management.",
+          level: "Beginner",
+          rating: 4.6,
+          duration: "4 weeks",
+          price: "Free",
+          url: "https://www.coursera.org/learn/intro-cyber-security",
+          keywords: ["cybersecurity", "network security", "cryptography", "security", "cyber"]
+        },
+        {
+          title: "Cryptography I",
+          provider: "Stanford University (Coursera)",
+          description: "Learn cryptographic systems and how to use them securely in real-world applications.",
+          level: "Intermediate",
+          rating: 4.7,
+          duration: "7 weeks",
+          price: "Free",
+          url: "https://www.coursera.org/learn/crypto",
+          keywords: ["cryptography", "encryption", "security", "algorithms", "crypto"]
+        },
+        {
+          title: "Network Security & Database Vulnerabilities",
+          provider: "University of Colorado (Coursera)",
+          description: "Comprehensive coverage of network security principles, database security, and vulnerability assessment.",
+          level: "Intermediate",
+          rating: 4.5,
+          duration: "5 weeks",
+          price: "Free",
+          url: "https://www.coursera.org/learn/network-security-database-vulnerabilities",
+          keywords: ["network security", "database security", "vulnerabilities", "security", "network"]
+        },
+        {
+          title: "The Complete Cyber Security Course",
+          provider: "Nathan House (Udemy)",
+          description: "Learn hacking, network security, cryptography, and how to protect systems from cyber attacks.",
+          level: "Beginner",
+          rating: 4.4,
+          duration: "12 hours",
+          price: "$89.99",
+          url: "https://www.udemy.com/course/the-complete-internet-security-privacy-course-volume-1/",
+          keywords: ["cybersecurity", "hacking", "network security", "cryptography", "cyber"]
+        },
+        {
+          title: "Applied Cryptography",
+          provider: "University of Colorado (Coursera)",
+          description: "Advanced cryptography course covering symmetric and asymmetric encryption, digital signatures, and key management.",
+          level: "Advanced",
+          rating: 4.6,
+          duration: "6 weeks",
+          price: "Free",
+          url: "https://www.coursera.org/learn/applied-crypto",
+          keywords: ["cryptography", "encryption", "digital signatures", "security", "advanced"]
+        },
+        // Data Science & Analytics
+        {
+          title: "Data Science Specialization",
+          provider: "Johns Hopkins University (Coursera)",
+          description: "Complete data science program covering R programming, statistical inference, and machine learning.",
+          level: "Intermediate",
+          rating: 4.5,
+          duration: "11 months",
+          price: "$49/month",
+          url: "https://www.coursera.org/specializations/jhu-data-science",
+          keywords: ["data science", "statistics", "machine learning", "r programming", "analytics"]
+        },
+        // Mathematics & Algorithms
+        {
+          title: "Algorithms Specialization",
+          provider: "Stanford University (Coursera)",
+          description: "Master algorithmic thinking and learn algorithms for searching, sorting, and optimization.",
+          level: "Intermediate",
+          rating: 4.8,
+          duration: "4 months",
+          price: "$49/month",
+          url: "https://www.coursera.org/specializations/algorithms",
+          keywords: ["algorithms", "data structures", "computer science", "mathematics", "optimization"]
         }
       ];
+
+      // Smart topic detection from document content
+      const detectTopicFromContent = (content: string): string[] => {
+        const lowerContent = content.toLowerCase();
+        const topics = [];
+        
+        // Web Development
+        if (lowerContent.includes('html') || lowerContent.includes('css') || lowerContent.includes('javascript')) {
+          topics.push('web development', 'html', 'css', 'javascript');
+        }
+        
+        // Security/Cryptography
+        if (lowerContent.includes('cryptography') || lowerContent.includes('network security') || 
+            lowerContent.includes('cybersecurity') || lowerContent.includes('encryption') ||
+            lowerContent.includes('security') || lowerContent.includes('cipher')) {
+          topics.push('security', 'cryptography', 'network security', 'cybersecurity');
+        }
+        
+        // Data Science
+        if (lowerContent.includes('data science') || lowerContent.includes('machine learning') || 
+            lowerContent.includes('statistics') || lowerContent.includes('analytics')) {
+          topics.push('data science', 'machine learning', 'statistics');
+        }
+        
+        // Algorithms/Computer Science
+        if (lowerContent.includes('algorithm') || lowerContent.includes('data structure') || 
+            lowerContent.includes('computer science') || lowerContent.includes('programming')) {
+          topics.push('algorithms', 'computer science', 'programming');
+        }
+        
+        return topics;
+      };
 
       // Filter courses based on document topic and search query
       let relevantCourses = courseDatabase;
       
-      if (topic || searchQuery) {
+      if (topic || searchQuery || documentContent) {
+        // Detect topics from document content if no explicit topic provided
+        const detectedTopics = topic ? [topic] : detectTopicFromContent(documentContent || '');
+        
         const searchTerms = [
-          topic?.toLowerCase(),
+          ...detectedTopics.map(t => t.toLowerCase()),
           searchQuery?.toLowerCase(),
-          ...documentContent.toLowerCase().split(' ').slice(0, 20) // First 20 words
+          // Include document title/first few words for context
+          ...documentContent.toLowerCase().split(' ').slice(0, 10)
         ].filter(Boolean);
+        
+        console.log('Search terms detected:', searchTerms);
         
         relevantCourses = courseDatabase.filter(course => {
           const courseText = [
@@ -1165,7 +1283,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           
           return searchTerms.some(term => 
             courseText.includes(term) || 
-            course.keywords.some(keyword => keyword.includes(term))
+            course.keywords.some(keyword => keyword.includes(term) || term.includes(keyword))
           );
         });
       }

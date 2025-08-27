@@ -161,7 +161,7 @@ export default function StudyCompanion() {
         body: JSON.stringify({
           documentContent: documentText,
           searchQuery: searchQuery,
-          topic: extractTopicFromText(documentText)
+          topic: null // Let backend detect topic from content
         })
       });
       setCourseSearchResults(response.courses || []);
@@ -177,19 +177,9 @@ export default function StudyCompanion() {
   };
 
   // Extract main topic from document text
-  const extractTopicFromText = (text: string): string => {
-    const lowercaseText = text.toLowerCase();
-    if (lowercaseText.includes('html') || lowercaseText.includes('markup')) return 'HTML';
-    if (lowercaseText.includes('css') || lowercaseText.includes('style')) return 'CSS';
-    if (lowercaseText.includes('javascript') || lowercaseText.includes('js')) return 'JavaScript';
-    if (lowercaseText.includes('react') || lowercaseText.includes('jsx')) return 'React';
-    if (lowercaseText.includes('python') || lowercaseText.includes('py')) return 'Python';
-    if (lowercaseText.includes('java') && !lowercaseText.includes('javascript')) return 'Java';
-    if (lowercaseText.includes('database') || lowercaseText.includes('sql')) return 'Database';
-    if (lowercaseText.includes('machine learning') || lowercaseText.includes('ai')) return 'Machine Learning';
-    if (lowercaseText.includes('data science') || lowercaseText.includes('analytics')) return 'Data Science';
-    if (lowercaseText.includes('web development') || lowercaseText.includes('frontend')) return 'Web Development';
-    return 'Programming';
+  const extractTopicFromText = (text: string): string | null => {
+    // Let backend handle topic detection from document content
+    return null;
   };
 
   // Load courses when document or tab changes
