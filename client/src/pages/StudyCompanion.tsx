@@ -11,7 +11,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { BookOpen, Upload, Send, FileText, Lightbulb, Brain, Users, Download, Trash2, MoreHorizontal, CreditCard, HelpCircle } from "lucide-react";
+import { BookOpen, Upload, Send, FileText, Lightbulb, Brain, Users, Download, Trash2, MoreHorizontal, CreditCard, HelpCircle, Search, MapPin, Star, Calendar, GraduationCap, Video, MessageCircle, Share2, Network, Wand2 } from "lucide-react";
 
 export default function StudyCompanion() {
   const { user } = useAuth();
@@ -33,6 +33,15 @@ export default function StudyCompanion() {
   const [quizType, setQuizType] = useState<'basic' | 'advanced'>('basic');
   const [basicQuizScore, setBasicQuizScore] = useState<number | null>(null);
   const [advancedUnlocked, setAdvancedUnlocked] = useState(false);
+
+  // Enhanced Study Features State
+  const [courseSearchQuery, setCourseSearchQuery] = useState("");
+  const [courseSearchResults, setCourseSearchResults] = useState<any[]>([]);
+  const [tutorSearchResults, setTutorSearchResults] = useState<any[]>([]);
+  const [studyGroups, setStudyGroups] = useState<any[]>([]);
+  const [collaborativeStudySets, setCollaborativeStudySets] = useState<any[]>([]);
+  const [mindMapData, setMindMapData] = useState<any>(null);
+  const [liveSessions, setLiveSessions] = useState<any[]>([]);
 
   // Queries
   const { data: studySets, isLoading: studySetsLoading } = useQuery<any[]>({
@@ -682,22 +691,38 @@ export default function StudyCompanion() {
               {/* Tabs - Enhanced */}
               <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col">
                 <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm px-6 border-b border-cyan-200/40 dark:border-cyan-700/40">
-                  <TabsList className="grid w-full grid-cols-4 bg-gradient-to-r from-cyan-50/80 to-blue-50/80 dark:from-cyan-900/30 dark:to-blue-900/30">
-                    <TabsTrigger value="summary" className="text-xs" data-testid="tab-summary">
-                      <FileText className="w-4 h-4 mr-2" />
+                  <TabsList className="grid w-full grid-cols-4 lg:grid-cols-8 bg-gradient-to-r from-cyan-50/80 to-blue-50/80 dark:from-cyan-900/30 dark:to-blue-900/30 overflow-x-auto">
+                    <TabsTrigger value="summary" className="text-xs whitespace-nowrap" data-testid="tab-summary">
+                      <FileText className="w-4 h-4 mr-1" />
                       Summary
                     </TabsTrigger>
-                    <TabsTrigger value="keyideas" className="text-xs" data-testid="tab-key-ideas">
-                      <Lightbulb className="w-4 h-4 mr-2" />
+                    <TabsTrigger value="keyideas" className="text-xs whitespace-nowrap" data-testid="tab-key-ideas">
+                      <Lightbulb className="w-4 h-4 mr-1" />
                       Key Ideas
                     </TabsTrigger>
-                    <TabsTrigger value="flashcards" className="text-xs" data-testid="tab-flashcards">
-                      <CreditCard className="w-4 h-4 mr-2" />
+                    <TabsTrigger value="flashcards" className="text-xs whitespace-nowrap" data-testid="tab-flashcards">
+                      <CreditCard className="w-4 h-4 mr-1" />
                       Flashcards
                     </TabsTrigger>
-                    <TabsTrigger value="quiz" className="text-xs" data-testid="tab-quiz">
-                      <HelpCircle className="w-4 h-4 mr-2" />
+                    <TabsTrigger value="quiz" className="text-xs whitespace-nowrap" data-testid="tab-quiz">
+                      <HelpCircle className="w-4 h-4 mr-1" />
                       Quiz
+                    </TabsTrigger>
+                    <TabsTrigger value="courses" className="text-xs whitespace-nowrap" data-testid="tab-courses">
+                      <GraduationCap className="w-4 h-4 mr-1" />
+                      Courses
+                    </TabsTrigger>
+                    <TabsTrigger value="tutors" className="text-xs whitespace-nowrap" data-testid="tab-tutors">
+                      <Users className="w-4 h-4 mr-1" />
+                      Tutors
+                    </TabsTrigger>
+                    <TabsTrigger value="study-groups" className="text-xs whitespace-nowrap" data-testid="tab-study-groups">
+                      <Share2 className="w-4 h-4 mr-1" />
+                      Groups
+                    </TabsTrigger>
+                    <TabsTrigger value="mind-maps" className="text-xs whitespace-nowrap" data-testid="tab-mind-maps">
+                      <Network className="w-4 h-4 mr-1" />
+                      Mind Maps
                     </TabsTrigger>
                   </TabsList>
                 </div>
@@ -1260,6 +1285,275 @@ export default function StudyCompanion() {
                                 </Button>
                               </div>
                             </div>
+                          </div>
+                        )}
+                      </CardContent>
+                    </Card>
+                  </TabsContent>
+
+                  {/* Enhanced Features - New Tabs */}
+                  <TabsContent value="courses" className="space-y-6 mt-0">
+                    <Card className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-cyan-200/40 dark:border-cyan-700/40">
+                      <CardContent className="p-6">
+                        <div className="flex items-center justify-between mb-4">
+                          <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                            <GraduationCap className="w-5 h-5" />
+                            Related Courses & Learning Paths
+                          </h3>
+                          <div className="flex gap-2">
+                            <Input 
+                              placeholder="Search courses..."
+                              value={courseSearchQuery}
+                              onChange={(e) => setCourseSearchQuery(e.target.value)}
+                              className="w-48"
+                              data-testid="input-course-search"
+                            />
+                            <Button variant="outline" size="sm" className="border-cyan-300 dark:border-cyan-600 hover:bg-cyan-50 dark:hover:bg-cyan-900/30">
+                              <Search className="w-4 h-4" />
+                            </Button>
+                          </div>
+                        </div>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          {/* Sample course recommendations */}
+                          {[
+                            { title: "Advanced Mathematics", provider: "MIT OpenCourseWare", rating: 4.8, duration: "12 weeks", level: "Advanced" },
+                            { title: "Introduction to Computer Science", provider: "Harvard CS50", rating: 4.9, duration: "10 weeks", level: "Beginner" },
+                            { title: "Data Science Fundamentals", provider: "Stanford Online", rating: 4.7, duration: "8 weeks", level: "Intermediate" }
+                          ].map((course, index) => (
+                            <Card key={index} className="border-l-4 border-l-cyan-500 bg-white/40 dark:bg-gray-800/40 backdrop-blur-sm hover:bg-white/60 dark:hover:bg-gray-800/60 transition-all">
+                              <CardContent className="p-4">
+                                <div className="flex justify-between items-start mb-2">
+                                  <h4 className="font-semibold text-gray-900 dark:text-white">{course.title}</h4>
+                                  <Badge variant="outline" className="text-xs">{course.level}</Badge>
+                                </div>
+                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">{course.provider}</p>
+                                <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+                                  <div className="flex items-center gap-1">
+                                    <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+                                    <span>{course.rating}</span>
+                                  </div>
+                                  <span>{course.duration}</span>
+                                </div>
+                                <Button size="sm" className="mt-3 w-full bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700">
+                                  Enroll Now
+                                </Button>
+                              </CardContent>
+                            </Card>
+                          ))}
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </TabsContent>
+
+                  <TabsContent value="tutors" className="space-y-6 mt-0">
+                    <Card className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-cyan-200/40 dark:border-cyan-700/40">
+                      <CardContent className="p-6">
+                        <div className="flex items-center justify-between mb-4">
+                          <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                            <Users className="w-5 h-5" />
+                            Expert Tutors & Live Sessions
+                          </h3>
+                          <Button variant="outline" size="sm" className="border-cyan-300 dark:border-cyan-600 hover:bg-cyan-50 dark:hover:bg-cyan-900/30">
+                            <Search className="w-4 h-4 mr-2" />
+                            Find Tutors
+                          </Button>
+                        </div>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                          {[
+                            { name: "Dr. Sarah Chen", subject: "Mathematics", rating: 4.9, price: "$25/hr", availability: "Available Now", image: "👩‍🏫" },
+                            { name: "Prof. Michael Johnson", subject: "Computer Science", rating: 4.8, price: "$30/hr", availability: "Next: 2:00 PM", image: "👨‍💻" },
+                            { name: "Dr. Elena Rodriguez", subject: "Physics", rating: 4.9, price: "$28/hr", availability: "Available Now", image: "👩‍🔬" }
+                          ].map((tutor, index) => (
+                            <Card key={index} className="bg-white/40 dark:bg-gray-800/40 backdrop-blur-sm hover:bg-white/60 dark:hover:bg-gray-800/60 transition-all">
+                              <CardContent className="p-4 text-center">
+                                <div className="text-4xl mb-2">{tutor.image}</div>
+                                <h4 className="font-semibold text-gray-900 dark:text-white mb-1">{tutor.name}</h4>
+                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">{tutor.subject}</p>
+                                <div className="flex items-center justify-center gap-1 mb-2">
+                                  <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+                                  <span className="text-sm text-gray-600 dark:text-gray-400">{tutor.rating}</span>
+                                </div>
+                                <p className="text-sm font-medium text-green-600 dark:text-green-400 mb-2">{tutor.price}</p>
+                                <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">{tutor.availability}</p>
+                                <div className="flex gap-2">
+                                  <Button size="sm" variant="outline" className="flex-1">
+                                    <MessageCircle className="w-3 h-3 mr-1" />
+                                    Chat
+                                  </Button>
+                                  <Button size="sm" className="flex-1 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700">
+                                    <Video className="w-3 h-3 mr-1" />
+                                    Book
+                                  </Button>
+                                </div>
+                              </CardContent>
+                            </Card>
+                          ))}
+                        </div>
+                        
+                        <div className="mt-6 p-4 bg-gradient-to-r from-cyan-50 to-blue-50 dark:from-cyan-900/20 dark:to-blue-900/20 rounded-lg border border-cyan-200/40 dark:border-cyan-700/40">
+                          <h4 className="font-semibold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
+                            <Calendar className="w-4 h-4" />
+                            Upcoming Live Sessions
+                          </h4>
+                          <div className="space-y-2">
+                            {[
+                              { title: "Advanced Calculus Workshop", time: "Today 3:00 PM", attendees: 24 },
+                              { title: "Python Programming Bootcamp", time: "Tomorrow 10:00 AM", attendees: 18 },
+                              { title: "Statistics Study Group", time: "Friday 6:00 PM", attendees: 12 }
+                            ].map((session, index) => (
+                              <div key={index} className="flex items-center justify-between bg-white/50 dark:bg-gray-800/50 p-3 rounded">
+                                <div>
+                                  <h5 className="font-medium text-gray-900 dark:text-white">{session.title}</h5>
+                                  <p className="text-sm text-gray-600 dark:text-gray-400">{session.time} • {session.attendees} attendees</p>
+                                </div>
+                                <Button size="sm" variant="outline">Join</Button>
+                              </div>
+                            ))}
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </TabsContent>
+
+                  <TabsContent value="study-groups" className="space-y-6 mt-0">
+                    <Card className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-cyan-200/40 dark:border-cyan-700/40">
+                      <CardContent className="p-6">
+                        <div className="flex items-center justify-between mb-4">
+                          <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                            <Share2 className="w-5 h-5" />
+                            Collaborative Study & Groups
+                          </h3>
+                          <Button size="sm" className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700">
+                            <Users className="w-4 h-4 mr-2" />
+                            Create Group
+                          </Button>
+                        </div>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          {/* Study Groups */}
+                          <div>
+                            <h4 className="font-medium text-gray-900 dark:text-white mb-3">Active Study Groups</h4>
+                            <div className="space-y-3">
+                              {[
+                                { name: "Calculus Study Circle", members: 8, subject: "Mathematics", nextSession: "Tonight 8 PM" },
+                                { name: "CS50 Support Group", members: 15, subject: "Computer Science", nextSession: "Tomorrow 7 PM" },
+                                { name: "Physics Problem Solvers", members: 6, subject: "Physics", nextSession: "Thursday 9 PM" }
+                              ].map((group, index) => (
+                                <Card key={index} className="bg-white/40 dark:bg-gray-800/40 backdrop-blur-sm hover:bg-white/60 dark:hover:bg-gray-800/60 transition-all">
+                                  <CardContent className="p-4">
+                                    <div className="flex items-center justify-between mb-2">
+                                      <h5 className="font-semibold text-gray-900 dark:text-white">{group.name}</h5>
+                                      <Badge variant="outline" className="text-xs">{group.subject}</Badge>
+                                    </div>
+                                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">{group.members} members</p>
+                                    <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">Next: {group.nextSession}</p>
+                                    <Button size="sm" variant="outline" className="w-full">Join Group</Button>
+                                  </CardContent>
+                                </Card>
+                              ))}
+                            </div>
+                          </div>
+                          
+                          {/* Shared Study Materials */}
+                          <div>
+                            <h4 className="font-medium text-gray-900 dark:text-white mb-3">Shared Study Materials</h4>
+                            <div className="space-y-3">
+                              {[
+                                { title: "Linear Algebra Cheat Sheet", sharedBy: "Alex M.", downloads: 234, type: "PDF" },
+                                { title: "Python Basics Flashcards", sharedBy: "Sarah K.", downloads: 189, type: "Cards" },
+                                { title: "Chemistry Formula Reference", sharedBy: "Mike R.", downloads: 156, type: "PDF" }
+                              ].map((material, index) => (
+                                <Card key={index} className="bg-white/40 dark:bg-gray-800/40 backdrop-blur-sm hover:bg-white/60 dark:hover:bg-gray-800/60 transition-all">
+                                  <CardContent className="p-4">
+                                    <div className="flex items-center justify-between mb-2">
+                                      <h5 className="font-semibold text-gray-900 dark:text-white text-sm">{material.title}</h5>
+                                      <Badge variant="outline" className="text-xs">{material.type}</Badge>
+                                    </div>
+                                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">by {material.sharedBy}</p>
+                                    <div className="flex items-center justify-between">
+                                      <span className="text-xs text-gray-500 dark:text-gray-400">{material.downloads} downloads</span>
+                                      <Button size="sm" variant="outline">
+                                        <Download className="w-3 h-3 mr-1" />
+                                        Get
+                                      </Button>
+                                    </div>
+                                  </CardContent>
+                                </Card>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  </TabsContent>
+
+                  <TabsContent value="mind-maps" className="space-y-6 mt-0">
+                    <Card className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-cyan-200/40 dark:border-cyan-700/40">
+                      <CardContent className="p-6">
+                        <div className="flex items-center justify-between mb-4">
+                          <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                            <Network className="w-5 h-5" />
+                            Mind Maps & Visual Learning
+                          </h3>
+                          <Button 
+                            variant="outline" 
+                            size="sm" 
+                            className="border-cyan-300 dark:border-cyan-600 hover:bg-cyan-50 dark:hover:bg-cyan-900/30"
+                            onClick={() => handleAnalyze('mind_map')}
+                            disabled={!currentStudySet || analyzeContentMutation.isPending}
+                          >
+                            <Wand2 className="w-4 h-4 mr-2" />
+                            Generate Mind Map
+                          </Button>
+                        </div>
+                        
+                        {analyzeContentMutation.isPending ? (
+                          <div className="text-center py-12">
+                            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+                            <p className="text-gray-600 dark:text-gray-400">Creating visual mind map...</p>
+                          </div>
+                        ) : mindMapData ? (
+                          <div className="bg-gradient-to-br from-cyan-50 to-blue-50 dark:from-cyan-900/20 dark:to-blue-900/20 rounded-lg p-6 border border-cyan-200/40 dark:border-cyan-700/40">
+                            <div className="text-center mb-6">
+                              <h4 className="font-semibold text-gray-900 dark:text-white mb-2">Document Concept Map</h4>
+                              <p className="text-sm text-gray-600 dark:text-gray-400">Visual representation of key concepts and relationships</p>
+                            </div>
+                            {/* Placeholder for mind map visualization */}
+                            <div className="bg-white dark:bg-gray-800 rounded-lg p-8 min-h-[300px] flex items-center justify-center border-2 border-dashed border-gray-300 dark:border-gray-600">
+                              <div className="text-center">
+                                <Network className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                                <p className="text-gray-600 dark:text-gray-400">Interactive mind map will appear here</p>
+                                <p className="text-sm text-gray-500 dark:text-gray-500 mt-2">Click Generate to create visual concept mapping</p>
+                              </div>
+                            </div>
+                            <div className="flex justify-center gap-4 mt-4">
+                              <Button variant="outline" size="sm">
+                                <Download className="w-4 h-4 mr-2" />
+                                Export PNG
+                              </Button>
+                              <Button variant="outline" size="sm">
+                                <Share2 className="w-4 h-4 mr-2" />
+                                Share Map
+                              </Button>
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="text-center py-12 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 to-gray-900 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600">
+                            <Network className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                            <h4 className="font-semibold text-gray-900 dark:text-white mb-2">Create Visual Mind Maps</h4>
+                            <p className="text-gray-600 dark:text-gray-400 mb-4 max-w-md mx-auto">
+                              Transform your document into an interactive mind map to visualize concepts, relationships, and key ideas
+                            </p>
+                            <Button 
+                              className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700"
+                              onClick={() => handleAnalyze('mind_map')}
+                              disabled={!currentStudySet}
+                            >
+                              <Wand2 className="w-4 h-4 mr-2" />
+                              Generate Mind Map
+                            </Button>
                           </div>
                         )}
                       </CardContent>

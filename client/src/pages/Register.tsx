@@ -12,7 +12,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { registerSchema, type RegisterData } from "@shared/schema";
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form";
 import VerifyOtp from "./VerifyOtp";
-import { Lightbulb, Sparkles, Zap, UserPlus } from "lucide-react";
+import { Lightbulb, Sparkles, Zap, UserPlus, ArrowRight, Crown, Wand2 } from "lucide-react";
 
 export default function Register() {
   const [, navigate] = useLocation();
@@ -193,11 +193,19 @@ export default function Register() {
       <div className="relative z-10 min-h-screen flex items-center justify-center px-4 py-8">
         <div className="w-full max-w-md my-8">
           <div className="text-center mb-10">
+            <div className="flex justify-start mb-4">
+              <Link href="/">
+                <Button variant="ghost" className="text-purple-600 dark:text-purple-400 hover:text-purple-700 dark:hover:text-purple-300 p-0 h-auto flex items-center gap-2" data-testid="link-back-to-landing">
+                  <ArrowRight className="w-4 h-4 rotate-180" />
+                  Back to Home
+                </Button>
+              </Link>
+            </div>
             <div className="relative w-20 h-20 bg-gradient-to-br from-purple-500 via-blue-600 to-indigo-600 rounded-3xl mx-auto mb-6 flex items-center justify-center shadow-2xl">
               <div className="absolute inset-0 bg-gradient-to-br from-purple-400 to-blue-500 rounded-3xl opacity-75 animate-pulse"></div>
-              <UserPlus className="w-10 h-10 text-white relative z-10" />
+              <Crown className="w-10 h-10 text-white relative z-10" />
               <div className="absolute -top-1 -right-1">
-                <Sparkles className="w-5 h-5 text-yellow-400 animate-bounce" />
+                <Wand2 className="w-5 h-5 text-yellow-400 animate-bounce" />
               </div>
             </div>
             <h1 className="text-4xl font-bold bg-gradient-to-r from-cyan-800 via-cyan-600 via-blue-600 to-purple-600 dark:from-cyan-300 dark:via-cyan-200 dark:via-blue-200 dark:to-purple-300 bg-clip-text text-transparent mb-3">Join TriBot</h1>
@@ -212,7 +220,7 @@ export default function Register() {
             <CardHeader className="text-center pb-6 pt-8">
               <div className="w-full h-1 bg-gradient-to-r from-purple-500 to-blue-600 absolute top-0 left-0"></div>
               <CardTitle className="text-2xl font-bold bg-gradient-to-r from-gray-900 to-purple-700 dark:from-white dark:to-purple-200 bg-clip-text text-transparent">Create Account</CardTitle>
-              <CardDescription className="text-gray-600 dark:text-gray-400 mt-2">Join thousands of users already using TriBot</CardDescription>
+              <CardDescription className="text-gray-600 dark:text-gray-400 mt-2">Start your AI-powered journey today</CardDescription>
             </CardHeader>
             <CardContent className="px-8 pb-8">
             <Form {...form}>

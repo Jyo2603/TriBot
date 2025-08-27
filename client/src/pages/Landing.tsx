@@ -1,8 +1,8 @@
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
-import { BookOpen, Briefcase, Calendar, Lightbulb, Sparkles, Zap, Target, ArrowRight, Check, Brain, Settings, Palette } from "lucide-react";
+import { BookOpen, Briefcase, Calendar, Lightbulb, Sparkles, Zap, Target, ArrowRight, Check, GraduationCap, TrendingUp, Users, Crown, Wand2 } from "lucide-react";
 import { Link } from "wouter";
-import { useEffect, useState } from "react";
+import React, { useEffect, useState } from "react";
 
 export default function Landing() {
   const [isVisible, setIsVisible] = useState(false);
@@ -25,39 +25,44 @@ export default function Landing() {
 
   const capabilities = [
     {
-      icon: Brain,
+      icon: GraduationCap,
+      backgroundIcon: BookOpen,
       title: "Study Companion",
-      description: "Transform documents into interactive learning experiences with AI-powered analysis and personalized study tools.",
+      description: "Transform documents into comprehensive learning experiences with AI-powered analysis, collaborative study tools, and personalized tutoring recommendations for accelerated academic success.",
       bgColor: "bg-gradient-to-br from-blue-50 to-cyan-100 dark:from-blue-900/40 dark:to-cyan-900/40",
       iconColor: "text-blue-600 dark:text-blue-400",
       accentColor: "from-blue-500 to-cyan-600",
       features: [
         "Document analysis & smart summaries",
-        "Interactive flashcard generation",
-        "AI-powered quiz creation",
-        "Key concepts extraction",
-        "Learning progress tracking"
+        "Interactive flashcard generation with AI chat",
+        "Adaptive quiz creation with progress tracking",
+        "Course discovery with real-time tutor search",
+        "Collaborative study groups & mind mapping",
+        "Expert tutor matching & live study sessions"
       ]
     },
     {
-      icon: Settings,
+      icon: TrendingUp,
+      backgroundIcon: Briefcase,
       title: "Career Coach",
-      description: "Accelerate your professional growth with intelligent resume optimization and strategic career guidance.",
+      description: "Accelerate your professional journey with comprehensive career planning, intelligent resume optimization, interview simulation, and strategic mentorship connections for sustainable career growth.",
       bgColor: "bg-gradient-to-br from-emerald-50 to-teal-100 dark:from-emerald-900/40 dark:to-teal-900/40",
       iconColor: "text-emerald-600 dark:text-emerald-400",
       accentColor: "from-emerald-500 to-teal-600",
       features: [
-        "Resume analysis & optimization",
-        "Real-time job matching",
-        "Skills gap identification",
-        "Interview preparation tips",
-        "Career progression insights"
+        "Complete career preparation planning",
+        "Resume analysis with ATS optimization",
+        "Real-time job matching & salary insights",
+        "Company research & culture analysis",
+        "AI-powered interview simulation & feedback",
+        "Professional mentor matching & networking"
       ]
     },
     {
-      icon: Palette,
+      icon: Target,
+      backgroundIcon: Calendar,
       title: "Focus Planner",
-      description: "Master productivity with natural language planning and intelligent scheduling that adapts to your workflow.",
+      description: "Master productivity with intelligent task orchestration, natural language planning, and adaptive scheduling that seamlessly integrates with your workflow and personal objectives.",
       bgColor: "bg-gradient-to-br from-purple-50 to-violet-100 dark:from-purple-900/40 dark:to-violet-900/40",
       iconColor: "text-purple-600 dark:text-purple-400",
       accentColor: "from-purple-500 to-violet-600",
@@ -197,16 +202,16 @@ export default function Landing() {
           <div className="relative w-20 h-20 bg-gradient-to-br from-cyan-500 via-blue-600 to-teal-600 rounded-3xl mx-auto mb-6 flex items-center justify-center shadow-2xl hover:shadow-cyan-500/25 transition-all duration-500 hover:scale-105 group">
             <div className="absolute inset-0 bg-gradient-to-br from-cyan-400 to-blue-500 rounded-3xl opacity-75 animate-pulse group-hover:opacity-90 transition-opacity"></div>
             <div className="absolute inset-0 bg-gradient-to-br from-white/20 to-transparent rounded-3xl opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-            <Lightbulb className="w-10 h-10 text-white relative z-10 group-hover:scale-110 transition-transform duration-300" />
+            <Crown className="w-10 h-10 text-white relative z-10 group-hover:scale-110 transition-transform duration-300" />
             <div className="absolute -top-1 -right-1">
-              <Sparkles className="w-5 h-5 text-yellow-400 animate-bounce group-hover:text-yellow-300 transition-colors" />
+              <Wand2 className="w-5 h-5 text-yellow-400 animate-bounce group-hover:text-yellow-300 transition-colors" />
             </div>
             <div className="absolute inset-0 rounded-3xl bg-gradient-to-br from-cyan-500/50 to-blue-600/50 blur-xl opacity-50 group-hover:opacity-75 transition-opacity -z-10"></div>
           </div>
           
           <div className={`mb-6 transition-all duration-1000 delay-300 ${isVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-8'}`}>
             <h1 className="text-4xl md:text-6xl font-black bg-gradient-to-r from-cyan-800 via-cyan-600 via-blue-600 to-purple-600 dark:from-cyan-300 dark:via-cyan-200 dark:via-blue-200 dark:to-purple-300 bg-clip-text text-transparent mb-4 tracking-tight leading-tight drop-shadow-sm" data-testid="text-welcome-title">
-              Meet TriBot
+              TriBot
             </h1>
             <div className="flex items-center justify-center gap-4 mb-6">
               <div className="h-1 w-12 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-full animate-pulse"></div>
@@ -248,9 +253,13 @@ export default function Landing() {
                       </div>
                       
                       <CardContent className="p-6 relative h-full flex flex-col">
-                        {/* Enhanced background decoration */}
-                        <div className="absolute top-0 right-0 w-24 h-24 opacity-3 group-hover:opacity-8 transition-all duration-700 group-hover:scale-110 group-hover:rotate-12">
-                          <Icon className="w-full h-full text-gray-400" />
+                        {/* Large background icon with unique transition */}
+                        <div className="absolute inset-0 flex items-center justify-center pointer-events-none overflow-hidden">
+                          <div className={`transition-all duration-1000 transform ${!isFlipped ? 'opacity-5 scale-150 rotate-12' : 'opacity-0 scale-100 rotate-0'} group-hover:opacity-10 group-hover:scale-200 group-hover:rotate-45`}>
+                            {React.createElement(capability.backgroundIcon, { 
+                              className: `w-48 h-48 ${capability.iconColor.replace('text-', 'text-').replace('dark:text-', 'dark:text-')}` 
+                            })}
+                          </div>
                         </div>
                         
                         {/* Subtle corner accent */}

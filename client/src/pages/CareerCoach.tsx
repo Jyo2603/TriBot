@@ -18,7 +18,8 @@ import {
   Briefcase, Upload, Send, FileText, CheckCircle, AlertTriangle, Edit, MessageSquare,
   Search, TrendingUp, Target, Users, Sparkles, BookOpen, BarChart3, 
   MapPin, Calendar, Star, ChevronRight, Filter, Eye, Download, Code, Palette, Heart,
-  Plus, Trash2, Save, ArrowLeft, ArrowRight, RotateCcw
+  Plus, Trash2, Save, ArrowLeft, ArrowRight, RotateCcw, Building2, DollarSign, 
+  UserCheck, MessageCircle, Award, Wand2, Zap, PieChart, GraduationCap, Video
 } from "lucide-react";
 
 export default function CareerCoach() {
@@ -50,6 +51,13 @@ export default function CareerCoach() {
   const [isBuilding, setIsBuilding] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
   const [forceRenderKey, setForceRenderKey] = useState(0);
+
+  // Enhanced Career Coach Features State
+  const [careerPlan, setCareerPlan] = useState<any>(null);
+  const [salaryInsights, setSalaryInsights] = useState<any[]>([]);
+  const [companyResearch, setCompanyResearch] = useState<any[]>([]);
+  const [interviewQuestions, setInterviewQuestions] = useState<any[]>([]);
+  const [mentorMatches, setMentorMatches] = useState<any[]>([]);
   const [resumeData, setResumeData] = useState<{
     personalInfo: {
       fullName: string;
@@ -1038,22 +1046,38 @@ export default function CareerCoach() {
           <div className="flex-1 overflow-hidden">
             <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col">
               <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm px-6 border-b border-cyan-200/40 dark:border-cyan-700/40">
-                <TabsList className="grid w-full grid-cols-4 bg-gradient-to-r from-cyan-50/80 to-blue-50/80 dark:from-cyan-900/30 dark:to-blue-900/30">
-                  <TabsTrigger value="analyze" className="text-xs" data-testid="tab-analyze">
-                    <BarChart3 className="w-4 h-4 mr-2" />
+                <TabsList className="grid w-full grid-cols-4 lg:grid-cols-8 bg-gradient-to-r from-cyan-50/80 to-blue-50/80 dark:from-cyan-900/30 dark:to-blue-900/30 overflow-x-auto">
+                  <TabsTrigger value="analyze" className="text-xs whitespace-nowrap" data-testid="tab-analyze">
+                    <BarChart3 className="w-4 h-4 mr-1" />
                     Analyze
                   </TabsTrigger>
-                  <TabsTrigger value="skills" className="text-xs" data-testid="tab-skills">
-                    <Target className="w-4 h-4 mr-2" />
+                  <TabsTrigger value="skills" className="text-xs whitespace-nowrap" data-testid="tab-skills">
+                    <Target className="w-4 h-4 mr-1" />
                     Skills
                   </TabsTrigger>
-                  <TabsTrigger value="jobs" className="text-xs" data-testid="tab-jobs">
-                    <Search className="w-4 h-4 mr-2" />
+                  <TabsTrigger value="jobs" className="text-xs whitespace-nowrap" data-testid="tab-jobs">
+                    <Search className="w-4 h-4 mr-1" />
                     Jobs
                   </TabsTrigger>
-                  <TabsTrigger value="builder" className="text-xs" data-testid="tab-builder">
-                    <Edit className="w-4 h-4 mr-2" />
+                  <TabsTrigger value="builder" className="text-xs whitespace-nowrap" data-testid="tab-builder">
+                    <Edit className="w-4 h-4 mr-1" />
                     Builder
+                  </TabsTrigger>
+                  <TabsTrigger value="career-plan" className="text-xs whitespace-nowrap" data-testid="tab-career-plan">
+                    <TrendingUp className="w-4 h-4 mr-1" />
+                    Career Plan
+                  </TabsTrigger>
+                  <TabsTrigger value="salary" className="text-xs whitespace-nowrap" data-testid="tab-salary">
+                    <DollarSign className="w-4 h-4 mr-1" />
+                    Salary
+                  </TabsTrigger>
+                  <TabsTrigger value="companies" className="text-xs whitespace-nowrap" data-testid="tab-companies">
+                    <Building2 className="w-4 h-4 mr-1" />
+                    Companies
+                  </TabsTrigger>
+                  <TabsTrigger value="interview" className="text-xs whitespace-nowrap" data-testid="tab-interview">
+                    <UserCheck className="w-4 h-4 mr-1" />
+                    Interview
                   </TabsTrigger>
                 </TabsList>
               </div>
@@ -2418,6 +2442,391 @@ export default function CareerCoach() {
                       </div>
                     </div>
                   )}
+                </TabsContent>
+
+                {/* Enhanced Career Features - New Tabs */}
+                <TabsContent value="career-plan" className="space-y-6 mt-0">
+                  <Card className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-cyan-200/40 dark:border-cyan-700/40">
+                    <CardContent className="p-6">
+                      <div className="flex items-center justify-between mb-4">
+                        <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                          <TrendingUp className="w-5 h-5" />
+                          Career Development Plan
+                        </h3>
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          className="border-cyan-300 dark:border-cyan-600 hover:bg-cyan-50 dark:hover:bg-cyan-900/30"
+                          disabled={!currentResume}
+                        >
+                          <Wand2 className="w-4 h-4 mr-2" />
+                          Generate Plan
+                        </Button>
+                      </div>
+                      
+                      {careerPlan ? (
+                        <div className="space-y-6">
+                          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            {[
+                              { phase: "Short Term (6 months)", goals: ["Complete certification in cloud computing", "Build 2 portfolio projects", "Improve soft skills"], color: "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200" },
+                              { phase: "Medium Term (1-2 years)", goals: ["Senior developer position", "Lead a small team", "Contribute to open source"], color: "bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200" },
+                              { phase: "Long Term (3-5 years)", goals: ["Tech lead or architect role", "Mentor junior developers", "Start side consulting"], color: "bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-200" }
+                            ].map((plan, index) => (
+                              <Card key={index} className="bg-white/40 dark:bg-gray-800/40 backdrop-blur-sm">
+                                <CardContent className="p-4">
+                                  <div className={`inline-block px-3 py-1 rounded-full text-xs font-medium mb-3 ${plan.color}`}>
+                                    {plan.phase}
+                                  </div>
+                                  <div className="space-y-2">
+                                    {plan.goals.map((goal, idx) => (
+                                      <div key={idx} className="flex items-start gap-2">
+                                        <div className="w-1.5 h-1.5 bg-cyan-500 rounded-full mt-1.5 flex-shrink-0"></div>
+                                        <span className="text-sm text-gray-700 dark:text-gray-300">{goal}</span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </CardContent>
+                              </Card>
+                            ))}
+                          </div>
+                          
+                          <div className="bg-gradient-to-r from-cyan-50 to-blue-50 dark:from-cyan-900/20 dark:to-blue-900/20 rounded-lg p-4 border border-cyan-200/40 dark:border-cyan-700/40">
+                            <h4 className="font-semibold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
+                              <Award className="w-4 h-4" />
+                              Recommended Actions
+                            </h4>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                              {[
+                                { action: "Enroll in Advanced React Course", urgency: "High", type: "Skill" },
+                                { action: "Apply to 5 senior positions", urgency: "Medium", type: "Application" },
+                                { action: "Network with industry leaders", urgency: "Low", type: "Networking" },
+                                { action: "Update portfolio with latest projects", urgency: "High", type: "Portfolio" }
+                              ].map((action, index) => (
+                                <div key={index} className="flex items-center justify-between bg-white/50 dark:bg-gray-800/50 p-3 rounded">
+                                  <div>
+                                    <p className="font-medium text-gray-900 dark:text-white text-sm">{action.action}</p>
+                                    <p className="text-xs text-gray-600 dark:text-gray-400">{action.type}</p>
+                                  </div>
+                                  <Badge variant={action.urgency === 'High' ? 'destructive' : action.urgency === 'Medium' ? 'default' : 'secondary'} className="text-xs">
+                                    {action.urgency}
+                                  </Badge>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <div className="text-center py-12 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 to-gray-900 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600">
+                          <TrendingUp className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                          <h4 className="font-semibold text-gray-900 dark:text-white mb-2">Create Your Career Roadmap</h4>
+                          <p className="text-gray-600 dark:text-gray-400 mb-4 max-w-md mx-auto">
+                            Get a personalized career development plan based on your current skills, experience, and career goals
+                          </p>
+                          <Button 
+                            className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700"
+                            disabled={!currentResume}
+                          >
+                            <Wand2 className="w-4 h-4 mr-2" />
+                            Generate Career Plan
+                          </Button>
+                          {!currentResume && (
+                            <p className="text-sm text-gray-500 dark:text-gray-500 mt-2">Upload your resume first to generate a personalized plan</p>
+                          )}
+                        </div>
+                      )}
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+
+                <TabsContent value="salary" className="space-y-6 mt-0">
+                  <Card className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-cyan-200/40 dark:border-cyan-700/40">
+                    <CardContent className="p-6">
+                      <div className="flex items-center justify-between mb-4">
+                        <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                          <DollarSign className="w-5 h-5" />
+                          Salary Insights & Market Data
+                        </h3>
+                        <div className="flex gap-2">
+                          <Select value={selectedIndustry} onValueChange={setSelectedIndustry}>
+                            <SelectTrigger className="w-32">
+                              <SelectValue placeholder="Industry" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="technology">Technology</SelectItem>
+                              <SelectItem value="finance">Finance</SelectItem>
+                              <SelectItem value="healthcare">Healthcare</SelectItem>
+                              <SelectItem value="marketing">Marketing</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <Button variant="outline" size="sm" className="border-cyan-300 dark:border-cyan-600 hover:bg-cyan-50 dark:hover:bg-cyan-900/30">
+                            <Search className="w-4 h-4" />
+                          </Button>
+                        </div>
+                      </div>
+                      
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
+                        {[
+                          { role: "Frontend Developer", range: "$65k - $95k", market: "Hot", growth: "+12%" },
+                          { role: "Full Stack Engineer", range: "$80k - $120k", market: "Very Hot", growth: "+18%" },
+                          { role: "Senior Developer", range: "$100k - $150k", market: "Hot", growth: "+15%" },
+                          { role: "Tech Lead", range: "$130k - $180k", market: "Competitive", growth: "+8%" },
+                          { role: "Software Architect", range: "$150k - $200k", market: "High Demand", growth: "+20%" },
+                          { role: "Engineering Manager", range: "$140k - $190k", market: "Competitive", growth: "+10%" }
+                        ].map((salary, index) => (
+                          <Card key={index} className="bg-white/40 dark:bg-gray-800/40 backdrop-blur-sm hover:bg-white/60 dark:hover:bg-gray-800/60 transition-all">
+                            <CardContent className="p-4">
+                              <h4 className="font-semibold text-gray-900 dark:text-white mb-2">{salary.role}</h4>
+                              <div className="space-y-2">
+                                <div className="flex items-center justify-between">
+                                  <span className="text-sm text-gray-600 dark:text-gray-400">Salary Range</span>
+                                  <span className="font-medium text-green-600 dark:text-green-400">{salary.range}</span>
+                                </div>
+                                <div className="flex items-center justify-between">
+                                  <span className="text-sm text-gray-600 dark:text-gray-400">Market</span>
+                                  <Badge variant={salary.market === 'Very Hot' ? 'destructive' : salary.market === 'Hot' ? 'default' : 'secondary'} className="text-xs">
+                                    {salary.market}
+                                  </Badge>
+                                </div>
+                                <div className="flex items-center justify-between">
+                                  <span className="text-sm text-gray-600 dark:text-gray-400">Growth</span>
+                                  <span className="text-sm font-medium text-blue-600 dark:text-blue-400">{salary.growth}</span>
+                                </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        ))}
+                      </div>
+                      
+                      <div className="bg-gradient-to-r from-green-50 to-blue-50 dark:from-green-900/20 dark:to-blue-900/20 rounded-lg p-4 border border-green-200/40 dark:border-green-700/40">
+                        <h4 className="font-semibold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
+                          <PieChart className="w-4 h-4" />
+                          Your Salary Potential
+                        </h4>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div className="bg-white/50 dark:bg-gray-800/50 p-4 rounded">
+                            <h5 className="font-medium text-gray-900 dark:text-white mb-2">Current Market Value</h5>
+                            <p className="text-2xl font-bold text-green-600 dark:text-green-400 mb-1">$75k - $95k</p>
+                            <p className="text-sm text-gray-600 dark:text-gray-400">Based on your skills and experience</p>
+                          </div>
+                          <div className="bg-white/50 dark:bg-gray-800/50 p-4 rounded">
+                            <h5 className="font-medium text-gray-900 dark:text-white mb-2">With Recommended Skills</h5>
+                            <p className="text-2xl font-bold text-blue-600 dark:text-blue-400 mb-1">$95k - $125k</p>
+                            <p className="text-sm text-gray-600 dark:text-gray-400">After gaining cloud & leadership skills</p>
+                          </div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+
+                <TabsContent value="companies" className="space-y-6 mt-0">
+                  <Card className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-cyan-200/40 dark:border-cyan-700/40">
+                    <CardContent className="p-6">
+                      <div className="flex items-center justify-between mb-4">
+                        <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                          <Building2 className="w-5 h-5" />
+                          Company Research & Culture
+                        </h3>
+                        <Button variant="outline" size="sm" className="border-cyan-300 dark:border-cyan-600 hover:bg-cyan-50 dark:hover:bg-cyan-900/30">
+                          <Plus className="w-4 h-4 mr-2" />
+                          Add Company
+                        </Button>
+                      </div>
+                      
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        {[
+                          { 
+                            name: "Google", 
+                            industry: "Technology", 
+                            size: "100k+ employees", 
+                            rating: 4.4, 
+                            culture: ["Innovation-focused", "Great benefits", "Work-life balance"],
+                            openRoles: 1250,
+                            avgSalary: "$165k"
+                          },
+                          { 
+                            name: "Microsoft", 
+                            industry: "Technology", 
+                            size: "50k+ employees", 
+                            rating: 4.5, 
+                            culture: ["Inclusive", "Growth mindset", "Flexible work"],
+                            openRoles: 890,
+                            avgSalary: "$158k"
+                          },
+                          { 
+                            name: "Meta", 
+                            industry: "Technology", 
+                            size: "25k+ employees", 
+                            rating: 4.1, 
+                            culture: ["Fast-paced", "Impact-driven", "Collaborative"],
+                            openRoles: 420,
+                            avgSalary: "$172k"
+                          },
+                          { 
+                            name: "Amazon", 
+                            industry: "Technology", 
+                            size: "500k+ employees", 
+                            rating: 3.9, 
+                            culture: ["Customer obsessed", "High standards", "Results oriented"],
+                            openRoles: 2100,
+                            avgSalary: "$151k"
+                          }
+                        ].map((company, index) => (
+                          <Card key={index} className="bg-white/40 dark:bg-gray-800/40 backdrop-blur-sm hover:bg-white/60 dark:hover:bg-gray-800/60 transition-all">
+                            <CardContent className="p-4">
+                              <div className="flex items-center justify-between mb-3">
+                                <h4 className="font-semibold text-gray-900 dark:text-white">{company.name}</h4>
+                                <div className="flex items-center gap-1">
+                                  <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
+                                  <span className="text-sm text-gray-600 dark:text-gray-400">{company.rating}</span>
+                                </div>
+                              </div>
+                              
+                              <div className="space-y-2 mb-4">
+                                <div className="flex items-center justify-between text-sm">
+                                  <span className="text-gray-600 dark:text-gray-400">Industry</span>
+                                  <span className="text-gray-900 dark:text-white">{company.industry}</span>
+                                </div>
+                                <div className="flex items-center justify-between text-sm">
+                                  <span className="text-gray-600 dark:text-gray-400">Size</span>
+                                  <span className="text-gray-900 dark:text-white">{company.size}</span>
+                                </div>
+                                <div className="flex items-center justify-between text-sm">
+                                  <span className="text-gray-600 dark:text-gray-400">Open Roles</span>
+                                  <span className="text-green-600 dark:text-green-400 font-medium">{company.openRoles}</span>
+                                </div>
+                                <div className="flex items-center justify-between text-sm">
+                                  <span className="text-gray-600 dark:text-gray-400">Avg Salary</span>
+                                  <span className="text-blue-600 dark:text-blue-400 font-medium">{company.avgSalary}</span>
+                                </div>
+                              </div>
+                              
+                              <div className="mb-4">
+                                <h5 className="text-sm font-medium text-gray-900 dark:text-white mb-2">Culture Highlights</h5>
+                                <div className="flex flex-wrap gap-1">
+                                  {company.culture.map((trait, idx) => (
+                                    <Badge key={idx} variant="outline" className="text-xs">{trait}</Badge>
+                                  ))}
+                                </div>
+                              </div>
+                              
+                              <div className="flex gap-2">
+                                <Button size="sm" variant="outline" className="flex-1">
+                                  <Eye className="w-3 h-3 mr-1" />
+                                  View Jobs
+                                </Button>
+                                <Button size="sm" className="flex-1 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700">
+                                  <Heart className="w-3 h-3 mr-1" />
+                                  Follow
+                                </Button>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        ))}
+                      </div>
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+
+                <TabsContent value="interview" className="space-y-6 mt-0">
+                  <Card className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-cyan-200/40 dark:border-cyan-700/40">
+                    <CardContent className="p-6">
+                      <div className="flex items-center justify-between mb-4">
+                        <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                          <UserCheck className="w-5 h-5" />
+                          Interview Preparation & Practice
+                        </h3>
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          className="border-cyan-300 dark:border-cyan-600 hover:bg-cyan-50 dark:hover:bg-cyan-900/30"
+                          disabled={!currentResume}
+                        >
+                          <Zap className="w-4 h-4 mr-2" />
+                          Generate Questions
+                        </Button>
+                      </div>
+                      
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <div>
+                          <h4 className="font-medium text-gray-900 dark:text-white mb-3">Common Interview Questions</h4>
+                          <div className="space-y-3">
+                            {[
+                              { category: "Technical", question: "Explain the difference between React hooks and class components", difficulty: "Medium" },
+                              { category: "Behavioral", question: "Tell me about a time you had to learn a new technology quickly", difficulty: "Easy" },
+                              { category: "System Design", question: "How would you design a scalable chat application?", difficulty: "Hard" },
+                              { category: "Problem Solving", question: "How do you approach debugging a complex issue?", difficulty: "Medium" }
+                            ].map((q, index) => (
+                              <Card key={index} className="bg-white/40 dark:bg-gray-800/40 backdrop-blur-sm hover:bg-white/60 dark:hover:bg-gray-800/60 transition-all">
+                                <CardContent className="p-4">
+                                  <div className="flex items-start justify-between mb-2">
+                                    <Badge variant="outline" className="text-xs">{q.category}</Badge>
+                                    <Badge 
+                                      variant={q.difficulty === 'Hard' ? 'destructive' : q.difficulty === 'Medium' ? 'default' : 'secondary'} 
+                                      className="text-xs"
+                                    >
+                                      {q.difficulty}
+                                    </Badge>
+                                  </div>
+                                  <p className="text-sm font-medium text-gray-900 dark:text-white mb-3">{q.question}</p>
+                                  <Button size="sm" variant="outline" className="w-full">
+                                    <MessageCircle className="w-3 h-3 mr-1" />
+                                    Practice Answer
+                                  </Button>
+                                </CardContent>
+                              </Card>
+                            ))}
+                          </div>
+                        </div>
+                        
+                        <div>
+                          <h4 className="font-medium text-gray-900 dark:text-white mb-3">Interview Tips & Resources</h4>
+                          <div className="space-y-4">
+                            <div className="bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 rounded-lg p-4 border border-blue-200/40 dark:border-blue-700/40">
+                              <h5 className="font-semibold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
+                                <GraduationCap className="w-4 h-4" />
+                                Preparation Checklist
+                              </h5>
+                              <div className="space-y-2">
+                                {[
+                                  "Research the company and role",
+                                  "Practice coding problems daily",
+                                  "Prepare STAR method examples",
+                                  "Review your projects in detail",
+                                  "Prepare thoughtful questions"
+                                ].map((tip, idx) => (
+                                  <div key={idx} className="flex items-center gap-2">
+                                    <CheckCircle className="w-4 h-4 text-green-600 dark:text-green-400" />
+                                    <span className="text-sm text-gray-700 dark:text-gray-300">{tip}</span>
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                            
+                            <div className="bg-gradient-to-r from-purple-50 to-pink-50 dark:from-purple-900/20 dark:to-pink-900/20 rounded-lg p-4 border border-purple-200/40 dark:border-purple-700/40">
+                              <h5 className="font-semibold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
+                                <Sparkles className="w-4 h-4" />
+                                Mock Interview Sessions
+                              </h5>
+                              <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                                Schedule practice interviews with experienced professionals
+                              </p>
+                              <div className="flex gap-2">
+                                <Button size="sm" variant="outline" className="flex-1">
+                                  <Calendar className="w-3 h-3 mr-1" />
+                                  Schedule
+                                </Button>
+                                <Button size="sm" className="flex-1 bg-gradient-to-r from-purple-600 to-pink-600 hover:from-purple-700 hover:to-pink-700">
+                                  <Video className="w-3 h-3 mr-1" />
+                                  Start Now
+                                </Button>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
                 </TabsContent>
               </div>
             </Tabs>
