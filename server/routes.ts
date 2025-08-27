@@ -1036,20 +1036,42 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Function to search for courses online in real-time
   async function searchCoursesOnlineRealTime(aiAnalysis: any) {
     try {
-      // Check if this is a microbiology document based on specific topics
+      // Check for specific topic content to override primary subject classification
+      const hasPhysiologyContent = aiAnalysis.specificTopics?.some((topic: string) => 
+        topic.toLowerCase().includes('physiology') ||
+        topic.toLowerCase().includes('human physiology')
+      );
+      
+      const hasAnatomyContent = aiAnalysis.specificTopics?.some((topic: string) => 
+        topic.toLowerCase().includes('anatomy') ||
+        topic.toLowerCase().includes('human anatomy') ||
+        topic.toLowerCase().includes('neuroanatomy')
+      );
+      
       const hasMicrobiologyContent = aiAnalysis.specificTopics?.some((topic: string) => 
         topic.toLowerCase().includes('microbiology') || 
         topic.toLowerCase().includes('pathogen') ||
         topic.toLowerCase().includes('bacterial')
       );
       
-      // Use microbiology if detected in specific topics, otherwise use primary subject
-      const mainTopic = hasMicrobiologyContent ? 'Microbiology' : (aiAnalysis.primarySubject || aiAnalysis.specificTopics?.[0]);
+      // Determine the main topic based on specific content detection
+      let mainTopic;
+      if (hasPhysiologyContent) {
+        mainTopic = 'Physiology';
+      } else if (hasAnatomyContent) {
+        mainTopic = 'Anatomy';
+      } else if (hasMicrobiologyContent) {
+        mainTopic = 'Microbiology';
+      } else {
+        mainTopic = aiAnalysis.primarySubject || aiAnalysis.specificTopics?.[0];
+      }
+      
       const academicLevel = aiAnalysis.academicLevel || 'Intermediate';
       
       console.log(`Performing real-time web search for ${mainTopic} courses...`);
       console.log(`Primary subject: ${aiAnalysis.primarySubject}, Specific topics: ${JSON.stringify(aiAnalysis.specificTopics)}`);
-      console.log(`Using topic: ${mainTopic} (microbiology detected: ${hasMicrobiologyContent})`);
+      console.log(`Topic detection - Physiology: ${hasPhysiologyContent}, Anatomy: ${hasAnatomyContent}, Microbiology: ${hasMicrobiologyContent}`);
+      console.log(`Using topic: ${mainTopic}`);
       
       // Search for courses on multiple platforms
       const searchQueries = [
