@@ -1618,10 +1618,12 @@ Return ONLY valid JSON, no additional text.`
 
 TASK: Analyze the document content and identify:
 1. Primary subject area (e.g., "Computer Science", "Mathematics", "Business", "Biology", etc.)
-2. Specific topics covered (e.g., "Cryptography", "Calculus", "Marketing", "Genetics")
+2. Specific topics covered (be very specific - e.g., "Operating Systems", "Cryptography", "Calculus", "Marketing", "Genetics", "Network Security")
 3. Academic level (Beginner, Intermediate, Advanced)
 4. Key concepts and skills mentioned
-5. Suggest 3-5 relevant course search keywords
+5. Suggest 5-8 relevant course search keywords (include both broad and specific terms)
+
+IMPORTANT: Be very specific about topics. If the content is about operating systems, include "operating systems", "os", "system programming" in keywords. If about networks, include "networking", "network security". If about databases, include "database", "sql", etc.
 
 RESPOND IN JSON FORMAT:
 {
@@ -1629,7 +1631,7 @@ RESPOND IN JSON FORMAT:
   "specificTopics": ["topic1", "topic2", "topic3"],
   "academicLevel": "Beginner/Intermediate/Advanced",
   "keyConcepts": ["concept1", "concept2", "concept3"],
-  "courseKeywords": ["keyword1", "keyword2", "keyword3", "keyword4", "keyword5"]
+  "courseKeywords": ["keyword1", "keyword2", "keyword3", "keyword4", "keyword5", "keyword6", "keyword7", "keyword8"]
 }`
           },
           {

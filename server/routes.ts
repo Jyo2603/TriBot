@@ -1032,6 +1032,41 @@ export async function registerRoutes(app: Express): Promise<Server> {
           url: "https://www.edx.org/course/introduction-computer-science-harvardx-cs50x",
           keywords: ["computer science", "algorithms", "programming", "fundamentals", "data structures"]
         },
+        
+        // Operating Systems
+        {
+          title: "Introduction to Operating Systems",
+          provider: "Georgia Institute of Technology (Udacity)",
+          description: "Learn operating system concepts including processes, threads, memory management, and file systems.",
+          level: "Intermediate",
+          rating: 4.7,
+          duration: "4 months",
+          price: "Free",
+          url: "https://www.udacity.com/course/introduction-to-operating-systems--ud923",
+          keywords: ["operating systems", "processes", "threads", "memory management", "file systems", "os", "system calls", "kernel"]
+        },
+        {
+          title: "Operating Systems and System Programming",
+          provider: "UC Berkeley (edX)",
+          description: "Comprehensive coverage of operating system concepts including scheduling, synchronization, and virtual memory.",
+          level: "Advanced",
+          rating: 4.8,
+          duration: "15 weeks",
+          price: "Free",
+          url: "https://www.edx.org/course/operating-systems-and-system-programming",
+          keywords: ["operating systems", "system programming", "scheduling", "synchronization", "virtual memory", "os", "unix", "linux"]
+        },
+        {
+          title: "Operating Systems Specialization",
+          provider: "University of California San Diego (Coursera)",
+          description: "In-depth study of operating system design and implementation covering kernel development and system optimization.",
+          level: "Advanced",
+          rating: 4.6,
+          duration: "6 months",
+          price: "$49/month",
+          url: "https://www.coursera.org/specializations/operating-systems",
+          keywords: ["operating systems", "kernel development", "system design", "os internals", "unix", "linux", "system architecture"]
+        },
         {
           title: "Programming for Everybody (Getting Started with Python)",
           provider: "University of Michigan (Coursera)",
