@@ -176,7 +176,7 @@ export default function Login() {
               <Link href="/">
                 <Button variant="ghost" className="text-blue-600 dark:text-blue-400 hover:text-blue-700 dark:hover:text-blue-300 p-0 h-auto flex items-center gap-2" data-testid="link-back-to-landing">
                   <ArrowRight className="w-4 h-4 rotate-180" />
-                  Back to Home
+                  Back to Landing Page
                 </Button>
               </Link>
             </div>
