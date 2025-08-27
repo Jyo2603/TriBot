@@ -169,6 +169,10 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const userId = authenticatedReq.user.id;
       const { studySetId, text, action } = req.body;
 
+      // Debug: Log the received action
+      console.log('Received action:', action);
+      console.log('Request body keys:', Object.keys(req.body));
+
       if (!studySetId || !text || !action) {
         return res.status(400).json({ message: 'Missing required fields' });
       }
@@ -230,7 +234,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Note: advancedQuiz is stored in the quizzes table, not the studySets table
           result = { advancedQuiz, questions: result.questions };
           break;
-        case 'mindmap':
+        case 'mind_map':
           result = await openaiService.generateMindMap(text);
           console.log("Generated mind map:", JSON.stringify(result, null, 2));
           // Store mind map data in study set
