@@ -109,6 +109,7 @@ export default function StudyCompanion() {
       });
     },
     onSuccess: (data, variables) => {
+      console.log('Mutation success - Action:', variables.action, 'Data:', data);
       // Refresh the study sets to get updated data with analysis results
       queryClient.invalidateQueries({ queryKey: ['/api/study/sets'] });
       
@@ -141,6 +142,7 @@ export default function StudyCompanion() {
             advancedQuiz: data.advancedQuiz
           });
         } else if (variables.action === 'mind_map') {
+          console.log('Mind map data received:', data);
           setMindMapData(data);
           setCurrentStudySet({
             ...currentStudySet,
@@ -1521,6 +1523,7 @@ export default function StudyCompanion() {
                             <p className="text-gray-600 dark:text-gray-400">Creating visual mind map...</p>
                           </div>
                         ) : mindMapData ? (
+                          console.log('Rendering mind map data:', mindMapData) ||
                           <div className="bg-gradient-to-br from-cyan-50 to-blue-50 dark:from-cyan-900/20 dark:to-blue-900/20 rounded-lg p-6 border border-cyan-200/40 dark:border-cyan-700/40">
                             <div className="text-center mb-6">
                               <h4 className="font-semibold text-gray-900 dark:text-white mb-2">Document Concept Map</h4>
