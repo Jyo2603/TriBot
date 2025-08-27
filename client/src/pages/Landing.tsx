@@ -33,10 +33,10 @@ export default function Landing() {
       iconColor: "text-blue-600 dark:text-blue-400",
       accentColor: "from-blue-500 to-cyan-600",
       features: [
-        "Document analysis & smart summaries",
-        "Interactive flashcard generation with AI chat",
-        "Course discovery with expert tutor matching",
-        "Collaborative study groups & mind mapping"
+        "Document analysis & summaries",
+        "AI flashcard generation",
+        "Expert tutor matching",
+        "Study groups & mind mapping"
       ]
     },
     {
