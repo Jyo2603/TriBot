@@ -42,6 +42,157 @@ export default function StudyCompanion() {
   const [collaborativeStudySets, setCollaborativeStudySets] = useState<any[]>([]);
   const [mindMapData, setMindMapData] = useState<any>(null);
   const [liveSessions, setLiveSessions] = useState<any[]>([]);
+  const [isExporting, setIsExporting] = useState(false);
+  const [isSharing, setIsSharing] = useState(false);
+
+  // Export PNG functionality
+  const handleExportPNG = async () => {
+    if (!mindMapData) return;
+    
+    setIsExporting(true);
+    try {
+      // Create a canvas element to render the mind map
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d');
+      
+      // Set canvas dimensions
+      canvas.width = 1200;
+      canvas.height = 800;
+      
+      if (ctx) {
+        // Fill background
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        
+        // Draw central topic
+        ctx.fillStyle = '#1f2937';
+        ctx.font = 'bold 24px Arial';
+        ctx.textAlign = 'center';
+        ctx.fillText(mindMapData.centralTopic, canvas.width / 2, 60);
+        
+        // Draw branches
+        const colors = {
+          blue: '#3b82f6',
+          green: '#10b981',
+          purple: '#8b5cf6',
+          orange: '#f97316',
+          red: '#ef4444',
+          teal: '#14b8a6'
+        };
+        
+        let yOffset = 120;
+        mindMapData.branches?.forEach((branch: any, index: number) => {
+          const x = (index % 3) * 400 + 200;
+          const y = Math.floor(index / 3) * 200 + yOffset;
+          
+          // Draw branch background
+          ctx.fillStyle = colors[branch.color as keyof typeof colors] || '#14b8a6';
+          ctx.fillRect(x - 150, y - 20, 300, 40);
+          
+          // Draw branch title
+          ctx.fillStyle = '#ffffff';
+          ctx.font = 'bold 16px Arial';
+          ctx.textAlign = 'center';
+          ctx.fillText(branch.title, x, y + 5);
+          
+          // Draw subtopics
+          branch.subtopics?.forEach((subtopic: any, subIndex: number) => {
+            const subY = y + 60 + (subIndex * 80);
+            
+            // Draw subtopic background
+            ctx.fillStyle = '#f3f4f6';
+            ctx.fillRect(x - 140, subY - 15, 280, 60);
+            
+            // Draw subtopic title
+            ctx.fillStyle = '#374151';
+            ctx.font = 'bold 12px Arial';
+            ctx.textAlign = 'center';
+            ctx.fillText(subtopic.title, x, subY);
+            
+            // Draw details
+            subtopic.details?.forEach((detail: string, detailIndex: number) => {
+              if (detailIndex < 2) { // Limit to 2 details for space
+                ctx.fillStyle = '#6b7280';
+                ctx.font = '10px Arial';
+                ctx.fillText(`• ${detail}`, x, subY + 15 + (detailIndex * 12));
+              }
+            });
+          });
+        });
+        
+        // Convert canvas to blob and download
+        canvas.toBlob((blob) => {
+          if (blob) {
+            const url = URL.createObjectURL(blob);
+            const link = document.createElement('a');
+            link.download = `mind-map-${mindMapData.centralTopic.replace(/\s+/g, '-').toLowerCase()}.png`;
+            link.href = url;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            URL.revokeObjectURL(url);
+          }
+        }, 'image/png');
+      }
+      
+      toast({
+        title: "Export successful",
+        description: "Mind map has been downloaded as PNG."
+      });
+    } catch (error) {
+      toast({
+        title: "Export failed",
+        description: "Unable to export mind map as PNG.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsExporting(false);
+    }
+  };
+
+  // Share Map functionality
+  const handleShareMap = async () => {
+    if (!mindMapData) return;
+    
+    setIsSharing(true);
+    try {
+      // Create shareable text content
+      const shareText = `🧠 Mind Map: ${mindMapData.centralTopic}\n\n` +
+        mindMapData.branches?.map((branch: any) => 
+          `${branch.title}:\n` +
+          branch.subtopics?.map((subtopic: any) => 
+            `  • ${subtopic.title}\n` +
+            subtopic.details?.map((detail: string) => `    - ${detail}`).join('\n')
+          ).join('\n')
+        ).join('\n\n') +
+        '\n\n📝 Generated with TriBot Study Companion';
+      
+      // Try to use Web Share API if available
+      if (navigator.share) {
+        await navigator.share({
+          title: `Mind Map: ${mindMapData.centralTopic}`,
+          text: shareText,
+        });
+      } else {
+        // Fallback: copy to clipboard
+        await navigator.clipboard.writeText(shareText);
+        toast({
+          title: "Copied to clipboard",
+          description: "Mind map content has been copied. You can paste it anywhere to share."
+        });
+      }
+    } catch (error) {
+      if (error instanceof Error && error.name !== 'AbortError') {
+        toast({
+          title: "Share failed",
+          description: "Unable to share mind map.",
+          variant: "destructive"
+        });
+      }
+    } finally {
+      setIsSharing(false);
+    }
+  };
 
   // Queries
   const { data: studySets, isLoading: studySetsLoading } = useQuery<any[]>({
@@ -109,7 +260,7 @@ export default function StudyCompanion() {
       });
     },
     onSuccess: (data, variables) => {
-      console.log('Mutation success - Action:', variables.action, 'Data:', data);
+
       // Refresh the study sets to get updated data with analysis results
       queryClient.invalidateQueries({ queryKey: ['/api/study/sets'] });
       
@@ -142,7 +293,7 @@ export default function StudyCompanion() {
             advancedQuiz: data.advancedQuiz
           });
         } else if (variables.action === 'mind_map') {
-          console.log('Mind map data received:', data);
+
           setMindMapData(data);
           setCurrentStudySet({
             ...currentStudySet,
@@ -1523,7 +1674,6 @@ export default function StudyCompanion() {
                             <p className="text-gray-600 dark:text-gray-400">Creating visual mind map...</p>
                           </div>
                         ) : mindMapData ? (
-                          console.log('Rendering mind map data:', mindMapData) ||
                           <div className="bg-gradient-to-br from-cyan-50 to-blue-50 dark:from-cyan-900/20 dark:to-blue-900/20 rounded-lg p-6 border border-cyan-200/40 dark:border-cyan-700/40">
                             <div className="text-center mb-6">
                               <h4 className="font-semibold text-gray-900 dark:text-white mb-2">Document Concept Map</h4>
@@ -1588,13 +1738,33 @@ export default function StudyCompanion() {
                               )}
                             </div>
                             <div className="flex justify-center gap-4 mt-4">
-                              <Button variant="outline" size="sm">
-                                <Download className="w-4 h-4 mr-2" />
-                                Export PNG
+                              <Button 
+                                variant="outline" 
+                                size="sm"
+                                onClick={handleExportPNG}
+                                disabled={isExporting}
+                                className="hover:bg-blue-50 dark:hover:bg-blue-900/20"
+                              >
+                                {isExporting ? (
+                                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current mr-2"></div>
+                                ) : (
+                                  <Download className="w-4 h-4 mr-2" />
+                                )}
+                                {isExporting ? 'Exporting...' : 'Export PNG'}
                               </Button>
-                              <Button variant="outline" size="sm">
-                                <Share2 className="w-4 h-4 mr-2" />
-                                Share Map
+                              <Button 
+                                variant="outline" 
+                                size="sm"
+                                onClick={handleShareMap}
+                                disabled={isSharing}
+                                className="hover:bg-green-50 dark:hover:bg-green-900/20"
+                              >
+                                {isSharing ? (
+                                  <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-current mr-2"></div>
+                                ) : (
+                                  <Share2 className="w-4 h-4 mr-2" />
+                                )}
+                                {isSharing ? 'Sharing...' : 'Share Map'}
                               </Button>
                             </div>
                           </div>
