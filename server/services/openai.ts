@@ -1493,6 +1493,106 @@ Return ONLY valid JSON, no additional text.`
       throw new Error('Failed to parse resume structure');
     }
   }
+
+  async generateMindMap(text: string) {
+    try {
+      const chunks = this.chunkText(text, 15000);
+      
+      if (chunks.length === 1) {
+        const response = await openai.chat.completions.create({
+          model: "gpt-4o",
+          messages: [
+            {
+              role: "system",
+              content: `You are an expert at creating structured mind maps from educational content. 
+              
+              Analyze the provided text and create a hierarchical mind map structure that shows:
+              1. Main central topic
+              2. Primary branches (major themes/sections)
+              3. Secondary branches (subtopics)
+              4. Key details and connections
+              
+              Return a JSON object with this structure:
+              {
+                "centralTopic": "Main subject of the document",
+                "branches": [
+                  {
+                    "title": "Branch 1 Title",
+                    "color": "blue",
+                    "subtopics": [
+                      {
+                        "title": "Subtopic 1",
+                        "details": ["Key point 1", "Key point 2"]
+                      }
+                    ]
+                  }
+                ],
+                "connections": [
+                  {
+                    "from": "Topic A",
+                    "to": "Topic B", 
+                    "relationship": "leads to"
+                  }
+                ]
+              }
+              
+              Use colors: blue, green, purple, orange, red, teal for different branches.
+              Focus on creating 4-8 main branches with 2-4 subtopics each.`
+            },
+            {
+              role: "user",
+              content: `Create a mind map structure for this content:\n\n${text}`
+            }
+          ],
+          temperature: 0.7,
+        });
+
+        return JSON.parse(response.choices[0].message.content || '{}');
+      } else {
+        // For large documents, process chunks and merge
+        const chunkResults = [];
+        for (const chunk of chunks) {
+          const response = await openai.chat.completions.create({
+            model: "gpt-4o",
+            messages: [
+              {
+                role: "system",
+                content: `Extract key topics and concepts from this text chunk for mind map creation. 
+                Return JSON with: {"topics": ["topic1", "topic2"], "concepts": [{"name": "concept", "description": "brief desc"}]}`
+              },
+              {
+                role: "user",
+                content: chunk
+              }
+            ],
+            temperature: 0.3,
+          });
+          chunkResults.push(JSON.parse(response.choices[0].message.content || '{}'));
+        }
+        
+        // Merge all chunk results into final mind map
+        const mergeResponse = await openai.chat.completions.create({
+          model: "gpt-4o",
+          messages: [
+            {
+              role: "system",
+              content: `Combine these extracted topics into a cohesive mind map structure. Use the same JSON format as before.`
+            },
+            {
+              role: "user",
+              content: `Merge these topics into a mind map: ${JSON.stringify(chunkResults)}`
+            }
+          ],
+          temperature: 0.5,
+        });
+        
+        return JSON.parse(mergeResponse.choices[0].message.content || '{}');
+      }
+    } catch (error) {
+      console.error('Error generating mind map:', error);
+      throw new Error('Failed to generate mind map');
+    }
+  }
 }
 
 export const openaiService = new OpenAIService();

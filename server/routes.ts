@@ -230,6 +230,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
           // Note: advancedQuiz is stored in the quizzes table, not the studySets table
           result = { advancedQuiz, questions: result.questions };
           break;
+        case 'mindmap':
+          result = await openaiService.generateMindMap(text);
+          console.log("Generated mind map:", JSON.stringify(result, null, 2));
+          // Store mind map data in study set
+          await storage.updateStudySet(studySetId, {
+            mindMap: result,
+          });
+          break;
         default:
           return res.status(400).json({ message: 'Invalid action' });
       }
