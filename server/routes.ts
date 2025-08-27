@@ -1225,34 +1225,74 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       ];
 
-      // Smart topic detection from document content
+      // Smart topic detection from document content with priority scoring
       const detectTopicFromContent = (content: string): string[] => {
         const lowerContent = content.toLowerCase();
-        const topics = [];
+        const topicScores: { [key: string]: number } = {};
         
-        // Web Development
-        if (lowerContent.includes('html') || lowerContent.includes('css') || lowerContent.includes('javascript')) {
-          topics.push('web development', 'html', 'css', 'javascript');
-        }
+        // Security/Cryptography - High priority keywords
+        const securityKeywords = ['cryptography', 'network security', 'cybersecurity', 'encryption', 'cipher', 'security lecture', 'security notes', 'cryptographic', 'network protection'];
+        securityKeywords.forEach(keyword => {
+          const matches = (lowerContent.match(new RegExp(keyword, 'g')) || []).length;
+          if (matches > 0) {
+            topicScores['security'] = (topicScores['security'] || 0) + matches * 10; // High weight
+          }
+        });
         
-        // Security/Cryptography
-        if (lowerContent.includes('cryptography') || lowerContent.includes('network security') || 
-            lowerContent.includes('cybersecurity') || lowerContent.includes('encryption') ||
-            lowerContent.includes('security') || lowerContent.includes('cipher')) {
-          topics.push('security', 'cryptography', 'network security', 'cybersecurity');
-        }
+        // Web Development - Lower priority unless explicitly mentioned
+        const webKeywords = ['html markup', 'css styling', 'web development', 'frontend development', 'html tags'];
+        webKeywords.forEach(keyword => {
+          const matches = (lowerContent.match(new RegExp(keyword, 'g')) || []).length;
+          if (matches > 0) {
+            topicScores['web'] = (topicScores['web'] || 0) + matches * 3; // Lower weight
+          }
+        });
         
         // Data Science
-        if (lowerContent.includes('data science') || lowerContent.includes('machine learning') || 
-            lowerContent.includes('statistics') || lowerContent.includes('analytics')) {
-          topics.push('data science', 'machine learning', 'statistics');
+        const dataKeywords = ['data science', 'machine learning', 'statistics', 'analytics', 'data analysis'];
+        dataKeywords.forEach(keyword => {
+          const matches = (lowerContent.match(new RegExp(keyword, 'g')) || []).length;
+          if (matches > 0) {
+            topicScores['data'] = (topicScores['data'] || 0) + matches * 8;
+          }
+        });
+        
+        // Algorithms/Computer Science - Generic, lower priority
+        const csKeywords = ['algorithm', 'data structure', 'programming concepts'];
+        csKeywords.forEach(keyword => {
+          const matches = (lowerContent.match(new RegExp(keyword, 'g')) || []).length;
+          if (matches > 0) {
+            topicScores['cs'] = (topicScores['cs'] || 0) + matches * 2; // Very low weight
+          }
+        });
+        
+        // Find the highest scoring topic
+        const sortedTopics = Object.entries(topicScores)
+          .sort(([,a], [,b]) => b - a)
+          .slice(0, 2); // Take top 2 topics
+        
+        const topics = [];
+        for (const [topic, score] of sortedTopics) {
+          if (score > 5) { // Minimum threshold
+            switch (topic) {
+              case 'security':
+                topics.push('security', 'cryptography', 'network security', 'cybersecurity');
+                break;
+              case 'web':
+                topics.push('web development', 'html', 'css', 'javascript');
+                break;
+              case 'data':
+                topics.push('data science', 'machine learning', 'statistics');
+                break;
+              case 'cs':
+                topics.push('algorithms', 'computer science', 'programming');
+                break;
+            }
+          }
         }
         
-        // Algorithms/Computer Science
-        if (lowerContent.includes('algorithm') || lowerContent.includes('data structure') || 
-            lowerContent.includes('computer science') || lowerContent.includes('programming')) {
-          topics.push('algorithms', 'computer science', 'programming');
-        }
+        console.log('Topic scores:', topicScores);
+        console.log('Selected topics:', topics);
         
         return topics;
       };
@@ -1266,9 +1306,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         
         const searchTerms = [
           ...detectedTopics.map(t => t.toLowerCase()),
-          searchQuery?.toLowerCase(),
-          // Include document title/first few words for context
-          ...documentContent.toLowerCase().split(' ').slice(0, 10)
+          searchQuery?.toLowerCase()
         ].filter(Boolean);
         
         console.log('Search terms detected:', searchTerms);
