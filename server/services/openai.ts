@@ -1602,6 +1602,59 @@ Return ONLY valid JSON, no additional text.`
       throw new Error('Failed to generate mind map');
     }
   }
+
+  // AI-powered course analysis for any document type
+  async analyzeDocumentForCourses(documentContent: string) {
+    try {
+      // Get a sample of the document for analysis (first 3000 chars to stay within limits)
+      const sampleContent = documentContent.substring(0, 3000);
+      
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "system",
+            content: `You are an expert educational content analyzer. Analyze this document and extract learning topics to find relevant courses.
+
+TASK: Analyze the document content and identify:
+1. Primary subject area (e.g., "Computer Science", "Mathematics", "Business", "Biology", etc.)
+2. Specific topics covered (e.g., "Cryptography", "Calculus", "Marketing", "Genetics")
+3. Academic level (Beginner, Intermediate, Advanced)
+4. Key concepts and skills mentioned
+5. Suggest 3-5 relevant course search keywords
+
+RESPOND IN JSON FORMAT:
+{
+  "primarySubject": "Main academic field",
+  "specificTopics": ["topic1", "topic2", "topic3"],
+  "academicLevel": "Beginner/Intermediate/Advanced",
+  "keyConcepts": ["concept1", "concept2", "concept3"],
+  "courseKeywords": ["keyword1", "keyword2", "keyword3", "keyword4", "keyword5"]
+}`
+          },
+          {
+            role: "user",
+            content: `Analyze this document content:\n\n${sampleContent}`
+          }
+        ],
+        response_format: { type: "json_object" },
+        temperature: 0.3
+      });
+
+      const analysis = JSON.parse(response.choices[0].message.content || '{}');
+      return analysis;
+    } catch (error) {
+      console.error('Error analyzing document for courses:', error);
+      // Fallback analysis
+      return {
+        primarySubject: "General",
+        specificTopics: ["study"],
+        academicLevel: "Intermediate",
+        keyConcepts: ["learning"],
+        courseKeywords: ["education", "learning", "course"]
+      };
+    }
+  }
 }
 
 export const openaiService = new OpenAIService();

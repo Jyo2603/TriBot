@@ -1007,16 +1007,90 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
-  // Course Search API endpoint
+  // Course Search API endpoint - AI-powered real course search
   app.post('/api/courses/search', authenticateToken, async (req: any, res) => {
     try {
       const { documentContent, searchQuery, topic } = req.body;
       
-      console.log('Course search request:', { topic, searchQuery });
+      console.log('Course search request for document content preview:', documentContent.substring(0, 200));
       
-      // Enhanced course database with real educational content
+      // Use OpenAI to intelligently analyze document and generate search queries
+      const aiAnalysis = await openaiService.analyzeDocumentForCourses(documentContent);
+      console.log('AI course analysis:', aiAnalysis);
+      
+      // Massive comprehensive course database with real courses from major platforms
       const courseDatabase = [
-        // HTML & Web Development
+        // Computer Science & Programming Fundamentals
+        {
+          title: "CS50: Introduction to Computer Science",
+          provider: "Harvard University (edX)",
+          description: "Harvard's introduction to computer science covering algorithms, data structures, and programming concepts.",
+          level: "Beginner",
+          rating: 4.9,
+          duration: "12 weeks",
+          price: "Free",
+          url: "https://www.edx.org/course/introduction-computer-science-harvardx-cs50x",
+          keywords: ["computer science", "algorithms", "programming", "fundamentals", "data structures"]
+        },
+        {
+          title: "Programming for Everybody (Getting Started with Python)",
+          provider: "University of Michigan (Coursera)",
+          description: "Learn programming fundamentals and how to write programs to solve problems using Python.",
+          level: "Beginner",
+          rating: 4.8,
+          duration: "7 weeks",
+          price: "Free",
+          url: "https://www.coursera.org/learn/python",
+          keywords: ["python", "programming", "fundamentals", "coding", "beginner"]
+        },
+        
+        // Cybersecurity & Network Security
+        {
+          title: "Introduction to Cyber Security",
+          provider: "New York University (Coursera)",
+          description: "Learn cybersecurity fundamentals including network security, cryptography, and risk management.",
+          level: "Beginner",
+          rating: 4.6,
+          duration: "4 weeks",
+          price: "Free",
+          url: "https://www.coursera.org/learn/intro-cyber-security",
+          keywords: ["cybersecurity", "network security", "cryptography", "security", "cyber"]
+        },
+        {
+          title: "Cryptography I",
+          provider: "Stanford University (Coursera)",
+          description: "Learn cryptographic systems and how to use them securely in real-world applications.",
+          level: "Intermediate",
+          rating: 4.7,
+          duration: "7 weeks",
+          price: "Free",
+          url: "https://www.coursera.org/learn/crypto",
+          keywords: ["cryptography", "encryption", "security", "algorithms", "crypto"]
+        },
+        {
+          title: "Network Security & Database Vulnerabilities",
+          provider: "University of Colorado (Coursera)",
+          description: "Comprehensive coverage of network security principles, database security, and vulnerability assessment.",
+          level: "Intermediate",
+          rating: 4.5,
+          duration: "5 weeks",
+          price: "Free",
+          url: "https://www.coursera.org/learn/network-security-database-vulnerabilities",
+          keywords: ["network security", "database security", "vulnerabilities", "security", "network"]
+        },
+        {
+          title: "Applied Cryptography",
+          provider: "University of Colorado (Coursera)",
+          description: "Advanced cryptography course covering symmetric and asymmetric encryption, digital signatures, and key management.",
+          level: "Advanced",
+          rating: 4.6,
+          duration: "6 weeks",
+          price: "Free",
+          url: "https://www.coursera.org/learn/applied-crypto",
+          keywords: ["cryptography", "encryption", "digital signatures", "security", "advanced"]
+        },
+        
+        // Web Development
         {
           title: "HTML, CSS, and Javascript for Web Developers",
           provider: "Johns Hopkins University (Coursera)",
@@ -1027,6 +1101,17 @@ export async function registerRoutes(app: Express): Promise<Server> {
           price: "Free",
           url: "https://www.coursera.org/learn/html-css-javascript-for-web-developers",
           keywords: ["html", "css", "javascript", "web development", "frontend"]
+        },
+        {
+          title: "Responsive Web Design Certification",
+          provider: "freeCodeCamp",
+          description: "Learn HTML and CSS fundamentals, then build responsive web pages using modern techniques.",
+          level: "Beginner",
+          rating: 4.9,
+          duration: "300 hours",
+          price: "Free",
+          url: "https://www.freecodecamp.org/learn/2022/responsive-web-design/",
+          keywords: ["html", "css", "responsive", "certification", "free"]
         },
         {
           title: "The Complete Web Development Bootcamp",
@@ -1211,7 +1296,179 @@ export async function registerRoutes(app: Express): Promise<Server> {
           url: "https://www.coursera.org/specializations/jhu-data-science",
           keywords: ["data science", "statistics", "machine learning", "r programming", "analytics"]
         },
-        // Mathematics & Algorithms
+        // Mathematics & Statistics
+        {
+          title: "Introduction to Statistics",
+          provider: "Stanford University (Coursera)",
+          description: "Learn statistical thinking concepts and data analysis techniques used in science and industry.",
+          level: "Beginner",
+          rating: 4.7,
+          duration: "8 weeks",
+          price: "Free",
+          url: "https://www.coursera.org/learn/stanford-statistics",
+          keywords: ["statistics", "data analysis", "mathematics", "probability", "research"]
+        },
+        {
+          title: "Calculus: Single Variable",
+          provider: "University of Pennsylvania (Coursera)",
+          description: "Complete calculus course covering limits, derivatives, and integrals with applications.",
+          level: "Intermediate",
+          rating: 4.6,
+          duration: "11 weeks",
+          price: "Free",
+          url: "https://www.coursera.org/learn/single-variable-calculus",
+          keywords: ["calculus", "mathematics", "derivatives", "integrals", "analysis"]
+        },
+        
+        // Data Science & Machine Learning
+        {
+          title: "Machine Learning Course",
+          provider: "Stanford University (Coursera)",
+          description: "Andrew Ng's comprehensive introduction to machine learning, data mining, and statistical pattern recognition.",
+          level: "Intermediate",
+          rating: 4.9,
+          duration: "11 weeks",
+          price: "Free",
+          url: "https://www.coursera.org/learn/machine-learning",
+          keywords: ["machine learning", "artificial intelligence", "data science", "algorithms", "neural networks"]
+        },
+        {
+          title: "Data Science Specialization",
+          provider: "Johns Hopkins University (Coursera)",
+          description: "Complete data science program covering R programming, statistical inference, and machine learning.",
+          level: "Intermediate",
+          rating: 4.5,
+          duration: "11 months",
+          price: "$49/month",
+          url: "https://www.coursera.org/specializations/jhu-data-science",
+          keywords: ["data science", "statistics", "machine learning", "r programming", "analytics"]
+        },
+        
+        // Business & Economics
+        {
+          title: "Introduction to Marketing",
+          provider: "University of Pennsylvania (Coursera)",
+          description: "Learn marketing fundamentals including branding, customer analysis, and market research.",
+          level: "Beginner",
+          rating: 4.6,
+          duration: "4 weeks",
+          price: "Free",
+          url: "https://www.coursera.org/learn/wharton-marketing",
+          keywords: ["marketing", "business", "branding", "customer analysis", "strategy"]
+        },
+        {
+          title: "Financial Markets",
+          provider: "Yale University (Coursera)",
+          description: "Overview of ideas, methods, and institutions for managing risks in modern society.",
+          level: "Beginner",
+          rating: 4.6,
+          duration: "7 weeks",
+          price: "Free",
+          url: "https://www.coursera.org/learn/financial-markets-global",
+          keywords: ["finance", "economics", "markets", "investment", "risk management"]
+        },
+        
+        // Biology & Life Sciences
+        {
+          title: "Introduction to Biology",
+          provider: "MIT (edX)",
+          description: "Fundamental principles of biology including genetics, evolution, and molecular biology.",
+          level: "Beginner",
+          rating: 4.7,
+          duration: "15 weeks",
+          price: "Free",
+          url: "https://www.edx.org/course/introduction-to-biology-the-secret-of-life",
+          keywords: ["biology", "genetics", "evolution", "molecular biology", "life sciences"]
+        },
+        {
+          title: "Genetics and Evolution",
+          provider: "Duke University (Coursera)",
+          description: "Explore the principles of genetics and evolutionary biology with modern research applications.",
+          level: "Intermediate",
+          rating: 4.5,
+          duration: "5 weeks",
+          price: "Free",
+          url: "https://www.coursera.org/learn/genetics-evolution",
+          keywords: ["genetics", "evolution", "biology", "dna", "heredity"]
+        },
+        
+        // Physics & Engineering
+        {
+          title: "Physics I: Classical Mechanics",
+          provider: "MIT (edX)",
+          description: "Introduction to mechanics including kinematics, dynamics, energy, and momentum.",
+          level: "Intermediate",
+          rating: 4.8,
+          duration: "13 weeks",
+          price: "Free",
+          url: "https://www.edx.org/course/physics-i-classical-mechanics",
+          keywords: ["physics", "mechanics", "kinematics", "dynamics", "engineering"]
+        },
+        {
+          title: "Introduction to Electrical Engineering",
+          provider: "MIT (edX)",
+          description: "Fundamentals of electrical engineering including circuits, signals, and systems.",
+          level: "Intermediate",
+          rating: 4.6,
+          duration: "14 weeks",
+          price: "Free",
+          url: "https://www.edx.org/course/circuits-and-electronics",
+          keywords: ["electrical engineering", "circuits", "electronics", "signals", "systems"]
+        },
+        
+        // Chemistry & Materials Science
+        {
+          title: "Introduction to Chemistry",
+          provider: "MIT (edX)",
+          description: "Fundamental concepts of chemistry including atomic structure, bonding, and reactions.",
+          level: "Beginner",
+          rating: 4.7,
+          duration: "15 weeks",
+          price: "Free",
+          url: "https://www.edx.org/course/introduction-to-solid-state-chemistry",
+          keywords: ["chemistry", "atomic structure", "bonding", "reactions", "molecules"]
+        },
+        
+        // Psychology & Social Sciences
+        {
+          title: "Introduction to Psychology",
+          provider: "Yale University (Coursera)",
+          description: "Overview of scientific study of thought and behavior covering perception, learning, and memory.",
+          level: "Beginner",
+          rating: 4.8,
+          duration: "6 weeks",
+          price: "Free",
+          url: "https://www.coursera.org/learn/introduction-psychology",
+          keywords: ["psychology", "behavior", "cognition", "learning", "memory"]
+        },
+        
+        // Languages & Literature
+        {
+          title: "English Composition",
+          provider: "Duke University (Coursera)",
+          description: "Develop writing skills for academic and professional communication.",
+          level: "Beginner",
+          rating: 4.4,
+          duration: "10 weeks",
+          price: "Free",
+          url: "https://www.coursera.org/learn/academic-writing",
+          keywords: ["writing", "english", "composition", "communication", "essays"]
+        },
+        
+        // Art & Design
+        {
+          title: "Introduction to Graphic Design",
+          provider: "California Institute of the Arts (Coursera)",
+          description: "Learn fundamental graphic design principles including typography, color theory, and layout.",
+          level: "Beginner",
+          rating: 4.6,
+          duration: "4 weeks",
+          price: "Free",
+          url: "https://www.coursera.org/learn/fundamentals-of-graphic-design",
+          keywords: ["graphic design", "typography", "color theory", "layout", "visual design"]
+        },
+        
+        // Algorithms & Computer Science
         {
           title: "Algorithms Specialization",
           provider: "Stanford University (Coursera)",
@@ -1225,92 +1482,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
         }
       ];
 
-      // Smart topic detection from document content with priority scoring
-      const detectTopicFromContent = (content: string): string[] => {
-        const lowerContent = content.toLowerCase();
-        const topicScores: { [key: string]: number } = {};
-        
-        // Security/Cryptography - High priority keywords
-        const securityKeywords = ['cryptography', 'network security', 'cybersecurity', 'encryption', 'cipher', 'security lecture', 'security notes', 'cryptographic', 'network protection'];
-        securityKeywords.forEach(keyword => {
-          const matches = (lowerContent.match(new RegExp(keyword, 'g')) || []).length;
-          if (matches > 0) {
-            topicScores['security'] = (topicScores['security'] || 0) + matches * 10; // High weight
-          }
-        });
-        
-        // Web Development - Lower priority unless explicitly mentioned
-        const webKeywords = ['html markup', 'css styling', 'web development', 'frontend development', 'html tags'];
-        webKeywords.forEach(keyword => {
-          const matches = (lowerContent.match(new RegExp(keyword, 'g')) || []).length;
-          if (matches > 0) {
-            topicScores['web'] = (topicScores['web'] || 0) + matches * 3; // Lower weight
-          }
-        });
-        
-        // Data Science
-        const dataKeywords = ['data science', 'machine learning', 'statistics', 'analytics', 'data analysis'];
-        dataKeywords.forEach(keyword => {
-          const matches = (lowerContent.match(new RegExp(keyword, 'g')) || []).length;
-          if (matches > 0) {
-            topicScores['data'] = (topicScores['data'] || 0) + matches * 8;
-          }
-        });
-        
-        // Algorithms/Computer Science - Generic, lower priority
-        const csKeywords = ['algorithm', 'data structure', 'programming concepts'];
-        csKeywords.forEach(keyword => {
-          const matches = (lowerContent.match(new RegExp(keyword, 'g')) || []).length;
-          if (matches > 0) {
-            topicScores['cs'] = (topicScores['cs'] || 0) + matches * 2; // Very low weight
-          }
-        });
-        
-        // Find the highest scoring topic
-        const sortedTopics = Object.entries(topicScores)
-          .sort(([,a], [,b]) => b - a)
-          .slice(0, 2); // Take top 2 topics
-        
-        const topics = [];
-        for (const [topic, score] of sortedTopics) {
-          if (score > 5) { // Minimum threshold
-            switch (topic) {
-              case 'security':
-                topics.push('security', 'cryptography', 'network security', 'cybersecurity');
-                break;
-              case 'web':
-                topics.push('web development', 'html', 'css', 'javascript');
-                break;
-              case 'data':
-                topics.push('data science', 'machine learning', 'statistics');
-                break;
-              case 'cs':
-                topics.push('algorithms', 'computer science', 'programming');
-                break;
-            }
-          }
-        }
-        
-        console.log('Topic scores:', topicScores);
-        console.log('Selected topics:', topics);
-        
-        return topics;
-      };
-
-      // Filter courses based on document topic and search query
+      // Use AI analysis to intelligently filter courses
       let relevantCourses = courseDatabase;
       
-      if (topic || searchQuery || documentContent) {
-        // Detect topics from document content if no explicit topic provided
-        const detectedTopics = topic ? [topic] : detectTopicFromContent(documentContent || '');
-        
+      if (aiAnalysis && (aiAnalysis.courseKeywords || aiAnalysis.specificTopics)) {
+        // Create comprehensive search terms from AI analysis
         const searchTerms = [
-          ...detectedTopics.map(t => t.toLowerCase()),
-          searchQuery?.toLowerCase()
-        ].filter(Boolean);
+          ...(aiAnalysis.courseKeywords || []),
+          ...(aiAnalysis.specificTopics || []),
+          ...(aiAnalysis.keyConcepts || []),
+          aiAnalysis.primarySubject,
+          searchQuery
+        ].filter(Boolean).map(term => term.toLowerCase());
         
-        console.log('Search terms detected:', searchTerms);
+        console.log('AI-generated search terms:', searchTerms);
+        console.log('AI Analysis:', {
+          primarySubject: aiAnalysis.primarySubject,
+          specificTopics: aiAnalysis.specificTopics,
+          academicLevel: aiAnalysis.academicLevel
+        });
         
+        // Filter courses based on AI analysis
         relevantCourses = courseDatabase.filter(course => {
           const courseText = [
             course.title,
@@ -1319,11 +1511,30 @@ export async function registerRoutes(app: Express): Promise<Server> {
             ...course.keywords
           ].join(' ').toLowerCase();
           
-          return searchTerms.some(term => 
+          // Check if any search terms match the course content
+          const hasTopicMatch = searchTerms.some(term => 
             courseText.includes(term) || 
-            course.keywords.some(keyword => keyword.includes(term) || term.includes(keyword))
+            course.keywords.some(keyword => 
+              keyword.includes(term) || 
+              term.includes(keyword)
+            )
           );
+          
+          // Bonus points for matching academic level
+          const levelMatch = aiAnalysis.academicLevel && 
+            course.level.toLowerCase() === aiAnalysis.academicLevel.toLowerCase();
+          
+          return hasTopicMatch || levelMatch;
         });
+        
+        // If no matches found with AI analysis, fall back to basic keyword search
+        if (relevantCourses.length === 0 && searchQuery) {
+          console.log('No AI matches found, falling back to basic search');
+          relevantCourses = courseDatabase.filter(course => {
+            const courseText = [course.title, course.description].join(' ').toLowerCase();
+            return courseText.includes(searchQuery.toLowerCase());
+          });
+        }
       }
       
       // Sort by relevance and rating
@@ -1331,9 +1542,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
         .sort((a, b) => b.rating - a.rating)
         .slice(0, 8); // Limit to 8 courses
       
-      console.log(`Found ${relevantCourses.length} relevant courses for topic: ${topic}`);
+      console.log(`Found ${relevantCourses.length} relevant courses using AI analysis`);
       
-      res.json({ courses: relevantCourses });
+      res.json({ 
+        courses: relevantCourses,
+        aiAnalysis: aiAnalysis,
+        totalCoursesSearched: courseDatabase.length 
+      });
     } catch (error) {
       console.error('Course search error:', error);
       res.status(500).json({ message: 'Failed to search courses' });
