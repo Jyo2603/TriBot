@@ -35,10 +35,8 @@ export default function Landing() {
       features: [
         "Document analysis & smart summaries",
         "Interactive flashcard generation with AI chat",
-        "Adaptive quiz creation with progress tracking",
-        "Course discovery with real-time tutor search",
-        "Collaborative study groups & mind mapping",
-        "Expert tutor matching & live study sessions"
+        "Course discovery with expert tutor matching",
+        "Collaborative study groups & mind mapping"
       ]
     },
     {
@@ -50,12 +48,10 @@ export default function Landing() {
       iconColor: "text-emerald-600 dark:text-emerald-400",
       accentColor: "from-emerald-500 to-teal-600",
       features: [
-        "Complete career preparation planning",
         "Resume analysis with ATS optimization",
         "Real-time job matching & salary insights",
         "Company research & culture analysis",
-        "AI-powered interview simulation & feedback",
-        "Professional mentor matching & networking"
+        "AI-powered interview simulation & feedback"
       ]
     },
     {
@@ -70,8 +66,7 @@ export default function Landing() {
         "Natural language task creation",
         "Smart schedule optimization",
         "Productivity insights & analytics",
-        "Goal tracking & milestones",
-        "Intelligent time blocking"
+        "Goal tracking & milestones"
       ]
     },
   ];
