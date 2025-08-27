@@ -1395,14 +1395,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
         // Business & Economics
         {
           title: "Introduction to Marketing",
-          provider: "University of Pennsylvania (Coursera)",
-          description: "Learn marketing fundamentals including branding, customer analysis, and market research.",
+          provider: "University of Pennsylvania Wharton (Coursera)",
+          description: "Learn marketing fundamentals including branding, customer analysis, and market research from Wharton Business School.",
           level: "Beginner",
           rating: 4.6,
           duration: "4 weeks",
           price: "Free",
           url: "https://www.coursera.org/learn/wharton-marketing",
-          keywords: ["marketing", "business", "branding", "customer analysis", "strategy"]
+          keywords: ["marketing", "business", "branding", "customer analysis", "strategy", "wharton"]
         },
         {
           title: "Financial Markets",
@@ -1416,28 +1416,50 @@ export async function registerRoutes(app: Express): Promise<Server> {
           keywords: ["finance", "economics", "markets", "investment", "risk management"]
         },
         
-        // Biology & Life Sciences
+        // REAL Biology & Life Sciences Courses
         {
-          title: "Introduction to Biology",
+          title: "Introduction to Biology - The Secret of Life",
           provider: "MIT (edX)",
-          description: "Fundamental principles of biology including genetics, evolution, and molecular biology.",
+          description: "Fundamental principles of biochemistry, genetics, molecular biology, recombinant DNA, genomics, and medicine.",
           level: "Beginner",
-          rating: 4.7,
+          rating: 4.6,
           duration: "15 weeks",
           price: "Free",
           url: "https://www.edx.org/course/introduction-to-biology-the-secret-of-life",
-          keywords: ["biology", "genetics", "evolution", "molecular biology", "life sciences"]
+          keywords: ["biology", "genetics", "molecular biology", "biochemistry", "life sciences", "genomics"]
         },
         {
-          title: "Genetics and Evolution",
+          title: "Introduction to Genetics and Evolution",
           provider: "Duke University (Coursera)",
           description: "Explore the principles of genetics and evolutionary biology with modern research applications.",
-          level: "Intermediate",
-          rating: 4.5,
+          level: "Mixed",
+          rating: 4.8,
           duration: "5 weeks",
           price: "Free",
           url: "https://www.coursera.org/learn/genetics-evolution",
-          keywords: ["genetics", "evolution", "biology", "dna", "heredity"]
+          keywords: ["genetics", "evolution", "biology", "dna", "heredity", "molecular biology"]
+        },
+        {
+          title: "Introduction to Bioinformatics",
+          provider: "Birla Institute of Technology (Coursera)",
+          description: "Learn bioinformatics fundamentals including data management, analysis, and computational biology methods.",
+          level: "Beginner", 
+          rating: 4.5,
+          duration: "4 weeks",
+          price: "Free",
+          url: "https://www.coursera.org/learn/bits-introduction-to-bioinformatics",
+          keywords: ["bioinformatics", "biology", "data analysis", "computational biology", "genetics"]
+        },
+        {
+          title: "Introductory Human Physiology",
+          provider: "Duke University (Coursera)", 
+          description: "Learn how the human body functions including cardiovascular, respiratory, and nervous systems.",
+          level: "Beginner",
+          rating: 4.8,
+          duration: "12 weeks",
+          price: "Free",
+          url: "https://www.coursera.org/learn/physiology",
+          keywords: ["physiology", "human body", "anatomy", "biology", "health", "medicine"]
         },
         
         // Physics & Engineering
@@ -1725,45 +1747,68 @@ export async function registerRoutes(app: Express): Promise<Server> {
           keywords: ["education", "pedagogy", "learning theory", "teaching", "educational psychology", "curriculum"]
         },
         
-        // Agriculture & Food Science
+        // Additional Biology Courses
         {
-          title: "Sustainable Agriculture",
-          provider: "University of Florida (edX)",
-          description: "Principles of sustainable farming practices and food security.",
-          level: "Intermediate",
-          rating: 4.5,
-          duration: "8 weeks",
-          price: "Free",
-          url: "https://www.edx.org/course/sustainable-agriculture",
-          keywords: ["agriculture", "sustainability", "farming", "food science", "crop production", "food security"]
-        },
-        
-        // Astronomy & Space Science
-        {
-          title: "Introduction to Astronomy",
-          provider: "Duke University (Coursera)",
-          description: "Survey of the universe including stars, galaxies, and cosmic phenomena.",
+          title: "Cancer Biology",
+          provider: "Johns Hopkins University (Coursera)",
+          description: "Comprehensive understanding of cancer biology including molecular mechanisms and treatment approaches.",
           level: "Beginner",
           rating: 4.8,
-          duration: "9 weeks",
-          price: "Free",
-          url: "https://www.coursera.org/learn/astronomy",
-          keywords: ["astronomy", "astrophysics", "space", "universe", "stars", "planets", "cosmology"]
-        },
-        
-        // Linguistics & Communication
-        {
-          title: "Introduction to Linguistics",
-          provider: "Leiden University (Coursera)",
-          description: "Scientific study of language including phonetics, syntax, and semantics.",
-          level: "Intermediate",
-          rating: 4.4,
           duration: "7 weeks",
           price: "Free",
-          url: "https://www.coursera.org/learn/linguistics",
-          keywords: ["linguistics", "language", "phonetics", "syntax", "semantics", "communication", "grammar"]
-        }
-      ];
+          url: "https://www.coursera.org/learn/cancer",
+          keywords: ["cancer", "biology", "oncology", "molecular biology", "medicine", "pathology"]
+        },
+        {
+          title: "Marine Biology",
+          provider: "American Museum of Natural History (Coursera)",
+          description: "Explore marine ecosystems, biodiversity, and conservation of ocean life.",
+          level: "Beginner",
+          rating: 4.8,
+          duration: "4 weeks",
+          price: "Free",
+          url: "https://www.coursera.org/learn/marine-biology",
+          keywords: ["marine biology", "ocean", "ecology", "biodiversity", "conservation", "biology"]
+        },
+        
+        // Additional Computer Science
+        {
+          title: "Python for Data Science",
+          provider: "IBM (Coursera)",
+          description: "Learn Python programming for data science including pandas, numpy, and data visualization.",
+          level: "Beginner",
+          rating: 4.6,
+          duration: "5 weeks",
+          price: "Free",
+          url: "https://www.coursera.org/learn/python-for-applied-data-science-ai",
+          keywords: ["python", "data science", "programming", "pandas", "numpy", "data analysis"]
+        },
+        
+        // Mathematics
+        {
+          title: "Introduction to Mathematical Thinking",
+          provider: "Stanford University (Coursera)",
+          description: "Learn mathematical thinking and reasoning skills essential for higher mathematics.",
+          level: "Intermediate",
+          rating: 4.8,
+          duration: "10 weeks",
+          price: "Free",
+          url: "https://www.coursera.org/learn/mathematical-thinking",
+          keywords: ["mathematics", "mathematical thinking", "logic", "proofs", "reasoning"]
+        },
+        
+        // Additional Physics
+        {
+          title: "Quantum Mechanics",
+          provider: "MIT (edX)",
+          description: "Introduction to quantum mechanics including wave functions, operators, and quantum systems.",
+          level: "Advanced",
+          rating: 4.7,
+          duration: "16 weeks",
+          price: "Free",
+          url: "https://www.edx.org/course/quantum-mechanics",
+          keywords: ["quantum mechanics", "physics", "wave functions", "quantum systems", "modern physics"]
+        }];
 
       // Use AI analysis to intelligently filter courses
       let relevantCourses = courseDatabase;
