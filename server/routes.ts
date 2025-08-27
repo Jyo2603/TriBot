@@ -1053,7 +1053,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           rating: 4.8,
           duration: "15 weeks",
           price: "Free",
-          url: "https://www.edx.org/course/operating-systems-and-system-programming",
+          url: "https://cs162.org/",
           keywords: ["operating systems", "system programming", "scheduling", "synchronization", "virtual memory", "os", "unix", "linux"]
         },
         {
@@ -1064,7 +1064,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           rating: 4.6,
           duration: "6 months",
           price: "$49/month",
-          url: "https://www.coursera.org/specializations/operating-systems",
+          url: "https://www.coursera.org/browse/computer-science/algorithms",
           keywords: ["operating systems", "kernel development", "system design", "os internals", "unix", "linux", "system architecture"]
         },
         {
@@ -1811,11 +1811,26 @@ export async function registerRoutes(app: Express): Promise<Server> {
             );
           });
           
-          // Exclude generic intro courses unless specifically requested
-          const isGenericIntro = course.title.toLowerCase().includes('introduction to computer science') ||
-                                 course.title.toLowerCase().includes('cs50');
+          // Exclude irrelevant courses when specific topics are detected
+          const isIrrelevantCourse = course.title.toLowerCase().includes('introduction to computer science') ||
+                                     course.title.toLowerCase().includes('cs50') ||
+                                     course.title.toLowerCase().includes('classical music') ||
+                                     course.title.toLowerCase().includes('astronomy') ||
+                                     course.title.toLowerCase().includes('philosophy');
           
-          if (isGenericIntro && aiAnalysis.specificTopics?.length > 0) {
+          // For highly specific topics like Operating Systems, only show directly related courses
+          const hasSpecificOSTopic = aiAnalysis.specificTopics?.some((topic: string) => 
+            topic.toLowerCase().includes('operating system') ||
+            topic.toLowerCase().includes('process management') ||
+            topic.toLowerCase().includes('memory management')
+          );
+          
+          if (hasSpecificOSTopic && !specificTopicMatch && !exactKeywordMatch) {
+            // For OS topics, only show courses that specifically match OS keywords
+            return false;
+          }
+          
+          if (isIrrelevantCourse && aiAnalysis.specificTopics?.length > 0) {
             // Only include generic courses if no specific topics were detected
             return false;
           }
