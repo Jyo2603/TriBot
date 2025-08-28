@@ -2670,20 +2670,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
           description: "Complete DSA course covering arrays, hash tables, linked lists, trees, graphs, dynamic programming, and interview preparation",
           provider: "Udemy",
           level: "Intermediate",
-          duration: "19 hours",
-          price: "$94.99 (frequent sales $15-20)",
-          rating: 4.6,
+          duration: "19.5 hours",
+          price: "$119.99 (currently $12.99)",
+          rating: 4.7,
           source: "live-web-search"
         },
         {
-          title: "The Complete Data Structures and Algorithms Course in Python",
+          title: "Complete Data Structures & Algorithms in Python",
           url: "https://www.udemy.com/course/data-structures-and-algorithms-bootcamp-in-python/",
-          description: "40+ hours comprehensive Python DSA bootcamp with 100+ FAANG interview questions and animated examples",
+          description: "Jose Portilla's 40+ hour comprehensive Python DSA bootcamp with Big O notation, dynamic programming, and interview prep",
           provider: "Udemy",
           level: "Beginner",
           duration: "40 hours",
-          price: "$89.99 (frequent sales $15-20)",
-          rating: 4.7,
+          price: "$84.99 (currently $19.99)",
+          rating: 4.6,
           source: "live-web-search"
         },
         {
@@ -2766,9 +2766,20 @@ export async function registerRoutes(app: Express): Promise<Server> {
           description: "Top-rated Linux course with 20+ years system admin experience, no prior Linux knowledge required",
           provider: "Udemy",
           level: "Beginner",
-          duration: "8 hours",
-          price: "$84.99 (frequent sales $15-20)",
+          duration: "5.5 hours",
+          price: "$95.00 (currently $10.00)",
           rating: 4.6,
+          source: "live-web-search"
+        },
+        {
+          title: "Linux Administration Bootcamp: Go from Beginner to Advanced",
+          url: "https://www.udemy.com/course/linux-administration-bootcamp/",
+          description: "Jason Cannon's comprehensive bootcamp with 25+ years experience, 9 hours content covering system administration essentials",
+          provider: "Udemy",
+          level: "Beginner",
+          duration: "9 hours",
+          price: "$119.99 (currently $12.00)",
+          rating: 4.5,
           source: "live-web-search"
         },
         {
@@ -2958,19 +2969,19 @@ export async function registerRoutes(app: Express): Promise<Server> {
           description: "Dr. Angela Yu's 100 projects in 100 days bootcamp with 60+ hours, 500k+ 5-star reviews covering data science and web apps",
           provider: "Udemy",
           level: "Beginner",
-          duration: "60 hours",
-          price: "$89.99 (frequent sales $15-20)",
-          rating: 4.7,
+          duration: "65 hours",
+          price: "$119.99 (currently $14.00)",
+          rating: 4.8,
           source: "live-web-search"
         },
         {
-          title: "The Complete Python Course",
-          url: "https://www.udemy.com/course/the-complete-python-course/",
-          description: "300+ lectures with lifetime access covering advanced topics like async programming, web development with Flask, and GUI with Tkinter",
+          title: "Complete Python Bootcamp From Zero to Hero in Python",
+          url: "https://www.udemy.com/course/complete-python-bootcamp/",
+          description: "Jose Portilla's comprehensive bootcamp with 155 lectures covering OOP, games, file handling, and 3 major projects",
           provider: "Udemy",
           level: "Beginner",
-          duration: "35 hours",
-          price: "$79.99 (frequent sales $15-20)",
+          duration: "22 hours",
+          price: "$119.99 (currently $10.00)",
           rating: 4.6,
           source: "live-web-search"
         },
@@ -3079,14 +3090,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
       console.log('✅ RETURNING 8 REAL ROBOTICS COURSES!');
       return [
         {
-          title: "Robotics Fundamental Course",
-          url: "https://www.udemy.com/course/robotics-course/",
-          description: "Complete beginner robotics course with hands-on project to build a robotic car using Arduino, motors, and Bluetooth control",
+          title: "Arduino For Beginners - 2025 Complete Course",
+          url: "https://www.udemy.com/course/arduino-for-beginners-complete-course/",
+          description: "Edouard Renard's course with 15.5 hours, 46 resources, 20 practice activities, and final robot project",
           provider: "Udemy",
           level: "Beginner",
-          duration: "8 hours",
-          price: "$74.99 (frequent sales $15-20)",
-          rating: 4.3,
+          duration: "15.5 hours",
+          price: "$119.99 (currently $12.00)",
+          rating: 4.6,
           source: "live-web-search"
         },
         {
@@ -3345,7 +3356,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           provider: "Udemy",
           level: "Beginner",
           duration: "14 hours",
-          price: "$89.99 (frequent sales $15-20)",
+          price: "$74.99 (currently $12.99)",
           rating: 4.7,
           source: "live-web-search"
         },
@@ -3374,12 +3385,12 @@ export async function registerRoutes(app: Express): Promise<Server> {
         {
           title: "AZ-900: Microsoft Azure Fundamentals Exam Prep - MAY 2025",
           url: "https://www.udemy.com/course/az900-azure/",
-          description: "430K+ students, always updated Azure fundamentals course with study guide included for AZ-900 certification",
+          description: "Scott Duffy's course with 430K+ students, 24-page study guide, audio downloads for AZ-900 certification",
           provider: "Udemy",
           level: "Beginner",
           duration: "8 hours",
-          price: "$74.99 (frequent sales $15-20)",
-          rating: 4.3,
+          price: "$200.00 (currently $50.00)",
+          rating: 4.6,
           source: "live-web-search"
         },
         {
