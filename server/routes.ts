@@ -4490,7 +4490,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Get all available tutors
   app.get('/api/tutors', authenticateToken, async (req, res) => {
     try {
-      const tutors = await tutorService.getOnlineTutors();
+      const tutors = await tutorService.getAllTutors();
       res.json(tutors);
     } catch (error) {
       console.error('Error fetching tutors:', error);
@@ -4538,12 +4538,14 @@ export async function registerRoutes(app: Express): Promise<Server> {
     try {
       const { tutorId, subject, sessionType, scheduledAt } = req.body;
       
-      const session = await tutorService.createSession({
+      const session = await tutorService.createTutoringSession({
         studentId: authenticatedReq.user.id,
         tutorId,
         subject,
-        sessionType,
-        scheduledAt: scheduledAt ? new Date(scheduledAt) : undefined
+        sessionType: sessionType || 'live',
+        status: 'pending',
+        scheduledAt: scheduledAt ? new Date(scheduledAt) : new Date(),
+        notes: ''
       });
       
       res.json(session);
@@ -4557,7 +4559,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.get('/api/tutoring/sessions', authenticateToken, async (req, res) => {
     const authenticatedReq = req as AuthenticatedRequest;
     try {
-      const sessions = await tutorService.getActiveSessions(authenticatedReq.user.id);
+      const sessions = await tutorService.getUserTutoringSessions(authenticatedReq.user.id);
       res.json(sessions);
     } catch (error) {
       console.error('Error fetching sessions:', error);
@@ -4568,7 +4570,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // Start a tutoring session
   app.post('/api/tutoring/sessions/:id/start', authenticateToken, async (req, res) => {
     try {
-      const session = await tutorService.startSession(req.params.id);
+      const session = await tutorService.updateSessionStatus(req.params.id, 'active');
       res.json(session);
     } catch (error) {
       console.error('Error starting session:', error);
@@ -4579,8 +4581,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
   // End a tutoring session
   app.post('/api/tutoring/sessions/:id/end', authenticateToken, async (req, res) => {
     try {
-      const { duration, notes } = req.body;
-      const session = await tutorService.endSession(req.params.id, duration, notes);
+      const session = await tutorService.updateSessionStatus(req.params.id, 'completed');
       res.json(session);
     } catch (error) {
       console.error('Error ending session:', error);
