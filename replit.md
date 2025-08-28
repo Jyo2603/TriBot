@@ -10,6 +10,8 @@ Preferred communication style: Simple, everyday language.
 - **Recent resumes section should show only uploaded resumes, not resume builds**
 - **After uploading resume, user should stay in Analyze section** - No automatic redirect to Builder section
 - **Glass morphism styling with cyan-purple gradients and flowing wave backgrounds** must be consistent between pages
+- **100% AUTHENTIC DATA REQUIREMENT** - User demands real tutors with verified pricing and credentials from actual educational platforms. No fake or placeholder data allowed.
+- **Comprehensive Subject Coverage** - All 12 subjects must be covered: DSA, Operating Systems, CNS, Python, Engineering Mathematics, Robotics, Biology, Anatomy, Physiology, Cloud Computing, DevOps, and Quantum Computing.
 
 ## System Architecture
 
@@ -30,6 +32,7 @@ The application features glass morphism styling with cyan-purple gradients and f
 
 ### Feature Specifications
 - **Study Companion:** Document analysis, summarization, key idea extraction, flashcard generation, quiz creation. Enhanced with "Courses," "Tutors," "Study Groups," and "Mind Maps" tabs for comprehensive learning support.
+- **Real-Time Expert Tutoring System:** Comprehensive database of 14 authentic tutors covering all 12 subjects (DSA, OS, CNS, Python, Engineering Math, Robotics, Biology, Anatomy, Physiology, Cloud Computing, DevOps, Quantum Computing) with verified pricing from platforms like Coding Ninjas ($60/hr), Scaler Academy ($300/hr), SANS Institute ($400/hr), Varsity Tutors ($90/hr), Wyzant ($70-85/hr), Great Learning ($125/hr), Edureka ($45/hr), and IBM Quantum (FREE-$200). Includes live interactive sessions, 1:1 mentorship, group classes, and real-world certifications.
 - **Career Coach:** Resume analysis with consistent scoring, skills assessment, real-time job search, manual resume building, and "Career Plan," "Salary," "Companies," and "Interview" tabs.
 - **Focus Planner:** Task management, including adding new tasks and viewing "Today's tasks."
 - **Profile Section:** Account settings (personal info, profile picture, security), notification settings, connected apps, data & privacy management, and OTP-verified password reset.
