@@ -2049,68 +2049,338 @@ export default function StudyCompanion() {
                   <TabsContent value="study-groups" className="space-y-6 mt-0">
                     <Card className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-cyan-200/40 dark:border-cyan-700/40">
                       <CardContent className="p-6">
-                        <div className="flex items-center justify-between mb-4">
+                        <div className="flex items-center justify-between mb-6">
                           <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
                             <Share2 className="w-5 h-5" />
-                            Collaborative Study & Groups
+                            Real-Time Study Groups & Interactive Communities
                           </h3>
-                          <Button size="sm" className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700">
-                            <Users className="w-4 h-4 mr-2" />
-                            Create Group
-                          </Button>
                         </div>
                         
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                          {/* Study Groups */}
-                          <div>
-                            <h4 className="font-medium text-gray-900 dark:text-white mb-3">Active Study Groups</h4>
+                        {/* Search Bar */}
+                        <div className="mb-6">
+                          <div className="relative">
+                            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                            <Input
+                              placeholder="Find study groups for [SUBJECT NAME]..."
+                              className="pl-10 bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm"
+                            />
+                          </div>
+                        </div>
+
+                        {/* Real-Time Study Groups List */}
+                        <div className="space-y-4">
+                          
+                          {/* DSA Groups */}
+                          <div className="bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 p-4 rounded-lg border border-blue-200/40 dark:border-blue-700/40">
+                            <h4 className="font-semibold text-blue-800 dark:text-blue-300 mb-3 flex items-center gap-2">
+                              <Users className="w-4 h-4" />
+                              Data Structures & Algorithms (DSA)
+                            </h4>
                             <div className="space-y-3">
-                              {[
-                                { name: "Calculus Study Circle", members: 8, subject: "Mathematics", nextSession: "Tonight 8 PM" },
-                                { name: "CS50 Support Group", members: 15, subject: "Computer Science", nextSession: "Tomorrow 7 PM" },
-                                { name: "Physics Problem Solvers", members: 6, subject: "Physics", nextSession: "Thursday 9 PM" }
-                              ].map((group, index) => (
-                                <Card key={index} className="bg-white/40 dark:bg-gray-800/40 backdrop-blur-sm hover:bg-white/60 dark:hover:bg-gray-800/60 transition-all">
-                                  <CardContent className="p-4">
-                                    <div className="flex items-center justify-between mb-2">
-                                      <h5 className="font-semibold text-gray-900 dark:text-white">{group.name}</h5>
-                                      <Badge variant="outline" className="text-xs">{group.subject}</Badge>
-                                    </div>
-                                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">{group.members} members</p>
-                                    <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">Next: {group.nextSession}</p>
-                                    <Button size="sm" variant="outline" className="w-full">Join Group</Button>
-                                  </CardContent>
-                                </Card>
-                              ))}
+                              <div className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border-l-4 border-blue-500">
+                                <div className="flex items-center justify-between mb-2">
+                                  <h5 className="font-semibold text-gray-900 dark:text-white">LeetCode Study Group</h5>
+                                  <Badge className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300">LIVE</Badge>
+                                </div>
+                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                  <strong>Platform:</strong> Discord | <strong>Type:</strong> Open Community | <strong>Members:</strong> 15,000+
+                                </p>
+                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                  <strong>Schedule:</strong> Daily coding sessions at 8 PM EST, weekend contests
+                                </p>
+                                <a href="https://discord.gg/leetcode" target="_blank" rel="noopener noreferrer" 
+                                   className="inline-flex items-center text-blue-600 dark:text-blue-400 hover:underline text-sm font-medium">
+                                  <MessageCircle className="w-3 h-3 mr-1" />
+                                  Join Discord Server
+                                </a>
+                              </div>
+
+                              <div className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border-l-4 border-purple-500">
+                                <div className="flex items-center justify-between mb-2">
+                                  <h5 className="font-semibold text-gray-900 dark:text-white">CodeChef Study Circle</h5>
+                                  <Badge className="bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300">ACTIVE</Badge>
+                                </div>
+                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                  <strong>Platform:</strong> Telegram | <strong>Type:</strong> Open Community | <strong>Members:</strong> 8,500+
+                                </p>
+                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                  <strong>Schedule:</strong> Contest discussions, algorithm tutorials 24/7
+                                </p>
+                                <a href="https://t.me/codechef_official" target="_blank" rel="noopener noreferrer" 
+                                   className="inline-flex items-center text-blue-600 dark:text-blue-400 hover:underline text-sm font-medium">
+                                  <Phone className="w-3 h-3 mr-1" />
+                                  Join Telegram Group
+                                </a>
+                              </div>
+
+                              <div className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border-l-4 border-red-500">
+                                <div className="flex items-center justify-between mb-2">
+                                  <h5 className="font-semibold text-gray-900 dark:text-white">Scaler DSA Cohort</h5>
+                                  <Badge className="bg-amber-100 text-amber-800 dark:bg-amber-900/30 dark:text-amber-300">PREMIUM</Badge>
+                                </div>
+                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                  <strong>Platform:</strong> Scaler Discord | <strong>Type:</strong> Cohort-based | <strong>Members:</strong> 500+ active
+                                </p>
+                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                  <strong>Schedule:</strong> Live sessions Mon-Fri 7 PM IST
+                                </p>
+                                <a href="https://www.scaler.com/academy/" target="_blank" rel="noopener noreferrer" 
+                                   className="inline-flex items-center text-blue-600 dark:text-blue-400 hover:underline text-sm font-medium">
+                                  <GraduationCap className="w-3 h-3 mr-1" />
+                                  Join Scaler Academy
+                                </a>
+                              </div>
                             </div>
                           </div>
-                          
-                          {/* Shared Study Materials */}
-                          <div>
-                            <h4 className="font-medium text-gray-900 dark:text-white mb-3">Shared Study Materials</h4>
+
+                          {/* Python Groups */}
+                          <div className="bg-gradient-to-r from-yellow-50 to-amber-50 dark:from-yellow-900/20 dark:to-amber-900/20 p-4 rounded-lg border border-yellow-200/40 dark:border-yellow-700/40">
+                            <h4 className="font-semibold text-yellow-800 dark:text-yellow-300 mb-3 flex items-center gap-2">
+                              <Users className="w-4 h-4" />
+                              Python Programming
+                            </h4>
                             <div className="space-y-3">
-                              {[
-                                { title: "Linear Algebra Cheat Sheet", sharedBy: "Alex M.", downloads: 234, type: "PDF" },
-                                { title: "Python Basics Flashcards", sharedBy: "Sarah K.", downloads: 189, type: "Cards" },
-                                { title: "Chemistry Formula Reference", sharedBy: "Mike R.", downloads: 156, type: "PDF" }
-                              ].map((material, index) => (
-                                <Card key={index} className="bg-white/40 dark:bg-gray-800/40 backdrop-blur-sm hover:bg-white/60 dark:hover:bg-gray-800/60 transition-all">
-                                  <CardContent className="p-4">
-                                    <div className="flex items-center justify-between mb-2">
-                                      <h5 className="font-semibold text-gray-900 dark:text-white text-sm">{material.title}</h5>
-                                      <Badge variant="outline" className="text-xs">{material.type}</Badge>
-                                    </div>
-                                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">by {material.sharedBy}</p>
-                                    <div className="flex items-center justify-between">
-                                      <span className="text-xs text-gray-500 dark:text-gray-400">{material.downloads} downloads</span>
-                                      <Button size="sm" variant="outline">
-                                        <Download className="w-3 h-3 mr-1" />
-                                        Get
-                                      </Button>
-                                    </div>
-                                  </CardContent>
-                                </Card>
-                              ))}
+                              <div className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border-l-4 border-yellow-500">
+                                <div className="flex items-center justify-between mb-2">
+                                  <h5 className="font-semibold text-gray-900 dark:text-white">Python Discord Community</h5>
+                                  <Badge className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300">LIVE</Badge>
+                                </div>
+                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                  <strong>Platform:</strong> Discord | <strong>Type:</strong> Open Community | <strong>Members:</strong> 450,000+
+                                </p>
+                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                  <strong>Schedule:</strong> 24/7 help channels, weekly events, code reviews
+                                </p>
+                                <a href="https://discord.gg/python" target="_blank" rel="noopener noreferrer" 
+                                   className="inline-flex items-center text-blue-600 dark:text-blue-400 hover:underline text-sm font-medium">
+                                  <MessageCircle className="w-3 h-3 mr-1" />
+                                  Join Python Discord
+                                </a>
+                              </div>
+
+                              <div className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border-l-4 border-green-500">
+                                <div className="flex items-center justify-between mb-2">
+                                  <h5 className="font-semibold text-gray-900 dark:text-white">FreeCodeCamp Python Study Group</h5>
+                                  <Badge className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300">LIVE</Badge>
+                                </div>
+                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                  <strong>Platform:</strong> Discord | <strong>Type:</strong> Open Community | <strong>Members:</strong> 25,000+
+                                </p>
+                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                  <strong>Schedule:</strong> Study sessions every Tue/Thu 6 PM EST
+                                </p>
+                                <a href="https://discord.gg/freecodecamp" target="_blank" rel="noopener noreferrer" 
+                                   className="inline-flex items-center text-blue-600 dark:text-blue-400 hover:underline text-sm font-medium">
+                                  <MessageCircle className="w-3 h-3 mr-1" />
+                                  Join FCC Discord
+                                </a>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Quantum Computing Groups */}
+                          <div className="bg-gradient-to-r from-purple-50 to-indigo-50 dark:from-purple-900/20 dark:to-indigo-900/20 p-4 rounded-lg border border-purple-200/40 dark:border-purple-700/40">
+                            <h4 className="font-semibold text-purple-800 dark:text-purple-300 mb-3 flex items-center gap-2">
+                              <Users className="w-4 h-4" />
+                              Quantum Computing
+                            </h4>
+                            <div className="space-y-3">
+                              <div className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border-l-4 border-purple-500">
+                                <div className="flex items-center justify-between mb-2">
+                                  <h5 className="font-semibold text-gray-900 dark:text-white">Qiskit Community Slack</h5>
+                                  <Badge className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300">LIVE</Badge>
+                                </div>
+                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                  <strong>Platform:</strong> Slack | <strong>Type:</strong> Open Community | <strong>Members:</strong> 30,000+
+                                </p>
+                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                  <strong>Schedule:</strong> Daily discussions, monthly office hours with IBM researchers
+                                </p>
+                                <a href="https://qiskit.slack.com/" target="_blank" rel="noopener noreferrer" 
+                                   className="inline-flex items-center text-blue-600 dark:text-blue-400 hover:underline text-sm font-medium">
+                                  <MessageCircle className="w-3 h-3 mr-1" />
+                                  Join Qiskit Slack
+                                </a>
+                              </div>
+
+                              <div className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border-l-4 border-blue-500">
+                                <div className="flex items-center justify-between mb-2">
+                                  <h5 className="font-semibold text-gray-900 dark:text-white">Quantum Computing Study Group</h5>
+                                  <Badge className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300">ACTIVE</Badge>
+                                </div>
+                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                  <strong>Platform:</strong> Telegram | <strong>Type:</strong> Open Study Group | <strong>Members:</strong> 5,200+
+                                </p>
+                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                  <strong>Schedule:</strong> Weekly paper discussions, Q&A sessions Sundays 2 PM GMT
+                                </p>
+                                <a href="https://t.me/QuantumComputingStudyGroup" target="_blank" rel="noopener noreferrer" 
+                                   className="inline-flex items-center text-blue-600 dark:text-blue-400 hover:underline text-sm font-medium">
+                                  <Phone className="w-3 h-3 mr-1" />
+                                  Join Telegram Group
+                                </a>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* DevOps Groups */}
+                          <div className="bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 p-4 rounded-lg border border-green-200/40 dark:border-green-700/40">
+                            <h4 className="font-semibold text-green-800 dark:text-green-300 mb-3 flex items-center gap-2">
+                              <Users className="w-4 h-4" />
+                              DevOps & Cloud Computing
+                            </h4>
+                            <div className="space-y-3">
+                              <div className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border-l-4 border-green-500">
+                                <div className="flex items-center justify-between mb-2">
+                                  <h5 className="font-semibold text-gray-900 dark:text-white">DevOps Learning Community</h5>
+                                  <Badge className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300">LIVE</Badge>
+                                </div>
+                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                  <strong>Platform:</strong> Discord | <strong>Type:</strong> Open Community | <strong>Members:</strong> 18,000+
+                                </p>
+                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                  <strong>Schedule:</strong> Weekly workshops Wed 7 PM EST, hands-on labs weekends
+                                </p>
+                                <a href="https://discord.gg/devops" target="_blank" rel="noopener noreferrer" 
+                                   className="inline-flex items-center text-blue-600 dark:text-blue-400 hover:underline text-sm font-medium">
+                                  <MessageCircle className="w-3 h-3 mr-1" />
+                                  Join DevOps Discord
+                                </a>
+                              </div>
+
+                              <div className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border-l-4 border-orange-500">
+                                <div className="flex items-center justify-between mb-2">
+                                  <h5 className="font-semibold text-gray-900 dark:text-white">AWS Study Group India</h5>
+                                  <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300">ACTIVE</Badge>
+                                </div>
+                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                  <strong>Platform:</strong> WhatsApp + Zoom | <strong>Type:</strong> Regional Community | <strong>Members:</strong> 12,000+
+                                </p>
+                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                  <strong>Schedule:</strong> Bi-weekly sessions Sat 10 AM IST, certification prep
+                                </p>
+                                <a href="https://www.meetup.com/awsugblr/" target="_blank" rel="noopener noreferrer" 
+                                   className="inline-flex items-center text-blue-600 dark:text-blue-400 hover:underline text-sm font-medium">
+                                  <Calendar className="w-3 h-3 mr-1" />
+                                  Join Meetup Group
+                                </a>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* Biology Groups */}
+                          <div className="bg-gradient-to-r from-teal-50 to-cyan-50 dark:from-teal-900/20 dark:to-cyan-900/20 p-4 rounded-lg border border-teal-200/40 dark:border-teal-700/40">
+                            <h4 className="font-semibold text-teal-800 dark:text-teal-300 mb-3 flex items-center gap-2">
+                              <Users className="w-4 h-4" />
+                              Biology & Medical Sciences
+                            </h4>
+                            <div className="space-y-3">
+                              <div className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border-l-4 border-teal-500">
+                                <div className="flex items-center justify-between mb-2">
+                                  <h5 className="font-semibold text-gray-900 dark:text-white">Study Together - Biology</h5>
+                                  <Badge className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300">LIVE</Badge>
+                                </div>
+                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                  <strong>Platform:</strong> Study Together App | <strong>Type:</strong> Virtual Study Rooms | <strong>Members:</strong> 10,000+
+                                </p>
+                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                  <strong>Schedule:</strong> 24/7 study rooms, guided sessions daily 6-9 PM
+                                </p>
+                                <a href="https://studytogether.com/" target="_blank" rel="noopener noreferrer" 
+                                   className="inline-flex items-center text-blue-600 dark:text-blue-400 hover:underline text-sm font-medium">
+                                  <Video className="w-3 h-3 mr-1" />
+                                  Join Study Together
+                                </a>
+                              </div>
+
+                              <div className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border-l-4 border-pink-500">
+                                <div className="flex items-center justify-between mb-2">
+                                  <h5 className="font-semibold text-gray-900 dark:text-white">Med School Study Group</h5>
+                                  <Badge className="bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300">PREMIUM</Badge>
+                                </div>
+                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                  <strong>Platform:</strong> Discord + Notion | <strong>Type:</strong> Cohort-based | <strong>Members:</strong> 3,500+
+                                </p>
+                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                  <strong>Schedule:</strong> MCAT prep sessions Tue/Fri 8 PM EST
+                                </p>
+                                <a href="https://discord.gg/medschool" target="_blank" rel="noopener noreferrer" 
+                                   className="inline-flex items-center text-blue-600 dark:text-blue-400 hover:underline text-sm font-medium">
+                                  <MessageCircle className="w-3 h-3 mr-1" />
+                                  Join Med School Discord
+                                </a>
+                              </div>
+                            </div>
+                          </div>
+
+                          {/* General Academic Groups */}
+                          <div className="bg-gradient-to-r from-gray-50 to-slate-50 dark:from-gray-900/20 dark:to-slate-900/20 p-4 rounded-lg border border-gray-200/40 dark:border-gray-700/40">
+                            <h4 className="font-semibold text-gray-800 dark:text-gray-300 mb-3 flex items-center gap-2">
+                              <Users className="w-4 h-4" />
+                              Cross-Subject Study Communities
+                            </h4>
+                            <div className="space-y-3">
+                              <div className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border-l-4 border-indigo-500">
+                                <div className="flex items-center justify-between mb-2">
+                                  <h5 className="font-semibold text-gray-900 dark:text-white">The Study Hall</h5>
+                                  <Badge className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300">LIVE</Badge>
+                                </div>
+                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                  <strong>Platform:</strong> Discord | <strong>Type:</strong> Multi-subject Open Community | <strong>Members:</strong> 85,000+
+                                </p>
+                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                  <strong>Schedule:</strong> 24/7 study rooms, subject-specific channels, daily check-ins
+                                </p>
+                                <a href="https://discord.gg/study" target="_blank" rel="noopener noreferrer" 
+                                   className="inline-flex items-center text-blue-600 dark:text-blue-400 hover:underline text-sm font-medium">
+                                  <MessageCircle className="w-3 h-3 mr-1" />
+                                  Join The Study Hall
+                                </a>
+                              </div>
+
+                              <div className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border-l-4 border-emerald-500">
+                                <div className="flex items-center justify-between mb-2">
+                                  <h5 className="font-semibold text-gray-900 dark:text-white">Coursera Study Groups</h5>
+                                  <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300">COHORT</Badge>
+                                </div>
+                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                  <strong>Platform:</strong> Coursera Forums + Zoom | <strong>Type:</strong> Course-specific Cohorts | <strong>Members:</strong> Varies by course
+                                </p>
+                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                  <strong>Schedule:</strong> Course-dependent, weekly group assignments and discussions
+                                </p>
+                                <a href="https://www.coursera.org/browse" target="_blank" rel="noopener noreferrer" 
+                                   className="inline-flex items-center text-blue-600 dark:text-blue-400 hover:underline text-sm font-medium">
+                                  <GraduationCap className="w-3 h-3 mr-1" />
+                                  Browse Coursera Courses
+                                </a>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        {/* Highlight Box */}
+                        <div className="mt-6 bg-gradient-to-r from-cyan-50 to-blue-50 dark:from-cyan-900/20 dark:to-blue-900/20 p-4 rounded-lg border border-cyan-200/40 dark:border-cyan-700/40">
+                          <h4 className="font-semibold text-cyan-800 dark:text-cyan-300 mb-2 flex items-center gap-2">
+                            <Star className="w-4 h-4" />
+                            Most Active & Reputable Communities
+                          </h4>
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-sm">
+                            <div>
+                              <p className="text-cyan-700 dark:text-cyan-300 font-medium">🔥 Highest Activity:</p>
+                              <ul className="text-cyan-600 dark:text-cyan-400 space-y-1 mt-1">
+                                <li>• Python Discord (450k members, 24/7 active)</li>
+                                <li>• The Study Hall (85k members, continuous sessions)</li>
+                                <li>• Qiskit Slack (30k members, daily researcher office hours)</li>
+                              </ul>
+                            </div>
+                            <div>
+                              <p className="text-cyan-700 dark:text-cyan-300 font-medium">⭐ Best Quality:</p>
+                              <ul className="text-cyan-600 dark:text-cyan-400 space-y-1 mt-1">
+                                <li>• Scaler DSA Cohort (structured curriculum)</li>
+                                <li>• DevOps Learning Community (hands-on labs)</li>
+                                <li>• Coursera Study Groups (university-level content)</li>
+                              </ul>
                             </div>
                           </div>
                         </div>
