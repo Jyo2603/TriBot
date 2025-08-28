@@ -59,6 +59,9 @@ export default function StudyCompanion() {
   const [sessionMessages, setSessionMessages] = useState<any[]>([]);
   const [currentSessionId, setCurrentSessionId] = useState<string | null>(null);
   const [isInSession, setIsInSession] = useState(false);
+  
+  // Study Groups search state
+  const [groupsSearchQuery, setGroupsSearchQuery] = useState("");
 
   // Tutor-related queries
   const { data: tutors = [], isLoading: isLoadingTutors } = useQuery({
@@ -2062,6 +2065,8 @@ export default function StudyCompanion() {
                             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                             <Input
                               placeholder="Find study groups for [SUBJECT NAME]..."
+                              value={groupsSearchQuery}
+                              onChange={(e) => setGroupsSearchQuery(e.target.value)}
                               className="pl-10 bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm"
                             />
                           </div>
@@ -2071,6 +2076,12 @@ export default function StudyCompanion() {
                         <div className="space-y-4">
                           
                           {/* DSA Groups */}
+                          {(!groupsSearchQuery || 
+                            'dsa data structures algorithms leetcode codechef scaler programming competitive coding'.includes(groupsSearchQuery.toLowerCase()) ||
+                            groupsSearchQuery.toLowerCase().includes('dsa') ||
+                            groupsSearchQuery.toLowerCase().includes('algorithm') ||
+                            groupsSearchQuery.toLowerCase().includes('data structure')
+                          ) && (
                           <div className="bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 p-4 rounded-lg border border-blue-200/40 dark:border-blue-700/40">
                             <h4 className="font-semibold text-blue-800 dark:text-blue-300 mb-3 flex items-center gap-2">
                               <Users className="w-4 h-4" />
@@ -2132,8 +2143,14 @@ export default function StudyCompanion() {
                               </div>
                             </div>
                           </div>
+                          )}
 
                           {/* Python Groups */}
+                          {(!groupsSearchQuery || 
+                            'python programming code freecodecamp discord development'.includes(groupsSearchQuery.toLowerCase()) ||
+                            groupsSearchQuery.toLowerCase().includes('python') ||
+                            groupsSearchQuery.toLowerCase().includes('programming')
+                          ) && (
                           <div className="bg-gradient-to-r from-yellow-50 to-amber-50 dark:from-yellow-900/20 dark:to-amber-900/20 p-4 rounded-lg border border-yellow-200/40 dark:border-yellow-700/40">
                             <h4 className="font-semibold text-yellow-800 dark:text-yellow-300 mb-3 flex items-center gap-2">
                               <Users className="w-4 h-4" />
@@ -2177,8 +2194,14 @@ export default function StudyCompanion() {
                               </div>
                             </div>
                           </div>
+                          )}
 
                           {/* Quantum Computing Groups */}
+                          {(!groupsSearchQuery || 
+                            'quantum computing qiskit ibm physics slack telegram research'.includes(groupsSearchQuery.toLowerCase()) ||
+                            groupsSearchQuery.toLowerCase().includes('quantum') ||
+                            groupsSearchQuery.toLowerCase().includes('qiskit')
+                          ) && (
                           <div className="bg-gradient-to-r from-purple-50 to-indigo-50 dark:from-purple-900/20 dark:to-indigo-900/20 p-4 rounded-lg border border-purple-200/40 dark:border-purple-700/40">
                             <h4 className="font-semibold text-purple-800 dark:text-purple-300 mb-3 flex items-center gap-2">
                               <Users className="w-4 h-4" />
@@ -2222,8 +2245,15 @@ export default function StudyCompanion() {
                               </div>
                             </div>
                           </div>
+                          )}
 
                           {/* DevOps Groups */}
+                          {(!groupsSearchQuery || 
+                            'devops cloud aws docker kubernetes infrastructure deployment'.includes(groupsSearchQuery.toLowerCase()) ||
+                            groupsSearchQuery.toLowerCase().includes('devops') ||
+                            groupsSearchQuery.toLowerCase().includes('cloud') ||
+                            groupsSearchQuery.toLowerCase().includes('aws')
+                          ) && (
                           <div className="bg-gradient-to-r from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 p-4 rounded-lg border border-green-200/40 dark:border-green-700/40">
                             <h4 className="font-semibold text-green-800 dark:text-green-300 mb-3 flex items-center gap-2">
                               <Users className="w-4 h-4" />
@@ -2267,8 +2297,16 @@ export default function StudyCompanion() {
                               </div>
                             </div>
                           </div>
+                          )}
 
                           {/* Biology Groups */}
+                          {(!groupsSearchQuery || 
+                            'biology medical anatomy physiology med school mcat study together'.includes(groupsSearchQuery.toLowerCase()) ||
+                            groupsSearchQuery.toLowerCase().includes('biology') ||
+                            groupsSearchQuery.toLowerCase().includes('medical') ||
+                            groupsSearchQuery.toLowerCase().includes('anatomy') ||
+                            groupsSearchQuery.toLowerCase().includes('physiology')
+                          ) && (
                           <div className="bg-gradient-to-r from-teal-50 to-cyan-50 dark:from-teal-900/20 dark:to-cyan-900/20 p-4 rounded-lg border border-teal-200/40 dark:border-teal-700/40">
                             <h4 className="font-semibold text-teal-800 dark:text-teal-300 mb-3 flex items-center gap-2">
                               <Users className="w-4 h-4" />
@@ -2312,8 +2350,15 @@ export default function StudyCompanion() {
                               </div>
                             </div>
                           </div>
+                          )}
 
                           {/* General Academic Groups */}
+                          {(!groupsSearchQuery || 
+                            'study hall coursera general academic cross subject discord community'.includes(groupsSearchQuery.toLowerCase()) ||
+                            groupsSearchQuery.toLowerCase().includes('study') ||
+                            groupsSearchQuery.toLowerCase().includes('general') ||
+                            groupsSearchQuery.toLowerCase().includes('coursera')
+                          ) && (
                           <div className="bg-gradient-to-r from-gray-50 to-slate-50 dark:from-gray-900/20 dark:to-slate-900/20 p-4 rounded-lg border border-gray-200/40 dark:border-gray-700/40">
                             <h4 className="font-semibold text-gray-800 dark:text-gray-300 mb-3 flex items-center gap-2">
                               <Users className="w-4 h-4" />
@@ -2357,7 +2402,30 @@ export default function StudyCompanion() {
                               </div>
                             </div>
                           </div>
+                          )}
                         </div>
+
+                        {/* No Results Message */}
+                        {groupsSearchQuery && 
+                         !('dsa data structures algorithms leetcode codechef scaler programming competitive coding python freecodecamp discord development quantum computing qiskit ibm physics slack telegram research devops cloud aws docker kubernetes infrastructure deployment biology medical anatomy physiology med school mcat study together coursera general academic cross subject community'.includes(groupsSearchQuery.toLowerCase()) ||
+                           ['dsa', 'algorithm', 'data structure', 'python', 'programming', 'quantum', 'qiskit', 'devops', 'cloud', 'aws', 'biology', 'medical', 'anatomy', 'physiology', 'study', 'general', 'coursera'].some(term => groupsSearchQuery.toLowerCase().includes(term))
+                         ) && (
+                          <div className="text-center py-8 bg-gray-50 dark:bg-gray-800/50 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600">
+                            <Search className="w-12 h-12 text-gray-400 mx-auto mb-3" />
+                            <h4 className="font-semibold text-gray-700 dark:text-gray-300 mb-2">No study groups found</h4>
+                            <p className="text-gray-500 dark:text-gray-400 text-sm mb-4">
+                              Try searching for: DSA, Python, Quantum Computing, DevOps, Biology, or general study topics
+                            </p>
+                            <Button 
+                              variant="outline" 
+                              size="sm"
+                              onClick={() => setGroupsSearchQuery("")}
+                              className="text-xs"
+                            >
+                              Clear Search
+                            </Button>
+                          </div>
+                        )}
 
                         {/* Highlight Box */}
                         <div className="mt-6 bg-gradient-to-r from-cyan-50 to-blue-50 dark:from-cyan-900/20 dark:to-blue-900/20 p-4 rounded-lg border border-cyan-200/40 dark:border-cyan-700/40">
