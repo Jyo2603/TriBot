@@ -2687,13 +2687,13 @@ export async function registerRoutes(app: Express): Promise<Server> {
           source: "live-web-search"
         },
         {
-          title: "Mastering Data Structures and Algorithms with C and C++",
+          title: "Mastering Data Structures & Algorithms using C and C++",
           url: "https://www.udemy.com/course/datastructurescncpp/",
-          description: "53 hours comprehensive C/C++ DSA course with whiteboard explanations and line-by-line coding implementation",
+          description: "Abdul Bari's 53.5 hour comprehensive C/C++ DSA course with 470+ lectures and whiteboard explanations",
           provider: "Udemy",
           level: "Advanced",
-          duration: "53 hours",
-          price: "$99.99 (frequent sales $15-20)",
+          duration: "53.5 hours",
+          price: "$199.99 (currently $74.99)",
           rating: 4.5,
           source: "live-web-search"
         },
@@ -3139,9 +3139,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           description: "Latest Robot Operating System programming with Python 3 and ROS2 Humble for industrial robots and autonomous systems",
           provider: "Udemy",
           level: "Advanced",
-          duration: "20 hours",
-          price: "$94.99 (frequent sales $15-20)",
-          rating: 4.5,
+          duration: "14 hours",
+          price: "$84.99 (currently $11.99)",
+          rating: 4.6,
           source: "live-web-search"
         },
         {
