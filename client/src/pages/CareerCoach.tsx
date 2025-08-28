@@ -142,6 +142,30 @@ export default function CareerCoach() {
     }
   });
 
+  // Career Plan Generation Mutation
+  const careerPlanMutation = useMutation({
+    mutationFn: async ({ resumeId }: any) => {
+      return apiRequest('/api/career/generate-career-plan', {
+        method: 'POST',
+        body: JSON.stringify({ resumeId })
+      });
+    },
+    onSuccess: (data) => {
+      setCurrentResume((prev: any) => ({ ...prev, careerPlan: data }));
+      toast({
+        title: "Career plan generated",
+        description: "Your personalized career development roadmap is ready!"
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Career plan generation failed",
+        description: error.message,
+        variant: "destructive"
+      });
+    }
+  });
+
   // Job Search Mutation
   const jobSearchMutation = useMutation({
     mutationFn: async ({ query, location, remote }: any) => {
@@ -396,6 +420,14 @@ export default function CareerCoach() {
       analyzeResumeMutation.mutate({
         resumeId: currentResume.id,
         content: currentResume.content || currentResume.extractedText || "No content extracted"
+      });
+    }
+  };
+
+  const handleGenerateCareerPlan = () => {
+    if (currentResume) {
+      careerPlanMutation.mutate({
+        resumeId: currentResume.id
       });
     }
   };
@@ -1458,380 +1490,187 @@ export default function CareerCoach() {
                           variant="outline" 
                           size="sm" 
                           className="border-cyan-300 dark:border-cyan-600 hover:bg-cyan-50 dark:hover:bg-cyan-900/30"
-                          disabled={!currentResume}
+                          disabled={!currentResume || careerPlanMutation.isPending}
+                          onClick={handleGenerateCareerPlan}
+                          data-testid="button-generate-career-plan"
                         >
                           <Sparkles className="w-4 h-4 mr-2" />
-                          Generate Plan
+                          {careerPlanMutation.isPending ? "Generating..." : "Generate Plan"}
                         </Button>
                       </div>
                       
                       {currentResume ? (
-                        <div className="space-y-8">
-                          {/* Section 1: Current Profile Analysis */}
-                          <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 border border-blue-200/60 dark:border-blue-700/60">
-                            <CardContent className="p-6">
-                              <h4 className="font-semibold text-blue-800 dark:text-blue-200 mb-4 flex items-center gap-2">
-                                <Users className="w-5 h-5" />
-                                Section 1: Your Current Professional Profile
-                              </h4>
-                              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <div>
-                                  <h5 className="font-medium text-gray-900 dark:text-white mb-2">Current Field & Role</h5>
-                                  <p className="text-sm text-gray-700 dark:text-gray-300 bg-white/60 dark:bg-gray-800/60 p-3 rounded">
-                                    {currentResume.analysis?.currentField || 'Upload resume for analysis...'}
-                                  </p>
+                        currentResume.careerPlan ? (
+                          <div className="space-y-8">
+                            {/* Section 1: Current Profile Analysis */}
+                            <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 border border-blue-200/60 dark:border-blue-700/60">
+                              <CardContent className="p-6">
+                                <h4 className="font-semibold text-blue-800 dark:text-blue-200 mb-4 flex items-center gap-2">
+                                  <Users className="w-5 h-5" />
+                                  1. Your Current Professional Profile
+                                </h4>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                  <div>
+                                    <h5 className="font-medium text-gray-900 dark:text-white mb-2">Current Field & Role</h5>
+                                    <p className="text-sm text-gray-700 dark:text-gray-300 bg-white/60 dark:bg-gray-800/60 p-3 rounded">
+                                      {currentResume.careerPlan.currentField}
+                                    </p>
+                                  </div>
+                                  <div>
+                                    <h5 className="font-medium text-gray-900 dark:text-white mb-2">Career Stage</h5>
+                                    <p className="text-sm text-gray-700 dark:text-gray-300 bg-white/60 dark:bg-gray-800/60 p-3 rounded">
+                                      {currentResume.careerPlan.careerStage}
+                                    </p>
+                                  </div>
                                 </div>
-                                <div>
-                                  <h5 className="font-medium text-gray-900 dark:text-white mb-2">Career Stage</h5>
-                                  <p className="text-sm text-gray-700 dark:text-gray-300 bg-white/60 dark:bg-gray-800/60 p-3 rounded">
-                                    {currentResume.analysis?.careerStage || 'Analysis pending...'}
-                                  </p>
-                                </div>
-                              </div>
-                              <div className="mt-4">
-                                <h5 className="font-medium text-gray-900 dark:text-white mb-2">Key Strengths Identified</h5>
-                                <div className="flex flex-wrap gap-2">
-                                  {currentResume.analysis?.strengths?.map((strength: string, idx: number) => (
-                                    <Badge key={idx} className="bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300">
-                                      {strength}
-                                    </Badge>
-                                  )) || <span className="text-sm text-gray-500">Analyzing strengths...</span>}
-                                </div>
-                              </div>
-                            </CardContent>
-                          </Card>
-
-                          {/* Section 2: Short-term Opportunities */}
-                          <Card className="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 border border-green-200/60 dark:border-green-700/60">
-                            <CardContent className="p-6">
-                              <h4 className="font-semibold text-green-800 dark:text-green-200 mb-4 flex items-center gap-2">
-                                <Target className="w-5 h-5" />
-                                Section 2: Immediate Job Opportunities (Ready Now)
-                              </h4>
-                              <div className="space-y-4">
-                                {jobSearchResults.slice(0, 3).map((role: any, idx: number) => (
-                                  <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-4 rounded-lg border border-green-200/40 dark:border-green-700/40">
-                                    <div className="flex items-start justify-between mb-2">
-                                      <h5 className="font-medium text-gray-900 dark:text-white">{role.title}</h5>
-                                      <Badge className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300">
-                                        {role.salary || '$80K-120K'}
+                                <div className="mt-4">
+                                  <h5 className="font-medium text-gray-900 dark:text-white mb-2">Key Strengths Identified</h5>
+                                  <div className="flex flex-wrap gap-2">
+                                    {currentResume.careerPlan.keyStrengths?.map((strength: string, idx: number) => (
+                                      <Badge key={idx} className="bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300">
+                                        {strength}
                                       </Badge>
-                                    </div>
-                                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">{role.description?.slice(0, 100)}...</p>
-                                    <div className="text-xs text-gray-500 dark:text-gray-500">
-                                      <strong>Company:</strong> {role.company || 'Various Tech Companies'}
-                                    </div>
-                                  </div>
-                                )) || (
-                                  <div className="text-center py-4">
-                                    <p className="text-gray-500">Search for jobs in the Jobs tab to see immediate opportunities</p>
-                                  </div>
-                                )}
-                              </div>
-                            </CardContent>
-                          </Card>
-
-                          {/* Section 3: Long-term Career Paths */}
-                          <Card className="bg-gradient-to-br from-purple-50 to-violet-50 dark:from-purple-900/20 dark:to-violet-900/20 border border-purple-200/60 dark:border-purple-700/60">
-                            <CardContent className="p-6">
-                              <h4 className="font-semibold text-purple-800 dark:text-purple-200 mb-4 flex items-center gap-2">
-                                <TrendingUp className="w-5 h-5" />
-                                Section 3: Strategic Long-term Career Paths
-                              </h4>
-                              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                {[
-                                  {
-                                    title: 'Technical Leadership Track',
-                                    description: 'Senior Engineer → Staff Engineer → Principal Engineer → CTO',
-                                    timeline: '5-8 years',
-                                    salaryPotential: '$180K-500K+'
-                                  },
-                                  {
-                                    title: 'Management Track',
-                                    description: 'Team Lead → Engineering Manager → Director → VP Engineering',
-                                    timeline: '4-7 years',
-                                    salaryPotential: '$150K-400K+'
-                                  }
-                                ].map((path: any, idx: number) => (
-                                  <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-4 rounded-lg border border-purple-200/40 dark:border-purple-700/40">
-                                    <h5 className="font-medium text-gray-900 dark:text-white mb-2">{path.title}</h5>
-                                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">{path.description}</p>
-                                    <div className="space-y-1">
-                                      <div className="text-xs text-gray-500 dark:text-gray-500">
-                                        <strong>Timeline:</strong> {path.timeline}
-                                      </div>
-                                      <div className="text-xs text-gray-500 dark:text-gray-500">
-                                        <strong>Salary Potential:</strong> {path.salaryPotential}
-                                      </div>
-                                    </div>
-                                  </div>
-                                ))}
-                              </div>
-                            </CardContent>
-                          </Card>
-
-                          {/* Section 4: Skills Development Plan */}
-                          <Card className="bg-gradient-to-br from-indigo-50 to-blue-50 dark:from-indigo-900/20 dark:to-blue-900/20 border border-indigo-200/60 dark:border-indigo-700/60">
-                            <CardContent className="p-6">
-                              <h4 className="font-semibold text-indigo-800 dark:text-indigo-200 mb-4 flex items-center gap-2">
-                                <BookOpen className="w-5 h-5" />
-                                Section 4: Personalized Skills Development Plan
-                              </h4>
-                              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <div>
-                                  <h5 className="font-medium text-gray-900 dark:text-white mb-3">Technical Skills to Learn</h5>
-                                  <div className="space-y-2">
-                                    {skillGapResults?.missingSkills?.slice(0, 4).map((skill: string, idx: number) => (
-                                      <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border border-indigo-200/40 dark:border-indigo-700/40">
-                                        <div className="flex items-center justify-between mb-1">
-                                          <span className="font-medium text-sm text-gray-900 dark:text-white">{skill}</span>
-                                          <Badge variant="destructive" className="text-xs">High Priority</Badge>
-                                        </div>
-                                        <p className="text-xs text-gray-600 dark:text-gray-400">Critical for target roles</p>
-                                      </div>
-                                    )) || (
-                                      <div className="text-sm text-gray-500">Run skill gap analysis to see recommendations</div>
-                                    )}
-                                  </div>
-                                </div>
-                                <div>
-                                  <h5 className="font-medium text-gray-900 dark:text-white mb-3">Soft Skills to Develop</h5>
-                                  <div className="space-y-2">
-                                    {[
-                                      { name: 'Leadership & Team Management', priority: 'High' },
-                                      { name: 'Strategic Communication', priority: 'Medium' },
-                                      { name: 'Cross-functional Collaboration', priority: 'High' },
-                                      { name: 'Mentoring & Coaching', priority: 'Medium' }
-                                    ].map((skill: any, idx: number) => (
-                                      <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border border-indigo-200/40 dark:border-indigo-700/40">
-                                        <div className="flex items-center justify-between mb-1">
-                                          <span className="font-medium text-sm text-gray-900 dark:text-white">{skill.name}</span>
-                                          <Badge variant={skill.priority === 'High' ? 'destructive' : 'default'} className="text-xs">
-                                            {skill.priority}
-                                          </Badge>
-                                        </div>
-                                        <p className="text-xs text-gray-600 dark:text-gray-400">Essential for career advancement</p>
-                                      </div>
                                     ))}
                                   </div>
                                 </div>
-                              </div>
-                            </CardContent>
-                          </Card>
+                              </CardContent>
+                            </Card>
 
-                          {/* Section 5: Recommended Certifications */}
-                          <Card className="bg-gradient-to-br from-orange-50 to-amber-50 dark:from-orange-900/20 dark:to-amber-900/20 border border-orange-200/60 dark:border-orange-700/60">
-                            <CardContent className="p-6">
-                              <h4 className="font-semibold text-orange-800 dark:text-orange-200 mb-4 flex items-center gap-2">
-                                <Star className="w-5 h-5" />
-                                Section 5: Strategic Certifications & Learning Paths
-                              </h4>
-                              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                {[
-                                  {
-                                    name: 'AWS Certified Solutions Architect',
-                                    description: 'Demonstrates cloud architecture expertise',
-                                    cost: '$150',
-                                    duration: '2-3 months',
-                                    impact: 'High'
-                                  },
-                                  {
-                                    name: 'Certified Kubernetes Administrator',
-                                    description: 'Essential for DevOps and cloud-native development',
-                                    cost: '$300',
-                                    duration: '1-2 months',
-                                    impact: 'High'
-                                  },
-                                  {
-                                    name: 'PMP Project Management',
-                                    description: 'Leadership credential for technical managers',
-                                    cost: '$405',
-                                    duration: '3-4 months',
-                                    impact: 'Medium'
-                                  },
-                                  {
-                                    name: 'Google Cloud Professional',
-                                    description: 'Multi-cloud expertise demonstration',
-                                    cost: '$200',
-                                    duration: '2-3 months',
-                                    impact: 'Medium'
-                                  }
-                                ].map((cert: any, idx: number) => (
-                                  <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-4 rounded-lg border border-orange-200/40 dark:border-orange-700/40">
-                                    <div className="flex items-start justify-between mb-2">
-                                      <h5 className="font-medium text-gray-900 dark:text-white">{cert.name}</h5>
-                                      <Badge className="bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300 text-xs">
-                                        {cert.impact}
-                                      </Badge>
-                                    </div>
-                                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">{cert.description}</p>
-                                    <div className="grid grid-cols-2 gap-2 text-xs text-gray-500 dark:text-gray-500">
-                                      <span><strong>Cost:</strong> {cert.cost}</span>
-                                      <span><strong>Duration:</strong> {cert.duration}</span>
-                                    </div>
-                                  </div>
-                                ))}
-                              </div>
-                            </CardContent>
-                          </Card>
-
-                          {/* Section 6: Professional Communities */}
-                          <Card className="bg-gradient-to-br from-teal-50 to-cyan-50 dark:from-teal-900/20 dark:to-cyan-900/20 border border-teal-200/60 dark:border-teal-700/60">
-                            <CardContent className="p-6">
-                              <h4 className="font-semibold text-teal-800 dark:text-teal-200 mb-4 flex items-center gap-2">
-                                <Users className="w-5 h-5" />
-                                Section 6: Professional Networks & Communities
-                              </h4>
-                              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <div>
-                                  <h5 className="font-medium text-gray-900 dark:text-white mb-3">Industry Communities</h5>
-                                  <div className="space-y-2">
-                                    {[
-                                      { name: 'Stack Overflow Developer Community', type: 'Online', benefit: 'Technical knowledge sharing' },
-                                      { name: 'Local Tech Meetups', type: 'In-Person', benefit: 'Networking and learning' },
-                                      { name: 'GitHub Open Source Projects', type: 'Online', benefit: 'Portfolio building' },
-                                      { name: 'IEEE Computer Society', type: 'Professional', benefit: 'Industry standards and research' }
-                                    ].map((community: any, idx: number) => (
-                                      <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border border-teal-200/40 dark:border-teal-700/40">
-                                        <div className="flex items-center justify-between mb-1">
-                                          <span className="font-medium text-sm text-gray-900 dark:text-white">{community.name}</span>
-                                          <Badge className="bg-teal-100 text-teal-800 dark:bg-teal-900/30 dark:text-teal-300 text-xs">
-                                            {community.type}
-                                          </Badge>
-                                        </div>
-                                        <p className="text-xs text-gray-600 dark:text-gray-400">{community.benefit}</p>
+                            {/* Section 2: Short-term Opportunities */}
+                            <Card className="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 border border-green-200/60 dark:border-green-700/60">
+                              <CardContent className="p-6">
+                                <h4 className="font-semibold text-green-800 dark:text-green-200 mb-4 flex items-center gap-2">
+                                  <Target className="w-5 h-5" />
+                                  2. Short-term Career Opportunities (Ready Now)
+                                </h4>
+                                <div className="space-y-4">
+                                  {currentResume.careerPlan.shortTermRoles?.map((role: string, idx: number) => (
+                                    <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-4 rounded-lg border border-green-200/40 dark:border-green-700/40">
+                                      <div className="flex items-start justify-between mb-2">
+                                        <h5 className="font-medium text-gray-900 dark:text-white">{role}</h5>
+                                        <Badge className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300">
+                                          Ready Now
+                                        </Badge>
                                       </div>
-                                    ))}
-                                  </div>
+                                      <p className="text-sm text-gray-600 dark:text-gray-400">Based on your current skills and experience level</p>
+                                    </div>
+                                  ))}
                                 </div>
-                                <div>
-                                  <h5 className="font-medium text-gray-900 dark:text-white mb-3">Networking Events</h5>
-                                  <div className="space-y-2">
-                                    {[
-                                      { name: 'Tech Conferences (React Conf, AWS re:Invent)', frequency: 'Annual', value: 'Industry trends and networking' },
-                                      { name: 'Local Developer Meetups', frequency: 'Monthly', value: 'Regular community building' },
-                                      { name: 'LinkedIn Industry Events', frequency: 'Quarterly', value: 'Professional connections' },
-                                      { name: 'Company Tech Talks', frequency: 'Weekly', value: 'Learning and internal networking' }
-                                    ].map((event: any, idx: number) => (
-                                      <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border border-teal-200/40 dark:border-teal-700/40">
-                                        <div className="flex items-center justify-between mb-1">
-                                          <span className="font-medium text-sm text-gray-900 dark:text-white">{event.name}</span>
-                                          <Badge variant="outline" className="text-xs">
-                                            {event.frequency}
-                                          </Badge>
-                                        </div>
-                                        <p className="text-xs text-gray-600 dark:text-gray-400">{event.value}</p>
-                                      </div>
-                                    ))}
-                                  </div>
-                                </div>
-                              </div>
-                            </CardContent>
-                          </Card>
+                              </CardContent>
+                            </Card>
 
-                          {/* Section 7: Personalized Timeline */}
-                          <Card className="bg-gradient-to-br from-amber-50 to-yellow-50 dark:from-amber-900/20 dark:to-yellow-900/20 border border-amber-200/60 dark:border-amber-700/60">
-                            <CardContent className="p-6">
-                              <h4 className="font-semibold text-amber-800 dark:text-amber-200 mb-4 flex items-center gap-2">
-                                <Calendar className="w-5 h-5" />
-                                Section 7: Your Personalized Career Timeline
-                              </h4>
-                              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                                {[
-                                  {
-                                    period: 'Next 6 Months',
-                                    goals: [
-                                      'Complete AWS certification',
-                                      'Lead one major project',
-                                      'Improve system design skills',
-                                      'Build professional network'
-                                    ]
-                                  },
-                                  {
-                                    period: '1 Year Goals',
-                                    goals: [
-                                      'Senior developer promotion',
-                                      'Mentor junior developers',
-                                      'Contribute to open source',
-                                      'Speak at tech meetup'
-                                    ]
-                                  },
-                                  {
-                                    period: '3 Year Vision',
-                                    goals: [
-                                      'Technical leadership role',
-                                      'Architect major systems',
-                                      'Industry thought leadership',
-                                      'Start/lead innovation projects'
-                                    ]
-                                  }
-                                ].map((timeline: any, idx: number) => (
-                                  <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-4 rounded-lg border border-amber-200/40 dark:border-amber-700/40">
-                                    <h5 className="font-medium text-gray-900 dark:text-white mb-3">{timeline.period}</h5>
+                            {/* Section 3: Long-term Career Paths */}
+                            <Card className="bg-gradient-to-br from-purple-50 to-violet-50 dark:from-purple-900/20 dark:to-violet-900/20 border border-purple-200/60 dark:border-purple-700/60">
+                              <CardContent className="p-6">
+                                <h4 className="font-semibold text-purple-800 dark:text-purple-200 mb-4 flex items-center gap-2">
+                                  <TrendingUp className="w-5 h-5" />
+                                  3. Strategic Long-term Career Paths
+                                </h4>
+                                <div className="space-y-4">
+                                  {currentResume.careerPlan.longTermPaths?.map((path: string, idx: number) => (
+                                    <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-4 rounded-lg border border-purple-200/40 dark:border-purple-700/40">
+                                      <h5 className="font-medium text-gray-900 dark:text-white mb-2">Path {idx + 1}</h5>
+                                      <p className="text-sm text-gray-600 dark:text-gray-400">{path}</p>
+                                    </div>
+                                  ))}
+                                </div>
+                              </CardContent>
+                            </Card>
+
+                            {/* Section 4: Skills Development Plan */}
+                            <Card className="bg-gradient-to-br from-indigo-50 to-blue-50 dark:from-indigo-900/20 dark:to-blue-900/20 border border-indigo-200/60 dark:border-indigo-700/60">
+                              <CardContent className="p-6">
+                                <h4 className="font-semibold text-indigo-800 dark:text-indigo-200 mb-4 flex items-center gap-2">
+                                  <BookOpen className="w-5 h-5" />
+                                  4. Personalized Skills Development Plan
+                                </h4>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                  <div>
+                                    <h5 className="font-medium text-gray-900 dark:text-white mb-3">Technical Skills to Learn</h5>
                                     <div className="space-y-2">
-                                      {timeline.goals.map((goal: string, goalIdx: number) => (
-                                        <div key={goalIdx} className="flex items-start gap-2">
+                                      {currentResume.careerPlan.technicalSkills?.map((skill: string, idx: number) => (
+                                        <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border border-indigo-200/40 dark:border-indigo-700/40">
+                                          <div className="flex items-center justify-between mb-1">
+                                            <span className="font-medium text-sm text-gray-900 dark:text-white">{skill}</span>
+                                            <Badge variant="destructive" className="text-xs">Priority</Badge>
+                                          </div>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  </div>
+                                  <div>
+                                    <h5 className="font-medium text-gray-900 dark:text-white mb-3">Soft Skills to Develop</h5>
+                                    <div className="space-y-2">
+                                      {currentResume.careerPlan.softSkills?.map((skill: string, idx: number) => (
+                                        <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border border-indigo-200/40 dark:border-indigo-700/40">
+                                          <div className="flex items-center justify-between mb-1">
+                                            <span className="font-medium text-sm text-gray-900 dark:text-white">{skill}</span>
+                                            <Badge variant="default" className="text-xs">Essential</Badge>
+                                          </div>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  </div>
+                                </div>
+                              </CardContent>
+                            </Card>
+
+                            {/* Section 5: Personalized Timeline */}
+                            <Card className="bg-gradient-to-br from-amber-50 to-yellow-50 dark:from-amber-900/20 dark:to-yellow-900/20 border border-amber-200/60 dark:border-amber-700/60">
+                              <CardContent className="p-6">
+                                <h4 className="font-semibold text-amber-800 dark:text-amber-200 mb-4 flex items-center gap-2">
+                                  <Calendar className="w-5 h-5" />
+                                  5. Your Personalized Career Timeline
+                                </h4>
+                                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                  <div className="bg-white/60 dark:bg-gray-800/60 p-4 rounded-lg border border-amber-200/40 dark:border-amber-700/40">
+                                    <h5 className="font-medium text-gray-900 dark:text-white mb-3">Next 6 Months</h5>
+                                    <div className="space-y-2">
+                                      {currentResume.careerPlan.sixMonthGoals?.map((goal: string, idx: number) => (
+                                        <div key={idx} className="flex items-start gap-2">
                                           <div className="w-1.5 h-1.5 bg-amber-500 rounded-full mt-1.5 flex-shrink-0"></div>
                                           <span className="text-sm text-gray-700 dark:text-gray-300">{goal}</span>
                                         </div>
                                       ))}
                                     </div>
                                   </div>
-                                ))}
-                              </div>
-                            </CardContent>
-                          </Card>
-
-                          {/* Section 8: Target Companies & Industries */}
-                          <Card className="bg-gradient-to-br from-rose-50 to-pink-50 dark:from-rose-900/20 dark:to-pink-900/20 border border-rose-200/60 dark:border-rose-700/60">
-                            <CardContent className="p-6">
-                              <h4 className="font-semibold text-rose-800 dark:text-rose-200 mb-4 flex items-center gap-2">
-                                <Briefcase className="w-5 h-5" />
-                                Section 8: Companies & Industries Aligned With Your Profile
-                              </h4>
-                              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                                <div>
-                                  <h5 className="font-medium text-gray-900 dark:text-white mb-3">Target Companies</h5>
-                                  <div className="space-y-2">
-                                    {[
-                                      { name: 'Google', fit: 'Excellent', reason: 'Perfect match for technical depth and innovation' },
-                                      { name: 'Microsoft', fit: 'Excellent', reason: 'Strong engineering culture and growth opportunities' },
-                                      { name: 'Netflix', fit: 'Very Good', reason: 'Emphasis on technical excellence and scale' },
-                                      { name: 'Stripe', fit: 'Very Good', reason: 'Growing fintech with technical challenges' }
-                                    ].map((company: any, idx: number) => (
-                                      <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border border-rose-200/40 dark:border-rose-700/40">
-                                        <div className="flex items-center justify-between mb-1">
-                                          <span className="font-medium text-sm text-gray-900 dark:text-white">{company.name}</span>
-                                          <Badge className="bg-rose-100 text-rose-800 dark:bg-rose-900/30 dark:text-rose-300 text-xs">
-                                            {company.fit}
-                                          </Badge>
+                                  <div className="bg-white/60 dark:bg-gray-800/60 p-4 rounded-lg border border-amber-200/40 dark:border-amber-700/40">
+                                    <h5 className="font-medium text-gray-900 dark:text-white mb-3">1 Year Goals</h5>
+                                    <div className="space-y-2">
+                                      {currentResume.careerPlan.oneYearGoals?.map((goal: string, idx: number) => (
+                                        <div key={idx} className="flex items-start gap-2">
+                                          <div className="w-1.5 h-1.5 bg-amber-500 rounded-full mt-1.5 flex-shrink-0"></div>
+                                          <span className="text-sm text-gray-700 dark:text-gray-300">{goal}</span>
                                         </div>
-                                        <p className="text-xs text-gray-600 dark:text-gray-400">{company.reason}</p>
-                                      </div>
-                                    ))}
+                                      ))}
+                                    </div>
+                                  </div>
+                                  <div className="bg-white/60 dark:bg-gray-800/60 p-4 rounded-lg border border-amber-200/40 dark:border-amber-700/40">
+                                    <h5 className="font-medium text-gray-900 dark:text-white mb-3">3 Year Vision</h5>
+                                    <div className="space-y-2">
+                                      {currentResume.careerPlan.threeYearGoals?.map((goal: string, idx: number) => (
+                                        <div key={idx} className="flex items-start gap-2">
+                                          <div className="w-1.5 h-1.5 bg-amber-500 rounded-full mt-1.5 flex-shrink-0"></div>
+                                          <span className="text-sm text-gray-700 dark:text-gray-300">{goal}</span>
+                                        </div>
+                                      ))}
+                                    </div>
                                   </div>
                                 </div>
-                                <div>
-                                  <h5 className="font-medium text-gray-900 dark:text-white mb-3">Growing Industries</h5>
-                                  <div className="space-y-2">
-                                    {[
-                                      'Artificial Intelligence & Machine Learning',
-                                      'Cloud Computing & Infrastructure',
-                                      'Cybersecurity & Privacy',
-                                      'Fintech & Digital Payments',
-                                      'HealthTech & Digital Health',
-                                      'Climate Tech & Sustainability'
-                                    ].map((industry: string, idx: number) => (
-                                      <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-2 rounded border border-rose-200/40 dark:border-rose-700/40">
-                                        <span className="text-sm text-gray-700 dark:text-gray-300">{industry}</span>
-                                      </div>
-                                    ))}
-                                  </div>
-                                </div>
-                              </div>
-                            </CardContent>
-                          </Card>
-                        </div>
+                              </CardContent>
+                            </Card>
+                          </div>
+                        ) : (
+                          <div className="text-center space-y-4 py-8">
+                            <TrendingUp className="w-16 h-16 text-gray-400 mx-auto" />
+                            <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
+                              Generate Your Personalized Career Plan
+                            </h3>
+                            <p className="text-gray-600 dark:text-gray-300 max-w-md mx-auto">
+                              Click "Generate Plan" above to create a comprehensive, AI-powered career development roadmap tailored specifically to your resume content and experience.
+                            </p>
+                          </div>
+                        )
                       ) : (
                         <div className="text-center space-y-4 py-8">
                           <TrendingUp className="w-16 h-16 text-gray-400 mx-auto" />

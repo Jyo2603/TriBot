@@ -518,6 +518,38 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post('/api/career/generate-career-plan', authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const { resumeId } = req.body;
+
+      if (!resumeId) {
+        return res.status(400).json({ message: 'Resume ID is required' });
+      }
+
+      const resume = await storage.getResume(resumeId);
+      if (!resume || resume.userId !== userId) {
+        return res.status(404).json({ message: 'Resume not found' });
+      }
+
+      console.log('Career Plan Generation - Resume content length:', resume.content?.length || 0);
+      
+      if (!resume.content || resume.content.length < 50) {
+        return res.status(400).json({ 
+          message: 'Resume content not properly extracted. Please try uploading your resume again.',
+          debug: { contentLength: resume.content?.length || 0, hasContent: !!resume.content }
+        });
+      }
+      
+      const careerPlan = await openaiService.generateCareerPlan(resume.content);
+      
+      res.json(careerPlan);
+    } catch (error) {
+      console.error('Error generating career plan:', error);
+      res.status(500).json({ message: 'Failed to generate career plan' });
+    }
+  });
+
   app.post('/api/career/ats-check', authenticateToken, async (req: any, res) => {
     try {
       const userId = req.user.id;

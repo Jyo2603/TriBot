@@ -685,6 +685,67 @@ Provide detailed, actionable analysis covering all aspects requested.`
     }
   }
 
+  async generateCareerPlan(resumeContent: string) {
+    try {
+      console.log('Generating comprehensive career plan for resume length:', resumeContent.length);
+      
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "system",
+            content: `You are a senior career advisor with 15+ years of experience helping professionals advance their careers. Analyze the resume thoroughly and create a comprehensive, personalized career development roadmap.
+
+ANALYSIS REQUIREMENTS:
+- Extract specific details from the resume (education, experience, skills, achievements)
+- Identify the person's current career stage and field
+- Recognize strengths and growth areas based on actual resume content
+- Provide actionable, realistic recommendations
+
+CAREER PLAN STRUCTURE:
+1. Current Profile Analysis: Analyze their current field, experience level, key strengths
+2. Short-term Opportunities: Specific roles they're ready for now (with realistic requirements)
+3. Long-term Career Paths: 2-3 strategic career tracks aligned with their background
+4. Skills Development: Technical and soft skills to prioritize (based on their field)
+5. Timeline & Milestones: Specific 6-month, 1-year, and 3-year goals
+
+RESPONSE FORMAT: JSON with exact fields:
+- "currentField": string (their primary field/industry)
+- "careerStage": string (entry-level, mid-level, senior, etc.)
+- "keyStrengths": array of 4-5 specific strengths from resume
+- "shortTermRoles": array of 3-4 roles they can apply for now
+- "longTermPaths": array of 2-3 career progression paths
+- "technicalSkills": array of 5-6 technical skills to develop
+- "softSkills": array of 4-5 soft skills to strengthen
+- "sixMonthGoals": array of 3-4 specific goals
+- "oneYearGoals": array of 3-4 specific goals
+- "threeYearGoals": array of 3-4 specific goals
+- "recommendations": array of 4-5 actionable next steps
+
+Make everything specific to their actual background, experience level, and field shown in the resume.`
+          },
+          {
+            role: "user",
+            content: `RESUME TO ANALYZE FOR CAREER PLANNING:\n\n${resumeContent}\n\nGenerate a comprehensive, personalized career development roadmap based on this specific resume content.`
+          }
+        ],
+        response_format: { type: "json_object" },
+        temperature: 0.3
+      });
+
+      const result = JSON.parse(response.choices[0].message.content || '{}');
+      console.log('Career plan generated successfully:', { 
+        field: result.currentField, 
+        stage: result.careerStage,
+        goalCount: (result.sixMonthGoals?.length || 0) + (result.oneYearGoals?.length || 0) + (result.threeYearGoals?.length || 0)
+      });
+      return result;
+    } catch (error) {
+      console.error("Error generating career plan:", error);
+      throw new Error("Failed to generate career plan");
+    }
+  }
+
   async analyzeSkillGap(resumeContent: string, jobRequirements: string, jobTitle?: string) {
     try {
       console.log('Skill Gap Analysis - Analyzing skills for:', jobTitle || 'position');
