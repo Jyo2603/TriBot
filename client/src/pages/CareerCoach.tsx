@@ -18,7 +18,7 @@ import {
   Briefcase, Upload, Send, FileText, CheckCircle, AlertTriangle, Edit, MessageSquare,
   Search, TrendingUp, Target, Users, Sparkles, BookOpen, BarChart3, 
   MapPin, Calendar, Star, ChevronRight, Filter, Eye, Download, Code, Palette, Heart,
-  Plus, Trash2, Save, ArrowLeft, ArrowRight, RotateCcw
+  Plus, Trash2, Save, ArrowLeft, ArrowRight, RotateCcw, DollarSign, Building
 } from "lucide-react";
 
 export default function CareerCoach() {
@@ -1038,7 +1038,7 @@ export default function CareerCoach() {
           <div className="flex-1 overflow-hidden">
             <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col">
               <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm px-6 border-b border-cyan-200/40 dark:border-cyan-700/40">
-                <TabsList className="grid w-full grid-cols-5 bg-gradient-to-r from-cyan-50/80 to-blue-50/80 dark:from-cyan-900/30 dark:to-blue-900/30">
+                <TabsList className="grid w-full grid-cols-8 bg-gradient-to-r from-cyan-50/80 to-blue-50/80 dark:from-cyan-900/30 dark:to-blue-900/30">
                   <TabsTrigger value="analyze" className="text-xs" data-testid="tab-analyze">
                     <BarChart3 className="w-4 h-4 mr-2" />
                     Analyze
@@ -1047,10 +1047,6 @@ export default function CareerCoach() {
                     <Target className="w-4 h-4 mr-2" />
                     Skills
                   </TabsTrigger>
-                  <TabsTrigger value="career-plan" className="text-xs" data-testid="tab-career-plan">
-                    <TrendingUp className="w-4 h-4 mr-2" />
-                    Career Plan
-                  </TabsTrigger>
                   <TabsTrigger value="jobs" className="text-xs" data-testid="tab-jobs">
                     <Search className="w-4 h-4 mr-2" />
                     Jobs
@@ -1058,6 +1054,22 @@ export default function CareerCoach() {
                   <TabsTrigger value="builder" className="text-xs" data-testid="tab-builder">
                     <Edit className="w-4 h-4 mr-2" />
                     Builder
+                  </TabsTrigger>
+                  <TabsTrigger value="career-plan" className="text-xs" data-testid="tab-career-plan">
+                    <TrendingUp className="w-4 h-4 mr-2" />
+                    Career Plan
+                  </TabsTrigger>
+                  <TabsTrigger value="salary" className="text-xs" data-testid="tab-salary">
+                    <DollarSign className="w-4 h-4 mr-2" />
+                    Salary
+                  </TabsTrigger>
+                  <TabsTrigger value="companies" className="text-xs" data-testid="tab-companies">
+                    <Building className="w-4 h-4 mr-2" />
+                    Companies
+                  </TabsTrigger>
+                  <TabsTrigger value="interview" className="text-xs" data-testid="tab-interview">
+                    <Users className="w-4 h-4 mr-2" />
+                    Interview
                   </TabsTrigger>
                 </TabsList>
               </div>
@@ -2828,6 +2840,78 @@ export default function CareerCoach() {
                       </div>
                     </div>
                   )}
+                </TabsContent>
+
+                {/* SALARY TAB */}
+                <TabsContent value="salary" className="space-y-6 mt-0">
+                  <Card className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-cyan-200/40 dark:border-cyan-700/40">
+                    <CardContent className="p-6">
+                      <div className="flex items-center justify-between mb-6">
+                        <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                          <DollarSign className="w-5 h-5" />
+                          Salary Insights & Negotiation
+                        </h3>
+                      </div>
+                      
+                      <div className="text-center space-y-4 py-8">
+                        <DollarSign className="w-16 h-16 text-gray-400 mx-auto" />
+                        <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
+                          Salary Analysis Coming Soon
+                        </h3>
+                        <p className="text-gray-600 dark:text-gray-300 max-w-md mx-auto">
+                          Get market salary data, compensation benchmarks, and negotiation strategies based on your experience and location.
+                        </p>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+
+                {/* COMPANIES TAB */}
+                <TabsContent value="companies" className="space-y-6 mt-0">
+                  <Card className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-cyan-200/40 dark:border-cyan-700/40">
+                    <CardContent className="p-6">
+                      <div className="flex items-center justify-between mb-6">
+                        <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                          <Building className="w-5 h-5" />
+                          Company Research & Culture
+                        </h3>
+                      </div>
+                      
+                      <div className="text-center space-y-4 py-8">
+                        <Building className="w-16 h-16 text-gray-400 mx-auto" />
+                        <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
+                          Company Intelligence Coming Soon
+                        </h3>
+                        <p className="text-gray-600 dark:text-gray-300 max-w-md mx-auto">
+                          Research companies, understand their culture, growth trajectory, and find the perfect fit for your career goals.
+                        </p>
+                      </div>
+                    </CardContent>
+                  </Card>
+                </TabsContent>
+
+                {/* INTERVIEW TAB */}
+                <TabsContent value="interview" className="space-y-6 mt-0">
+                  <Card className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-cyan-200/40 dark:border-cyan-700/40">
+                    <CardContent className="p-6">
+                      <div className="flex items-center justify-between mb-6">
+                        <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                          <Users className="w-5 h-5" />
+                          Interview Preparation & Practice
+                        </h3>
+                      </div>
+                      
+                      <div className="text-center space-y-4 py-8">
+                        <Users className="w-16 h-16 text-gray-400 mx-auto" />
+                        <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
+                          Interview Training Coming Soon
+                        </h3>
+                        <p className="text-gray-600 dark:text-gray-300 max-w-md mx-auto">
+                          Practice technical interviews, behavioral questions, and get AI-powered feedback to ace your interviews.
+                        </p>
+                      </div>
+                    </CardContent>
+                  </Card>
                 </TabsContent>
               </div>
             </Tabs>
