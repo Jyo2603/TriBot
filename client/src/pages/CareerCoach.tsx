@@ -1566,13 +1566,100 @@ export default function CareerCoach() {
                                   <TrendingUp className="w-5 h-5" />
                                   3. Strategic Long-term Career Paths
                                 </h4>
-                                <div className="space-y-4">
-                                  {currentResume.careerPlan.longTermPaths?.map((path: string, idx: number) => (
-                                    <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-4 rounded-lg border border-purple-200/40 dark:border-purple-700/40">
-                                      <h5 className="font-medium text-gray-900 dark:text-white mb-2">Path {idx + 1}</h5>
-                                      <p className="text-sm text-gray-600 dark:text-gray-400">{path}</p>
+                                <div className="space-y-6">
+                                  {currentResume.careerPlan.longTermPaths?.map((path: any, idx: number) => (
+                                    <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-6 rounded-lg border border-purple-200/40 dark:border-purple-700/40">
+                                      {/* Path Header */}
+                                      <div className="flex items-start justify-between mb-4">
+                                        <div>
+                                          <h5 className="font-semibold text-gray-900 dark:text-white text-lg">{path.pathName || `Career Path ${idx + 1}`}</h5>
+                                          <p className="text-sm text-gray-600 dark:text-gray-400 mt-1">{path.description}</p>
+                                        </div>
+                                        <div className="text-right">
+                                          <Badge className="bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300">
+                                            {path.timeline || "5-8 years"}
+                                          </Badge>
+                                        </div>
+                                      </div>
+
+                                      {/* Career Progression Steps */}
+                                      {path.progression && (
+                                        <div className="mb-4">
+                                          <h6 className="font-medium text-gray-900 dark:text-white mb-3">Career Progression:</h6>
+                                          <div className="space-y-3">
+                                            {path.progression.map((step: any, stepIdx: number) => (
+                                              <div key={stepIdx} className="flex items-start gap-4 p-3 bg-purple-50/50 dark:bg-purple-900/10 rounded-lg border border-purple-100 dark:border-purple-800/30">
+                                                <div className="flex-shrink-0 w-8 h-8 bg-purple-600 text-white rounded-full flex items-center justify-center text-sm font-medium">
+                                                  {stepIdx + 1}
+                                                </div>
+                                                <div className="flex-1">
+                                                  <div className="flex items-center justify-between mb-1">
+                                                    <h7 className="font-medium text-gray-900 dark:text-white">{step.title}</h7>
+                                                    <span className="text-sm font-medium text-green-600 dark:text-green-400">{step.salary}</span>
+                                                  </div>
+                                                  <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">Experience needed: {step.experience}</p>
+                                                  
+                                                  {step.responsibilities && (
+                                                    <div className="mb-2">
+                                                      <p className="text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Key Responsibilities:</p>
+                                                      <ul className="text-xs text-gray-600 dark:text-gray-400 space-y-1">
+                                                        {step.responsibilities.map((resp: string, respIdx: number) => (
+                                                          <li key={respIdx} className="flex items-start gap-1">
+                                                            <span className="text-purple-500">•</span>
+                                                            <span>{resp}</span>
+                                                          </li>
+                                                        ))}
+                                                      </ul>
+                                                    </div>
+                                                  )}
+                                                  
+                                                  {step.skills && (
+                                                    <div>
+                                                      <p className="text-xs font-medium text-gray-700 dark:text-gray-300 mb-1">Critical Skills:</p>
+                                                      <div className="flex flex-wrap gap-1">
+                                                        {step.skills.map((skill: string, skillIdx: number) => (
+                                                          <Badge key={skillIdx} variant="outline" className="text-xs">
+                                                            {skill}
+                                                          </Badge>
+                                                        ))}
+                                                      </div>
+                                                    </div>
+                                                  )}
+                                                </div>
+                                              </div>
+                                            ))}
+                                          </div>
+                                        </div>
+                                      )}
+
+                                      {/* Path Details */}
+                                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4 pt-4 border-t border-purple-200/30 dark:border-purple-700/30">
+                                        {path.companyTypes && (
+                                          <div>
+                                            <p className="text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">Suitable Companies:</p>
+                                            <div className="flex flex-wrap gap-1">
+                                              {path.companyTypes.map((type: string, typeIdx: number) => (
+                                                <Badge key={typeIdx} variant="secondary" className="text-xs">
+                                                  {type}
+                                                </Badge>
+                                              ))}
+                                            </div>
+                                          </div>
+                                        )}
+                                        
+                                        {path.location && (
+                                          <div>
+                                            <p className="text-xs font-medium text-gray-700 dark:text-gray-300 mb-2">Location Considerations:</p>
+                                            <p className="text-xs text-gray-600 dark:text-gray-400">{path.location}</p>
+                                          </div>
+                                        )}
+                                      </div>
                                     </div>
-                                  ))}
+                                  )) || (
+                                    <div className="text-center py-4">
+                                      <p className="text-gray-500">Career paths will appear after generating your plan</p>
+                                    </div>
+                                  )}
                                 </div>
                               </CardContent>
                             </Card>

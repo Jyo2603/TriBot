@@ -705,7 +705,14 @@ ANALYSIS REQUIREMENTS:
 CAREER PLAN STRUCTURE:
 1. Current Profile Analysis: Analyze their current field, experience level, key strengths
 2. Short-term Opportunities: Specific roles they're ready for now (with realistic requirements)
-3. Long-term Career Paths: 2-3 strategic career tracks aligned with their background
+3. Strategic Long-term Career Paths: Create detailed 5-10 year career progression tracks with:
+   - Specific job titles and role progression (e.g., "Software Engineer → Senior Engineer → Staff Engineer → Principal Engineer → VP Engineering")
+   - Required experience for each step (e.g., "2-3 years", "4-6 years")
+   - Salary ranges for each position (market rates)
+   - Key responsibilities at each level
+   - Critical skills/achievements needed for promotion
+   - Company types that offer these paths (startup vs enterprise)
+   - Geographic considerations (remote vs on-site markets)
 4. Skills Development: Technical and soft skills to prioritize (based on their field)
 5. Timeline & Milestones: Specific 6-month, 1-year, and 3-year goals
 
@@ -714,7 +721,21 @@ RESPONSE FORMAT: JSON with exact fields:
 - "careerStage": string (entry-level, mid-level, senior, etc.)
 - "keyStrengths": array of 4-5 specific strengths from resume
 - "shortTermRoles": array of 3-4 roles they can apply for now
-- "longTermPaths": array of 2-3 career progression paths
+- "longTermPaths": array of 2-3 detailed career progression objects with:
+  {
+    "pathName": string (e.g., "Technical Leadership Track"),
+    "description": string (brief overview),
+    "progression": array of progression steps with {
+      "title": string (job title),
+      "experience": string (years required),
+      "salary": string (salary range),
+      "responsibilities": array of 2-3 key responsibilities,
+      "skills": array of 2-3 critical skills needed
+    },
+    "timeline": string (total years),
+    "companyTypes": array of suitable company types,
+    "location": string (geographic considerations)
+  }
 - "technicalSkills": array of 5-6 technical skills to develop
 - "softSkills": array of 4-5 soft skills to strengthen
 - "sixMonthGoals": array of 3-4 specific goals
