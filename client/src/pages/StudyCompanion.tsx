@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Badge } from "@/components/ui/badge";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
@@ -156,15 +157,15 @@ export default function StudyCompanion() {
     }
   };
 
-  // Update state when data changes
+  // Update state when data changes - with proper dependency array to prevent infinite renders
   React.useEffect(() => {
-    if (tutors) {
+    if (tutors && tutors.length > 0) {
       setAvailableTutors(tutors);
     }
   }, [tutors]);
 
   React.useEffect(() => {
-    if (tutoringSessions) {
+    if (tutoringSessions && tutoringSessions.length >= 0) {
       setActiveTutoringSessions(tutoringSessions);
     }
   }, [tutoringSessions]);
