@@ -2448,92 +2448,455 @@ export default function CareerCoach() {
                 <TabsContent value="career-plan" className="space-y-6 mt-0">
                   <Card className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-cyan-200/40 dark:border-cyan-700/40">
                     <CardContent className="p-6">
-                      <div className="flex items-center justify-between mb-4">
+                      <div className="flex items-center justify-between mb-6">
                         <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
                           <TrendingUp className="w-5 h-5" />
-                          Career Development Plan
+                          Comprehensive Career Development Plans
                         </h3>
                         <Button 
                           variant="outline" 
                           size="sm" 
                           className="border-cyan-300 dark:border-cyan-600 hover:bg-cyan-50 dark:hover:bg-cyan-900/30"
-                          disabled={!currentResume}
+                          onClick={() => setCareerPlan(true)}
                         >
                           <Wand2 className="w-4 h-4 mr-2" />
-                          Generate Plan
+                          Generate Custom Plan
                         </Button>
                       </div>
                       
-                      {careerPlan ? (
-                        <div className="space-y-6">
-                          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                            {[
-                              { phase: "Short Term (6 months)", goals: ["Complete certification in cloud computing", "Build 2 portfolio projects", "Improve soft skills"], color: "bg-green-100 dark:bg-green-900/30 text-green-800 dark:text-green-200" },
-                              { phase: "Medium Term (1-2 years)", goals: ["Senior developer position", "Lead a small team", "Contribute to open source"], color: "bg-blue-100 dark:bg-blue-900/30 text-blue-800 dark:text-blue-200" },
-                              { phase: "Long Term (3-5 years)", goals: ["Tech lead or architect role", "Mentor junior developers", "Start side consulting"], color: "bg-purple-100 dark:bg-purple-900/30 text-purple-800 dark:text-purple-200" }
-                            ].map((plan, index) => (
-                              <Card key={index} className="bg-white/40 dark:bg-gray-800/40 backdrop-blur-sm">
-                                <CardContent className="p-4">
-                                  <div className={`inline-block px-3 py-1 rounded-full text-xs font-medium mb-3 ${plan.color}`}>
-                                    {plan.phase}
+                      {/* Career Path Selection */}
+                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+                        {[
+                          {
+                            role: "Software Engineer",
+                            track: "Technical Individual Contributor",
+                            salaryRange: "$85K - $450K+",
+                            timeToAdvancement: "2-4 years per level",
+                            keySkills: ["Programming", "System Design", "Problem Solving"],
+                            levels: ["Junior", "Mid-Level", "Senior", "Staff", "Principal"],
+                            color: "from-blue-500/20 to-cyan-500/20 border-blue-200 dark:border-blue-700"
+                          },
+                          {
+                            role: "Engineering Manager",
+                            track: "Technical Leadership",
+                            salaryRange: "$130K - $550K+",
+                            timeToAdvancement: "3-5 years per level",
+                            keySkills: ["People Management", "Strategy", "Technical Vision"],
+                            levels: ["Team Lead", "Manager", "Senior Manager", "Director", "VP"],
+                            color: "from-purple-500/20 to-indigo-500/20 border-purple-200 dark:border-purple-700"
+                          },
+                          {
+                            role: "Product Manager",
+                            track: "Product Strategy",
+                            salaryRange: "$110K - $400K+",
+                            timeToAdvancement: "2-3 years per level",
+                            keySkills: ["Strategy", "Analytics", "User Research"],
+                            levels: ["APM", "PM", "Senior PM", "Group PM", "VP Product"],
+                            color: "from-green-500/20 to-emerald-500/20 border-green-200 dark:border-green-700"
+                          },
+                          {
+                            role: "DevOps Engineer",
+                            track: "Infrastructure & Operations",
+                            salaryRange: "$95K - $350K+",
+                            timeToAdvancement: "2-4 years per level",
+                            keySkills: ["Cloud Platforms", "Automation", "Monitoring"],
+                            levels: ["Junior", "Mid-Level", "Senior", "Staff", "Principal"],
+                            color: "from-orange-500/20 to-red-500/20 border-orange-200 dark:border-orange-700"
+                          },
+                          {
+                            role: "Data Scientist",
+                            track: "Analytics & ML",
+                            salaryRange: "$100K - $400K+",
+                            timeToAdvancement: "2-3 years per level",
+                            keySkills: ["Machine Learning", "Statistics", "Programming"],
+                            levels: ["Junior", "Mid-Level", "Senior", "Staff", "Principal"],
+                            color: "from-teal-500/20 to-cyan-500/20 border-teal-200 dark:border-teal-700"
+                          },
+                          {
+                            role: "Security Engineer",
+                            track: "Cybersecurity",
+                            salaryRange: "$110K - $380K+",
+                            timeToAdvancement: "2-4 years per level",
+                            keySkills: ["Security Protocols", "Risk Assessment", "Compliance"],
+                            levels: ["Junior", "Mid-Level", "Senior", "Staff", "Principal"],
+                            color: "from-red-500/20 to-pink-500/20 border-red-200 dark:border-red-700"
+                          }
+                        ].map((path, index) => (
+                          <Card key={index} className={`bg-gradient-to-br ${path.color} backdrop-blur-sm border hover:shadow-lg transition-all duration-300 cursor-pointer`}>
+                            <CardContent className="p-5">
+                              <div className="flex items-start justify-between mb-3">
+                                <h4 className="font-semibold text-gray-900 dark:text-white text-sm">{path.role}</h4>
+                                <Badge variant="secondary" className="text-xs bg-white/80 dark:bg-gray-800/80">
+                                  {path.levels.length} levels
+                                </Badge>
+                              </div>
+                              
+                              <p className="text-xs text-gray-600 dark:text-gray-400 mb-3 font-medium">
+                                {path.track}
+                              </p>
+                              
+                              <div className="space-y-2 mb-4">
+                                <div className="flex items-center justify-between text-xs">
+                                  <span className="text-gray-600 dark:text-gray-400">Salary Range:</span>
+                                  <span className="font-semibold text-green-600 dark:text-green-400">{path.salaryRange}</span>
+                                </div>
+                                <div className="flex items-center justify-between text-xs">
+                                  <span className="text-gray-600 dark:text-gray-400">Advancement:</span>
+                                  <span className="font-medium text-gray-700 dark:text-gray-300">{path.timeToAdvancement}</span>
+                                </div>
+                              </div>
+                              
+                              <div className="mb-4">
+                                <p className="text-xs text-gray-600 dark:text-gray-400 mb-2">Key Skills:</p>
+                                <div className="flex flex-wrap gap-1">
+                                  {path.keySkills.map((skill, idx) => (
+                                    <Badge key={idx} variant="outline" className="text-xs px-2 py-0.5 bg-white/60 dark:bg-gray-800/60">
+                                      {skill}
+                                    </Badge>
+                                  ))}
+                                </div>
+                              </div>
+                              
+                              <div className="flex flex-wrap gap-1">
+                                {path.levels.map((level, idx) => (
+                                  <div key={idx} className="text-xs px-2 py-1 bg-white/40 dark:bg-gray-800/40 rounded border text-gray-700 dark:text-gray-300">
+                                    {level}
                                   </div>
-                                  <div className="space-y-2">
-                                    {plan.goals.map((goal, idx) => (
-                                      <div key={idx} className="flex items-start gap-2">
-                                        <div className="w-1.5 h-1.5 bg-cyan-500 rounded-full mt-1.5 flex-shrink-0"></div>
-                                        <span className="text-sm text-gray-700 dark:text-gray-300">{goal}</span>
-                                      </div>
-                                    ))}
-                                  </div>
-                                </CardContent>
-                              </Card>
-                            ))}
-                          </div>
-                          
-                          <div className="bg-gradient-to-r from-cyan-50 to-blue-50 dark:from-cyan-900/20 dark:to-blue-900/20 rounded-lg p-4 border border-cyan-200/40 dark:border-cyan-700/40">
-                            <h4 className="font-semibold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
-                              <Award className="w-4 h-4" />
-                              Recommended Actions
-                            </h4>
-                            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                                ))}
+                              </div>
+                            </CardContent>
+                          </Card>
+                        ))}
+                      </div>
+
+                      {/* Detailed Development Timeline */}
+                      <div className="space-y-6">
+                        <h4 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
+                          <Calendar className="w-5 h-5" />
+                          Strategic Development Timeline
+                        </h4>
+                        
+                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                          {/* 6-Month Plan */}
+                          <Card className="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 border border-green-200/60 dark:border-green-700/60">
+                            <CardContent className="p-5">
+                              <div className="flex items-center gap-2 mb-4">
+                                <div className="w-3 h-3 bg-green-500 rounded-full"></div>
+                                <h5 className="font-semibold text-green-800 dark:text-green-200">Next 6 Months</h5>
+                                <Badge className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300 text-xs ml-auto">
+                                  Foundation
+                                </Badge>
+                              </div>
+                              
+                              <div className="space-y-4">
+                                <div>
+                                  <h6 className="font-medium text-gray-900 dark:text-white text-sm mb-2">Technical Skills</h6>
+                                  <ul className="space-y-1 text-sm text-gray-700 dark:text-gray-300">
+                                    <li>• Complete AWS Solutions Architect certification ($150)</li>
+                                    <li>• Master React 18 features & Next.js 14</li>
+                                    <li>• Build 3 portfolio projects with modern stack</li>
+                                    <li>• Learn TypeScript advanced patterns</li>
+                                  </ul>
+                                </div>
+                                
+                                <div>
+                                  <h6 className="font-medium text-gray-900 dark:text-white text-sm mb-2">Professional Development</h6>
+                                  <ul className="space-y-1 text-sm text-gray-700 dark:text-gray-300">
+                                    <li>• Join 2 professional communities (React, AWS)</li>
+                                    <li>• Attend local tech meetups monthly</li>
+                                    <li>• Start technical blog (Medium/Dev.to)</li>
+                                    <li>• Optimize LinkedIn for 40% more visibility</li>
+                                  </ul>
+                                </div>
+                                
+                                <div>
+                                  <h6 className="font-medium text-gray-900 dark:text-white text-sm mb-2">Career Actions</h6>
+                                  <ul className="space-y-1 text-sm text-gray-700 dark:text-gray-300">
+                                    <li>• Apply to 15+ target companies</li>
+                                    <li>• Practice system design interviews</li>
+                                    <li>• Negotiate 15-25% salary increase</li>
+                                    <li>• Build relationships with 5 senior engineers</li>
+                                  </ul>
+                                </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+
+                          {/* 1-2 Year Plan */}
+                          <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 border border-blue-200/60 dark:border-blue-700/60">
+                            <CardContent className="p-5">
+                              <div className="flex items-center gap-2 mb-4">
+                                <div className="w-3 h-3 bg-blue-500 rounded-full"></div>
+                                <h5 className="font-semibold text-blue-800 dark:text-blue-200">1-2 Years</h5>
+                                <Badge className="bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300 text-xs ml-auto">
+                                  Growth
+                                </Badge>
+                              </div>
+                              
+                              <div className="space-y-4">
+                                <div>
+                                  <h6 className="font-medium text-gray-900 dark:text-white text-sm mb-2">Leadership Skills</h6>
+                                  <ul className="space-y-1 text-sm text-gray-700 dark:text-gray-300">
+                                    <li>• Lead cross-functional project team</li>
+                                    <li>• Mentor 2-3 junior developers</li>
+                                    <li>• Contribute to architectural decisions</li>
+                                    <li>• Present at tech conferences/meetups</li>
+                                  </ul>
+                                </div>
+                                
+                                <div>
+                                  <h6 className="font-medium text-gray-900 dark:text-white text-sm mb-2">Technical Mastery</h6>
+                                  <ul className="space-y-1 text-sm text-gray-700 dark:text-gray-300">
+                                    <li>• Achieve Senior Engineer level competency</li>
+                                    <li>• Master microservices & distributed systems</li>
+                                    <li>• Contribute to open source projects</li>
+                                    <li>• Become team's go-to expert in 2 areas</li>
+                                  </ul>
+                                </div>
+                                
+                                <div>
+                                  <h6 className="font-medium text-gray-900 dark:text-white text-sm mb-2">Career Milestones</h6>
+                                  <ul className="space-y-1 text-sm text-gray-700 dark:text-gray-300">
+                                    <li>• Promotion to Senior/Staff Engineer</li>
+                                    <li>• 40-60% total compensation increase</li>
+                                    <li>• Build industry reputation & network</li>
+                                    <li>• Explore side consulting opportunities</li>
+                                  </ul>
+                                </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+
+                          {/* 3-5 Year Plan */}
+                          <Card className="bg-gradient-to-br from-purple-50 to-violet-50 dark:from-purple-900/20 dark:to-violet-900/20 border border-purple-200/60 dark:border-purple-700/60">
+                            <CardContent className="p-5">
+                              <div className="flex items-center gap-2 mb-4">
+                                <div className="w-3 h-3 bg-purple-500 rounded-full"></div>
+                                <h5 className="font-semibold text-purple-800 dark:text-purple-200">3-5 Years</h5>
+                                <Badge className="bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300 text-xs ml-auto">
+                                  Mastery
+                                </Badge>
+                              </div>
+                              
+                              <div className="space-y-4">
+                                <div>
+                                  <h6 className="font-medium text-gray-900 dark:text-white text-sm mb-2">Strategic Leadership</h6>
+                                  <ul className="space-y-1 text-sm text-gray-700 dark:text-gray-300">
+                                    <li>• Tech Lead/Principal Engineer or Manager</li>
+                                    <li>• Drive technical strategy for products</li>
+                                    <li>• Build and scale engineering teams</li>
+                                    <li>• Influence company-wide technical decisions</li>
+                                  </ul>
+                                </div>
+                                
+                                <div>
+                                  <h6 className="font-medium text-gray-900 dark:text-white text-sm mb-2">Industry Impact</h6>
+                                  <ul className="space-y-1 text-sm text-gray-700 dark:text-gray-300">
+                                    <li>• Keynote speaker at major conferences</li>
+                                    <li>• Publish technical articles/papers</li>
+                                    <li>• Advisory roles at startups</li>
+                                    <li>• Recognized expert in specialized domain</li>
+                                  </ul>
+                                </div>
+                                
+                                <div>
+                                  <h6 className="font-medium text-gray-900 dark:text-white text-sm mb-2">Financial Growth</h6>
+                                  <ul className="space-y-1 text-sm text-gray-700 dark:text-gray-300">
+                                    <li>• $300K+ total compensation</li>
+                                    <li>• Equity in high-growth companies</li>
+                                    <li>• Diversified income streams</li>
+                                    <li>• Consider entrepreneurship path</li>
+                                  </ul>
+                                </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        </div>
+                      </div>
+
+                      {/* Industry-Specific Action Items */}
+                      <div className="bg-gradient-to-r from-cyan-50 to-blue-50 dark:from-cyan-900/20 dark:to-blue-900/20 rounded-lg p-6 border border-cyan-200/40 dark:border-cyan-700/40">
+                        <h4 className="font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                          <Award className="w-5 h-5" />
+                          High-Impact Actions by Industry
+                        </h4>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                          <div>
+                            <h5 className="font-medium text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                              <Code className="w-4 h-4" />
+                              Tech Industry
+                            </h5>
+                            <div className="space-y-3">
                               {[
-                                { action: "Enroll in Advanced React Course", urgency: "High", type: "Skill" },
-                                { action: "Apply to 5 senior positions", urgency: "Medium", type: "Application" },
-                                { action: "Network with industry leaders", urgency: "Low", type: "Networking" },
-                                { action: "Update portfolio with latest projects", urgency: "High", type: "Portfolio" }
-                              ].map((action, index) => (
-                                <div key={index} className="flex items-center justify-between bg-white/50 dark:bg-gray-800/50 p-3 rounded">
-                                  <div>
-                                    <p className="font-medium text-gray-900 dark:text-white text-sm">{action.action}</p>
-                                    <p className="text-xs text-gray-600 dark:text-gray-400">{action.type}</p>
+                                { 
+                                  action: "Complete system design course", 
+                                  impact: "High", 
+                                  timeline: "3 months",
+                                  cost: "$200 (Grokking System Design)",
+                                  outcome: "Pass senior engineer interviews"
+                                },
+                                { 
+                                  action: "Contribute to popular open source", 
+                                  impact: "High", 
+                                  timeline: "6 months",
+                                  cost: "Free",
+                                  outcome: "Build industry reputation"
+                                },
+                                { 
+                                  action: "AWS/GCP professional certification", 
+                                  impact: "Medium", 
+                                  timeline: "4 months",
+                                  cost: "$300",
+                                  outcome: "Cloud expertise validation"
+                                },
+                                { 
+                                  action: "Build viral side project", 
+                                  impact: "High", 
+                                  timeline: "8 months",
+                                  cost: "$500 (hosting/domain)",
+                                  outcome: "Demonstrate innovation skills"
+                                }
+                              ].map((item, index) => (
+                                <div key={index} className="bg-white/60 dark:bg-gray-800/60 p-4 rounded-lg border border-gray-200/40 dark:border-gray-700/40">
+                                  <div className="flex items-start justify-between mb-2">
+                                    <h6 className="font-medium text-gray-900 dark:text-white text-sm">{item.action}</h6>
+                                    <Badge variant={item.impact === 'High' ? 'destructive' : 'default'} className="text-xs">
+                                      {item.impact}
+                                    </Badge>
                                   </div>
-                                  <Badge variant={action.urgency === 'High' ? 'destructive' : action.urgency === 'Medium' ? 'default' : 'secondary'} className="text-xs">
-                                    {action.urgency}
-                                  </Badge>
+                                  <div className="grid grid-cols-2 gap-2 text-xs text-gray-600 dark:text-gray-400 mb-2">
+                                    <span>⏱️ {item.timeline}</span>
+                                    <span>💰 {item.cost}</span>
+                                  </div>
+                                  <p className="text-sm text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-700/50 p-2 rounded">
+                                    <strong>Outcome:</strong> {item.outcome}
+                                  </p>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div>
+                            <h5 className="font-medium text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                              <Briefcase className="w-4 h-4" />
+                              Finance & Consulting
+                            </h5>
+                            <div className="space-y-3">
+                              {[
+                                { 
+                                  action: "CFA Level 1 certification", 
+                                  impact: "High", 
+                                  timeline: "6 months",
+                                  cost: "$1,200",
+                                  outcome: "Financial analysis credibility"
+                                },
+                                { 
+                                  action: "Advanced Excel & Python", 
+                                  impact: "High", 
+                                  timeline: "2 months",
+                                  cost: "$300",
+                                  outcome: "Automation & efficiency"
+                                },
+                                { 
+                                  action: "McKinsey Forward program", 
+                                  impact: "Medium", 
+                                  timeline: "3 months",
+                                  cost: "$2,000",
+                                  outcome: "Strategic thinking skills"
+                                },
+                                { 
+                                  action: "Build financial modeling portfolio", 
+                                  impact: "High", 
+                                  timeline: "4 months",
+                                  cost: "Free",
+                                  outcome: "Demonstrate analytical skills"
+                                }
+                              ].map((item, index) => (
+                                <div key={index} className="bg-white/60 dark:bg-gray-800/60 p-4 rounded-lg border border-gray-200/40 dark:border-gray-700/40">
+                                  <div className="flex items-start justify-between mb-2">
+                                    <h6 className="font-medium text-gray-900 dark:text-white text-sm">{item.action}</h6>
+                                    <Badge variant={item.impact === 'High' ? 'destructive' : 'default'} className="text-xs">
+                                      {item.impact}
+                                    </Badge>
+                                  </div>
+                                  <div className="grid grid-cols-2 gap-2 text-xs text-gray-600 dark:text-gray-400 mb-2">
+                                    <span>⏱️ {item.timeline}</span>
+                                    <span>💰 {item.cost}</span>
+                                  </div>
+                                  <p className="text-sm text-gray-700 dark:text-gray-300 bg-gray-50 dark:bg-gray-700/50 p-2 rounded">
+                                    <strong>Outcome:</strong> {item.outcome}
+                                  </p>
                                 </div>
                               ))}
                             </div>
                           </div>
                         </div>
-                      ) : (
-                        <div className="text-center py-12 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 to-gray-900 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600">
-                          <TrendingUp className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                          <h4 className="font-semibold text-gray-900 dark:text-white mb-2">Create Your Career Roadmap</h4>
-                          <p className="text-gray-600 dark:text-gray-400 mb-4 max-w-md mx-auto">
-                            Get a personalized career development plan based on your current skills, experience, and career goals
-                          </p>
-                          <Button 
-                            className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700"
-                            disabled={!currentResume}
-                          >
-                            <Wand2 className="w-4 h-4 mr-2" />
-                            Generate Career Plan
-                          </Button>
-                          {!currentResume && (
-                            <p className="text-sm text-gray-500 dark:text-gray-500 mt-2">Upload your resume first to generate a personalized plan</p>
-                          )}
+                      </div>
+
+                      {/* Real Success Metrics */}
+                      <div className="bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 rounded-lg p-6 border border-amber-200/40 dark:border-amber-700/40">
+                        <h4 className="font-semibold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                          <BarChart3 className="w-5 h-5" />
+                          Success Metrics & Benchmarks
+                        </h4>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                          <div>
+                            <h5 className="font-medium text-gray-900 dark:text-white mb-3">Technical Competency</h5>
+                            <div className="space-y-2">
+                              <div className="flex justify-between text-sm">
+                                <span className="text-gray-600 dark:text-gray-400">System Design</span>
+                                <span className="font-semibold text-amber-600 dark:text-amber-400">Target: 8/10</span>
+                              </div>
+                              <div className="flex justify-between text-sm">
+                                <span className="text-gray-600 dark:text-gray-400">Code Quality</span>
+                                <span className="font-semibold text-amber-600 dark:text-amber-400">Target: 9/10</span>
+                              </div>
+                              <div className="flex justify-between text-sm">
+                                <span className="text-gray-600 dark:text-gray-400">Architecture Understanding</span>
+                                <span className="font-semibold text-amber-600 dark:text-amber-400">Target: 8/10</span>
+                              </div>
+                            </div>
+                          </div>
+                          
+                          <div>
+                            <h5 className="font-medium text-gray-900 dark:text-white mb-3">Professional Network</h5>
+                            <div className="space-y-2">
+                              <div className="flex justify-between text-sm">
+                                <span className="text-gray-600 dark:text-gray-400">LinkedIn Connections</span>
+                                <span className="font-semibold text-amber-600 dark:text-amber-400">Target: 2,000+</span>
+                              </div>
+                              <div className="flex justify-between text-sm">
+                                <span className="text-gray-600 dark:text-gray-400">Industry Mentors</span>
+                                <span className="font-semibold text-amber-600 dark:text-amber-400">Target: 3-5</span>
+                              </div>
+                              <div className="flex justify-between text-sm">
+                                <span className="text-gray-600 dark:text-gray-400">Conference Speaking</span>
+                                <span className="font-semibold text-amber-600 dark:text-amber-400">Target: 2+ annually</span>
+                              </div>
+                            </div>
+                          </div>
+                          
+                          <div>
+                            <h5 className="font-medium text-gray-900 dark:text-white mb-3">Financial Growth</h5>
+                            <div className="space-y-2">
+                              <div className="flex justify-between text-sm">
+                                <span className="text-gray-600 dark:text-gray-400">Annual Salary Increase</span>
+                                <span className="font-semibold text-green-600 dark:text-green-400">Target: 15-25%</span>
+                              </div>
+                              <div className="flex justify-between text-sm">
+                                <span className="text-gray-600 dark:text-gray-400">Side Income</span>
+                                <span className="font-semibold text-green-600 dark:text-green-400">Target: $20K+</span>
+                              </div>
+                              <div className="flex justify-between text-sm">
+                                <span className="text-gray-600 dark:text-gray-400">Stock/Equity Value</span>
+                                <span className="font-semibold text-green-600 dark:text-green-400">Target: $100K+</span>
+                              </div>
+                            </div>
+                          </div>
                         </div>
-                      )}
+                      </div>
                     </CardContent>
                   </Card>
                 </TabsContent>
