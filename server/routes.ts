@@ -3429,8 +3429,8 @@ export async function registerRoutes(app: Express): Promise<Server> {
           description: "Complete beginner to advanced DevOps journey with AWS, Linux, Jenkins, Ansible, Docker, Kubernetes, and Terraform",
           provider: "Udemy",
           level: "Beginner",
-          duration: "25 hours",
-          price: "$89.99 (frequent sales $15-20)",
+          duration: "56 hours",
+          price: "$129.99 (currently $15.99)",
           rating: 4.6,
           source: "live-web-search"
         },
@@ -3440,9 +3440,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           description: "KodeKloud's comprehensive bootcamp with Java, Python, Linux, Docker, Kubernetes, Terraform, and Ansible",
           provider: "Udemy",
           level: "Intermediate",
-          duration: "30 hours",
-          price: "$99.99 (frequent sales $15-20)",
-          rating: 4.7,
+          duration: "17.5 hours",
+          price: "$109.99 (currently $12.99)",
+          rating: 4.6,
           source: "live-web-search"
         },
         {
@@ -3525,9 +3525,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           description: "Full quantum computing foundation with Python and Qiskit, IBM Quantum cloud access, real quantum computer execution",
           provider: "Udemy",
           level: "Beginner",
-          duration: "15 hours",
-          price: "$89.99 (frequent sales $15-20)",
-          rating: 4.6,
+          duration: "15.5 hours",
+          price: "$79.99 (currently $9.99)",
+          rating: 4.4,
           source: "live-web-search"
         },
         {
@@ -3536,9 +3536,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           description: "Math-based introduction covering quantum computing, cryptography, QML with Python, Q#, and Qiskit",
           provider: "Udemy",
           level: "Intermediate",
-          duration: "20 hours",
-          price: "$94.99 (frequent sales $15-20)",
-          rating: 4.5,
+          duration: "12 hours",
+          price: "Premium course included in plans",
+          rating: 4.6,
           source: "live-web-search"
         },
         {
@@ -3621,9 +3621,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           description: "Updated July 2024 course covering numerical methods, Newton-Raphson, Secant method, Trapezoidal rule, and Simpson's rule",
           provider: "Udemy",
           level: "Intermediate",
-          duration: "12 hours",
-          price: "$84.99 (frequent sales $15-20)",
-          rating: 4.5,
+          duration: "1 hour",
+          price: "$39.99 (currently $9.99)",
+          rating: 4.3,
           source: "live-web-search"
         },
         {
