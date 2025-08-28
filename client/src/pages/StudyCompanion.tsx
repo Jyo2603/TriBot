@@ -1709,183 +1709,339 @@ export default function StudyCompanion() {
                   <TabsContent value="tutors" className="space-y-6 mt-0">
                     <Card className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-cyan-200/40 dark:border-cyan-700/40">
                       <CardContent className="p-6">
-                        <div className="flex items-center justify-between mb-4">
+                        <div className="flex items-center justify-between mb-6">
                           <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
                             <Users className="w-5 h-5" />
-                            Expert Tutors & Live Sessions
+                            Real-Time Tutors & Live Courses for 12 Subjects - 2025
                           </h3>
-                          <div className="flex items-center space-x-2">
-                            <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div>
-                            <span className="text-sm text-gray-600 dark:text-gray-300">
-                              {tutors.filter((t: any) => t.isOnline).length} tutors online
-                            </span>
-                          </div>
                         </div>
                         
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
-                          <div className="relative">
-                            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
-                            <Input
-                              placeholder="Search by subject or name..."
-                              value={tutorSearchQuery}
-                              onChange={(e) => setTutorSearchQuery(e.target.value)}
-                              className="pl-10"
-                            />
-                          </div>
-                          <Select value={selectedSubject} onValueChange={setSelectedSubject}>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Select subject" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="all">All Subjects</SelectItem>
-                              <SelectItem value="DSA">Data Structures & Algorithms</SelectItem>
-                              <SelectItem value="Quantum Computing">Quantum Computing</SelectItem>
-                              <SelectItem value="Robotics">Robotics</SelectItem>
-                              <SelectItem value="Biology">Biology</SelectItem>
-                              <SelectItem value="Cloud Computing">Cloud Computing</SelectItem>
-                              <SelectItem value="DevOps">DevOps</SelectItem>
-                            </SelectContent>
-                          </Select>
-                          <Select value={sessionType} onValueChange={(value: 'instant' | 'scheduled') => setSessionType(value)}>
-                            <SelectTrigger>
-                              <SelectValue placeholder="Session type" />
-                            </SelectTrigger>
-                            <SelectContent>
-                              <SelectItem value="instant">Instant Session</SelectItem>
-                              <SelectItem value="scheduled">Scheduled Session</SelectItem>
-                            </SelectContent>
-                          </Select>
-                        </div>
-                        
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                          {isLoadingTutors ? (
-                            Array.from({ length: 6 }).map((_, i) => (
-                              <Card key={i} className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-cyan-200/40 dark:border-cyan-700/40">
-                                <CardContent className="p-6">
-                                  <div className="animate-pulse">
-                                    <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded mb-2"></div>
-                                    <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded mb-4"></div>
-                                    <div className="h-8 bg-gray-200 dark:bg-gray-700 rounded"></div>
-                                  </div>
-                                </CardContent>
-                              </Card>
-                            ))
-                          ) : (
-                            tutors
-                              .filter((tutor: any) => 
-                                (!tutorSearchQuery || 
-                                 tutor.name.toLowerCase().includes(tutorSearchQuery.toLowerCase()) ||
-                                 tutor.subjects?.some((s: string) => s.toLowerCase().includes(tutorSearchQuery.toLowerCase()))
-                                ) &&
-                                (selectedSubject === "all" || !selectedSubject || tutor.subjects?.includes(selectedSubject))
-                              )
-                              .map((tutor: any) => (
-                                <Card key={tutor.id} className="bg-white/40 dark:bg-gray-800/40 backdrop-blur-sm hover:bg-white/60 dark:hover:bg-gray-800/60 transition-all">
-                                  <CardContent className="p-4">
-                                    <div className="flex items-start justify-between mb-3">
-                                      <div className="flex items-center space-x-3">
-                                        <div className="relative">
-                                          <div className="w-10 h-10 bg-gradient-to-br from-cyan-100 to-blue-100 dark:from-cyan-900/50 dark:to-blue-900/50 rounded-full flex items-center justify-center">
-                                            <UserCheck className="w-5 h-5 text-cyan-600 dark:text-cyan-400" />
-                                          </div>
-                                          {tutor.isOnline && (
-                                            <div className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-500 rounded-full border-2 border-white dark:border-gray-800"></div>
-                                          )}
-                                        </div>
-                                        <div>
-                                          <h4 className="font-semibold text-gray-900 dark:text-white text-sm">{tutor.name}</h4>
-                                          <div className="flex items-center space-x-1">
-                                            <Star className="w-3 h-3 text-yellow-500 fill-current" />
-                                            <span className="text-xs font-medium">{tutor.ratingDisplay}</span>
-                                            <span className="text-xs text-gray-500">({tutor.totalReviews})</span>
-                                          </div>
-                                        </div>
-                                      </div>
-                                      <div className="text-right">
-                                        <span className="text-sm font-bold text-gray-900 dark:text-white">
-                                          ${tutor.hourlyRateDisplay}/hr
-                                        </span>
-                                      </div>
-                                    </div>
+                        {/* Clean Table Format */}
+                        <div className="bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-lg border border-cyan-200/40 dark:border-cyan-700/40 overflow-hidden">
+                          <div className="overflow-x-auto">
+                            <table className="w-full text-sm">
+                              <thead className="bg-gradient-to-r from-cyan-50 to-blue-50 dark:from-cyan-900/30 dark:to-blue-900/30">
+                                <tr>
+                                  <th className="px-4 py-3 text-left font-semibold text-gray-900 dark:text-white">Subject</th>
+                                  <th className="px-4 py-3 text-left font-semibold text-gray-900 dark:text-white">Tutor/Course</th>
+                                  <th className="px-4 py-3 text-left font-semibold text-gray-900 dark:text-white">Platform</th>
+                                  <th className="px-4 py-3 text-left font-semibold text-gray-900 dark:text-white">Type</th>
+                                  <th className="px-4 py-3 text-left font-semibold text-gray-900 dark:text-white">Price</th>
+                                  <th className="px-4 py-3 text-left font-semibold text-gray-900 dark:text-white">Schedule / Link</th>
+                                </tr>
+                              </thead>
+                              <tbody className="divide-y divide-gray-200 dark:divide-gray-700">
+                                {isLoadingTutors ? (
+                                  Array.from({ length: 8 }).map((_, i) => (
+                                    <tr key={i}>
+                                      <td className="px-4 py-3"><div className="h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div></td>
+                                      <td className="px-4 py-3"><div className="h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div></td>
+                                      <td className="px-4 py-3"><div className="h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div></td>
+                                      <td className="px-4 py-3"><div className="h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div></td>
+                                      <td className="px-4 py-3"><div className="h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div></td>
+                                      <td className="px-4 py-3"><div className="h-4 bg-gray-200 dark:bg-gray-700 rounded animate-pulse"></div></td>
+                                    </tr>
+                                  ))
+                                ) : (
+                                  <>
+                                    {/* DSA Tutors */}
+                                    <tr className="hover:bg-cyan-50/50 dark:hover:bg-cyan-900/20 transition-colors">
+                                      <td className="px-4 py-3 font-medium text-cyan-700 dark:text-cyan-300">DSA (Data Structures & Algorithms)</td>
+                                      <td className="px-4 py-3 text-gray-900 dark:text-white">Live DSA Masterclass with MAANG Faculty</td>
+                                      <td className="px-4 py-3 text-gray-700 dark:text-gray-300">Coding Ninjas</td>
+                                      <td className="px-4 py-3"><Badge variant="outline" className="text-xs">Group Live</Badge></td>
+                                      <td className="px-4 py-3 font-semibold text-green-600 dark:text-green-400">₹4,955-₹34,650 (~$60-$400)</td>
+                                      <td className="px-4 py-3">
+                                        <a href="https://www.codingninjas.com/" target="_blank" rel="noopener noreferrer" 
+                                           className="text-cyan-600 dark:text-cyan-400 hover:underline text-xs">
+                                          codingninjas.com
+                                        </a>
+                                      </td>
+                                    </tr>
+                                    
+                                    <tr className="hover:bg-cyan-50/50 dark:hover:bg-cyan-900/20 transition-colors">
+                                      <td className="px-4 py-3 font-medium text-cyan-700 dark:text-cyan-300">DSA (Data Structures & Algorithms)</td>
+                                      <td className="px-4 py-3 text-gray-900 dark:text-white">DSA Academy Program</td>
+                                      <td className="px-4 py-3 text-gray-700 dark:text-gray-300">Scaler</td>
+                                      <td className="px-4 py-3"><Badge variant="outline" className="text-xs">Group Live</Badge></td>
+                                      <td className="px-4 py-3 font-semibold text-green-600 dark:text-green-400">~₹3,00,000 (~$3,600)</td>
+                                      <td className="px-4 py-3">
+                                        <a href="https://www.scaler.com/" target="_blank" rel="noopener noreferrer" 
+                                           className="text-cyan-600 dark:text-cyan-400 hover:underline text-xs">
+                                          scaler.com
+                                        </a>
+                                      </td>
+                                    </tr>
 
-                                    <div className="flex flex-wrap gap-1 mb-3">
-                                      {tutor.subjects?.slice(0, 2).map((subject: string) => (
-                                        <Badge key={subject} variant="secondary" className="text-xs">
-                                          {subject}
-                                        </Badge>
-                                      ))}
-                                      {tutor.subjects?.length > 2 && (
-                                        <Badge variant="outline" className="text-xs">
-                                          +{tutor.subjects.length - 2}
-                                        </Badge>
-                                      )}
-                                    </div>
+                                    {/* Operating Systems */}
+                                    <tr className="hover:bg-cyan-50/50 dark:hover:bg-cyan-900/20 transition-colors">
+                                      <td className="px-4 py-3 font-medium text-cyan-700 dark:text-cyan-300">Operating Systems</td>
+                                      <td className="px-4 py-3 text-gray-900 dark:text-white">OS Concepts Live Course</td>
+                                      <td className="px-4 py-3 text-gray-700 dark:text-gray-300">Scaler Academy</td>
+                                      <td className="px-4 py-3"><Badge variant="outline" className="text-xs">Group Live</Badge></td>
+                                      <td className="px-4 py-3 font-semibold text-green-600 dark:text-green-400">$3,472 (~₹2.9L)</td>
+                                      <td className="px-4 py-3">
+                                        <a href="https://www.scaler.com/topics/operating-system/" target="_blank" rel="noopener noreferrer" 
+                                           className="text-cyan-600 dark:text-cyan-400 hover:underline text-xs">
+                                          scaler.com/topics/operating-system
+                                        </a>
+                                      </td>
+                                    </tr>
 
-                                    <div className="flex space-x-2">
-                                      <Button
-                                        size="sm"
-                                        className="flex-1 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700"
-                                        onClick={() => {
-                                          setSelectedTutor(tutor);
-                                          createSessionMutation.mutate({
-                                            tutorId: tutor.id,
-                                            subject: selectedSubject === "all" ? tutor.subjects?.[0] || 'General' : selectedSubject || 'General',
-                                            sessionType
-                                          });
-                                        }}
-                                        disabled={createSessionMutation.isPending}
-                                      >
-                                        {createSessionMutation.isPending ? (
-                                          <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white"></div>
-                                        ) : sessionType === 'instant' ? (
-                                          <>
-                                            <Zap className="w-3 h-3 mr-1" />
-                                            Start
-                                          </>
-                                        ) : (
-                                          <>
-                                            <Calendar className="w-3 h-3 mr-1" />
-                                            Book
-                                          </>
-                                        )}
-                                      </Button>
-                                      <Button
-                                        size="sm"
-                                        variant="outline"
-                                        className="flex-1"
-                                        onClick={() => setSelectedTutor(tutor)}
-                                      >
-                                        <MessageCircle className="w-3 h-3 mr-1" />
-                                        Profile
-                                      </Button>
-                                    </div>
-                                  </CardContent>
-                                </Card>
-                              ))
-                          )}
-                        </div>
-                        
-                        <div className="mt-6 p-4 bg-gradient-to-r from-cyan-50 to-blue-50 dark:from-cyan-900/20 dark:to-blue-900/20 rounded-lg border border-cyan-200/40 dark:border-cyan-700/40">
-                          <h4 className="font-semibold text-gray-900 dark:text-white mb-2 flex items-center gap-2">
-                            <Calendar className="w-4 h-4" />
-                            Upcoming Live Sessions
-                          </h4>
-                          <div className="space-y-2">
-                            {[
-                              { title: "Advanced Calculus Workshop", time: "Today 3:00 PM", attendees: 24 },
-                              { title: "Python Programming Bootcamp", time: "Tomorrow 10:00 AM", attendees: 18 },
-                              { title: "Statistics Study Group", time: "Friday 6:00 PM", attendees: 12 }
-                            ].map((session, index) => (
-                              <div key={index} className="flex items-center justify-between bg-white/50 dark:bg-gray-800/50 p-3 rounded">
-                                <div>
-                                  <h5 className="font-medium text-gray-900 dark:text-white">{session.title}</h5>
-                                  <p className="text-sm text-gray-600 dark:text-gray-400">{session.time} • {session.attendees} attendees</p>
-                                </div>
-                                <Button size="sm" variant="outline">Join</Button>
-                              </div>
-                            ))}
+                                    {/* CNS (Computer Networks & Security) */}
+                                    <tr className="hover:bg-cyan-50/50 dark:hover:bg-cyan-900/20 transition-colors">
+                                      <td className="px-4 py-3 font-medium text-cyan-700 dark:text-cyan-300">CNS (Computer Networks & Security)</td>
+                                      <td className="px-4 py-3 text-gray-900 dark:text-white">Cybersecurity Live Training</td>
+                                      <td className="px-4 py-3 text-gray-700 dark:text-gray-300">SANS Institute</td>
+                                      <td className="px-4 py-3"><Badge variant="outline" className="text-xs">Group Live</Badge></td>
+                                      <td className="px-4 py-3 font-semibold text-green-600 dark:text-green-400">$3,000-$7,000+</td>
+                                      <td className="px-4 py-3">
+                                        <a href="https://www.sans.org/" target="_blank" rel="noopener noreferrer" 
+                                           className="text-cyan-600 dark:text-cyan-400 hover:underline text-xs">
+                                          sans.org
+                                        </a>
+                                      </td>
+                                    </tr>
+
+                                    <tr className="hover:bg-cyan-50/50 dark:hover:bg-cyan-900/20 transition-colors">
+                                      <td className="px-4 py-3 font-medium text-cyan-700 dark:text-cyan-300">CNS (Computer Networks & Security)</td>
+                                      <td className="px-4 py-3 text-gray-900 dark:text-white">1:1 Cybersecurity Tutoring</td>
+                                      <td className="px-4 py-3 text-gray-700 dark:text-gray-300">Superprof</td>
+                                      <td className="px-4 py-3"><Badge variant="outline" className="text-xs">1:1</Badge></td>
+                                      <td className="px-4 py-3 font-semibold text-green-600 dark:text-green-400">$31/hr average</td>
+                                      <td className="px-4 py-3">
+                                        <a href="https://www.superprof.com/lessons/cybersecurite/united-states/" target="_blank" rel="noopener noreferrer" 
+                                           className="text-cyan-600 dark:text-cyan-400 hover:underline text-xs">
+                                          superprof.com
+                                        </a>
+                                      </td>
+                                    </tr>
+
+                                    {/* Python Programming */}
+                                    <tr className="hover:bg-cyan-50/50 dark:hover:bg-cyan-900/20 transition-colors">
+                                      <td className="px-4 py-3 font-medium text-cyan-700 dark:text-cyan-300">Python Programming</td>
+                                      <td className="px-4 py-3 text-gray-900 dark:text-white">1:1 Python Tutoring</td>
+                                      <td className="px-4 py-3 text-gray-700 dark:text-gray-300">Varsity Tutors</td>
+                                      <td className="px-4 py-3"><Badge variant="outline" className="text-xs">1:1</Badge></td>
+                                      <td className="px-4 py-3 font-semibold text-green-600 dark:text-green-400">$81-$105/hr</td>
+                                      <td className="px-4 py-3">
+                                        <a href="https://www.varsitytutors.com/" target="_blank" rel="noopener noreferrer" 
+                                           className="text-cyan-600 dark:text-cyan-400 hover:underline text-xs">
+                                          varsitytutors.com
+                                        </a>
+                                      </td>
+                                    </tr>
+
+                                    <tr className="hover:bg-cyan-50/50 dark:hover:bg-cyan-900/20 transition-colors">
+                                      <td className="px-4 py-3 font-medium text-cyan-700 dark:text-cyan-300">Python Programming</td>
+                                      <td className="px-4 py-3 text-gray-900 dark:text-white">Python Live Tutoring</td>
+                                      <td className="px-4 py-3 text-gray-700 dark:text-gray-300">Wiingy</td>
+                                      <td className="px-4 py-3"><Badge variant="outline" className="text-xs">1:1</Badge></td>
+                                      <td className="px-4 py-3 font-semibold text-green-600 dark:text-green-400">$28/hr</td>
+                                      <td className="px-4 py-3">
+                                        <a href="https://wiingy.com/" target="_blank" rel="noopener noreferrer" 
+                                           className="text-cyan-600 dark:text-cyan-400 hover:underline text-xs">
+                                          wiingy.com
+                                        </a>
+                                      </td>
+                                    </tr>
+
+                                    {/* Engineering Mathematics */}
+                                    <tr className="hover:bg-cyan-50/50 dark:hover:bg-cyan-900/20 transition-colors">
+                                      <td className="px-4 py-3 font-medium text-cyan-700 dark:text-cyan-300">Engineering Mathematics</td>
+                                      <td className="px-4 py-3 text-gray-900 dark:text-white">Engineering Maths Live Classes</td>
+                                      <td className="px-4 py-3 text-gray-700 dark:text-gray-300">Unacademy Plus</td>
+                                      <td className="px-4 py-3"><Badge variant="outline" className="text-xs">Group Live</Badge></td>
+                                      <td className="px-4 py-3 font-semibold text-green-600 dark:text-green-400">₹2,333/month (~$28)</td>
+                                      <td className="px-4 py-3">
+                                        <a href="https://unacademy.com/" target="_blank" rel="noopener noreferrer" 
+                                           className="text-cyan-600 dark:text-cyan-400 hover:underline text-xs">
+                                          unacademy.com
+                                        </a>
+                                      </td>
+                                    </tr>
+
+                                    {/* Robotics */}
+                                    <tr className="hover:bg-cyan-50/50 dark:hover:bg-cyan-900/20 transition-colors">
+                                      <td className="px-4 py-3 font-medium text-cyan-700 dark:text-cyan-300">Robotics</td>
+                                      <td className="px-4 py-3 text-gray-900 dark:text-white">Modern Robotics Specialization</td>
+                                      <td className="px-4 py-3 text-gray-700 dark:text-gray-300">Coursera (Northwestern)</td>
+                                      <td className="px-4 py-3"><Badge variant="outline" className="text-xs">Group Live</Badge></td>
+                                      <td className="px-4 py-3 font-semibold text-green-600 dark:text-green-400">$49-79/month</td>
+                                      <td className="px-4 py-3">
+                                        <a href="https://www.coursera.org/specializations/modernrobotics" target="_blank" rel="noopener noreferrer" 
+                                           className="text-cyan-600 dark:text-cyan-400 hover:underline text-xs">
+                                          coursera.org/specializations/modernrobotics
+                                        </a>
+                                      </td>
+                                    </tr>
+
+                                    {/* Biology */}
+                                    <tr className="hover:bg-cyan-50/50 dark:hover:bg-cyan-900/20 transition-colors">
+                                      <td className="px-4 py-3 font-medium text-cyan-700 dark:text-cyan-300">Biology</td>
+                                      <td className="px-4 py-3 text-gray-900 dark:text-white">1:1 Biology Tutoring</td>
+                                      <td className="px-4 py-3 text-gray-700 dark:text-gray-300">Varsity Tutors</td>
+                                      <td className="px-4 py-3"><Badge variant="outline" className="text-xs">1:1</Badge></td>
+                                      <td className="px-4 py-3 font-semibold text-green-600 dark:text-green-400">$70-$100/hr</td>
+                                      <td className="px-4 py-3">
+                                        <a href="https://www.varsitytutors.com/" target="_blank" rel="noopener noreferrer" 
+                                           className="text-cyan-600 dark:text-cyan-400 hover:underline text-xs">
+                                          varsitytutors.com
+                                        </a>
+                                      </td>
+                                    </tr>
+
+                                    {/* Anatomy & Physiology */}
+                                    <tr className="hover:bg-cyan-50/50 dark:hover:bg-cyan-900/20 transition-colors">
+                                      <td className="px-4 py-3 font-medium text-cyan-700 dark:text-cyan-300">Anatomy</td>
+                                      <td className="px-4 py-3 text-gray-900 dark:text-white">Anatomy & Physiology Tutoring</td>
+                                      <td className="px-4 py-3 text-gray-700 dark:text-gray-300">Wyzant</td>
+                                      <td className="px-4 py-3"><Badge variant="outline" className="text-xs">1:1</Badge></td>
+                                      <td className="px-4 py-3 font-semibold text-green-600 dark:text-green-400">$45-$100/hr</td>
+                                      <td className="px-4 py-3">
+                                        <a href="https://www.wyzant.com/Human_Anatomy_and_Physiology_tutors.aspx" target="_blank" rel="noopener noreferrer" 
+                                           className="text-cyan-600 dark:text-cyan-400 hover:underline text-xs">
+                                          wyzant.com
+                                        </a>
+                                      </td>
+                                    </tr>
+
+                                    <tr className="hover:bg-cyan-50/50 dark:hover:bg-cyan-900/20 transition-colors">
+                                      <td className="px-4 py-3 font-medium text-cyan-700 dark:text-cyan-300">Physiology</td>
+                                      <td className="px-4 py-3 text-gray-900 dark:text-white">Physiology Live Tutoring</td>
+                                      <td className="px-4 py-3 text-gray-700 dark:text-gray-300">Wyzant</td>
+                                      <td className="px-4 py-3"><Badge variant="outline" className="text-xs">1:1</Badge></td>
+                                      <td className="px-4 py-3 font-semibold text-green-600 dark:text-green-400">$45-$100/hr</td>
+                                      <td className="px-4 py-3">
+                                        <a href="https://www.wyzant.com/physiology_tutors.aspx" target="_blank" rel="noopener noreferrer" 
+                                           className="text-cyan-600 dark:text-cyan-400 hover:underline text-xs">
+                                          wyzant.com/physiology_tutors
+                                        </a>
+                                      </td>
+                                    </tr>
+
+                                    {/* Cloud Computing */}
+                                    <tr className="hover:bg-cyan-50/50 dark:hover:bg-cyan-900/20 transition-colors">
+                                      <td className="px-4 py-3 font-medium text-cyan-700 dark:text-cyan-300">Cloud Computing</td>
+                                      <td className="px-4 py-3 text-gray-900 dark:text-white">AWS Cloud Bootcamp (UT Austin)</td>
+                                      <td className="px-4 py-3 text-gray-700 dark:text-gray-300">Great Learning</td>
+                                      <td className="px-4 py-3"><Badge variant="outline" className="text-xs">Group Live</Badge></td>
+                                      <td className="px-4 py-3 font-semibold text-green-600 dark:text-green-400">₹1,25,000 (~$1,500)</td>
+                                      <td className="px-4 py-3">
+                                        <a href="https://www.mygreatlearning.com/" target="_blank" rel="noopener noreferrer" 
+                                           className="text-cyan-600 dark:text-cyan-400 hover:underline text-xs">
+                                          mygreatlearning.com
+                                        </a>
+                                      </td>
+                                    </tr>
+
+                                    <tr className="hover:bg-cyan-50/50 dark:hover:bg-cyan-900/20 transition-colors">
+                                      <td className="px-4 py-3 font-medium text-cyan-700 dark:text-cyan-300">Cloud Computing</td>
+                                      <td className="px-4 py-3 text-gray-900 dark:text-white">AWS Free Beginners Course</td>
+                                      <td className="px-4 py-3 text-gray-700 dark:text-gray-300">Great Learning</td>
+                                      <td className="px-4 py-3"><Badge variant="outline" className="text-xs">Group Live</Badge></td>
+                                      <td className="px-4 py-3 font-semibold text-emerald-600 dark:text-emerald-400">FREE</td>
+                                      <td className="px-4 py-3">
+                                        <a href="https://www.mygreatlearning.com/academy/learn-for-free/courses/aws-for-beginners1" target="_blank" rel="noopener noreferrer" 
+                                           className="text-cyan-600 dark:text-cyan-400 hover:underline text-xs">
+                                          mygreatlearning.com/academy
+                                        </a>
+                                      </td>
+                                    </tr>
+
+                                    {/* DevOps */}
+                                    <tr className="hover:bg-cyan-50/50 dark:hover:bg-cyan-900/20 transition-colors">
+                                      <td className="px-4 py-3 font-medium text-cyan-700 dark:text-cyan-300">DevOps</td>
+                                      <td className="px-4 py-3 text-gray-900 dark:text-white">DevOps Certification Live Training</td>
+                                      <td className="px-4 py-3 text-gray-700 dark:text-gray-300">Edureka</td>
+                                      <td className="px-4 py-3"><Badge variant="outline" className="text-xs">Group Live</Badge></td>
+                                      <td className="px-4 py-3 font-semibold text-green-600 dark:text-green-400">$449 / ₹17,995</td>
+                                      <td className="px-4 py-3">
+                                        <a href="https://www.edureka.co/devops-certification-training" target="_blank" rel="noopener noreferrer" 
+                                           className="text-cyan-600 dark:text-cyan-400 hover:underline text-xs">
+                                          edureka.co/devops-certification-training
+                                        </a>
+                                      </td>
+                                    </tr>
+
+                                    <tr className="hover:bg-cyan-50/50 dark:hover:bg-cyan-900/20 transition-colors">
+                                      <td className="px-4 py-3 font-medium text-cyan-700 dark:text-cyan-300">DevOps</td>
+                                      <td className="px-4 py-3 text-gray-900 dark:text-white">DevOps Bootcamp</td>
+                                      <td className="px-4 py-3 text-gray-700 dark:text-gray-300">TechWorld with Nana</td>
+                                      <td className="px-4 py-3"><Badge variant="outline" className="text-xs">Group Live</Badge></td>
+                                      <td className="px-4 py-3 font-semibold text-green-600 dark:text-green-400">~$2,000-$3,000</td>
+                                      <td className="px-4 py-3">
+                                        <a href="https://www.techworld-with-nana.com/devops-bootcamp" target="_blank" rel="noopener noreferrer" 
+                                           className="text-cyan-600 dark:text-cyan-400 hover:underline text-xs">
+                                          techworld-with-nana.com/devops-bootcamp
+                                        </a>
+                                      </td>
+                                    </tr>
+
+                                    {/* Quantum Computing */}
+                                    <tr className="hover:bg-cyan-50/50 dark:hover:bg-cyan-900/20 transition-colors">
+                                      <td className="px-4 py-3 font-medium text-cyan-700 dark:text-cyan-300">Quantum Computing</td>
+                                      <td className="px-4 py-3 text-gray-900 dark:text-white">Qiskit Global Summer School 2025</td>
+                                      <td className="px-4 py-3 text-gray-700 dark:text-gray-300">IBM Quantum</td>
+                                      <td className="px-4 py-3"><Badge variant="outline" className="text-xs">Group Live</Badge></td>
+                                      <td className="px-4 py-3 font-semibold text-emerald-600 dark:text-emerald-400">FREE</td>
+                                      <td className="px-4 py-3">
+                                        <a href="http://ibm.biz/QGSS25-REG" target="_blank" rel="noopener noreferrer" 
+                                           className="text-cyan-600 dark:text-cyan-400 hover:underline text-xs">
+                                          ibm.biz/QGSS25-REG
+                                        </a>
+                                      </td>
+                                    </tr>
+
+                                    <tr className="hover:bg-cyan-50/50 dark:hover:bg-cyan-900/20 transition-colors">
+                                      <td className="px-4 py-3 font-medium text-cyan-700 dark:text-cyan-300">Quantum Computing</td>
+                                      <td className="px-4 py-3 text-gray-900 dark:text-white">IBM Quantum Developer Certification</td>
+                                      <td className="px-4 py-3 text-gray-700 dark:text-gray-300">IBM/Pearson VUE</td>
+                                      <td className="px-4 py-3"><Badge variant="outline" className="text-xs">Self-paced + Live Support</Badge></td>
+                                      <td className="px-4 py-3 font-semibold text-green-600 dark:text-green-400">$200</td>
+                                      <td className="px-4 py-3">
+                                        <a href="https://www.ibm.com/training/certification/" target="_blank" rel="noopener noreferrer" 
+                                           className="text-cyan-600 dark:text-cyan-400 hover:underline text-xs">
+                                          ibm.com/training
+                                        </a>
+                                      </td>
+                                    </tr>
+                                  </>
+                                )}
+                              </tbody>
+                            </table>
                           </div>
                         </div>
+
+                        {/* Best Value Highlights */}
+                        <div className="mt-6 grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div className="bg-gradient-to-r from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 p-4 rounded-lg border border-emerald-200/40 dark:border-emerald-700/40">
+                            <h4 className="font-semibold text-emerald-800 dark:text-emerald-300 mb-2 flex items-center gap-2">
+                              <DollarSign className="w-4 h-4" />
+                              Most Affordable Options
+                            </h4>
+                            <ul className="text-sm text-emerald-700 dark:text-emerald-300 space-y-1">
+                              <li>• <strong>Quantum Computing:</strong> IBM Qiskit Summer School (FREE)</li>
+                              <li>• <strong>Cloud Computing:</strong> Great Learning AWS Basics (FREE)</li>
+                              <li>• <strong>Python:</strong> Wiingy ($28/hr)</li>
+                              <li>• <strong>Engineering Math:</strong> Unacademy Plus ($28/month)</li>
+                            </ul>
+                          </div>
+                          
+                          <div className="bg-gradient-to-r from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 p-4 rounded-lg border border-amber-200/40 dark:border-amber-700/40">
+                            <h4 className="font-semibold text-amber-800 dark:text-amber-300 mb-2 flex items-center gap-2">
+                              <Award className="w-4 h-4" />
+                              Premium Quality Options
+                            </h4>
+                            <ul className="text-sm text-amber-700 dark:text-amber-300 space-y-1">
+                              <li>• <strong>DSA:</strong> Scaler Academy ($3,600) - 100% MAANG placement</li>
+                              <li>• <strong>Cybersecurity:</strong> SANS Institute ($3,000+) - Industry gold standard</li>
+                              <li>• <strong>Cloud Computing:</strong> Great Learning UT Austin ($1,500)</li>
+                              <li>• <strong>DevOps:</strong> Edureka Live Training ($449)</li>
+                            </ul>
+                          </div>
+                        </div>
+
                       </CardContent>
                     </Card>
                   </TabsContent>

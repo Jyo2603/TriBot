@@ -58,6 +58,7 @@ function Router() {
           <Route path="/" component={Home} />
           <Route path="/home" component={Home} />
           <Route path="/study" component={StudyCompanion} />
+          <Route path="/study-companion" component={StudyCompanion} />
           <Route path="/career-coach" component={CareerCoach} />
           <Route path="/planner" component={FocusPlanner} />
           <Route path="/focus-planner" component={FocusPlanner} />
