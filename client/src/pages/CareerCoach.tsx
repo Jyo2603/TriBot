@@ -122,6 +122,30 @@ export default function CareerCoach() {
     }
   });
 
+  // Generate Personalized Career Plan Mutation
+  const generateCareerPlanMutation = useMutation({
+    mutationFn: async (resumeId: string) => {
+      return apiRequest('/api/career/generate-personalized-plan', {
+        method: 'POST',
+        body: JSON.stringify({ resumeId })
+      });
+    },
+    onSuccess: (data) => {
+      setCareerPlan(data);
+      toast({
+        title: "Personalized career plan generated",
+        description: "Your custom roadmap based on your resume is ready!"
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Career plan generation failed",
+        description: error.message,
+        variant: "destructive"
+      });
+    }
+  });
+
   // Skill Gap Analysis Mutation
   const skillGapMutation = useMutation({
     mutationFn: async ({ resumeId, jobDescription, jobTitle }: any) => {
@@ -900,6 +924,19 @@ export default function CareerCoach() {
     'Customer Service', 'Conflict Resolution', 'Strategic Planning', 'Decision Making', 'Mentoring', 'Networking',
     'Cultural Awareness', 'Emotional Intelligence', 'Work Ethic', 'Initiative', 'Multitasking', 'Organization'
   ];
+
+  // Generate personalized career plan function
+  const generatePersonalizedCareerPlan = () => {
+    if (!currentResume) {
+      toast({
+        title: "Resume required",
+        description: "Please upload your resume first to generate a personalized career plan.",
+        variant: "destructive"
+      });
+      return;
+    }
+    generateCareerPlanMutation.mutate(currentResume.id);
+  };
 
   return (
     <div className="h-full flex flex-col relative overflow-hidden bg-gradient-to-br from-slate-50 via-blue-50 to-cyan-50 dark:from-gray-900 dark:via-blue-950 dark:to-cyan-950">
@@ -2457,15 +2494,212 @@ export default function CareerCoach() {
                           variant="outline" 
                           size="sm" 
                           className="border-cyan-300 dark:border-cyan-600 hover:bg-cyan-50 dark:hover:bg-cyan-900/30"
-                          onClick={() => setCareerPlan(true)}
+                          onClick={() => generatePersonalizedCareerPlan()}
+                          disabled={!currentResume || generateCareerPlanMutation.isPending}
                         >
-                          <Wand2 className="w-4 h-4 mr-2" />
-                          Generate Custom Plan
+                          {generateCareerPlanMutation.isPending ? (
+                            <>
+                              <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-cyan-600 mr-2"></div>
+                              Analyzing Resume...
+                            </>
+                          ) : (
+                            <>
+                              <Wand2 className="w-4 h-4 mr-2" />
+                              Generate Personalized Plan
+                            </>
+                          )}
                         </Button>
                       </div>
                       
-                      {/* Career Path Selection */}
-                      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+                      {/* Show personalized plan if generated */}
+                      {careerPlan && careerPlan.isPersonalized ? (
+                        <div className="space-y-8">
+                          {/* Current Profile Analysis */}
+                          {careerPlan.currentProfile && (
+                            <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 border border-blue-200/60 dark:border-blue-700/60">
+                              <CardContent className="p-6">
+                                <h4 className="font-semibold text-blue-800 dark:text-blue-200 mb-4 flex items-center gap-2">
+                                  <UserCheck className="w-5 h-5" />
+                                  Your Current Professional Profile
+                                </h4>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                  <div>
+                                    <h5 className="font-medium text-gray-900 dark:text-white mb-2">Current Field & Role</h5>
+                                    <p className="text-sm text-gray-700 dark:text-gray-300 bg-white/60 dark:bg-gray-800/60 p-3 rounded">
+                                      {careerPlan.currentProfile.field || 'Analysis pending...'}
+                                    </p>
+                                  </div>
+                                  <div>
+                                    <h5 className="font-medium text-gray-900 dark:text-white mb-2">Career Stage</h5>
+                                    <p className="text-sm text-gray-700 dark:text-gray-300 bg-white/60 dark:bg-gray-800/60 p-3 rounded">
+                                      {careerPlan.currentProfile.stage || 'Assessment in progress...'}
+                                    </p>
+                                  </div>
+                                </div>
+                                <div className="mt-4">
+                                  <h5 className="font-medium text-gray-900 dark:text-white mb-2">Key Strengths Identified</h5>
+                                  <div className="flex flex-wrap gap-2">
+                                    {careerPlan.currentProfile.strengths?.map((strength: string, idx: number) => (
+                                      <Badge key={idx} className="bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300">
+                                        {strength}
+                                      </Badge>
+                                    )) || <span className="text-sm text-gray-500">Analyzing strengths...</span>}
+                                  </div>
+                                </div>
+                              </CardContent>
+                            </Card>
+                          )}
+
+                          {/* Short-term Opportunities */}
+                          {careerPlan.shortTermOpportunities && (
+                            <Card className="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 border border-green-200/60 dark:border-green-700/60">
+                              <CardContent className="p-6">
+                                <h4 className="font-semibold text-green-800 dark:text-green-200 mb-4 flex items-center gap-2">
+                                  <Target className="w-5 h-5" />
+                                  Immediate Job Opportunities (Ready Now)
+                                </h4>
+                                <div className="space-y-4">
+                                  {careerPlan.shortTermOpportunities.roles?.map((role: any, idx: number) => (
+                                    <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-4 rounded-lg border border-green-200/40 dark:border-green-700/40">
+                                      <div className="flex items-start justify-between mb-2">
+                                        <h5 className="font-medium text-gray-900 dark:text-white">{role.title}</h5>
+                                        <Badge className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300">
+                                          {role.salaryRange}
+                                        </Badge>
+                                      </div>
+                                      <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">{role.description}</p>
+                                      <div className="text-xs text-gray-500 dark:text-gray-500">
+                                        <strong>Companies:</strong> {role.companies?.join(', ') || 'Various'}
+                                      </div>
+                                    </div>
+                                  )) || <p className="text-sm text-gray-500">Analyzing job market opportunities...</p>}
+                                </div>
+                              </CardContent>
+                            </Card>
+                          )}
+
+                          {/* Personalized Skills Development */}
+                          {careerPlan.skillsDevelopment && (
+                            <Card className="bg-gradient-to-br from-purple-50 to-violet-50 dark:from-purple-900/20 dark:to-violet-900/20 border border-purple-200/60 dark:border-purple-700/60">
+                              <CardContent className="p-6">
+                                <h4 className="font-semibold text-purple-800 dark:text-purple-200 mb-4 flex items-center gap-2">
+                                  <GraduationCap className="w-5 h-5" />
+                                  Personalized Skills Development Plan
+                                </h4>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                  <div>
+                                    <h5 className="font-medium text-gray-900 dark:text-white mb-3">Technical Skills to Learn</h5>
+                                    <div className="space-y-2">
+                                      {careerPlan.skillsDevelopment.technical?.map((skill: any, idx: number) => (
+                                        <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border border-purple-200/40 dark:border-purple-700/40">
+                                          <div className="flex items-center justify-between mb-1">
+                                            <span className="font-medium text-sm text-gray-900 dark:text-white">{skill.name}</span>
+                                            <Badge variant={skill.priority === 'High' ? 'destructive' : 'default'} className="text-xs">
+                                              {skill.priority}
+                                            </Badge>
+                                          </div>
+                                          <p className="text-xs text-gray-600 dark:text-gray-400">{skill.reason}</p>
+                                        </div>
+                                      )) || <p className="text-sm text-gray-500">Analyzing skill gaps...</p>}
+                                    </div>
+                                  </div>
+                                  <div>
+                                    <h5 className="font-medium text-gray-900 dark:text-white mb-3">Soft Skills to Develop</h5>
+                                    <div className="space-y-2">
+                                      {careerPlan.skillsDevelopment.soft?.map((skill: any, idx: number) => (
+                                        <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border border-purple-200/40 dark:border-purple-700/40">
+                                          <div className="flex items-center justify-between mb-1">
+                                            <span className="font-medium text-sm text-gray-900 dark:text-white">{skill.name}</span>
+                                            <Badge variant={skill.priority === 'High' ? 'destructive' : 'default'} className="text-xs">
+                                              {skill.priority}
+                                            </Badge>
+                                          </div>
+                                          <p className="text-xs text-gray-600 dark:text-gray-400">{skill.reason}</p>
+                                        </div>
+                                      )) || <p className="text-sm text-gray-500">Evaluating soft skills...</p>}
+                                    </div>
+                                  </div>
+                                </div>
+                              </CardContent>
+                            </Card>
+                          )}
+
+                          {/* Personalized Timeline */}
+                          {careerPlan.timeline && (
+                            <Card className="bg-gradient-to-br from-amber-50 to-orange-50 dark:from-amber-900/20 dark:to-orange-900/20 border border-amber-200/60 dark:border-amber-700/60">
+                              <CardContent className="p-6">
+                                <h4 className="font-semibold text-amber-800 dark:text-amber-200 mb-4 flex items-center gap-2">
+                                  <Calendar className="w-5 h-5" />
+                                  Your Personalized Career Timeline
+                                </h4>
+                                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                  {['sixMonths', 'oneYear', 'threeYears'].map((period, idx) => {
+                                    const timelineData = careerPlan.timeline[period];
+                                    const labels = ['Next 6 Months', '1 Year Goals', '3 Year Vision'];
+                                    return (
+                                      <div key={period} className="bg-white/60 dark:bg-gray-800/60 p-4 rounded-lg border border-amber-200/40 dark:border-amber-700/40">
+                                        <h5 className="font-medium text-gray-900 dark:text-white mb-3">{labels[idx]}</h5>
+                                        <div className="space-y-2">
+                                          {timelineData?.goals?.map((goal: string, goalIdx: number) => (
+                                            <div key={goalIdx} className="flex items-start gap-2">
+                                              <div className="w-1.5 h-1.5 bg-amber-500 rounded-full mt-1.5 flex-shrink-0"></div>
+                                              <span className="text-sm text-gray-700 dark:text-gray-300">{goal}</span>
+                                            </div>
+                                          )) || <p className="text-sm text-gray-500">Creating timeline...</p>}
+                                        </div>
+                                      </div>
+                                    );
+                                  })}
+                                </div>
+                              </CardContent>
+                            </Card>
+                          )}
+
+                          {/* Target Companies */}
+                          {careerPlan.targetCompanies && (
+                            <Card className="bg-gradient-to-br from-cyan-50 to-blue-50 dark:from-cyan-900/20 dark:to-blue-900/20 border border-cyan-200/60 dark:border-cyan-700/60">
+                              <CardContent className="p-6">
+                                <h4 className="font-semibold text-cyan-800 dark:text-cyan-200 mb-4 flex items-center gap-2">
+                                  <Building2 className="w-5 h-5" />
+                                  Companies & Industries Aligned With Your Profile
+                                </h4>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                  <div>
+                                    <h5 className="font-medium text-gray-900 dark:text-white mb-3">Target Companies</h5>
+                                    <div className="space-y-2">
+                                      {careerPlan.targetCompanies.companies?.map((company: any, idx: number) => (
+                                        <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border border-cyan-200/40 dark:border-cyan-700/40">
+                                          <div className="flex items-center justify-between mb-1">
+                                            <span className="font-medium text-sm text-gray-900 dark:text-white">{company.name}</span>
+                                            <Badge className="bg-cyan-100 text-cyan-800 dark:bg-cyan-900/30 dark:text-cyan-300 text-xs">
+                                              {company.fit}
+                                            </Badge>
+                                          </div>
+                                          <p className="text-xs text-gray-600 dark:text-gray-400">{company.reason}</p>
+                                        </div>
+                                      )) || <p className="text-sm text-gray-500">Identifying target companies...</p>}
+                                    </div>
+                                  </div>
+                                  <div>
+                                    <h5 className="font-medium text-gray-900 dark:text-white mb-3">Growing Industries</h5>
+                                    <div className="space-y-2">
+                                      {careerPlan.targetCompanies.industries?.map((industry: string, idx: number) => (
+                                        <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-2 rounded border border-cyan-200/40 dark:border-cyan-700/40">
+                                          <span className="text-sm text-gray-700 dark:text-gray-300">{industry}</span>
+                                        </div>
+                                      )) || <p className="text-sm text-gray-500">Analyzing industry trends...</p>}
+                                    </div>
+                                  </div>
+                                </div>
+                              </CardContent>
+                            </Card>
+                          )}
+                        </div>
+                      ) : (
+                        // Show general career paths if no personalized plan
+                        <div>
+                        {/* Career Path Selection */}
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
                         {[
                           {
                             role: "Software Engineer",
@@ -2896,7 +3130,7 @@ export default function CareerCoach() {
                             </div>
                           </div>
                         </div>
-                      </div>
+                      )}
                     </CardContent>
                   </Card>
                 </TabsContent>

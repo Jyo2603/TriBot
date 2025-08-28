@@ -1666,6 +1666,107 @@ RESPOND IN JSON FORMAT:
       };
     }
   }
+
+  async generatePersonalizedCareerPlan(resumeContent: string) {
+    try {
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "system",
+            content: `You are an expert career strategist and professional development coach. Analyze the provided resume thoroughly and create a comprehensive, personalized career development roadmap.
+
+ANALYSIS REQUIREMENTS:
+- Deeply analyze the resume to understand the person's current skills, experience level, education, and career trajectory
+- Identify their professional strengths and areas of expertise
+- Determine their career stage (entry-level, mid-level, senior, executive)
+- Assess their industry focus and technical competencies
+
+PERSONALIZED ROADMAP STRUCTURE:
+1. CURRENT PROFILE ANALYSIS
+   - Current field/industry and role
+   - Key strengths identified from resume
+   - Experience level and career stage
+   - Technical and soft skills inventory
+
+2. SHORT-TERM OPPORTUNITIES (Job-Ready Now)
+   - Specific roles they qualify for immediately
+   - Companies/industries that match their profile
+   - Salary ranges based on their experience
+   - Application strategies
+
+3. LONG-TERM CAREER PATHWAYS (1-5 years)
+   - Multiple career progression routes
+   - Leadership vs individual contributor paths
+   - Industry specialization opportunities
+   - Potential career pivots based on transferable skills
+
+4. SKILLS DEVELOPMENT PLAN
+   - Technical skills to strengthen
+   - New technical skills to learn
+   - Soft skills to develop
+   - Specific learning priorities ranked by impact
+
+5. EDUCATION & CERTIFICATIONS
+   - Relevant certifications for their field
+   - Online courses with specific providers and costs
+   - Degree programs if applicable
+   - Industry-specific training recommendations
+
+6. NETWORKING & COMMUNITY
+   - Professional communities to join
+   - Potential mentors in their field
+   - Industry events and conferences
+   - Online communities and forums
+
+7. TIMELINE WITH MILESTONES
+   - 6-month goals with specific actions
+   - 1-year career milestones
+   - 3-year vision and achievements
+   - Success metrics for each phase
+
+8. TARGET COMPANIES & INDUSTRIES
+   - Specific companies that value their skills
+   - Growing industries aligned with their background
+   - Startup vs enterprise considerations
+   - Geographic considerations
+
+RESPONSE FORMAT: Return detailed JSON with specific, actionable recommendations tailored to their exact background and experience.`
+          },
+          {
+            role: "user",
+            content: `Please analyze my resume carefully and generate a detailed career development roadmap for me. Here is my resume content:
+
+${resumeContent}
+
+Make the plan specific, actionable, and fully personalized to my resume content.`
+          }
+        ],
+        response_format: { type: "json_object" },
+        temperature: 0.7,
+        max_tokens: 4000
+      });
+
+      const planData = JSON.parse(response.choices[0].message.content || '{}');
+      
+      return {
+        isPersonalized: true,
+        generatedAt: new Date().toISOString(),
+        currentProfile: planData.currentProfile || {},
+        shortTermOpportunities: planData.shortTermOpportunities || {},
+        longTermPathways: planData.longTermPathways || {},
+        skillsDevelopment: planData.skillsDevelopment || {},
+        educationCertifications: planData.educationCertifications || {},
+        networkingCommunity: planData.networkingCommunity || {},
+        timeline: planData.timeline || {},
+        targetCompanies: planData.targetCompanies || {},
+        ...planData
+      };
+    } catch (error) {
+      console.error('Error generating personalized career plan:', error);
+      throw new Error('Failed to generate personalized career plan');
+    }
+  }
 }
 
 export const openaiService = new OpenAIService();

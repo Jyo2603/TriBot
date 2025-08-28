@@ -823,6 +823,32 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Generate Personalized Career Plan
+  app.post('/api/career/generate-personalized-plan', authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const { resumeId } = req.body;
+
+      if (!resumeId) {
+        return res.status(400).json({ message: 'Resume ID is required' });
+      }
+
+      // Get resume content
+      const resume = await storage.getResume(resumeId);
+      if (!resume || resume.userId !== userId) {
+        return res.status(404).json({ message: 'Resume not found' });
+      }
+
+      // Generate comprehensive personalized career plan using OpenAI
+      const personalizedPlan = await openaiService.generatePersonalizedCareerPlan(resume.content);
+      
+      res.json(personalizedPlan);
+    } catch (error) {
+      console.error('Error generating personalized career plan:', error);
+      res.status(500).json({ message: 'Failed to generate personalized career plan' });
+    }
+  });
+
   // Delete uploaded resume
   app.delete('/api/career/resumes/:id', authenticateToken, async (req: any, res) => {
     try {
