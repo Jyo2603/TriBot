@@ -12,7 +12,7 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigge
 import { useToast } from "@/hooks/use-toast";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { apiRequest } from "@/lib/queryClient";
-import { BookOpen, Upload, Send, FileText, Lightbulb, Brain, Users, Download, Trash2, MoreHorizontal, CreditCard, HelpCircle, Search, MapPin, Star, Calendar, GraduationCap, Video, MessageCircle, Share2, Network, Wand2, ArrowRight } from "lucide-react";
+import { BookOpen, Upload, Send, FileText, Lightbulb, Brain, Users, Download, Trash2, MoreHorizontal, CreditCard, HelpCircle, Search, MapPin, Star, Calendar, GraduationCap, Video, MessageCircle, Share2, Network, Wand2, ArrowRight, UserCheck, Clock, DollarSign, Award, Languages, Globe, Zap, Phone } from "lucide-react";
 
 export default function StudyCompanion() {
   const { user } = useAuth();
@@ -46,6 +46,128 @@ export default function StudyCompanion() {
   const [liveSessions, setLiveSessions] = useState<any[]>([]);
   const [isExporting, setIsExporting] = useState(false);
   const [isSharing, setIsSharing] = useState(false);
+
+  // Tutor system state
+  const [availableTutors, setAvailableTutors] = useState<any[]>([]);
+  const [activeTutoringSessions, setActiveTutoringSessions] = useState<any[]>([]);
+  const [tutorSearchQuery, setTutorSearchQuery] = useState("");
+  const [selectedTutor, setSelectedTutor] = useState<any>(null);
+  const [sessionType, setSessionType] = useState<'instant' | 'scheduled'>('instant');
+  const [selectedSubject, setSelectedSubject] = useState("");
+  const [websocket, setWebsocket] = useState<WebSocket | null>(null);
+  const [sessionMessages, setSessionMessages] = useState<any[]>([]);
+  const [currentSessionId, setCurrentSessionId] = useState<string | null>(null);
+  const [isInSession, setIsInSession] = useState(false);
+
+  // Tutor-related queries
+  const { data: tutors = [], isLoading: isLoadingTutors } = useQuery({
+    queryKey: ['/api/tutors'],
+    enabled: activeTab === 'tutors'
+  });
+
+  const { data: tutoringSessions = [], refetch: refetchSessions } = useQuery({
+    queryKey: ['/api/tutoring/sessions'],
+    enabled: activeTab === 'tutors'
+  });
+
+  // Tutor mutations
+  const createSessionMutation = useMutation({
+    mutationFn: async ({ tutorId, subject, sessionType }: { tutorId: string; subject: string; sessionType: 'instant' | 'scheduled' }) => {
+      return await apiRequest('/api/tutoring/sessions', {
+        method: 'POST',
+        body: JSON.stringify({ tutorId, subject, sessionType })
+      });
+    },
+    onSuccess: (session) => {
+      setCurrentSessionId(session.id);
+      initializeWebSocket(session.id);
+      refetchSessions();
+      toast({
+        title: "Session Created",
+        description: "Your tutoring session has been created successfully.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Error",
+        description: "Failed to create session. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+
+  const startSessionMutation = useMutation({
+    mutationFn: async (sessionId: string) => {
+      return await apiRequest(`/api/tutoring/sessions/${sessionId}/start`, {
+        method: 'POST'
+      });
+    },
+    onSuccess: () => {
+      setIsInSession(true);
+      refetchSessions();
+      toast({
+        title: "Session Started",
+        description: "Your tutoring session is now active.",
+      });
+    },
+  });
+
+  // Initialize WebSocket for real-time communication
+  const initializeWebSocket = (sessionId: string) => {
+    const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
+    const wsUrl = `${protocol}//${window.location.host}/ws`;
+    const ws = new WebSocket(wsUrl);
+    
+    ws.onopen = () => {
+      console.log('WebSocket connected');
+      ws.send(JSON.stringify({
+        type: 'join_session',
+        sessionId,
+        userType: 'student',
+        userId: user?.id
+      }));
+    };
+    
+    ws.onmessage = (event) => {
+      const message = JSON.parse(event.data);
+      if (message.type === 'session_message') {
+        setSessionMessages(prev => [...prev, message]);
+      } else if (message.type === 'session_status') {
+        console.log('Session status:', message.status);
+      }
+    };
+    
+    ws.onclose = () => {
+      console.log('WebSocket disconnected');
+    };
+    
+    setWebsocket(ws);
+  };
+
+  // Send real-time message in tutoring session
+  const sendSessionMessage = (content: string) => {
+    if (websocket && currentSessionId) {
+      websocket.send(JSON.stringify({
+        type: 'session_message',
+        sessionId: currentSessionId,
+        content,
+        sender: 'student'
+      }));
+    }
+  };
+
+  // Update state when data changes
+  React.useEffect(() => {
+    if (tutors) {
+      setAvailableTutors(tutors);
+    }
+  }, [tutors]);
+
+  React.useEffect(() => {
+    if (tutoringSessions) {
+      setActiveTutoringSessions(tutoringSessions);
+    }
+  }, [tutoringSessions]);
 
   // Export PNG functionality
   const handleExportPNG = async () => {
@@ -917,9 +1039,14 @@ export default function StudyCompanion() {
                       <GraduationCap className="w-4 h-4 mr-1" />
                       Courses
                     </TabsTrigger>
-                    <TabsTrigger value="tutors" className="text-xs whitespace-nowrap" data-testid="tab-tutors">
+                    <TabsTrigger value="tutors" className="text-xs whitespace-nowrap relative" data-testid="tab-tutors">
                       <Users className="w-4 h-4 mr-1" />
                       Tutors
+                      {availableTutors.filter(t => t.isOnline).length > 0 && (
+                        <Badge variant="secondary" className="ml-1 text-xs">
+                          {availableTutors.filter(t => t.isOnline).length} online
+                        </Badge>
+                      )}
                     </TabsTrigger>
                     <TabsTrigger value="study-groups" className="text-xs whitespace-nowrap" data-testid="tab-study-groups">
                       <Share2 className="w-4 h-4 mr-1" />
@@ -1596,42 +1723,155 @@ export default function StudyCompanion() {
                             <Users className="w-5 h-5" />
                             Expert Tutors & Live Sessions
                           </h3>
-                          <Button variant="outline" size="sm" className="border-cyan-300 dark:border-cyan-600 hover:bg-cyan-50 dark:hover:bg-cyan-900/30">
-                            <Search className="w-4 h-4 mr-2" />
-                            Find Tutors
-                          </Button>
+                          <div className="flex items-center space-x-2">
+                            <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div>
+                            <span className="text-sm text-gray-600 dark:text-gray-300">
+                              {availableTutors.filter(t => t.isOnline).length} tutors online
+                            </span>
+                          </div>
+                        </div>
+                        
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                          <div className="relative">
+                            <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
+                            <Input
+                              placeholder="Search by subject or name..."
+                              value={tutorSearchQuery}
+                              onChange={(e) => setTutorSearchQuery(e.target.value)}
+                              className="pl-10"
+                            />
+                          </div>
+                          <Select value={selectedSubject} onValueChange={setSelectedSubject}>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Select subject" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="">All Subjects</SelectItem>
+                              <SelectItem value="DSA">Data Structures & Algorithms</SelectItem>
+                              <SelectItem value="Quantum Computing">Quantum Computing</SelectItem>
+                              <SelectItem value="Robotics">Robotics</SelectItem>
+                              <SelectItem value="Biology">Biology</SelectItem>
+                              <SelectItem value="Cloud Computing">Cloud Computing</SelectItem>
+                              <SelectItem value="DevOps">DevOps</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <Select value={sessionType} onValueChange={(value: 'instant' | 'scheduled') => setSessionType(value)}>
+                            <SelectTrigger>
+                              <SelectValue placeholder="Session type" />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="instant">Instant Session</SelectItem>
+                              <SelectItem value="scheduled">Scheduled Session</SelectItem>
+                            </SelectContent>
+                          </Select>
                         </div>
                         
                         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-                          {[
-                            { name: "Dr. Sarah Chen", subject: "Mathematics", rating: 4.9, price: "$25/hr", availability: "Available Now", image: "👩‍🏫" },
-                            { name: "Prof. Michael Johnson", subject: "Computer Science", rating: 4.8, price: "$30/hr", availability: "Next: 2:00 PM", image: "👨‍💻" },
-                            { name: "Dr. Elena Rodriguez", subject: "Physics", rating: 4.9, price: "$28/hr", availability: "Available Now", image: "👩‍🔬" }
-                          ].map((tutor, index) => (
-                            <Card key={index} className="bg-white/40 dark:bg-gray-800/40 backdrop-blur-sm hover:bg-white/60 dark:hover:bg-gray-800/60 transition-all">
-                              <CardContent className="p-4 text-center">
-                                <div className="text-4xl mb-2">{tutor.image}</div>
-                                <h4 className="font-semibold text-gray-900 dark:text-white mb-1">{tutor.name}</h4>
-                                <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">{tutor.subject}</p>
-                                <div className="flex items-center justify-center gap-1 mb-2">
-                                  <Star className="w-3 h-3 fill-yellow-400 text-yellow-400" />
-                                  <span className="text-sm text-gray-600 dark:text-gray-400">{tutor.rating}</span>
-                                </div>
-                                <p className="text-sm font-medium text-green-600 dark:text-green-400 mb-2">{tutor.price}</p>
-                                <p className="text-xs text-gray-500 dark:text-gray-400 mb-3">{tutor.availability}</p>
-                                <div className="flex gap-2">
-                                  <Button size="sm" variant="outline" className="flex-1">
-                                    <MessageCircle className="w-3 h-3 mr-1" />
-                                    Chat
-                                  </Button>
-                                  <Button size="sm" className="flex-1 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700">
-                                    <Video className="w-3 h-3 mr-1" />
-                                    Book
-                                  </Button>
-                                </div>
-                              </CardContent>
-                            </Card>
-                          ))}
+                          {isLoadingTutors ? (
+                            Array.from({ length: 6 }).map((_, i) => (
+                              <Card key={i} className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-cyan-200/40 dark:border-cyan-700/40">
+                                <CardContent className="p-6">
+                                  <div className="animate-pulse">
+                                    <div className="h-4 bg-gray-200 dark:bg-gray-700 rounded mb-2"></div>
+                                    <div className="h-3 bg-gray-200 dark:bg-gray-700 rounded mb-4"></div>
+                                    <div className="h-8 bg-gray-200 dark:bg-gray-700 rounded"></div>
+                                  </div>
+                                </CardContent>
+                              </Card>
+                            ))
+                          ) : (
+                            availableTutors
+                              .filter(tutor => 
+                                (!tutorSearchQuery || 
+                                 tutor.name.toLowerCase().includes(tutorSearchQuery.toLowerCase()) ||
+                                 tutor.subjects?.some((s: string) => s.toLowerCase().includes(tutorSearchQuery.toLowerCase()))
+                                ) &&
+                                (!selectedSubject || tutor.subjects?.includes(selectedSubject))
+                              )
+                              .map((tutor: any) => (
+                                <Card key={tutor.id} className="bg-white/40 dark:bg-gray-800/40 backdrop-blur-sm hover:bg-white/60 dark:hover:bg-gray-800/60 transition-all">
+                                  <CardContent className="p-4">
+                                    <div className="flex items-start justify-between mb-3">
+                                      <div className="flex items-center space-x-3">
+                                        <div className="relative">
+                                          <div className="w-10 h-10 bg-gradient-to-br from-cyan-100 to-blue-100 dark:from-cyan-900/50 dark:to-blue-900/50 rounded-full flex items-center justify-center">
+                                            <UserCheck className="w-5 h-5 text-cyan-600 dark:text-cyan-400" />
+                                          </div>
+                                          {tutor.isOnline && (
+                                            <div className="absolute -top-1 -right-1 w-3 h-3 bg-emerald-500 rounded-full border-2 border-white dark:border-gray-800"></div>
+                                          )}
+                                        </div>
+                                        <div>
+                                          <h4 className="font-semibold text-gray-900 dark:text-white text-sm">{tutor.name}</h4>
+                                          <div className="flex items-center space-x-1">
+                                            <Star className="w-3 h-3 text-yellow-500 fill-current" />
+                                            <span className="text-xs font-medium">{tutor.ratingDisplay}</span>
+                                            <span className="text-xs text-gray-500">({tutor.totalReviews})</span>
+                                          </div>
+                                        </div>
+                                      </div>
+                                      <div className="text-right">
+                                        <span className="text-sm font-bold text-gray-900 dark:text-white">
+                                          ${tutor.hourlyRateDisplay}/hr
+                                        </span>
+                                      </div>
+                                    </div>
+
+                                    <div className="flex flex-wrap gap-1 mb-3">
+                                      {tutor.subjects?.slice(0, 2).map((subject: string) => (
+                                        <Badge key={subject} variant="secondary" className="text-xs">
+                                          {subject}
+                                        </Badge>
+                                      ))}
+                                      {tutor.subjects?.length > 2 && (
+                                        <Badge variant="outline" className="text-xs">
+                                          +{tutor.subjects.length - 2}
+                                        </Badge>
+                                      )}
+                                    </div>
+
+                                    <div className="flex space-x-2">
+                                      <Button
+                                        size="sm"
+                                        className="flex-1 bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700"
+                                        onClick={() => {
+                                          setSelectedTutor(tutor);
+                                          createSessionMutation.mutate({
+                                            tutorId: tutor.id,
+                                            subject: selectedSubject || tutor.subjects?.[0] || 'General',
+                                            sessionType
+                                          });
+                                        }}
+                                        disabled={createSessionMutation.isPending}
+                                      >
+                                        {createSessionMutation.isPending ? (
+                                          <div className="animate-spin rounded-full h-3 w-3 border-b-2 border-white"></div>
+                                        ) : sessionType === 'instant' ? (
+                                          <>
+                                            <Zap className="w-3 h-3 mr-1" />
+                                            Start
+                                          </>
+                                        ) : (
+                                          <>
+                                            <Calendar className="w-3 h-3 mr-1" />
+                                            Book
+                                          </>
+                                        )}
+                                      </Button>
+                                      <Button
+                                        size="sm"
+                                        variant="outline"
+                                        className="flex-1"
+                                        onClick={() => setSelectedTutor(tutor)}
+                                      >
+                                        <MessageCircle className="w-3 h-3 mr-1" />
+                                        Profile
+                                      </Button>
+                                    </div>
+                                  </CardContent>
+                                </Card>
+                              ))
+                          )}
                         </div>
                         
                         <div className="mt-6 p-4 bg-gradient-to-r from-cyan-50 to-blue-50 dark:from-cyan-900/20 dark:to-blue-900/20 rounded-lg border border-cyan-200/40 dark:border-cyan-700/40">

@@ -684,3 +684,68 @@ export type InsertGoogleToken = z.infer<typeof insertGoogleTokenSchema>;
 export type GoogleToken = typeof googleTokens.$inferSelect;
 export type InsertCalendarEvent = z.infer<typeof insertCalendarEventSchema>;
 export type CalendarEvent = typeof calendarEvents.$inferSelect;
+
+// Tutors table for expert tutors
+export const tutors = pgTable("tutors", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  name: varchar("name").notNull(),
+  email: varchar("email").unique().notNull(),
+  bio: text("bio"),
+  profileImage: varchar("profile_image"),
+  qualifications: jsonb("qualifications"), // [{degree: "PhD", field: "Computer Science", institution: "MIT"}]
+  subjects: jsonb("subjects"), // ["DSA", "Quantum Computing", "Robotics"]
+  hourlyRate: integer("hourly_rate").notNull(), // in cents
+  rating: integer("rating").default(0), // 0-500 (5.0 stars = 500)
+  totalReviews: integer("total_reviews").default(0),
+  totalHours: integer("total_hours").default(0),
+  yearsExperience: integer("years_experience").default(0),
+  languagesSpoken: jsonb("languages_spoken"), // ["English", "Spanish", "French"]
+  timezone: varchar("timezone").default("UTC"),
+  availability: jsonb("availability"), // {monday: ["09:00", "17:00"], tuesday: ["10:00", "18:00"]}
+  isOnline: boolean("is_online").default(false),
+  lastActive: timestamp("last_active"),
+  specializations: jsonb("specializations"), // ["Technical Interviews", "Research Methods", "Academic Writing"]
+  certifications: jsonb("certifications"), // ["AWS Certified", "Google Cloud Professional"]
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+// Live tutoring sessions
+export const tutoringSessions = pgTable("tutoring_sessions", {
+  id: varchar("id").primaryKey().default(sql`gen_random_uuid()`),
+  studentId: varchar("student_id").notNull().references(() => users.id),
+  tutorId: varchar("tutor_id").notNull().references(() => tutors.id),
+  subject: varchar("subject").notNull(),
+  sessionType: varchar("session_type").default("instant"), // instant, scheduled
+  status: varchar("status").default("pending"), // pending, active, completed, cancelled
+  scheduledAt: timestamp("scheduled_at"),
+  startedAt: timestamp("started_at"),
+  endedAt: timestamp("ended_at"),
+  duration: integer("duration"), // in minutes
+  pricePerMinute: integer("price_per_minute"), // in cents
+  totalAmount: integer("total_amount"), // in cents
+  sessionNotes: text("session_notes"),
+  studentRating: integer("student_rating"), // 1-5 stars
+  studentReview: text("student_review"),
+  roomId: varchar("room_id").unique(), // for video chat room
+  createdAt: timestamp("created_at").defaultNow(),
+  updatedAt: timestamp("updated_at").defaultNow(),
+});
+
+export const insertTutorSchema = createInsertSchema(tutors).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export const insertTutoringSessionSchema = createInsertSchema(tutoringSessions).omit({
+  id: true,
+  createdAt: true,
+  updatedAt: true,
+});
+
+export type Tutor = typeof tutors.$inferSelect;
+export type InsertTutor = z.infer<typeof insertTutorSchema>;
+export type TutoringSession = typeof tutoringSessions.$inferSelect;
+export type InsertTutoringSession = z.infer<typeof insertTutoringSessionSchema>;
+

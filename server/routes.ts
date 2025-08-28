@@ -5,6 +5,8 @@ import { authenticateToken, type AuthenticatedRequest } from "./middleware/auth"
 import { setupAuthRoutes } from "./routes/auth";
 import { openaiService } from "./services/openai";
 import { googleService } from "./services/google";
+import { tutorService } from "./services/tutorService";
+import { WebSocketServer, WebSocket } from "ws";
 import multer from "multer";
 import * as fs from "fs";
 // PDF parsing will be dynamically imported
@@ -4480,7 +4482,209 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Initialize expert tutors
+  await tutorService.initializeTutors();
+
+  // Tutor-related routes
+  
+  // Get all available tutors
+  app.get('/api/tutors', authenticateToken, async (req, res) => {
+    try {
+      const tutors = await tutorService.getOnlineTutors();
+      res.json(tutors);
+    } catch (error) {
+      console.error('Error fetching tutors:', error);
+      res.status(500).json({ error: 'Failed to fetch tutors' });
+    }
+  });
+
+  // Search tutors by subject/criteria
+  app.get('/api/tutors/search', authenticateToken, async (req, res) => {
+    try {
+      const { subject, minRating, maxHourlyRate, availability } = req.query;
+      
+      const tutors = await tutorService.searchTutors({
+        subject: subject as string,
+        minRating: minRating ? parseFloat(minRating as string) : undefined,
+        maxHourlyRate: maxHourlyRate ? parseFloat(maxHourlyRate as string) : undefined,
+        availability: availability as string,
+        isOnlineOnly: true
+      });
+      
+      res.json(tutors);
+    } catch (error) {
+      console.error('Error searching tutors:', error);
+      res.status(500).json({ error: 'Failed to search tutors' });
+    }
+  });
+
+  // Get tutor by ID
+  app.get('/api/tutors/:id', authenticateToken, async (req, res) => {
+    try {
+      const tutor = await tutorService.getTutorById(req.params.id);
+      if (!tutor) {
+        return res.status(404).json({ error: 'Tutor not found' });
+      }
+      res.json(tutor);
+    } catch (error) {
+      console.error('Error fetching tutor:', error);
+      res.status(500).json({ error: 'Failed to fetch tutor' });
+    }
+  });
+
+  // Create a tutoring session
+  app.post('/api/tutoring/sessions', authenticateToken, async (req, res) => {
+    const authenticatedReq = req as AuthenticatedRequest;
+    try {
+      const { tutorId, subject, sessionType, scheduledAt } = req.body;
+      
+      const session = await tutorService.createSession({
+        studentId: authenticatedReq.user.id,
+        tutorId,
+        subject,
+        sessionType,
+        scheduledAt: scheduledAt ? new Date(scheduledAt) : undefined
+      });
+      
+      res.json(session);
+    } catch (error) {
+      console.error('Error creating session:', error);
+      res.status(500).json({ error: 'Failed to create session' });
+    }
+  });
+
+  // Get user's active sessions
+  app.get('/api/tutoring/sessions', authenticateToken, async (req, res) => {
+    const authenticatedReq = req as AuthenticatedRequest;
+    try {
+      const sessions = await tutorService.getActiveSessions(authenticatedReq.user.id);
+      res.json(sessions);
+    } catch (error) {
+      console.error('Error fetching sessions:', error);
+      res.status(500).json({ error: 'Failed to fetch sessions' });
+    }
+  });
+
+  // Start a tutoring session
+  app.post('/api/tutoring/sessions/:id/start', authenticateToken, async (req, res) => {
+    try {
+      const session = await tutorService.startSession(req.params.id);
+      res.json(session);
+    } catch (error) {
+      console.error('Error starting session:', error);
+      res.status(500).json({ error: 'Failed to start session' });
+    }
+  });
+
+  // End a tutoring session
+  app.post('/api/tutoring/sessions/:id/end', authenticateToken, async (req, res) => {
+    try {
+      const { duration, notes } = req.body;
+      const session = await tutorService.endSession(req.params.id, duration, notes);
+      res.json(session);
+    } catch (error) {
+      console.error('Error ending session:', error);
+      res.status(500).json({ error: 'Failed to end session' });
+    }
+  });
+
   const httpServer = createServer(app);
+
+  // WebSocket server for real-time tutoring sessions
+  const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
+  
+  const activeSessions = new Map<string, { student: WebSocket, tutor?: WebSocket, sessionId: string }>();
+  
+  wss.on('connection', (ws: WebSocket, req) => {
+    console.log('New WebSocket connection');
+    
+    ws.on('message', (data) => {
+      try {
+        const message = JSON.parse(data.toString());
+        
+        switch (message.type) {
+          case 'join_session':
+            const { sessionId, userType, userId } = message;
+            
+            if (!activeSessions.has(sessionId)) {
+              activeSessions.set(sessionId, { student: ws, sessionId });
+            } else {
+              const session = activeSessions.get(sessionId)!;
+              if (userType === 'tutor') {
+                session.tutor = ws;
+              }
+            }
+            
+            ws.send(JSON.stringify({ type: 'session_joined', sessionId }));
+            break;
+            
+          case 'session_message':
+            const { sessionId: msgSessionId, content } = message;
+            const session = activeSessions.get(msgSessionId);
+            
+            if (session) {
+              const messageToSend = JSON.stringify({
+                type: 'session_message',
+                content,
+                timestamp: new Date().toISOString(),
+                sender: message.sender
+              });
+              
+              // Send to both student and tutor
+              if (session.student && session.student.readyState === WebSocket.OPEN) {
+                session.student.send(messageToSend);
+              }
+              if (session.tutor && session.tutor.readyState === WebSocket.OPEN) {
+                session.tutor.send(messageToSend);
+              }
+            }
+            break;
+            
+          case 'session_status':
+            const { sessionId: statusSessionId, status } = message;
+            const statusSession = activeSessions.get(statusSessionId);
+            
+            if (statusSession) {
+              const statusMessage = JSON.stringify({
+                type: 'session_status',
+                status,
+                timestamp: new Date().toISOString()
+              });
+              
+              if (statusSession.student && statusSession.student.readyState === WebSocket.OPEN) {
+                statusSession.student.send(statusMessage);
+              }
+              if (statusSession.tutor && statusSession.tutor.readyState === WebSocket.OPEN) {
+                statusSession.tutor.send(statusMessage);
+              }
+            }
+            break;
+        }
+      } catch (error) {
+        console.error('WebSocket message error:', error);
+      }
+    });
+    
+    ws.on('close', () => {
+      // Clean up session when connection closes
+      for (const [sessionId, session] of activeSessions.entries()) {
+        if (session.student === ws || session.tutor === ws) {
+          if (session.student === ws) {
+            session.student = session.tutor || ws;
+            session.tutor = undefined;
+          } else {
+            session.tutor = undefined;
+          }
+          
+          // If no one left in session, remove it
+          if (!session.student && !session.tutor) {
+            activeSessions.delete(sessionId);
+          }
+          break;
+        }
+      }
+    });
+  });
 
   return httpServer;
 }
