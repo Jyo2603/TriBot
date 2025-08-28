@@ -54,7 +54,7 @@ export default function StudyCompanion() {
   const [tutorSearchQuery, setTutorSearchQuery] = useState("");
   const [selectedTutor, setSelectedTutor] = useState<any>(null);
   const [sessionType, setSessionType] = useState<'instant' | 'scheduled'>('instant');
-  const [selectedSubject, setSelectedSubject] = useState("");
+  const [selectedSubject, setSelectedSubject] = useState("all");
   const [websocket, setWebsocket] = useState<WebSocket | null>(null);
   const [sessionMessages, setSessionMessages] = useState<any[]>([]);
   const [currentSessionId, setCurrentSessionId] = useState<string | null>(null);
@@ -157,18 +157,8 @@ export default function StudyCompanion() {
     }
   };
 
-  // Update state when data changes - with proper dependency array to prevent infinite renders
-  React.useEffect(() => {
-    if (tutors && tutors.length > 0) {
-      setAvailableTutors(tutors);
-    }
-  }, [tutors]);
-
-  React.useEffect(() => {
-    if (tutoringSessions && tutoringSessions.length >= 0) {
-      setActiveTutoringSessions(tutoringSessions);
-    }
-  }, [tutoringSessions]);
+  // Use data directly from React Query instead of local state to prevent infinite renders
+  // The tutors and tutoringSessions are already reactive from useQuery
 
   // Export PNG functionality
   const handleExportPNG = async () => {
@@ -1727,7 +1717,7 @@ export default function StudyCompanion() {
                           <div className="flex items-center space-x-2">
                             <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse"></div>
                             <span className="text-sm text-gray-600 dark:text-gray-300">
-                              {availableTutors.filter(t => t.isOnline).length} tutors online
+                              {tutors.filter((t: any) => t.isOnline).length} tutors online
                             </span>
                           </div>
                         </div>
@@ -1747,7 +1737,7 @@ export default function StudyCompanion() {
                               <SelectValue placeholder="Select subject" />
                             </SelectTrigger>
                             <SelectContent>
-                              <SelectItem value="">All Subjects</SelectItem>
+                              <SelectItem value="all">All Subjects</SelectItem>
                               <SelectItem value="DSA">Data Structures & Algorithms</SelectItem>
                               <SelectItem value="Quantum Computing">Quantum Computing</SelectItem>
                               <SelectItem value="Robotics">Robotics</SelectItem>
@@ -1781,13 +1771,13 @@ export default function StudyCompanion() {
                               </Card>
                             ))
                           ) : (
-                            availableTutors
-                              .filter(tutor => 
+                            tutors
+                              .filter((tutor: any) => 
                                 (!tutorSearchQuery || 
                                  tutor.name.toLowerCase().includes(tutorSearchQuery.toLowerCase()) ||
                                  tutor.subjects?.some((s: string) => s.toLowerCase().includes(tutorSearchQuery.toLowerCase()))
                                 ) &&
-                                (!selectedSubject || tutor.subjects?.includes(selectedSubject))
+                                (selectedSubject === "all" || !selectedSubject || tutor.subjects?.includes(selectedSubject))
                               )
                               .map((tutor: any) => (
                                 <Card key={tutor.id} className="bg-white/40 dark:bg-gray-800/40 backdrop-blur-sm hover:bg-white/60 dark:hover:bg-gray-800/60 transition-all">
@@ -1839,7 +1829,7 @@ export default function StudyCompanion() {
                                           setSelectedTutor(tutor);
                                           createSessionMutation.mutate({
                                             tutorId: tutor.id,
-                                            subject: selectedSubject || tutor.subjects?.[0] || 'General',
+                                            subject: selectedSubject === "all" ? tutor.subjects?.[0] || 'General' : selectedSubject || 'General',
                                             sessionType
                                           });
                                         }}
