@@ -255,7 +255,7 @@ export default function CareerCoach() {
             </Card>
           </TabsContent>
 
-          {/* Career Plan Tab */}
+          {/* Career Plan Tab - WITH ALL 8 COMPREHENSIVE SECTIONS */}
           <TabsContent value="career-plan" className="space-y-6 mt-0">
             <Card className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-cyan-200/40 dark:border-cyan-700/40">
               <CardContent className="p-6">
@@ -285,6 +285,7 @@ export default function CareerCoach() {
                   </Button>
                 </div>
                 
+                {/* Show personalized plan if generated */}
                 {careerPlan && careerPlan.isPersonalized ? (
                   <div className="space-y-8">
                     {/* Section 1: Current Profile Analysis */}
