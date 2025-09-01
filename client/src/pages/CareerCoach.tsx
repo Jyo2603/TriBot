@@ -3421,51 +3421,51 @@ export default function CareerCoach() {
 
                       {/* 4. Culture & Values - Modern Card Grid */}
                       <div>
-                        <h4 className="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center gap-3">
-                          <Users className="w-6 h-6 text-indigo-500" />
+                        <h4 className="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                          <Users className="w-5 h-5 text-indigo-500" />
                           4. Company Culture & Values Analysis
                         </h4>
-                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                           {(currentResume.companyAnalysis.cultureAnalysis || []).map((culture: any, idx: number) => (
                             <div key={idx} className="relative group">
-                              <div className="absolute inset-0 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl transform rotate-1 group-hover:rotate-2 transition-transform opacity-10"></div>
-                              <div className="relative bg-white dark:bg-gray-800 rounded-2xl p-8 border border-indigo-200 dark:border-indigo-700 shadow-xl">
-                                <div className="flex items-center gap-4 mb-6">
-                                  <div className="w-16 h-16 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center text-white text-2xl font-bold">
+                              <div className="absolute inset-0 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl transform rotate-1 group-hover:rotate-2 transition-transform opacity-10"></div>
+                              <div className="relative bg-white dark:bg-gray-800 rounded-xl p-4 border border-indigo-200 dark:border-indigo-700 shadow-lg">
+                                <div className="flex items-center gap-3 mb-4">
+                                  <div className="w-12 h-12 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl flex items-center justify-center text-white text-lg font-bold">
                                     {culture.company?.[0] || 'C'}
                                   </div>
                                   <div>
-                                    <h5 className="text-xl font-bold text-gray-900 dark:text-white">{culture.company}</h5>
-                                    <p className="text-indigo-600 dark:text-indigo-400 font-medium">{culture.overallRating} Culture Score</p>
+                                    <h5 className="text-lg font-bold text-gray-900 dark:text-white">{culture.company}</h5>
+                                    <p className="text-indigo-600 dark:text-indigo-400 font-medium text-sm">{culture.overallRating} Culture Score</p>
                                   </div>
                                 </div>
-                                <div className="space-y-4">
+                                <div className="space-y-3">
                                   <div className="flex items-center justify-between">
-                                    <span className="text-sm text-gray-600 dark:text-gray-400">Work-Life Balance</span>
+                                    <span className="text-xs text-gray-600 dark:text-gray-400">Work-Life Balance</span>
                                     <div className="flex gap-1">
                                       {[...Array(5)].map((_, i) => (
-                                        <Star key={i} className={`w-4 h-4 ${i < (culture.workLifeBalance || 0) ? 'text-yellow-500 fill-current' : 'text-gray-300'}`} />
+                                        <Star key={i} className={`w-3 h-3 ${i < (culture.workLifeBalance || 0) ? 'text-yellow-500 fill-current' : 'text-gray-300'}`} />
                                       ))}
                                     </div>
                                   </div>
                                   <div className="flex items-center justify-between">
-                                    <span className="text-sm text-gray-600 dark:text-gray-400">Diversity & Inclusion</span>
+                                    <span className="text-xs text-gray-600 dark:text-gray-400">Diversity & Inclusion</span>
                                     <div className="flex gap-1">
                                       {[...Array(5)].map((_, i) => (
-                                        <Star key={i} className={`w-4 h-4 ${i < (culture.diversity || 0) ? 'text-yellow-500 fill-current' : 'text-gray-300'}`} />
+                                        <Star key={i} className={`w-3 h-3 ${i < (culture.diversity || 0) ? 'text-yellow-500 fill-current' : 'text-gray-300'}`} />
                                       ))}
                                     </div>
                                   </div>
                                   <div className="flex items-center justify-between">
-                                    <span className="text-sm text-gray-600 dark:text-gray-400">Career Growth</span>
+                                    <span className="text-xs text-gray-600 dark:text-gray-400">Career Growth</span>
                                     <div className="flex gap-1">
                                       {[...Array(5)].map((_, i) => (
-                                        <Star key={i} className={`w-4 h-4 ${i < (culture.careerGrowth || 0) ? 'text-yellow-500 fill-current' : 'text-gray-300'}`} />
+                                        <Star key={i} className={`w-3 h-3 ${i < (culture.careerGrowth || 0) ? 'text-yellow-500 fill-current' : 'text-gray-300'}`} />
                                       ))}
                                     </div>
                                   </div>
-                                  <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
-                                    <p className="text-sm text-gray-700 dark:text-gray-300">
+                                  <div className="pt-3 border-t border-gray-200 dark:border-gray-700">
+                                    <p className="text-xs text-gray-700 dark:text-gray-300">
                                       <span className="font-medium">Remote Policy:</span> {culture.remotePolicy}
                                     </p>
                                   </div>
@@ -3477,56 +3477,56 @@ export default function CareerCoach() {
                       </div>
 
                       {/* 5. Interview Intelligence - Interactive Process Flow */}
-                      <div className="bg-gradient-to-br from-teal-50 to-cyan-50 dark:from-teal-900/20 dark:to-cyan-900/20 rounded-3xl p-8 border border-teal-200/60 dark:border-teal-700/60">
-                        <h4 className="text-2xl font-bold text-teal-800 dark:text-teal-200 mb-6 flex items-center gap-3">
-                          <Users className="w-6 h-6" />
+                      <div className="bg-gradient-to-br from-teal-50 to-cyan-50 dark:from-teal-900/20 dark:to-cyan-900/20 rounded-xl p-4 border border-teal-200/60 dark:border-teal-700/60">
+                        <h4 className="text-lg font-bold text-teal-800 dark:text-teal-200 mb-4 flex items-center gap-2">
+                          <Users className="w-5 h-5" />
                           5. Interview Intelligence & Process Insights
                         </h4>
-                        <div className="space-y-8">
+                        <div className="space-y-4">
                           {(currentResume.companyAnalysis.interviewIntelligence || []).map((intel: any, idx: number) => (
                             <div key={idx} className="relative">
-                              <div className="bg-white/60 dark:bg-gray-800/60 rounded-2xl p-6 border border-teal-200/40 dark:border-teal-700/40">
-                                <div className="flex items-center gap-4 mb-6">
-                                  <div className="w-12 h-12 bg-gradient-to-r from-teal-500 to-cyan-500 rounded-xl flex items-center justify-center text-white font-bold text-lg">
+                              <div className="bg-white/60 dark:bg-gray-800/60 rounded-xl p-4 border border-teal-200/40 dark:border-teal-700/40">
+                                <div className="flex items-center gap-3 mb-4">
+                                  <div className="w-10 h-10 bg-gradient-to-r from-teal-500 to-cyan-500 rounded-lg flex items-center justify-center text-white font-bold">
                                     {idx + 1}
                                   </div>
                                   <div>
-                                    <h5 className="text-xl font-bold text-gray-900 dark:text-white">{intel.company}</h5>
-                                    <p className="text-teal-600 dark:text-teal-400">{intel.processLength} • {intel.difficulty}</p>
+                                    <h5 className="text-lg font-bold text-gray-900 dark:text-white">{intel.company}</h5>
+                                    <p className="text-teal-600 dark:text-teal-400 text-sm">{intel.processLength} • {intel.difficulty}</p>
                                   </div>
                                 </div>
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                   <div>
-                                    <h6 className="font-semibold text-gray-900 dark:text-white mb-3">Interview Process</h6>
-                                    <div className="space-y-2">
+                                    <h6 className="font-semibold text-gray-900 dark:text-white mb-2 text-sm">Interview Process</h6>
+                                    <div className="space-y-1">
                                       {(intel.process || []).map((step: string, stepIdx: number) => (
-                                        <div key={stepIdx} className="flex items-center gap-3">
-                                          <div className="w-6 h-6 bg-teal-500 text-white rounded-full flex items-center justify-center text-xs font-bold">
+                                        <div key={stepIdx} className="flex items-center gap-2">
+                                          <div className="w-5 h-5 bg-teal-500 text-white rounded-full flex items-center justify-center text-xs font-bold">
                                             {stepIdx + 1}
                                           </div>
-                                          <span className="text-sm text-gray-700 dark:text-gray-300">{step}</span>
+                                          <span className="text-xs text-gray-700 dark:text-gray-300">{step}</span>
                                         </div>
                                       ))}
                                     </div>
                                   </div>
                                   <div>
-                                    <h6 className="font-semibold text-gray-900 dark:text-white mb-3">Common Questions</h6>
-                                    <div className="space-y-2">
-                                      {(intel.commonQuestions || []).slice(0, 3).map((question: string, qIdx: number) => (
-                                        <div key={qIdx} className="bg-white/60 dark:bg-gray-700/60 p-3 rounded-lg">
-                                          <p className="text-sm text-gray-700 dark:text-gray-300">"{question}"</p>
+                                    <h6 className="font-semibold text-gray-900 dark:text-white mb-2 text-sm">Common Questions</h6>
+                                    <div className="space-y-1">
+                                      {(intel.commonQuestions || []).slice(0, 2).map((question: string, qIdx: number) => (
+                                        <div key={qIdx} className="bg-white/60 dark:bg-gray-700/60 p-2 rounded-lg">
+                                          <p className="text-xs text-gray-700 dark:text-gray-300">"{question}"</p>
                                         </div>
                                       ))}
                                     </div>
                                   </div>
                                 </div>
-                                <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
-                                  <div className="flex items-center gap-4">
-                                    <Badge className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300">
+                                <div className="mt-4 pt-3 border-t border-gray-200 dark:border-gray-700">
+                                  <div className="flex items-center gap-3">
+                                    <Badge className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300 text-xs">
                                       Success Rate: {intel.successRate}
                                     </Badge>
-                                    <span className="text-sm text-gray-600 dark:text-gray-400">
-                                      Average Timeline: {intel.timeline}
+                                    <span className="text-xs text-gray-600 dark:text-gray-400">
+                                      Timeline: {intel.timeline}
                                     </span>
                                   </div>
                                 </div>
@@ -3537,39 +3537,39 @@ export default function CareerCoach() {
                       </div>
 
                       {/* 6. Application Strategy - Action Dashboard */}
-                      <div className="bg-gradient-to-br from-rose-50 to-pink-50 dark:from-rose-900/20 dark:to-pink-900/20 rounded-3xl p-8 border border-rose-200/60 dark:border-rose-700/60">
-                        <h4 className="text-2xl font-bold text-rose-800 dark:text-rose-200 mb-6 flex items-center gap-3">
-                          <Target className="w-6 h-6" />
+                      <div className="bg-gradient-to-br from-rose-50 to-pink-50 dark:from-rose-900/20 dark:to-pink-900/20 rounded-xl p-4 border border-rose-200/60 dark:border-rose-700/60">
+                        <h4 className="text-lg font-bold text-rose-800 dark:text-rose-200 mb-4 flex items-center gap-2">
+                          <Target className="w-5 h-5" />
                           6. Strategic Application & Networking Plan
                         </h4>
-                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
                           <div>
-                            <h5 className="font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-                              <Clock className="w-5 h-5 text-rose-500" />
+                            <h5 className="font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2 text-sm">
+                              <Clock className="w-4 h-4 text-rose-500" />
                               Optimal Timing
                             </h5>
-                            <div className="space-y-3">
+                            <div className="space-y-2">
                               {(currentResume.companyAnalysis.applicationStrategy?.optimalTiming || []).map((timing: any, idx: number) => (
-                                <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-4 rounded-xl border border-rose-200/40 dark:border-rose-700/40">
-                                  <h6 className="font-medium text-gray-900 dark:text-white">{timing.company}</h6>
-                                  <p className="text-sm text-rose-600 dark:text-rose-400 font-medium">{timing.bestTime}</p>
+                                <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-3 rounded-lg border border-rose-200/40 dark:border-rose-700/40">
+                                  <h6 className="font-medium text-gray-900 dark:text-white text-sm">{timing.company}</h6>
+                                  <p className="text-xs text-rose-600 dark:text-rose-400 font-medium">{timing.bestTime}</p>
                                   <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">{timing.reason}</p>
                                 </div>
                               ))}
                             </div>
                           </div>
                           <div>
-                            <h5 className="font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-                              <Users className="w-5 h-5 text-rose-500" />
+                            <h5 className="font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2 text-sm">
+                              <Users className="w-4 h-4 text-rose-500" />
                               Referral Network
                             </h5>
-                            <div className="space-y-3">
+                            <div className="space-y-2">
                               {(currentResume.companyAnalysis.applicationStrategy?.referralNetwork || []).map((referral: any, idx: number) => (
-                                <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-4 rounded-xl border border-rose-200/40 dark:border-rose-700/40">
-                                  <h6 className="font-medium text-gray-900 dark:text-white">{referral.platform}</h6>
-                                  <p className="text-sm text-gray-700 dark:text-gray-300">{referral.connections} connections</p>
-                                  <div className="flex items-center gap-1 mt-2">
-                                    <Star className="w-4 h-4 text-yellow-500" />
+                                <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-3 rounded-lg border border-rose-200/40 dark:border-rose-700/40">
+                                  <h6 className="font-medium text-gray-900 dark:text-white text-sm">{referral.platform}</h6>
+                                  <p className="text-xs text-gray-700 dark:text-gray-300">{referral.connections} connections</p>
+                                  <div className="flex items-center gap-1 mt-1">
+                                    <Star className="w-3 h-3 text-yellow-500" />
                                     <span className="text-xs text-gray-600 dark:text-gray-400">{referral.strength} strength</span>
                                   </div>
                                 </div>
@@ -3577,16 +3577,16 @@ export default function CareerCoach() {
                             </div>
                           </div>
                           <div>
-                            <h5 className="font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
-                              <Zap className="w-5 h-5 text-rose-500" />
+                            <h5 className="font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2 text-sm">
+                              <Zap className="w-4 h-4 text-rose-500" />
                               Optimization Tips
                             </h5>
-                            <div className="space-y-3">
+                            <div className="space-y-2">
                               {(currentResume.companyAnalysis.applicationStrategy?.optimizationTips || []).map((tip: string, idx: number) => (
-                                <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-4 rounded-xl border border-rose-200/40 dark:border-rose-700/40">
+                                <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-3 rounded-lg border border-rose-200/40 dark:border-rose-700/40">
                                   <div className="flex items-start gap-2">
-                                    <div className="w-2 h-2 bg-rose-500 rounded-full mt-1.5 flex-shrink-0"></div>
-                                    <p className="text-sm text-gray-700 dark:text-gray-300">{tip}</p>
+                                    <div className="w-1.5 h-1.5 bg-rose-500 rounded-full mt-1.5 flex-shrink-0"></div>
+                                    <p className="text-xs text-gray-700 dark:text-gray-300">{tip}</p>
                                   </div>
                                 </div>
                               ))}
