@@ -4824,54 +4824,34 @@ export async function registerRoutes(app: Express): Promise<Server> {
     const authenticatedReq = req as AuthenticatedRequest;
     try {
       const userId = authenticatedReq.user.id;
-      const { message, studySetId } = req.body;
+      const { brainType, title, initialMessage, initialDisplayMessage } = req.body;
 
-      if (!message || !studySetId) {
-        return res.status(400).json({ message: 'Message and study set ID are required' });
+      if (!brainType || !initialMessage) {
+        return res.status(400).json({ message: 'Brain type and initial message are required' });
       }
 
-      // Get the study set to ensure it belongs to the user
-      const studySet = await storage.getStudySet(studySetId);
-      if (!studySet || studySet.userId !== userId) {
-        return res.status(404).json({ message: 'Study set not found' });
-      }
-
-      // Check if conversation already exists for this study set  
-      let conversation = await storage.getConversation(`study-${studySetId}`);
+      // Create new conversation with a unique ID
+      const conversationId = `${brainType}-${userId}-${Date.now()}`;
+      const conversationData = {
+        id: conversationId,
+        userId,
+        brainType,
+        title: title || 'New Conversation',
+      };
       
-      if (!conversation) {
-        // Create new conversation
-        const conversationData = {
-          id: `study-${studySetId}`,
-          userId,
-          brainType: 'study',
-          title: `Chat about ${studySet.title}`,
-        };
-        
-        conversation = await storage.createConversation(conversationData);
-      }
+      const conversation = await storage.createConversation(conversationData);
 
       // Add user message
       const userMessageData = {
         conversationId: conversation.id,
         role: 'user' as const,
-        content: message,
+        content: initialDisplayMessage || initialMessage,
       };
       
       await storage.createMessage(userMessageData);
 
-      // Generate AI response based on study set content
-      const studySetText = studySet.summary || '';
-      const prompt = `You are a helpful study assistant. A student is asking about their study material. Here's the context from their study set:
-
-Study Set: ${studySet.title}
-Content: ${studySetText}
-
-Student Question: ${message}
-
-Provide a helpful, educational response that relates to their study material. Be encouraging and supportive.`;
-
-      const aiResponse = await openaiService.generateChatResponse(prompt);
+      // Generate AI response based on the message content
+      const aiResponse = await openaiService.generateChatResponse(initialMessage, brainType, []);
 
       // Add AI response
       const aiMessageData = {
@@ -4883,12 +4863,92 @@ Provide a helpful, educational response that relates to their study material. Be
       await storage.createMessage(aiMessageData);
 
       res.json({
-        conversationId: conversation.id,
-        message: aiResponse,
+        id: conversation.id,
+        title: conversation.title,
+        brainType: conversation.brainType,
+        userId: conversation.userId,
+        createdAt: conversation.createdAt,
+        updatedAt: conversation.updatedAt
       });
     } catch (error) {
       console.error('Error in chat conversation:', error);
       res.status(500).json({ message: 'Failed to process chat message' });
+    }
+  });
+
+  // Send message to existing conversation
+  app.post('/api/chat/message', authenticateToken, async (req, res) => {
+    const authenticatedReq = req as AuthenticatedRequest;
+    try {
+      const userId = authenticatedReq.user.id;
+      const { conversationId, content, userDisplayMessage, brainType } = req.body;
+
+      if (!conversationId || !content) {
+        return res.status(400).json({ message: 'Conversation ID and content are required' });
+      }
+
+      // Verify conversation belongs to user
+      const conversation = await storage.getConversation(conversationId);
+      if (!conversation || conversation.userId !== userId) {
+        return res.status(404).json({ message: 'Conversation not found' });
+      }
+
+      // Add user message
+      const userMessageData = {
+        conversationId,
+        role: 'user' as const,
+        content: userDisplayMessage || content,
+      };
+      
+      await storage.createMessage(userMessageData);
+
+      // Get conversation history for context
+      const messages = await storage.getConversationMessages(conversationId);
+      
+      // Generate AI response
+      const aiResponse = await openaiService.generateChatResponse(content, brainType || conversation.brainType, messages);
+
+      // Add AI response
+      const aiMessageData = {
+        conversationId,
+        role: 'assistant' as const,
+        content: aiResponse,
+      };
+      
+      await storage.createMessage(aiMessageData);
+
+      res.json({
+        message: aiResponse,
+        conversationId
+      });
+    } catch (error) {
+      console.error('Error sending message:', error);
+      res.status(500).json({ message: 'Failed to send message' });
+    }
+  });
+
+  // Get messages for a conversation (path parameter style for TanStack Query)
+  app.get('/api/chat/messages/:conversationId', authenticateToken, async (req, res) => {
+    const authenticatedReq = req as AuthenticatedRequest;
+    try {
+      const userId = authenticatedReq.user.id;
+      const { conversationId } = req.params;
+
+      if (!conversationId) {
+        return res.status(400).json({ message: 'Conversation ID is required' });
+      }
+
+      // Verify conversation belongs to user
+      const conversation = await storage.getConversation(conversationId);
+      if (!conversation || conversation.userId !== userId) {
+        return res.status(404).json({ message: 'Conversation not found' });
+      }
+
+      const messages = await storage.getConversationMessages(conversationId);
+      res.json(messages);
+    } catch (error) {
+      console.error('Error fetching messages:', error);
+      res.status(500).json({ message: 'Failed to fetch messages' });
     }
   });
 
