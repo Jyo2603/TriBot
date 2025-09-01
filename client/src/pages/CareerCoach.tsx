@@ -4138,27 +4138,93 @@ export default function CareerCoach() {
             {/* Category Tabs */}
             <Tabs defaultValue="technical" className="w-full">
               <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="technical">Technical Questions (125+)</TabsTrigger>
-                <TabsTrigger value="behavioral">Behavioral Questions (85+)</TabsTrigger>
+                <TabsTrigger value="technical">Technical Questions</TabsTrigger>
+                <TabsTrigger value="behavioral">Behavioral Questions</TabsTrigger>
               </TabsList>
               
               <TabsContent value="technical" className="space-y-4">
-                <div className="mb-4">
-                  <Button 
-                    onClick={() => generateQuestionBankData('technical')}
-                    disabled={generateQuestionBankMutation.isPending}
-                    className="bg-gray-900 hover:bg-gray-800 text-white"
-                  >
-                    <RotateCcw className="w-4 h-4 mr-2" />
-                    {generateQuestionBankMutation.isPending ? 'Generating...' : 'Generate Fresh Questions'}
-                  </Button>
-                </div>
                 <div className="grid gap-4">
-                  {questionBank?.technical ? questionBank.technical.map((category: any, idx: number) => (
+                  {[
+                    {
+                      category: "Data Structures & Algorithms",
+                      questions: [
+                        "What is the difference between an array and a linked list?",
+                        "Explain how a hash table works and its time complexity.",
+                        "Describe the difference between depth-first search (DFS) and breadth-first search (BFS).",
+                        "How would you detect a cycle in a linked list?",
+                        "What is the time complexity of quicksort and mergesort?",
+                        "Explain how a binary search tree works.",
+                        "What is dynamic programming and when would you use it?",
+                        "How do you reverse a linked list iteratively and recursively?",
+                        "What is the difference between a stack and a queue?",
+                        "Explain how heap sort works and its time complexity."
+                      ]
+                    },
+                    {
+                      category: "System Design & Architecture",
+                      questions: [
+                        "How would you design a URL shortener like bit.ly?",
+                        "Design a chat application that supports millions of users.",
+                        "How would you design a distributed cache system?",
+                        "Explain how you would design a social media feed.",
+                        "How would you handle database sharding for a large application?",
+                        "Design a video streaming service like YouTube.",
+                        "How would you implement rate limiting for an API?",
+                        "Explain microservices architecture and its benefits.",
+                        "How would you design a notification system?",
+                        "Describe how you would handle session management in a distributed system."
+                      ]
+                    },
+                    {
+                      category: "Database Design & Optimization",
+                      questions: [
+                        "What is database normalization and why is it important?",
+                        "Explain the difference between SQL and NoSQL databases.",
+                        "How would you optimize a slow database query?",
+                        "What are database indexes and how do they work?",
+                        "Explain ACID properties in databases.",
+                        "What is the difference between clustering and replication?",
+                        "How would you handle database migrations in production?",
+                        "Explain different types of database joins.",
+                        "What is a transaction and how do you handle deadlocks?",
+                        "How would you design a schema for an e-commerce application?"
+                      ]
+                    },
+                    {
+                      category: "API Development & Web Services",
+                      questions: [
+                        "What are the principles of REST API design?",
+                        "Explain the difference between REST and GraphQL.",
+                        "How would you implement authentication in an API?",
+                        "What is API versioning and how do you handle it?",
+                        "Explain different HTTP status codes and when to use them.",
+                        "How would you handle API rate limiting?",
+                        "What is CORS and how do you configure it?",
+                        "Explain the difference between synchronous and asynchronous APIs.",
+                        "How would you implement pagination in an API?",
+                        "What are webhooks and when would you use them?"
+                      ]
+                    },
+                    {
+                      category: "Programming Languages & Frameworks",
+                      questions: [
+                        "What are closures in JavaScript and how do they work?",
+                        "Explain the difference between == and === in JavaScript.",
+                        "What is the event loop in Node.js?",
+                        "How does garbage collection work in Java?",
+                        "Explain the concept of middleware in Express.js.",
+                        "What are promises and async/await in JavaScript?",
+                        "How does React's virtual DOM work?",
+                        "What is the difference between var, let, and const in JavaScript?",
+                        "Explain how TypeScript improves JavaScript development.",
+                        "What are decorators and how are they used in frameworks?"
+                      ]
+                    }
+                  ].map((section, idx) => (
                     <Card key={idx} className="p-4">
-                      <h4 className="font-semibold mb-3 text-gray-900 dark:text-gray-100">{category.category}</h4>
+                      <h4 className="font-semibold mb-3 text-gray-900 dark:text-gray-100">{section.category}</h4>
                       <div className="space-y-2">
-                        {category.questions.map((question: string, qIdx: number) => (
+                        {section.questions.map((question, qIdx) => (
                           <div key={qIdx} className="flex items-start gap-2">
                             <div className="w-2 h-2 bg-gray-400 rounded-full mt-2 flex-shrink-0"></div>
                             <p className="text-sm text-gray-700 dark:text-gray-300">{question}</p>
@@ -4166,31 +4232,93 @@ export default function CareerCoach() {
                         ))}
                       </div>
                     </Card>
-                  )) : (
-                    <div className="text-center py-8">
-                      <p className="text-gray-600 mb-4">Click "Generate Fresh Questions" to view technical interview questions</p>
-                    </div>
-                  )}
+                  ))}
                 </div>
               </TabsContent>
               
               <TabsContent value="behavioral" className="space-y-4">
-                <div className="mb-4">
-                  <Button 
-                    onClick={() => generateQuestionBankData('behavioral')}
-                    disabled={generateQuestionBankMutation.isPending}
-                    className="bg-gray-900 hover:bg-gray-800 text-white"
-                  >
-                    <RotateCcw className="w-4 h-4 mr-2" />
-                    {generateQuestionBankMutation.isPending ? 'Generating...' : 'Generate Fresh Questions'}
-                  </Button>
-                </div>
                 <div className="grid gap-4">
-                  {questionBank?.behavioral ? questionBank.behavioral.map((category: any, idx: number) => (
+                  {[
+                    {
+                      category: "Leadership & Initiative",
+                      questions: [
+                        "Tell me about a time you led a project from start to finish.",
+                        "Describe a situation where you had to motivate a demotivated team.",
+                        "Give me an example of when you took initiative without being asked.",
+                        "Tell me about a time you had to make a difficult decision as a leader.",
+                        "Describe a situation where you had to delegate tasks effectively.",
+                        "Tell me about a time you had to lead a team through a challenging period.",
+                        "Give me an example of when you mentored or coached someone.",
+                        "Describe a time when you had to influence others without authority.",
+                        "Tell me about a project where you had to coordinate multiple stakeholders.",
+                        "Give me an example of when you had to change your leadership style."
+                      ]
+                    },
+                    {
+                      category: "Teamwork & Collaboration",
+                      questions: [
+                        "Tell me about a time you had to work with a difficult team member.",
+                        "Describe a situation where you had to resolve a conflict within your team.",
+                        "Give me an example of when you helped a struggling colleague.",
+                        "Tell me about a time you had to compromise to achieve a team goal.",
+                        "Describe a situation where you disagreed with your team's approach.",
+                        "Tell me about a successful collaboration with a cross-functional team.",
+                        "Give me an example of when you had to adapt to different working styles.",
+                        "Describe a time when you had to give constructive feedback to a peer.",
+                        "Tell me about a project where teamwork was essential to success.",
+                        "Give me an example of when you supported a team member's idea."
+                      ]
+                    },
+                    {
+                      category: "Problem-Solving & Adaptability",
+                      questions: [
+                        "Describe a complex problem you solved at work.",
+                        "Tell me about a time when you had to think outside the box.",
+                        "Give me an example of when you had to adapt to unexpected changes.",
+                        "Describe a situation where you had to learn something quickly.",
+                        "Tell me about a time when your initial solution didn't work.",
+                        "Give me an example of when you identified a process improvement.",
+                        "Describe a time when you had to work with limited resources.",
+                        "Tell me about a situation where you had to prioritize competing demands.",
+                        "Give me an example of when you turned a failure into a success.",
+                        "Describe a time when you had to innovate to solve a problem."
+                      ]
+                    },
+                    {
+                      category: "Communication & Conflict Resolution",
+                      questions: [
+                        "Tell me about a time you had to explain technical concepts to non-technical stakeholders.",
+                        "Describe a situation where you had to deliver bad news to a client or manager.",
+                        "Give me an example of when you had to persuade someone to see your point of view.",
+                        "Tell me about a time you received difficult feedback and how you handled it.",
+                        "Describe a situation where you had to mediate between two conflicting parties.",
+                        "Give me an example of when you had to present to a large audience.",
+                        "Tell me about a time when miscommunication caused problems.",
+                        "Describe a situation where you had to ask for help or clarification.",
+                        "Give me an example of when you had to communicate across cultural differences.",
+                        "Tell me about a time you had to handle a frustrated customer or user."
+                      ]
+                    },
+                    {
+                      category: "Learning & Professional Growth",
+                      questions: [
+                        "Tell me about a time you had to learn a new technology or skill quickly.",
+                        "Describe a situation where you sought out feedback to improve your performance.",
+                        "Give me an example of when you identified a skill gap and addressed it.",
+                        "Tell me about a mistake you made and what you learned from it.",
+                        "Describe a time when you took on a challenge outside your comfort zone.",
+                        "Give me an example of when you helped others learn or develop skills.",
+                        "Tell me about a professional goal you set and achieved.",
+                        "Describe a situation where you had to unlearn an old way of doing things.",
+                        "Give me an example of when you sought out a mentor or advisor.",
+                        "Tell me about a time you stayed current with industry trends and applied new knowledge."
+                      ]
+                    }
+                  ].map((section, idx) => (
                     <Card key={idx} className="p-4">
-                      <h4 className="font-semibold mb-3 text-gray-900 dark:text-gray-100">{category.category}</h4>
+                      <h4 className="font-semibold mb-3 text-gray-900 dark:text-gray-100">{section.category}</h4>
                       <div className="space-y-2">
-                        {category.questions.map((question: string, qIdx: number) => (
+                        {section.questions.map((question, qIdx) => (
                           <div key={qIdx} className="flex items-start gap-2">
                             <div className="w-2 h-2 bg-gray-400 rounded-full mt-2 flex-shrink-0"></div>
                             <p className="text-sm text-gray-700 dark:text-gray-300">{question}</p>
@@ -4198,12 +4326,7 @@ export default function CareerCoach() {
                         ))}
                       </div>
                     </Card>
-                  )) : (
-                    <div className="text-center py-8">
-                      <p className="text-gray-600 mb-4">Click "Generate Fresh Questions" to view behavioral interview questions</p>
-                    </div>
-                  )}
-
+                  ))}
                 </div>
               </TabsContent>
             </Tabs>
