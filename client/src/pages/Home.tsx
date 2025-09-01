@@ -7,7 +7,7 @@ import { BottomNavigation } from "@/components/BottomNavigation";
 
 import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
-import { BookOpen, Briefcase, Calendar, Upload, FileText, Plus, ArrowRight, Clock, BarChart3, Brain, TrendingUp, Users, Zap } from "lucide-react";
+import { BookOpen, Briefcase, Calendar, ArrowRight } from "lucide-react";
 
 export default function Home() {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -70,29 +70,7 @@ export default function Home() {
     }
   ];
 
-  const quickActions = [
-    {
-      title: "Upload PDF",
-      icon: Upload,
-      iconColor: "text-blue-600 dark:text-blue-400",
-      action: () => setLocation("/study"),
-      testId: "action-upload"
-    },
-    {
-      title: "Paste JD",
-      icon: FileText,
-      iconColor: "text-green-600 dark:text-green-400",
-      action: () => setLocation("/career-coach"),
-      testId: "action-paste-jd"
-    },
-    {
-      title: "Add Task",
-      icon: Plus,
-      iconColor: "text-purple-600 dark:text-purple-400",
-      action: () => setLocation("/planner"),
-      testId: "action-add-task"
-    }
-  ];
+
 
   const getTimeOfDay = () => {
     // Get current time in Indian Standard Time (IST)
@@ -144,27 +122,7 @@ export default function Home() {
               </div>
             </div>
 
-            {/* Quick Actions Bar */}
-            <div className="mb-8">
-              <div className="flex flex-wrap gap-3">
-                {quickActions.map((action, index) => {
-                  const Icon = action.icon;
-                  return (
-                    <Button
-                      key={index}
-                      variant="outline"
-                      size="sm"
-                      onClick={action.action}
-                      className="flex items-center gap-2 bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700"
-                      data-testid={action.testId}
-                    >
-                      <Icon className={`w-4 h-4 ${action.iconColor}`} />
-                      {action.title}
-                    </Button>
-                  );
-                })}
-              </div>
-            </div>
+
 
             {/* AI Specialists Grid - Dashboard Style */}
             <div className="grid gap-6 lg:grid-cols-3 mb-8">
@@ -180,7 +138,7 @@ export default function Home() {
                     data-testid={brain.testId}
                   >
                     {/* Header */}
-                    <div className="flex items-start justify-between mb-4">
+                    <div className="flex items-start mb-4">
                       <div className={
                         color.primary === 'blue-600' ? 'p-3 rounded-lg bg-blue-50 dark:bg-gray-700 group-hover:bg-blue-100 dark:group-hover:bg-gray-600 transition-colors' :
                         color.primary === 'emerald-600' ? 'p-3 rounded-lg bg-emerald-50 dark:bg-gray-700 group-hover:bg-emerald-100 dark:group-hover:bg-gray-600 transition-colors' :
@@ -191,13 +149,6 @@ export default function Home() {
                           color.primary === 'emerald-600' ? 'w-6 h-6 text-emerald-600 dark:text-emerald-600' :
                           'w-6 h-6 text-purple-600 dark:text-purple-600'
                         } />
-                      </div>
-                      <div className="flex items-center gap-1">
-                        <div className={
-                          color.primary === 'blue-600' ? 'w-2 h-2 bg-blue-600 rounded-full' :
-                          color.primary === 'emerald-600' ? 'w-2 h-2 bg-emerald-600 rounded-full' :
-                          'w-2 h-2 bg-purple-600 rounded-full'
-                        }></div>
                       </div>
                     </div>
                     
