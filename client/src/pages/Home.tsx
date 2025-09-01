@@ -123,7 +123,7 @@ export default function Home() {
           </defs>
           
           <path
-            d="M0,550 C200,400 400,700 600,550 C800,400 1000,700 1200,550 C1400,400 1600,700 1800,550 L1800,0 L0,0 Z"
+            d="M0,800 C200,650 400,950 600,800 C800,650 1000,950 1200,800 C1400,650 1600,950 1800,800 L1800,1200 L0,1200 Z"
             fill="url(#homeFlowGradient1)"
             filter="url(#homeGlow)"
             opacity="0.7"
@@ -137,7 +137,7 @@ export default function Home() {
             />
           </path>
           <path
-            d="M0,450 C250,320 500,580 750,450 C1000,320 1250,580 1500,450 C1650,320 1720,450 1800,420 L1800,0 L0,0 Z"
+            d="M0,750 C250,600 500,900 750,750 C1000,600 1250,900 1500,750 C1650,600 1720,750 1800,720 L1800,1200 L0,1200 Z"
             fill="url(#homeFlowGradient2)"
             filter="url(#homeGlow)"
             opacity="0.6"
@@ -151,7 +151,7 @@ export default function Home() {
             />
           </path>
           <path
-            d="M0,650 C300,480 600,820 900,650 C1200,480 1500,820 1800,650 L1800,0 L0,0 Z"
+            d="M0,900 C300,730 600,1070 900,900 C1200,730 1500,1070 1800,900 L1800,1200 L0,1200 Z"
             fill="url(#homeFlowGradient3)"
             filter="url(#homeGlow)"
             opacity="0.5"
@@ -165,7 +165,7 @@ export default function Home() {
             />
           </path>
           <path
-            d="M0,380 C220,250 440,510 660,380 C880,250 1100,510 1320,380 C1520,250 1660,380 1800,350 L1800,0 L0,0 Z"
+            d="M0,680 C220,550 440,810 660,680 C880,550 1100,810 1320,680 C1520,550 1660,680 1800,650 L1800,1200 L0,1200 Z"
             fill="url(#homeFlowGradient1)"
             filter="url(#homeGlow)"
             opacity="0.4"
