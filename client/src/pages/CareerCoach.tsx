@@ -3585,71 +3585,7 @@ export default function CareerCoach() {
                         </div>
                       </div>
 
-                      {/* 7. Company Progression Tracker - Interactive Timeline */}
-                      <div className="bg-gradient-to-br from-amber-50 to-yellow-50 dark:from-amber-900/20 dark:to-yellow-900/20 rounded-3xl p-8 border border-amber-200/60 dark:border-amber-700/60">
-                        <h4 className="text-2xl font-bold text-amber-800 dark:text-amber-200 mb-6 flex items-center gap-3">
-                          <BarChart3 className="w-6 h-6" />
-                          7. Your Company Application Progress Tracker
-                        </h4>
-                        <div className="space-y-6">
-                          {(currentResume.companyAnalysis.progressTracker || []).map((progress: any, idx: number) => (
-                            <div key={idx} className="relative">
-                              <div className="flex items-center gap-6">
-                                <div className="flex-shrink-0">
-                                  <div className={`w-16 h-16 rounded-2xl flex items-center justify-center text-white font-bold text-lg ${
-                                    progress.status === 'applied' ? 'bg-gradient-to-r from-blue-500 to-blue-600' :
-                                    progress.status === 'interviewing' ? 'bg-gradient-to-r from-yellow-500 to-yellow-600' :
-                                    progress.status === 'offer' ? 'bg-gradient-to-r from-green-500 to-green-600' :
-                                    'bg-gradient-to-r from-gray-400 to-gray-500'
-                                  }`}>
-                                    {progress.company?.[0] || 'C'}
-                                  </div>
-                                </div>
-                                <div className="flex-1 bg-white/60 dark:bg-gray-800/60 rounded-xl p-6 border border-amber-200/40 dark:border-amber-700/40">
-                                  <div className="flex items-center justify-between mb-4">
-                                    <div>
-                                      <h5 className="text-xl font-bold text-gray-900 dark:text-white">{progress.company}</h5>
-                                      <p className="text-amber-600 dark:text-amber-400 font-medium">{progress.position}</p>
-                                    </div>
-                                    <Badge className={`${
-                                      progress.status === 'applied' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300' :
-                                      progress.status === 'interviewing' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300' :
-                                      progress.status === 'offer' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' :
-                                      'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300'
-                                    }`}>
-                                      {progress.status}
-                                    </Badge>
-                                  </div>
-                                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                    <div className="text-center p-3 bg-white/60 dark:bg-gray-700/60 rounded-lg">
-                                      <p className="text-sm text-gray-600 dark:text-gray-400">Applied</p>
-                                      <p className="text-lg font-bold text-gray-900 dark:text-white">{progress.appliedDate}</p>
-                                    </div>
-                                    <div className="text-center p-3 bg-white/60 dark:bg-gray-700/60 rounded-lg">
-                                      <p className="text-sm text-gray-600 dark:text-gray-400">Stage</p>
-                                      <p className="text-lg font-bold text-gray-900 dark:text-white">{progress.currentStage}</p>
-                                    </div>
-                                    <div className="text-center p-3 bg-white/60 dark:bg-gray-700/60 rounded-lg">
-                                      <p className="text-sm text-gray-600 dark:text-gray-400">Next Action</p>
-                                      <p className="text-lg font-bold text-amber-600 dark:text-amber-400">{progress.nextAction}</p>
-                                    </div>
-                                  </div>
-                                  {progress.feedback && (
-                                    <div className="mt-4 p-3 bg-amber-100/60 dark:bg-amber-900/20 rounded-lg">
-                                      <p className="text-sm text-amber-800 dark:text-amber-200">
-                                        <span className="font-medium">Feedback:</span> {progress.feedback}
-                                      </p>
-                                    </div>
-                                  )}
-                                </div>
-                              </div>
-                              {idx < (currentResume.companyAnalysis.progressTracker?.length || 0) - 1 && (
-                                <div className="absolute left-8 top-20 w-0.5 h-8 bg-gradient-to-b from-amber-300 to-transparent"></div>
-                              )}
-                            </div>
-                          ))}
-                        </div>
-                      </div>
+
                     </div>
                   ) : (
                     <div className="text-center space-y-6 py-16">
