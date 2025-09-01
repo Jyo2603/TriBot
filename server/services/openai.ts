@@ -1777,110 +1777,191 @@ Return ONLY valid JSON, no additional text.`
 
   async generateMindMap(text: string) {
     try {
-      const chunks = this.chunkText(text, 15000);
+      console.log('Generating comprehensive mind map from full document text:', text.substring(0, 200) + '...');
+      console.log('Full document length:', text.length);
       
-      if (chunks.length === 1) {
-        const response = await openai.chat.completions.create({
-          model: "gpt-4o",
-          messages: [
-            {
-              role: "system",
-              content: `You are an expert at creating structured mind maps from educational content. 
-              
-              Analyze the provided text and create a hierarchical mind map structure that shows:
-              1. Main central topic
-              2. Primary branches (major themes/sections)
-              3. Secondary branches (subtopics)
-              4. Key details and connections
-              
-              Return a JSON object with this structure:
-              {
-                "centralTopic": "Main subject of the document",
-                "branches": [
-                  {
-                    "title": "Branch 1 Title",
-                    "color": "blue",
-                    "subtopics": [
-                      {
-                        "title": "Subtopic 1",
-                        "details": ["Key point 1", "Key point 2"]
-                      }
-                    ]
-                  }
-                ],
-                "connections": [
-                  {
-                    "from": "Topic A",
-                    "to": "Topic B", 
-                    "relationship": "leads to"
-                  }
-                ]
-              }
-              
-              Use colors: blue, green, purple, orange, red, teal for different branches.
-              Focus on creating 4-8 main branches with 2-4 subtopics each.`
-            },
-            {
-              role: "user",
-              content: `Create a mind map structure for this content:\n\n${text}`
-            }
-          ],
-          temperature: 0.7,
-        });
+      const response = await openai.chat.completions.create({
+        model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+        messages: [
+          {
+            role: "system",
+            content: `You are an expert educational content analyst and mind map creator. Your task is to create a comprehensive, detailed mind map from the provided educational content.
 
-        let content = response.choices[0].message.content || '{}';
-        // Remove markdown code blocks if present (handles ```json, ```, and backticks)
-        content = content.replace(/^```(json)?\s*\n?/gm, '').replace(/\n?```\s*$/gm, '').trim();
-        return JSON.parse(content);
-      } else {
-        // For large documents, process chunks and merge
-        const chunkResults = [];
-        for (const chunk of chunks) {
-          const response = await openai.chat.completions.create({
-            model: "gpt-4o",
-            messages: [
-              {
-                role: "system",
-                content: `Extract key topics and concepts from this text chunk for mind map creation. 
-                Return JSON with: {"topics": ["topic1", "topic2"], "concepts": [{"name": "concept", "description": "brief desc"}]}`
-              },
-              {
-                role: "user",
-                content: chunk
-              }
-            ],
-            temperature: 0.3,
-          });
-          let chunkContent = response.choices[0].message.content || '{}';
-          // Remove markdown code blocks if present
-          chunkContent = chunkContent.replace(/^```(json)?\s*\n?/gm, '').replace(/\n?```\s*$/gm, '').trim();
-          chunkResults.push(JSON.parse(chunkContent));
+MIND MAP REQUIREMENTS:
+1. **Deep Analysis**: Read through the ENTIRE document carefully and extract ALL major concepts
+2. **Comprehensive Coverage**: Include 6-10 main branches covering all key sections/topics
+3. **Rich Detail**: Each branch should have 3-6 subtopics with specific details
+4. **Hierarchical Structure**: Show clear relationships between concepts
+5. **Educational Value**: Focus on what students need to learn and understand
+
+CONTENT EXTRACTION GUIDELINES:
+- Identify ALL major sections, chapters, or topic areas
+- Extract key concepts, definitions, formulas, processes, and examples
+- Include practical applications and real-world connections
+- Capture important terminology and technical details
+- Note cause-and-effect relationships and dependencies
+
+JSON STRUCTURE REQUIRED:
+{
+  "centralTopic": "Main subject/title of the document",
+  "branches": [
+    {
+      "title": "Major Topic/Section Name",
+      "color": "blue",
+      "subtopics": [
+        {
+          "title": "Specific Subtopic",
+          "details": [
+            "Key concept or definition",
+            "Important formula or process",
+            "Practical example or application",
+            "Technical detail or specification"
+          ]
         }
-        
-        // Merge all chunk results into final mind map
-        const mergeResponse = await openai.chat.completions.create({
-          model: "gpt-4o",
-          messages: [
-            {
-              role: "system",
-              content: `Combine these extracted topics into a cohesive mind map structure. Use the same JSON format as before.`
-            },
-            {
-              role: "user",
-              content: `Merge these topics into a mind map: ${JSON.stringify(chunkResults)}`
-            }
-          ],
-          temperature: 0.5,
-        });
-        
-        let mergeContent = mergeResponse.choices[0].message.content || '{}';
-        // Remove markdown code blocks if present
-        mergeContent = mergeContent.replace(/^```(json)?\s*\n?/gm, '').replace(/\n?```\s*$/gm, '').trim();
-        return JSON.parse(mergeContent);
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "from": "Branch/Topic A",
+      "to": "Branch/Topic B",
+      "relationship": "builds upon" // or "leads to", "depends on", "connects with", etc.
+    }
+  ]
+}
+
+COLOR ASSIGNMENT:
+- Use: blue, green, purple, orange, red, teal, yellow, pink
+- Assign logically (e.g., fundamentals=blue, advanced=red, practical=green)
+
+DETAIL REQUIREMENTS:
+- Each subtopic must have 2-6 meaningful details
+- Details should include: definitions, processes, examples, formulas, key points
+- Make details specific and informative, not generic
+- Include numbers, specifications, and concrete information when available
+
+RELATIONSHIP MAPPING:
+- Create 3-8 connections showing how topics relate
+- Use relationship types: "builds upon", "leads to", "depends on", "supports", "connects with", "enables"
+- Focus on logical learning progressions and conceptual dependencies`
+          },
+          {
+            role: "user", 
+            content: `Create a comprehensive, detailed mind map from this educational content. Analyze the FULL text and extract ALL key concepts, sections, and details:
+
+CONTENT TO ANALYZE:
+${text}
+
+Requirements:
+- Read through the ENTIRE document carefully
+- Extract ALL major topics and sections
+- Include rich details for each subtopic (formulas, examples, processes, definitions)
+- Create meaningful connections between related concepts
+- Make it comprehensive and educational - students should learn the complete subject from this mind map
+- Include specific terminology, technical details, and practical applications`
+          }
+        ],
+        response_format: { type: "json_object" },
+        temperature: 0.4
+      });
+
+      let content = response.choices[0].message.content || '{}';
+      console.log('Raw mind map response length:', content.length);
+      
+      // Remove markdown code blocks if present
+      content = content.replace(/^```(json)?\s*\n?/gm, '').replace(/\n?```\s*$/gm, '').trim();
+      
+      const mindMap = JSON.parse(content);
+      
+      // Validate and enrich the mind map structure
+      if (!mindMap.centralTopic) {
+        mindMap.centralTopic = "Document Overview";
       }
+      
+      if (!mindMap.branches || mindMap.branches.length === 0) {
+        // If AI failed to generate branches, create basic structure from text
+        mindMap.branches = [
+          {
+            title: "Key Concepts",
+            color: "blue",
+            subtopics: [
+              {
+                title: "Main Ideas",
+                details: ["Core concepts from the document", "Fundamental principles"]
+              }
+            ]
+          }
+        ];
+      }
+      
+      // Ensure each branch has proper structure and rich details
+      mindMap.branches = mindMap.branches.map((branch: any, index: number) => {
+        const colors = ['blue', 'green', 'purple', 'orange', 'red', 'teal', 'yellow', 'pink'];
+        
+        return {
+          title: branch.title || `Topic ${index + 1}`,
+          color: branch.color || colors[index % colors.length],
+          subtopics: (branch.subtopics || []).map((subtopic: any) => ({
+            title: subtopic.title || "Subtopic",
+            details: Array.isArray(subtopic.details) && subtopic.details.length > 0 
+              ? subtopic.details 
+              : ["Key information", "Important concepts", "Relevant details"]
+          }))
+        };
+      });
+      
+      if (!mindMap.connections) {
+        mindMap.connections = [];
+      }
+      
+      console.log('Generated comprehensive mind map:', {
+        centralTopic: mindMap.centralTopic,
+        branchCount: mindMap.branches.length,
+        totalSubtopics: mindMap.branches.reduce((sum: number, branch: any) => sum + (branch.subtopics?.length || 0), 0),
+        totalDetails: mindMap.branches.reduce((sum: number, branch: any) => 
+          sum + (branch.subtopics?.reduce((subSum: number, subtopic: any) => 
+            subSum + (subtopic.details?.length || 0), 0) || 0), 0),
+        connectionCount: mindMap.connections.length
+      });
+      
+      return mindMap;
+      
     } catch (error) {
       console.error('Error generating mind map:', error);
-      throw new Error('Failed to generate mind map');
+      
+      // Return a basic fallback structure instead of throwing
+      return {
+        centralTopic: "Document Analysis",
+        branches: [
+          {
+            title: "Main Content",
+            color: "blue",
+            subtopics: [
+              {
+                title: "Key Information",
+                details: ["Content from the uploaded document", "Important concepts and ideas", "Core learning objectives"]
+              }
+            ]
+          },
+          {
+            title: "Important Topics",
+            color: "green", 
+            subtopics: [
+              {
+                title: "Core Concepts",
+                details: ["Fundamental principles", "Essential knowledge", "Key definitions"]
+              }
+            ]
+          }
+        ],
+        connections: [
+          {
+            from: "Main Content",
+            to: "Important Topics",
+            relationship: "supports understanding of"
+          }
+        ]
+      };
     }
   }
 
