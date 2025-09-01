@@ -20,19 +20,26 @@ import html2canvas from 'html2canvas';
 
 // Custom node component for concepts
 const ConceptNode = ({ data }: { data: any }) => {
+  const getNodeClasses = () => {
+    switch (data.category) {
+      case 'main':
+        return 'bg-gradient-to-br from-blue-500 to-blue-600 text-white border-blue-700 text-base font-bold py-4 px-6 min-w-[140px] shadow-xl';
+      case 'sub':
+        return 'bg-gradient-to-br from-green-500 to-green-600 text-white border-green-700 text-sm font-semibold py-3 px-5 min-w-[120px] shadow-lg';
+      case 'example':
+        return 'bg-gradient-to-br from-purple-500 to-purple-600 text-white border-purple-700 text-xs font-medium py-2 px-4 min-w-[100px] shadow-md';
+      default:
+        return 'bg-gradient-to-br from-gray-100 to-gray-200 text-gray-800 border-gray-400 text-sm font-medium py-3 px-4 min-w-[110px] shadow-md';
+    }
+  };
+
   return (
-    <div className={`px-4 py-3 shadow-lg rounded-lg border-2 min-w-[120px] text-center ${
-      data.category === 'main' 
-        ? 'bg-blue-500 text-white border-blue-600'
-        : data.category === 'sub' 
-        ? 'bg-green-100 text-green-800 border-green-300'
-        : 'bg-purple-100 text-purple-800 border-purple-300'
-    }`}>
-      <Handle type="target" position={Position.Top} className="!bg-gray-400" />
-      <div className="font-semibold text-sm">
+    <div className={`rounded-xl border-2 text-center transition-all duration-300 hover:scale-105 hover:shadow-2xl cursor-grab active:cursor-grabbing ${getNodeClasses()}`}>
+      <Handle type="target" position={Position.Top} className="!bg-gray-400 !w-3 !h-3" />
+      <div className="break-words hyphens-auto max-w-[140px]">
         {data.label}
       </div>
-      <Handle type="source" position={Position.Bottom} className="!bg-gray-400" />
+      <Handle type="source" position={Position.Bottom} className="!bg-gray-400 !w-3 !h-3" />
     </div>
   );
 };
@@ -58,49 +65,139 @@ export function ConceptMap({ conceptMapData, isLoading }: ConceptMapProps) {
   React.useEffect(() => {
     if (!conceptMapData || !conceptMapData.concepts) return;
 
-    // Create nodes from concepts
-    const newNodes: Node[] = conceptMapData.concepts.map((concept, index) => {
-      // Arrange nodes in a circular layout
-      const angle = (index * 2 * Math.PI) / conceptMapData.concepts.length;
-      const radius = Math.max(200, conceptMapData.concepts.length * 20);
-      const x = 400 + radius * Math.cos(angle);
-      const y = 300 + radius * Math.sin(angle);
+    // Hierarchical layout algorithm
+    const createHierarchicalLayout = () => {
+      const nodeMap = new Map();
+      const incomingEdges = new Map();
+      const outgoingEdges = new Map();
       
-      // Categorize nodes
-      let category = 'sub';
-      if (index === 0) category = 'main'; // First concept is main
-      if (index < 3) category = 'sub'; // First 3 are sub-concepts
-      else category = 'example'; // Rest are examples
+      // Initialize maps
+      conceptMapData.concepts.forEach(concept => {
+        incomingEdges.set(concept, []);
+        outgoingEdges.set(concept, []);
+      });
+      
+      // Build edge maps
+      conceptMapData.relationships.forEach(rel => {
+        if (incomingEdges.has(rel.to)) {
+          incomingEdges.get(rel.to)!.push(rel.from);
+        }
+        if (outgoingEdges.has(rel.from)) {
+          outgoingEdges.get(rel.from)!.push(rel.to);
+        }
+      });
+      
+      // Find root nodes (nodes with no or few incoming edges)
+      const rootNodes = conceptMapData.concepts.filter(concept => 
+        incomingEdges.get(concept)!.length <= 1
+      );
+      
+      // If no clear roots, pick the first few concepts
+      const roots = rootNodes.length > 0 ? rootNodes.slice(0, 3) : conceptMapData.concepts.slice(0, 3);
+      
+      const levels: string[][] = [];
+      const visited = new Set();
+      
+      // Level 0: Root nodes
+      levels[0] = roots;
+      roots.forEach(node => visited.add(node));
+      
+      // Build subsequent levels
+      let currentLevel = 0;
+      while (currentLevel < levels.length && currentLevel < 5) {
+        const nextLevel: string[] = [];
+        
+        levels[currentLevel].forEach(node => {
+          outgoingEdges.get(node)!.forEach(child => {
+            if (!visited.has(child)) {
+              nextLevel.push(child);
+              visited.add(child);
+            }
+          });
+        });
+        
+        if (nextLevel.length > 0) {
+          levels[currentLevel + 1] = nextLevel;
+        }
+        currentLevel++;
+      }
+      
+      // Add remaining unvisited nodes to the last level
+      const remaining = conceptMapData.concepts.filter(concept => !visited.has(concept));
+      if (remaining.length > 0) {
+        if (levels.length === 0) levels[0] = [];
+        levels[levels.length - 1].push(...remaining);
+      }
+      
+      return levels;
+    };
 
-      return {
-        id: concept,
-        type: 'conceptNode',
-        position: { x, y },
-        data: { 
-          label: concept,
-          category 
-        },
-        draggable: true,
-      };
+    const levels = createHierarchicalLayout();
+    
+    // Create nodes with improved hierarchical positioning
+    const newNodes: Node[] = [];
+    const levelHeight = 180; // Increased spacing
+    const nodeSpacing = 220; // Increased horizontal spacing
+    const containerWidth = 1200; // Wider container
+    
+    levels.forEach((level, levelIndex) => {
+      const y = 80 + levelIndex * levelHeight;
+      
+      // Calculate optimal spacing for this level
+      const availableWidth = containerWidth - 40; // Leave margins
+      const actualSpacing = Math.max(nodeSpacing, availableWidth / Math.max(level.length, 1));
+      const totalLevelWidth = (level.length - 1) * actualSpacing;
+      const startX = (containerWidth - totalLevelWidth) / 2;
+      
+      level.forEach((concept, nodeIndex) => {
+        const x = level.length === 1 ? containerWidth / 2 : startX + nodeIndex * actualSpacing;
+        
+        // Categorize nodes by level for better visual hierarchy
+        let category = 'sub';
+        if (levelIndex === 0) category = 'main';
+        else if (levelIndex === 1) category = 'sub';
+        else category = 'example';
+        
+        newNodes.push({
+          id: concept,
+          type: 'conceptNode',
+          position: { x, y },
+          data: { 
+            label: concept,
+            category 
+          },
+          draggable: true,
+        });
+      });
     });
 
-    // Create edges from relationships
+    // Create much cleaner edges with minimal visual clutter
     const newEdges: Edge[] = conceptMapData.relationships.map((rel, index) => ({
       id: `${rel.from}-${rel.to}-${index}`,
       source: rel.from,
       target: rel.to,
       label: rel.type,
-      type: 'smoothstep',
-      animated: true,
-      style: { stroke: '#6366f1', strokeWidth: 2 },
+      type: 'straight', // Use straight lines for clarity
+      animated: false,
+      style: { 
+        stroke: '#94a3b8', // Softer gray color
+        strokeWidth: 2,
+      },
       labelStyle: { 
         fontSize: 11, 
-        fontWeight: 500,
-        background: 'white',
-        padding: '2px 6px',
-        borderRadius: '4px',
-        border: '1px solid #e5e7eb'
+        fontWeight: 600,
+        background: 'rgba(255,255,255,0.95)',
+        padding: '4px 8px',
+        borderRadius: '6px',
+        border: '1px solid #cbd5e1',
+        color: '#475569',
+        boxShadow: '0 2px 4px rgba(0,0,0,0.1)'
       },
+      labelShowBg: true,
+      labelBgStyle: {
+        fill: 'rgba(255,255,255,0.95)',
+        fillOpacity: 0.95
+      }
     }));
 
     setNodes(newNodes);
@@ -187,7 +284,7 @@ export function ConceptMap({ conceptMapData, isLoading }: ConceptMapProps) {
       {/* Concept Map */}
       <div 
         ref={reactFlowWrapper}
-        className="w-full h-[600px] bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden"
+        className="w-full h-[700px] bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden"
       >
         <ReactFlow
           nodes={nodes}
