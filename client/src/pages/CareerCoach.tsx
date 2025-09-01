@@ -18,7 +18,8 @@ import {
   Briefcase, Upload, Send, FileText, CheckCircle, AlertTriangle, Edit, MessageSquare,
   Search, TrendingUp, Target, Users, Sparkles, BookOpen, BarChart3, 
   MapPin, Calendar, Star, ChevronRight, Filter, Eye, Download, Code, Palette, Heart,
-  Plus, Trash2, Save, ArrowLeft, ArrowRight, RotateCcw, DollarSign, Building, Clock, Zap
+  Plus, Trash2, Save, ArrowLeft, ArrowRight, RotateCcw, DollarSign, Building, Clock, Zap,
+  Camera, Play, Video, BarChart
 } from "lucide-react";
 
 export default function CareerCoach() {
@@ -3623,26 +3624,193 @@ export default function CareerCoach() {
 
                 {/* INTERVIEW TAB */}
                 <TabsContent value="interview" className="space-y-6 mt-0">
-                  <Card className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-cyan-200/40 dark:border-cyan-700/40">
-                    <CardContent className="p-6">
-                      <div className="flex items-center justify-between mb-6">
-                        <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                          <Users className="w-5 h-5" />
-                          Interview Preparation & Practice
-                        </h3>
+                  {/* Interview Preparation Header */}
+                  <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-emerald-500 via-teal-600 to-cyan-700 p-4 text-white">
+                    <div className="absolute inset-0 bg-black/20"></div>
+                    <div className="relative z-10">
+                      <h3 className="text-lg font-bold mb-1 flex items-center gap-2">
+                        <Users className="w-5 h-5" />
+                        Interview Mastery Center
+                      </h3>
+                      <p className="text-emerald-100 text-sm">
+                        AI-powered interview preparation with personalized feedback and company-specific guides
+                      </p>
+                    </div>
+                    {/* Decorative background elements */}
+                    <div className="absolute -top-2 -right-2 w-16 h-16 bg-white/10 rounded-full"></div>
+                    <div className="absolute -bottom-4 -left-4 w-12 h-12 bg-white/10 rounded-full"></div>
+                  </div>
+
+                  {/* Feature Grid */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {/* 1. Mock Interview Simulator */}
+                    <div className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-xl p-4 border border-blue-200/60 dark:border-blue-700/60">
+                      <div className="flex items-center gap-3 mb-3">
+                        <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-lg flex items-center justify-center">
+                          <Camera className="w-5 h-5 text-white" />
+                        </div>
+                        <h4 className="font-bold text-blue-800 dark:text-blue-200 text-sm">Mock Interview Simulator</h4>
                       </div>
-                      
-                      <div className="text-center space-y-4 py-8">
-                        <Users className="w-16 h-16 text-gray-400 mx-auto" />
-                        <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
-                          Interview Training Coming Soon
-                        </h3>
-                        <p className="text-gray-600 dark:text-gray-300 max-w-md mx-auto">
-                          Practice technical interviews, behavioral questions, and get AI-powered feedback to ace your interviews.
-                        </p>
+                      <p className="text-xs text-gray-700 dark:text-gray-300 mb-3">
+                        Practice with AI interviewer and get real-time feedback on your responses
+                      </p>
+                      <div className="space-y-2">
+                        <Button size="sm" className="w-full bg-blue-500 hover:bg-blue-600 text-white text-xs">
+                          <Play className="w-3 h-3 mr-2" />
+                          Start Technical Interview
+                        </Button>
+                        <Button size="sm" variant="outline" className="w-full text-xs border-blue-300">
+                          <MessageSquare className="w-3 h-3 mr-2" />
+                          Behavioral Interview
+                        </Button>
                       </div>
-                    </CardContent>
-                  </Card>
+                    </div>
+
+                    {/* 2. Question Bank */}
+                    <div className="bg-gradient-to-br from-purple-50 to-violet-50 dark:from-purple-900/20 dark:to-violet-900/20 rounded-xl p-4 border border-purple-200/60 dark:border-purple-700/60">
+                      <div className="flex items-center gap-3 mb-3">
+                        <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-violet-500 rounded-lg flex items-center justify-center">
+                          <BookOpen className="w-5 h-5 text-white" />
+                        </div>
+                        <h4 className="font-bold text-purple-800 dark:text-purple-200 text-sm">Question Bank & Answers</h4>
+                      </div>
+                      <p className="text-xs text-gray-700 dark:text-gray-300 mb-3">
+                        Curated questions with expert sample responses for every skill level
+                      </p>
+                      <div className="space-y-1 mb-3">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-gray-600 dark:text-gray-400">Technical</span>
+                          <Badge className="bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300 text-xs">125+</Badge>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-gray-600 dark:text-gray-400">Behavioral</span>
+                          <Badge className="bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300 text-xs">85+</Badge>
+                        </div>
+                      </div>
+                      <Button size="sm" className="w-full bg-purple-500 hover:bg-purple-600 text-white text-xs">
+                        Browse Questions
+                      </Button>
+                    </div>
+
+                    {/* 3. Company Interview Guides */}
+                    <div className="bg-gradient-to-br from-orange-50 to-red-50 dark:from-orange-900/20 dark:to-red-900/20 rounded-xl p-4 border border-orange-200/60 dark:border-orange-700/60">
+                      <div className="flex items-center gap-3 mb-3">
+                        <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-red-500 rounded-lg flex items-center justify-center">
+                          <Building className="w-5 h-5 text-white" />
+                        </div>
+                        <h4 className="font-bold text-orange-800 dark:text-red-200 text-sm">Company Guides</h4>
+                      </div>
+                      <p className="text-xs text-gray-700 dark:text-gray-300 mb-3">
+                        Specific interview processes and tips for top tech companies
+                      </p>
+                      <div className="grid grid-cols-2 gap-1 mb-3">
+                        {["Google", "Meta", "Amazon", "Apple"].map((company) => (
+                          <div key={company} className="bg-white/60 dark:bg-gray-700/60 p-2 rounded text-center">
+                            <span className="text-xs font-medium text-gray-700 dark:text-gray-300">{company}</span>
+                          </div>
+                        ))}
+                      </div>
+                      <Button size="sm" className="w-full bg-orange-500 hover:bg-orange-600 text-white text-xs">
+                        View All Guides
+                      </Button>
+                    </div>
+
+                    {/* 4. Communication Skills */}
+                    <div className="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-xl p-4 border border-green-200/60 dark:border-green-700/60">
+                      <div className="flex items-center gap-3 mb-3">
+                        <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-emerald-500 rounded-lg flex items-center justify-center">
+                          <Video className="w-5 h-5 text-white" />
+                        </div>
+                        <h4 className="font-bold text-green-800 dark:text-green-200 text-sm">Communication Tips</h4>
+                      </div>
+                      <p className="text-xs text-gray-700 dark:text-gray-300 mb-3">
+                        Body language, voice modulation, and confidence building techniques
+                      </p>
+                      <div className="space-y-1 mb-3">
+                        <div className="text-xs text-gray-600 dark:text-gray-400">• Video interview setup</div>
+                        <div className="text-xs text-gray-600 dark:text-gray-400">• Body language analysis</div>
+                        <div className="text-xs text-gray-600 dark:text-gray-400">• Confidence building</div>
+                      </div>
+                      <Button size="sm" className="w-full bg-green-500 hover:bg-green-600 text-white text-xs">
+                        Practice Sessions
+                      </Button>
+                    </div>
+
+                    {/* 5. Salary Negotiation */}
+                    <div className="bg-gradient-to-br from-yellow-50 to-amber-50 dark:from-yellow-900/20 dark:to-amber-900/20 rounded-xl p-4 border border-yellow-200/60 dark:border-yellow-700/60">
+                      <div className="flex items-center gap-3 mb-3">
+                        <div className="w-10 h-10 bg-gradient-to-r from-yellow-500 to-amber-500 rounded-lg flex items-center justify-center">
+                          <DollarSign className="w-5 h-5 text-white" />
+                        </div>
+                        <h4 className="font-bold text-yellow-800 dark:text-yellow-200 text-sm">Salary Negotiation</h4>
+                      </div>
+                      <p className="text-xs text-gray-700 dark:text-gray-300 mb-3">
+                        Data-driven negotiation strategies and market benchmarks
+                      </p>
+                      <div className="space-y-1 mb-3">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-gray-600 dark:text-gray-400">Your Level</span>
+                          <Badge className="bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300 text-xs">Mid-Level</Badge>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-gray-600 dark:text-gray-400">Market Rate</span>
+                          <span className="text-yellow-600 dark:text-yellow-400 font-medium">$85-120K</span>
+                        </div>
+                      </div>
+                      <Button size="sm" className="w-full bg-yellow-500 hover:bg-yellow-600 text-white text-xs">
+                        Build Strategy
+                      </Button>
+                    </div>
+
+                    {/* 6. Interview Analytics */}
+                    <div className="bg-gradient-to-br from-teal-50 to-cyan-50 dark:from-teal-900/20 dark:to-cyan-900/20 rounded-xl p-4 border border-teal-200/60 dark:border-teal-700/60">
+                      <div className="flex items-center gap-3 mb-3">
+                        <div className="w-10 h-10 bg-gradient-to-r from-teal-500 to-cyan-500 rounded-lg flex items-center justify-center">
+                          <BarChart className="w-5 h-5 text-white" />
+                        </div>
+                        <h4 className="font-bold text-teal-800 dark:text-teal-200 text-sm">Performance Analytics</h4>
+                      </div>
+                      <p className="text-xs text-gray-700 dark:text-gray-300 mb-3">
+                        Track your progress and identify areas for improvement
+                      </p>
+                      <div className="space-y-1 mb-3">
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-gray-600 dark:text-gray-400">Mock Interviews</span>
+                          <span className="text-teal-600 dark:text-teal-400 font-medium">0</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs">
+                          <span className="text-gray-600 dark:text-gray-400">Success Rate</span>
+                          <span className="text-teal-600 dark:text-teal-400 font-medium">--</span>
+                        </div>
+                      </div>
+                      <Button size="sm" className="w-full bg-teal-500 hover:bg-teal-600 text-white text-xs">
+                        View Progress
+                      </Button>
+                    </div>
+                  </div>
+
+                  {/* Recent Practice Sessions */}
+                  <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl p-4 border border-gray-200/40 dark:border-gray-700/40">
+                    <h4 className="font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
+                      <Clock className="w-5 h-5 text-indigo-500" />
+                      Recent Practice Sessions
+                    </h4>
+                    <div className="text-center py-8">
+                      <div className="w-16 h-16 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full mx-auto mb-3 flex items-center justify-center">
+                        <Users className="w-8 h-8 text-white" />
+                      </div>
+                      <h5 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                        Start Your First Mock Interview
+                      </h5>
+                      <p className="text-gray-600 dark:text-gray-300 mb-4 max-w-md mx-auto text-sm">
+                        Begin with our AI-powered interview simulator to practice and receive personalized feedback
+                      </p>
+                      <Button className="bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 text-white">
+                        <Play className="w-4 h-4 mr-2" />
+                        Start Mock Interview
+                      </Button>
+                    </div>
+                  </div>
                 </TabsContent>
               </div>
             </Tabs>
