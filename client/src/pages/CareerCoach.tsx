@@ -65,6 +65,11 @@ export default function CareerCoach() {
   const [isBuilding, setIsBuilding] = useState(false);
   const [currentStep, setCurrentStep] = useState(1);
   const [forceRenderKey, setForceRenderKey] = useState(0);
+  const [selectedQuestion, setSelectedQuestion] = useState<{
+    company: string;
+    question: string;
+    index: number;
+  } | null>(null);
   const [resumeData, setResumeData] = useState<{
     personalInfo: {
       fullName: string;
@@ -334,6 +339,104 @@ export default function CareerCoach() {
   };
 
   // Helper function to get behavioral sample responses
+  // Expert response function for detailed answer guides
+  const getExpertResponse = (question: string, company: string): string => {
+    // System Design Questions
+    if (question.toLowerCase().includes('design') || question.toLowerCase().includes('system') || question.toLowerCase().includes('implement')) {
+      if (question.includes('Google Search') || question.includes('search autocomplete')) {
+        return `**Approach for Google Search Autocomplete:**
+
+**1. Requirements Clarification:**
+- Scale: Billions of users, ~40K queries/second
+- Latency: <100ms response time 
+- Features: Real-time suggestions, personalization, trending topics
+- Languages: Multi-language support required
+
+**2. High-Level Architecture:**
+- Client → Load Balancer → API Gateway → Suggestion Service → Trie Data Structure
+- Real-time data pipeline for trending queries
+- Machine learning models for personalization
+
+**3. Core Components:**
+- **Trie Service**: Prefix-based matching with optimized storage
+- **Popularity Service**: Real-time trending and frequency tracking  
+- **Personalization Service**: User history and preference modeling
+- **Cache Layer**: Redis for hot queries (80% hit rate target)
+
+**4. Database Design:**
+- **Query Logs**: BigTable for massive scale logging
+- **Trie Storage**: Distributed across multiple shards
+- **User Profiles**: Personal search history and preferences
+
+**5. Optimization Strategies:**
+- Precompute popular completions by region/language
+- Use bloom filters to quickly eliminate impossible completions
+- Implement query prediction based on partial typing patterns
+- A/B testing framework for suggestion ranking algorithms
+
+**6. Scaling Considerations:**
+- Horizontal sharding by query prefix
+- Geographic distribution for reduced latency
+- Auto-scaling based on query volume patterns
+- Circuit breakers for graceful degradation`;
+      }
+      
+      if (question.includes('Netflix') && question.includes('recommendation')) {
+        return `**Netflix Recommendation Algorithm Design:**
+
+**1. System Requirements:**
+- 200M+ global subscribers with diverse preferences
+- Real-time recommendations across 1000+ categories
+- Multi-language, multi-region content catalog
+- Personalization at individual and household level
+
+**2. High-Level Architecture:**
+- **Offline Training Pipeline**: Spark clusters processing viewing data
+- **Real-time Inference**: Serving layer with <200ms latency
+- **A/B Testing Platform**: Experimentation on recommendation strategies
+- **Content Analysis**: ML models for content understanding
+
+**3. Core ML Components:**
+- **Collaborative Filtering**: Matrix factorization for user-item interactions
+- **Content-Based Filtering**: Deep learning on content features (genre, actors, director)
+- **Deep Neural Networks**: Multi-layer models capturing complex patterns
+- **Bandits**: Exploration vs exploitation for new content
+
+**4. Data Pipeline:**
+- **Viewing Data**: Time spent, completion rates, rewatch behavior
+- **Interaction Data**: Likes, shares, searches, browsing patterns
+- **Content Metadata**: Genre, cast, director, release year, ratings
+- **Contextual Data**: Device, time of day, day of week
+
+**5. Ranking Strategy:**
+- Multiple candidate generation algorithms run in parallel
+- Ranking model combines scores using learned weights
+- Business rules layer (content licensing, regional availability)
+- Diversity injection to prevent filter bubbles
+
+**6. Evaluation Metrics:**
+- Primary: Hours watched and session completion
+- Secondary: User engagement (likes, shares, saves)
+- Long-term: Retention and subscription renewal rates`;
+      }
+      
+      // Add more system design responses for other companies...
+      return `**System Design Approach:**
+
+Follow the standard system design interview format:
+
+1. **Clarify Requirements** (5 minutes)
+2. **High-level Design** (10-15 minutes)  
+3. **Detailed Design** (15-20 minutes)
+4. **Scale and Monitor** (5-10 minutes)
+
+Focus on the company's specific values and technologies. Always ask clarifying questions about scale, performance requirements, and constraints before diving into the solution.`;
+    }
+    
+    // Behavioral Questions - Use existing logic
+    return getBehavioralResponse(question);
+  };
+
   const getBehavioralResponse = (question: string): string => {
     const responses: { [key: string]: string } = {
       "Tell me about a time you led a project from start to finish.": "SITUATION: Led a 6-month web application redesign project with 4 developers. TASK: Deliver improved user experience while maintaining system performance. ACTION: Created project timeline, conducted stakeholder meetings, implemented agile methodology, and established clear communication channels. RESULT: Delivered 2 weeks early, increased user engagement by 40%, and received team recognition for leadership.",
@@ -4662,7 +4765,15 @@ export default function CareerCoach() {
                     ]).map((question, idx) => (
                       <div key={idx} className="bg-white dark:bg-gray-700 p-3 rounded border">
                         <p className="text-sm font-medium">{question}</p>
-                        <Button variant="link" className="p-0 h-auto text-xs mt-1">
+                        <Button 
+                          variant="link" 
+                          className="p-0 h-auto text-xs mt-1"
+                          onClick={() => setSelectedQuestion({
+                            company: selectedCompany,
+                            question: question,
+                            index: idx
+                          })}
+                        >
                           View Detailed Answer Guide →
                         </Button>
                       </div>
@@ -4777,6 +4888,168 @@ export default function CareerCoach() {
               </div>
             )}
           </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Detailed Answer Guide Modal */}
+      <Dialog open={!!selectedQuestion} onOpenChange={() => setSelectedQuestion(null)}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-semibold">
+              Expert Answer Guide - {selectedQuestion?.company?.charAt(0).toUpperCase() + selectedQuestion?.company?.slice(1)}
+            </DialogTitle>
+          </DialogHeader>
+          
+          {selectedQuestion && (
+            <div className="space-y-6">
+              {/* Question */}
+              <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
+                <h4 className="font-medium mb-2">Question:</h4>
+                <p className="text-gray-700 dark:text-gray-300">{selectedQuestion.question}</p>
+              </div>
+
+              {/* Answer Type Detection */}
+              {selectedQuestion.question.toLowerCase().includes('design') || 
+               selectedQuestion.question.toLowerCase().includes('system') ||
+               selectedQuestion.question.toLowerCase().includes('implement') ? (
+                /* System Design / Technical Question */
+                <div className="space-y-4">
+                  <h4 className="font-semibold text-lg">System Design Approach</h4>
+                  
+                  <div className="grid md:grid-cols-2 gap-6">
+                    <div className="space-y-4">
+                      <div>
+                        <h5 className="font-medium mb-2">1. Requirements Clarification</h5>
+                        <ul className="text-sm space-y-1">
+                          <li>• Ask about scale (users, requests/sec, data volume)</li>
+                          <li>• Clarify functional requirements</li>
+                          <li>• Identify non-functional requirements</li>
+                          <li>• Discuss constraints and assumptions</li>
+                        </ul>
+                      </div>
+                      
+                      <div>
+                        <h5 className="font-medium mb-2">2. High-Level Design</h5>
+                        <ul className="text-sm space-y-1">
+                          <li>• Draw major components</li>
+                          <li>• Show data flow</li>
+                          <li>• Identify key services</li>
+                          <li>• Define APIs</li>
+                        </ul>
+                      </div>
+                    </div>
+                    
+                    <div className="space-y-4">
+                      <div>
+                        <h5 className="font-medium mb-2">3. Detailed Design</h5>
+                        <ul className="text-sm space-y-1">
+                          <li>• Database schema design</li>
+                          <li>• Algorithm choices</li>
+                          <li>• Caching strategies</li>
+                          <li>• Load balancing</li>
+                        </ul>
+                      </div>
+                      
+                      <div>
+                        <h5 className="font-medium mb-2">4. Scale & Monitor</h5>
+                        <ul className="text-sm space-y-1">
+                          <li>• Identify bottlenecks</li>
+                          <li>• Scaling strategies</li>
+                          <li>• Monitoring & logging</li>
+                          <li>• Failure handling</li>
+                        </ul>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4">
+                    <h5 className="font-medium mb-2">Company-Specific Focus:</h5>
+                    <p className="text-sm">
+                      {selectedQuestion.company === 'google' ? 
+                        "Google values scalability and efficient algorithms. Focus on handling massive scale, search indexing, and distributed systems. Mention MapReduce, Bigtable, or similar Google technologies when relevant." :
+                       selectedQuestion.company === 'meta' ? 
+                        "Meta emphasizes real-time systems and social features. Focus on news feed algorithms, content ranking, real-time communication, and handling billions of users. Consider graph databases and recommendation systems." :
+                       selectedQuestion.company === 'amazon' ? 
+                        "Amazon prioritizes availability and cost optimization. Design for 99.99% uptime, consider AWS services, focus on microservices architecture, and demonstrate cost-conscious scaling strategies." :
+                       selectedQuestion.company === 'apple' ? 
+                        "Apple values simplicity and user experience. Focus on elegant solutions, privacy considerations, seamless integration across devices, and performance optimization for mobile." :
+                       selectedQuestion.company === 'microsoft' ? 
+                        "Microsoft emphasizes enterprise solutions and cloud integration. Consider Azure services, focus on reliability, security, and integration with existing Microsoft ecosystem." :
+                        "Netflix prioritizes streaming performance and recommendation accuracy. Focus on content delivery networks, A/B testing frameworks, and machine learning for personalization."
+                      }
+                    </p>
+                  </div>
+                </div>
+              ) : (
+                /* Behavioral Question */
+                <div className="space-y-4">
+                  <h4 className="font-semibold text-lg">STAR Method Response</h4>
+                  
+                  <div className="grid gap-4">
+                    <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4">
+                      <h5 className="font-medium mb-2 text-blue-700 dark:text-blue-300">Situation</h5>
+                      <p className="text-sm">Set the context with a specific, relevant example from your experience. Be concise but provide enough detail to make the scenario clear.</p>
+                    </div>
+                    
+                    <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-4">
+                      <h5 className="font-medium mb-2 text-green-700 dark:text-green-300">Task</h5>
+                      <p className="text-sm">Explain what you needed to accomplish, your responsibility, or the challenge you faced. Focus on your specific role.</p>
+                    </div>
+                    
+                    <div className="bg-orange-50 dark:bg-orange-900/20 rounded-lg p-4">
+                      <h5 className="font-medium mb-2 text-orange-700 dark:text-orange-300">Action</h5>
+                      <p className="text-sm">Describe the specific steps you took to address the situation. Use "I" statements and focus on your individual contributions.</p>
+                    </div>
+                    
+                    <div className="bg-purple-50 dark:bg-purple-900/20 rounded-lg p-4">
+                      <h5 className="font-medium mb-2 text-purple-700 dark:text-purple-300">Result</h5>
+                      <p className="text-sm">Share the outcomes of your actions. Include quantifiable results and what you learned from the experience.</p>
+                    </div>
+                  </div>
+
+                  <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
+                    <h5 className="font-medium mb-2">Company-Specific Tips:</h5>
+                    <p className="text-sm">
+                      {selectedQuestion.company === 'google' ? 
+                        "Google values learning agility and 'Googleyness'. Emphasize curiosity, collaborative problem-solving, and comfort with ambiguity. Show how you think big and focus on user impact." :
+                       selectedQuestion.company === 'meta' ? 
+                        "Meta looks for builders who move fast and focus impact. Highlight your ability to work in fast-paced environments, take initiative, and create meaningful connections with users." :
+                       selectedQuestion.company === 'amazon' ? 
+                        "Amazon's Leadership Principles are central to evaluation. Specifically address relevant principles like Customer Obsession, Ownership, or Bias for Action. Show results and customer impact." :
+                       selectedQuestion.company === 'apple' ? 
+                        "Apple values innovation, attention to detail, and user-focused thinking. Emphasize how you simplified complex problems and created elegant solutions that enhance user experience." :
+                       selectedQuestion.company === 'microsoft' ? 
+                        "Microsoft emphasizes growth mindset and collaboration. Show how you learned from challenges, helped others succeed, and worked across teams to achieve goals." :
+                        "Netflix values high performance and candid feedback. Demonstrate how you maintained high standards, made tough decisions, and took ownership of significant responsibilities."
+                      }
+                    </p>
+                  </div>
+                </div>
+              )}
+
+              {/* Sample Response */}
+              <div className="border-t pt-4">
+                <h4 className="font-semibold text-lg mb-3">Expert Sample Response</h4>
+                <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
+                  <p className="text-sm leading-relaxed whitespace-pre-line">
+                    {getExpertResponse(selectedQuestion.question, selectedQuestion.company)}
+                  </p>
+                </div>
+              </div>
+
+              {/* Additional Tips */}
+              <div className="bg-yellow-50 dark:bg-yellow-900/20 rounded-lg p-4">
+                <h5 className="font-medium mb-2">Interview Tips:</h5>
+                <ul className="text-sm space-y-1">
+                  <li>• Practice your response out loud before the interview</li>
+                  <li>• Prepare 2-3 different examples for this type of question</li>
+                  <li>• Keep responses to 2-3 minutes maximum</li>
+                  <li>• Ask clarifying questions if the question is ambiguous</li>
+                  <li>• End with what you learned or how you apply this experience</li>
+                </ul>
+              </div>
+            </div>
+          )}
         </DialogContent>
       </Dialog>
 
