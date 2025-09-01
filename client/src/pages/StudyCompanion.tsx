@@ -2102,222 +2102,261 @@ export default function StudyCompanion() {
                               <h4 className="font-semibold text-gray-900 dark:text-white mb-2">Document Concept Map</h4>
                               <p className="text-sm text-gray-600 dark:text-gray-400">Visual representation of key concepts and relationships</p>
                             </div>
-                            {/* Interactive Mind Map Visualization */}
-                            <div className="bg-white dark:bg-gray-800 rounded-lg p-6 min-h-[600px] border border-gray-200 dark:border-gray-700 overflow-hidden">
-                              <svg 
-                                width="100%" 
-                                height="550" 
-                                viewBox="0 0 1000 550"
-                                className="border border-gray-100 dark:border-gray-600 rounded"
-                              >
-                                {/* Background gradient */}
-                                <defs>
-                                  <radialGradient id="bgGradient" cx="50%" cy="50%" r="50%">
-                                    <stop offset="0%" className="stop-cyan-50 dark:stop-gray-800" />
-                                    <stop offset="100%" className="stop-blue-100 dark:stop-gray-900" />
-                                  </radialGradient>
-                                  
-                                  {/* Node shadows */}
-                                  <filter id="dropshadow">
-                                    <feDropShadow dx="2" dy="2" stdDeviation="3" floodOpacity="0.3"/>
-                                  </filter>
-                                </defs>
-                                
-                                <rect width="100%" height="100%" fill="url(#bgGradient)" />
-                                
-                                {/* Central Topic Node */}
-                                <g transform="translate(500, 275)">
-                                  <circle 
-                                    r="60" 
-                                    fill="#3B82F6" 
-                                    filter="url(#dropshadow)"
-                                    className="hover:r-65 transition-all cursor-pointer"
-                                  />
-                                  <text 
-                                    textAnchor="middle" 
-                                    dy="0" 
-                                    fill="white" 
-                                    fontSize="14" 
-                                    fontWeight="bold"
-                                    className="pointer-events-none"
-                                  >
-                                    <tspan x="0" dy="-8">{mindMapData.centralTopic?.split(' ')[0] || 'Central'}</tspan>
-                                    <tspan x="0" dy="16">{mindMapData.centralTopic?.split(' ')[1] || 'Topic'}</tspan>
-                                  </text>
-                                </g>
-                                
-                                {/* Branch Nodes */}
-                                {mindMapData.branches?.map((branch: any, index: number) => {
-                                  const angle = (index * 2 * Math.PI) / mindMapData.branches.length;
-                                  const x = 500 + Math.cos(angle) * 200;
-                                  const y = 275 + Math.sin(angle) * 150;
-                                  
-                                  const colors: any = {
-                                    blue: '#3B82F6',
-                                    green: '#10B981', 
-                                    purple: '#8B5CF6',
-                                    orange: '#F59E0B',
-                                    red: '#EF4444',
-                                    teal: '#14B8A6'
-                                  };
-                                  
-                                  return (
-                                    <g key={index}>
-                                      {/* Connection Line */}
-                                      <line 
-                                        x1="500" 
-                                        y1="275" 
-                                        x2={x} 
-                                        y2={y} 
-                                        stroke={colors[branch.color] || '#14B8A6'}
-                                        strokeWidth="3"
-                                        strokeDasharray="5,5"
-                                        className="animate-pulse"
-                                      />
-                                      
-                                      {/* Branch Node */}
-                                      <g transform={`translate(${x}, ${y})`}>
-                                        <circle 
-                                          r="40" 
-                                          fill={colors[branch.color] || '#14B8A6'}
-                                          filter="url(#dropshadow)"
-                                          className="hover:r-45 transition-all cursor-pointer"
-                                        />
-                                        <text 
-                                          textAnchor="middle" 
-                                          dy="0" 
-                                          fill="white" 
-                                          fontSize="11" 
-                                          fontWeight="bold"
-                                          className="pointer-events-none"
-                                        >
-                                          {branch.title.length > 12 ? (
-                                            <>
-                                              <tspan x="0" dy="-8">{branch.title.substring(0, 8)}</tspan>
-                                              <tspan x="0" dy="16">{branch.title.substring(8, 16)}</tspan>
-                                            </>
-                                          ) : (
-                                            <tspan x="0" dy="4">{branch.title}</tspan>
-                                          )}
-                                        </text>
-                                      </g>
-                                      
-                                      {/* Subtopic Nodes */}
-                                      {branch.subtopics?.slice(0, 3).map((subtopic: any, subIndex: number) => {
-                                        const subAngle = angle + (subIndex - 1) * 0.5;
-                                        const subX = x + Math.cos(subAngle) * 80;
-                                        const subY = y + Math.sin(subAngle) * 60;
-                                        
-                                        return (
-                                          <g key={subIndex}>
-                                            {/* Subtopic Connection */}
-                                            <line 
-                                              x1={x} 
-                                              y1={y} 
-                                              x2={subX} 
-                                              y2={subY} 
-                                              stroke={colors[branch.color] || '#14B8A6'}
-                                              strokeWidth="2"
-                                              opacity="0.7"
-                                            />
-                                            
-                                            {/* Subtopic Node */}
-                                            <g transform={`translate(${subX}, ${subY})`}>
-                                              <circle 
-                                                r="20" 
-                                                fill="white"
-                                                stroke={colors[branch.color] || '#14B8A6'}
-                                                strokeWidth="2"
-                                                filter="url(#dropshadow)"
-                                                className="hover:r-25 transition-all cursor-pointer"
-                                              />
-                                              <text 
-                                                textAnchor="middle" 
-                                                dy="4" 
-                                                fill={colors[branch.color] || '#14B8A6'}
-                                                fontSize="8" 
-                                                fontWeight="600"
-                                                className="pointer-events-none"
-                                              >
-                                                {subtopic.title.substring(0, 8)}
-                                              </text>
-                                            </g>
-                                          </g>
-                                        );
-                                      })}
-                                    </g>
-                                  );
-                                })}
-                                
-                                {/* Connection Arrows */}
-                                {mindMapData.connections?.map((connection: any, index: number) => {
-                                  const fromBranch = mindMapData.branches?.find((b: any) => b.title === connection.from);
-                                  const toBranch = mindMapData.branches?.find((b: any) => b.title === connection.to);
-                                  
-                                  if (fromBranch && toBranch) {
-                                    const fromIndex = mindMapData.branches.indexOf(fromBranch);
-                                    const toIndex = mindMapData.branches.indexOf(toBranch);
+                            {/* Beautiful Mind Map Visualization */}
+                            <div className="bg-gradient-to-br from-gray-50 to-white dark:from-gray-800 dark:to-gray-900 rounded-xl p-8 min-h-[700px] border border-gray-200 dark:border-gray-700 shadow-lg">
+                              <div className="bg-white dark:bg-gray-800 rounded-xl p-6 h-full shadow-inner">
+                                <svg 
+                                  width="100%" 
+                                  height="600" 
+                                  viewBox="0 0 1200 600"
+                                  className="rounded-lg"
+                                >
+                                  {/* Beautiful gradient background */}
+                                  <defs>
+                                    <radialGradient id="bgGradient" cx="50%" cy="50%" r="70%">
+                                      <stop offset="0%" stopColor="#f0f9ff" />
+                                      <stop offset="100%" stopColor="#e0f2fe" />
+                                    </radialGradient>
                                     
-                                    const fromAngle = (fromIndex * 2 * Math.PI) / mindMapData.branches.length;
-                                    const toAngle = (toIndex * 2 * Math.PI) / mindMapData.branches.length;
+                                    <filter id="glow">
+                                      <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
+                                      <feMerge> 
+                                        <feMergeNode in="coloredBlur"/>
+                                        <feMergeNode in="SourceGraphic"/>
+                                      </feMerge>
+                                    </filter>
                                     
-                                    const fromX = 500 + Math.cos(fromAngle) * 200;
-                                    const fromY = 275 + Math.sin(fromAngle) * 150;
-                                    const toX = 500 + Math.cos(toAngle) * 200;
-                                    const toY = 275 + Math.sin(toAngle) * 150;
+                                    <filter id="shadow">
+                                      <feDropShadow dx="3" dy="3" stdDeviation="4" floodOpacity="0.2"/>
+                                    </filter>
+                                  </defs>
+                                  
+                                  <rect width="100%" height="100%" fill="url(#bgGradient)" rx="8" />
+                                  
+                                  {/* Central Topic - Much Larger and Beautiful */}
+                                  <g transform="translate(600, 300)">
+                                    <circle 
+                                      r="80" 
+                                      fill="#2563eb" 
+                                      filter="url(#shadow)"
+                                      stroke="#1d4ed8"
+                                      strokeWidth="3"
+                                    />
+                                    <circle 
+                                      r="75" 
+                                      fill="none"
+                                      stroke="#60a5fa"
+                                      strokeWidth="1"
+                                      opacity="0.5"
+                                    />
+                                    <text 
+                                      textAnchor="middle" 
+                                      dy="0" 
+                                      fill="white" 
+                                      fontSize="16" 
+                                      fontWeight="bold"
+                                      fontFamily="system-ui, -apple-system, sans-serif"
+                                    >
+                                      {mindMapData.centralTopic && mindMapData.centralTopic.length > 16 ? (
+                                        <>
+                                          <tspan x="0" dy="-8">{mindMapData.centralTopic.split(' ')[0]}</tspan>
+                                          <tspan x="0" dy="20">{mindMapData.centralTopic.split(' ').slice(1).join(' ')}</tspan>
+                                        </>
+                                      ) : (
+                                        <tspan x="0" dy="6">{mindMapData.centralTopic}</tspan>
+                                      )}
+                                    </text>
+                                  </g>
+                                  
+                                  {/* Branch Nodes - Larger and Better Positioned */}
+                                  {mindMapData.branches?.map((branch: any, index: number) => {
+                                    const angle = (index * 2 * Math.PI) / mindMapData.branches.length;
+                                    const x = 600 + Math.cos(angle) * 280;
+                                    const y = 300 + Math.sin(angle) * 200;
+                                    
+                                    const colors: any = {
+                                      blue: '#3b82f6',
+                                      green: '#10b981', 
+                                      purple: '#8b5cf6',
+                                      orange: '#f59e0b',
+                                      red: '#ef4444',
+                                      teal: '#14b8a6'
+                                    };
+                                    
+                                    const branchColor = colors[branch.color] || '#14b8a6';
                                     
                                     return (
                                       <g key={index}>
+                                        {/* Connection Line - Smoother */}
                                         <path
-                                          d={`M ${fromX} ${fromY} Q ${(fromX + toX) / 2} ${Math.min(fromY, toY) - 50} ${toX} ${toY}`}
-                                          stroke="#F59E0B"
-                                          strokeWidth="2"
+                                          d={`M 600 300 Q ${600 + Math.cos(angle) * 140} ${300 + Math.sin(angle) * 100} ${x} ${y}`}
+                                          stroke={branchColor}
+                                          strokeWidth="4"
                                           fill="none"
-                                          strokeDasharray="8,4"
-                                          markerEnd="url(#arrowhead)"
+                                          opacity="0.7"
                                         />
+                                        
+                                        {/* Branch Node - Much Larger */}
+                                        <g transform={`translate(${x}, ${y})`}>
+                                          <circle 
+                                            r="65" 
+                                            fill={branchColor}
+                                            filter="url(#shadow)"
+                                            stroke="white"
+                                            strokeWidth="3"
+                                          />
+                                          <circle 
+                                            r="60" 
+                                            fill="none"
+                                            stroke="rgba(255,255,255,0.3)"
+                                            strokeWidth="1"
+                                          />
+                                          <text 
+                                            textAnchor="middle" 
+                                            dy="0" 
+                                            fill="white" 
+                                            fontSize="14" 
+                                            fontWeight="600"
+                                            fontFamily="system-ui, -apple-system, sans-serif"
+                                          >
+                                            {branch.title.length > 14 ? (
+                                              <>
+                                                <tspan x="0" dy="-8">{branch.title.split(' ')[0]}</tspan>
+                                                <tspan x="0" dy="16">{branch.title.split(' ').slice(1).join(' ').substring(0, 12)}</tspan>
+                                              </>
+                                            ) : (
+                                              <tspan x="0" dy="5">{branch.title}</tspan>
+                                            )}
+                                          </text>
+                                        </g>
+                                        
+                                        {/* Subtopic Nodes - Better Spaced */}
+                                        {branch.subtopics?.slice(0, 2).map((subtopic: any, subIndex: number) => {
+                                          const subAngle = angle + (subIndex === 0 ? -0.3 : 0.3);
+                                          const subX = x + Math.cos(subAngle) * 120;
+                                          const subY = y + Math.sin(subAngle) * 80;
+                                          
+                                          return (
+                                            <g key={subIndex}>
+                                              {/* Subtopic Connection */}
+                                              <line 
+                                                x1={x} 
+                                                y1={y} 
+                                                x2={subX} 
+                                                y2={subY} 
+                                                stroke={branchColor}
+                                                strokeWidth="2"
+                                                opacity="0.6"
+                                              />
+                                              
+                                              {/* Subtopic Node - Larger */}
+                                              <g transform={`translate(${subX}, ${subY})`}>
+                                                <circle 
+                                                  r="35" 
+                                                  fill="white"
+                                                  stroke={branchColor}
+                                                  strokeWidth="3"
+                                                  filter="url(#shadow)"
+                                                />
+                                                <text 
+                                                  textAnchor="middle" 
+                                                  dy="0" 
+                                                  fill={branchColor}
+                                                  fontSize="11" 
+                                                  fontWeight="600"
+                                                  fontFamily="system-ui, -apple-system, sans-serif"
+                                                >
+                                                  {subtopic.title.length > 12 ? (
+                                                    <>
+                                                      <tspan x="0" dy="-6">{subtopic.title.substring(0, 8)}</tspan>
+                                                      <tspan x="0" dy="12">{subtopic.title.substring(8, 14)}</tspan>
+                                                    </>
+                                                  ) : (
+                                                    <tspan x="0" dy="4">{subtopic.title}</tspan>
+                                                  )}
+                                                </text>
+                                              </g>
+                                            </g>
+                                          );
+                                        })}
                                       </g>
                                     );
-                                  }
-                                  return null;
-                                })}
-                                
-                                {/* Arrow marker definition */}
-                                <defs>
-                                  <marker 
-                                    id="arrowhead" 
-                                    markerWidth="10" 
-                                    markerHeight="7" 
-                                    refX="9" 
-                                    refY="3.5" 
-                                    orient="auto"
-                                  >
-                                    <polygon 
-                                      points="0 0, 10 3.5, 0 7" 
-                                      fill="#F59E0B"
-                                    />
-                                  </marker>
-                                </defs>
-                              </svg>
+                                  })}
+                                  
+                                  {/* Connection Arrows - Smoother Curves */}
+                                  {mindMapData.connections?.map((connection: any, index: number) => {
+                                    const fromBranch = mindMapData.branches?.find((b: any) => b.title === connection.from);
+                                    const toBranch = mindMapData.branches?.find((b: any) => b.title === connection.to);
+                                    
+                                    if (fromBranch && toBranch) {
+                                      const fromIndex = mindMapData.branches.indexOf(fromBranch);
+                                      const toIndex = mindMapData.branches.indexOf(toBranch);
+                                      
+                                      const fromAngle = (fromIndex * 2 * Math.PI) / mindMapData.branches.length;
+                                      const toAngle = (toIndex * 2 * Math.PI) / mindMapData.branches.length;
+                                      
+                                      const fromX = 600 + Math.cos(fromAngle) * 280;
+                                      const fromY = 300 + Math.sin(fromAngle) * 200;
+                                      const toX = 600 + Math.cos(toAngle) * 280;
+                                      const toY = 300 + Math.sin(toAngle) * 200;
+                                      
+                                      const midX = (fromX + toX) / 2;
+                                      const midY = Math.min(fromY, toY) - 80;
+                                      
+                                      return (
+                                        <g key={index}>
+                                          <path
+                                            d={`M ${fromX} ${fromY} Q ${midX} ${midY} ${toX} ${toY}`}
+                                            stroke="#f97316"
+                                            strokeWidth="3"
+                                            fill="none"
+                                            strokeDasharray="12,6"
+                                            markerEnd="url(#arrowhead)"
+                                            opacity="0.8"
+                                          />
+                                        </g>
+                                      );
+                                    }
+                                    return null;
+                                  })}
+                                  
+                                  {/* Arrow marker */}
+                                  <defs>
+                                    <marker 
+                                      id="arrowhead" 
+                                      markerWidth="12" 
+                                      markerHeight="8" 
+                                      refX="10" 
+                                      refY="4" 
+                                      orient="auto"
+                                    >
+                                      <polygon 
+                                        points="0 0, 12 4, 0 8" 
+                                        fill="#f97316"
+                                      />
+                                    </marker>
+                                  </defs>
+                                </svg>
+                              </div>
                               
-                              {/* Legend */}
-                              <div className="mt-4 p-3 bg-gray-50 dark:bg-gray-900 rounded-lg">
-                                <h5 className="font-semibold text-gray-900 dark:text-white mb-2 text-sm">Legend</h5>
-                                <div className="flex flex-wrap gap-4 text-xs">
+                              {/* Modern Legend */}
+                              <div className="mt-6 p-4 bg-white dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700">
+                                <h5 className="font-semibold text-gray-900 dark:text-white mb-3 text-sm">Mind Map Guide</h5>
+                                <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-xs">
                                   <div className="flex items-center gap-2">
-                                    <div className="w-4 h-4 bg-blue-500 rounded-full"></div>
+                                    <div className="w-5 h-5 bg-blue-500 rounded-full shadow-sm"></div>
                                     <span className="text-gray-600 dark:text-gray-400">Central Topic</span>
                                   </div>
                                   <div className="flex items-center gap-2">
-                                    <div className="w-4 h-4 bg-teal-500 rounded-full"></div>
-                                    <span className="text-gray-600 dark:text-gray-400">Main Branches</span>
+                                    <div className="w-5 h-5 bg-teal-500 rounded-full shadow-sm"></div>
+                                    <span className="text-gray-600 dark:text-gray-400">Main Concepts</span>
                                   </div>
                                   <div className="flex items-center gap-2">
-                                    <div className="w-4 h-4 bg-white border-2 border-teal-500 rounded-full"></div>
-                                    <span className="text-gray-600 dark:text-gray-400">Subtopics</span>
+                                    <div className="w-5 h-5 bg-white border-2 border-teal-500 rounded-full shadow-sm"></div>
+                                    <span className="text-gray-600 dark:text-gray-400">Sub-concepts</span>
                                   </div>
                                   <div className="flex items-center gap-2">
-                                    <div className="w-4 h-1 bg-orange-500" style={{borderRadius: '2px'}}></div>
+                                    <div className="w-6 h-1 bg-orange-500 rounded-full"></div>
                                     <span className="text-gray-600 dark:text-gray-400">Relationships</span>
                                   </div>
                                 </div>
