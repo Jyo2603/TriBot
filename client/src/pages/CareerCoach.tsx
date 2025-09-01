@@ -70,6 +70,7 @@ export default function CareerCoach() {
     question: string;
     index: number;
   } | null>(null);
+  const [interviewAnswers, setInterviewAnswers] = useState<{ [key: number]: string }>({});
   const [resumeData, setResumeData] = useState<{
     personalInfo: {
       fullName: string;
@@ -269,6 +270,9 @@ export default function CareerCoach() {
   // Generate new questions when interview type changes or when starting interview
   const generateNewQuestions = async (type: 'technical' | 'behavioral') => {
     setIsLoadingQuestions(true);
+    // Reset answers and current question when generating new questions
+    setInterviewAnswers({});
+    setCurrentQuestion(0);
     try {
       await generateQuestionsMutation.mutateAsync({ type, count: 5 });
     } finally {
@@ -5191,8 +5195,8 @@ Prepare 2-3 different examples for this question type to demonstrate breadth of 
                     {/* 1. Mock Interview Simulator */}
                     <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl p-6 border border-gray-200/40 dark:border-gray-700/40 h-full flex flex-col">
                       <div className="flex items-center gap-3 mb-4">
-                        <div className="w-10 h-10 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
-                          <Camera className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+                        <div className="w-10 h-10 bg-gradient-to-br from-blue-100 to-indigo-100 dark:from-blue-900/40 dark:to-indigo-900/40 rounded-lg flex items-center justify-center">
+                          <Camera className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                         </div>
                         <h4 className="font-bold text-gray-900 dark:text-white">Mock Interview Simulator</h4>
                       </div>
@@ -5232,8 +5236,8 @@ Prepare 2-3 different examples for this question type to demonstrate breadth of 
                     {/* 2. Question Bank */}
                     <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl p-6 border border-gray-200/40 dark:border-gray-700/40 h-full flex flex-col">
                       <div className="flex items-center gap-3 mb-4">
-                        <div className="w-10 h-10 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
-                          <BookOpen className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+                        <div className="w-10 h-10 bg-gradient-to-br from-emerald-100 to-green-100 dark:from-emerald-900/40 dark:to-green-900/40 rounded-lg flex items-center justify-center">
+                          <BookOpen className="w-5 h-5 text-emerald-600 dark:text-emerald-400" />
                         </div>
                         <h4 className="font-bold text-gray-900 dark:text-white">Question Bank & Answers</h4>
                       </div>
@@ -5260,8 +5264,8 @@ Prepare 2-3 different examples for this question type to demonstrate breadth of 
                     {/* 3. Company Interview Guides */}
                     <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl p-6 border border-gray-200/40 dark:border-gray-700/40 h-full flex flex-col">
                       <div className="flex items-center gap-3 mb-4">
-                        <div className="w-10 h-10 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
-                          <Building className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+                        <div className="w-10 h-10 bg-gradient-to-br from-amber-100 to-orange-100 dark:from-amber-900/40 dark:to-orange-900/40 rounded-lg flex items-center justify-center">
+                          <Building className="w-5 h-5 text-amber-600 dark:text-amber-400" />
                         </div>
                         <h4 className="font-bold text-gray-900 dark:text-white">Company Guides</h4>
                       </div>
@@ -5561,6 +5565,13 @@ Prepare 2-3 different examples for this question type to demonstrate breadth of 
                 <Textarea 
                   placeholder="Type your answer here..."
                   className="min-h-32"
+                  value={interviewAnswers[currentQuestion] || ''}
+                  onChange={(e) => {
+                    setInterviewAnswers(prev => ({
+                      ...prev,
+                      [currentQuestion]: e.target.value
+                    }));
+                  }}
                 />
                 
                 <div className="flex items-center gap-4">
