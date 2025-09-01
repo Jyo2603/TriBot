@@ -5367,8 +5367,8 @@ Prepare 2-3 different examples for this question type to demonstrate breadth of 
                     {/* 4. Communication Skills - Enhanced Professional */}
                     <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl p-6 border border-gray-200/40 dark:border-gray-700/40 h-full flex flex-col">
                       <div className="flex items-center gap-3 mb-4">
-                        <div className="w-10 h-10 bg-gradient-to-br from-blue-100 to-indigo-100 dark:from-blue-900/40 dark:to-indigo-900/40 rounded-lg flex items-center justify-center">
-                          <Camera className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                        <div className="w-10 h-10 bg-gradient-to-br from-purple-100 to-violet-100 dark:from-purple-900/40 dark:to-violet-900/40 rounded-lg flex items-center justify-center">
+                          <Camera className="w-5 h-5 text-purple-600 dark:text-purple-400" />
                         </div>
                         <h4 className="font-bold text-gray-900 dark:text-white">Communication Skills</h4>
                       </div>
@@ -5423,8 +5423,8 @@ Prepare 2-3 different examples for this question type to demonstrate breadth of 
                     {/* 5. Salary Negotiation - Enhanced Professional */}
                     <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl p-6 border border-gray-200/40 dark:border-gray-700/40 h-full flex flex-col">
                       <div className="flex items-center gap-3 mb-4">
-                        <div className="w-10 h-10 bg-gradient-to-br from-green-100 to-emerald-100 dark:from-green-900/40 dark:to-emerald-900/40 rounded-lg flex items-center justify-center">
-                          <DollarSign className="w-5 h-5 text-green-600 dark:text-green-400" />
+                        <div className="w-10 h-10 bg-gradient-to-br from-rose-100 to-pink-100 dark:from-rose-900/40 dark:to-pink-900/40 rounded-lg flex items-center justify-center">
+                          <DollarSign className="w-5 h-5 text-rose-600 dark:text-rose-400" />
                         </div>
                         <h4 className="font-bold text-gray-900 dark:text-white">Salary Negotiation</h4>
                       </div>
@@ -5460,8 +5460,8 @@ Prepare 2-3 different examples for this question type to demonstrate breadth of 
                     {/* 6. Performance Analytics - Enhanced Professional */}
                     <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl p-6 border border-gray-200/40 dark:border-gray-700/40 h-full flex flex-col">
                       <div className="flex items-center gap-3 mb-4">
-                        <div className="w-10 h-10 bg-gradient-to-br from-purple-100 to-violet-100 dark:from-purple-900/40 dark:to-violet-900/40 rounded-lg flex items-center justify-center">
-                          <BarChart3 className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+                        <div className="w-10 h-10 bg-gradient-to-br from-teal-100 to-cyan-100 dark:from-teal-900/40 dark:to-cyan-900/40 rounded-lg flex items-center justify-center">
+                          <BarChart3 className="w-5 h-5 text-teal-600 dark:text-teal-400" />
                         </div>
                         <h4 className="font-bold text-gray-900 dark:text-white">Performance Analytics</h4>
                       </div>
