@@ -18,7 +18,7 @@ import {
   Briefcase, Upload, Send, FileText, CheckCircle, AlertTriangle, Edit, MessageSquare,
   Search, TrendingUp, Target, Users, Sparkles, BookOpen, BarChart3, 
   MapPin, Calendar, Star, ChevronRight, Filter, Eye, Download, Code, Palette, Heart,
-  Plus, Trash2, Save, ArrowLeft, ArrowRight, RotateCcw, DollarSign, Building
+  Plus, Trash2, Save, ArrowLeft, ArrowRight, RotateCcw, DollarSign, Building, Clock, Zap
 } from "lucide-react";
 
 export default function CareerCoach() {
