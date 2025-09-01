@@ -5284,22 +5284,53 @@ Prepare 2-3 different examples for this question type to demonstrate breadth of 
                       </Button>
                     </div>
 
-                    {/* 4. Communication Skills */}
+                    {/* 4. Communication Skills - Enhanced Professional */}
                     <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl p-6 border border-gray-200/40 dark:border-gray-700/40 h-full flex flex-col">
                       <div className="flex items-center gap-3 mb-4">
-                        <div className="w-10 h-10 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
-                          <Video className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+                        <div className="w-10 h-10 bg-gradient-to-br from-blue-100 to-indigo-100 dark:from-blue-900/40 dark:to-indigo-900/40 rounded-lg flex items-center justify-center">
+                          <Camera className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                         </div>
                         <h4 className="font-bold text-gray-900 dark:text-white">Communication Skills</h4>
                       </div>
                       <p className="text-sm text-gray-600 dark:text-gray-400 mb-4 flex-grow">
                         Body language, voice modulation, and confidence building techniques
                       </p>
-                      <div className="space-y-2 mb-6">
-                        <div className="text-sm text-gray-600 dark:text-gray-400">• Video interview setup</div>
-                        <div className="text-sm text-gray-600 dark:text-gray-400">• Body language analysis</div>
-                        <div className="text-sm text-gray-600 dark:text-gray-400">• Confidence building</div>
+                      <div className="space-y-3 mb-6">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center text-sm text-gray-600 dark:text-gray-400">
+                            <span className="w-2 h-2 bg-blue-400 rounded-full mr-3"></span>
+                            Video interview setup
+                          </div>
+                          <Badge variant="outline" className="text-xs px-2 py-0.5">Ready</Badge>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center text-sm text-gray-600 dark:text-gray-400">
+                            <span className="w-2 h-2 bg-green-400 rounded-full mr-3"></span>
+                            Body language analysis
+                          </div>
+                          <Badge variant="outline" className="text-xs px-2 py-0.5">Active</Badge>
+                        </div>
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center text-sm text-gray-600 dark:text-gray-400">
+                            <span className="w-2 h-2 bg-orange-400 rounded-full mr-3"></span>
+                            Confidence building
+                          </div>
+                          <Badge variant="outline" className="text-xs px-2 py-0.5">Available</Badge>
+                        </div>
                       </div>
+                      
+                      {/* Mock Interviews Progress */}
+                      <div className="space-y-2 mb-4">
+                        <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+                          <span>Mock Interviews</span>
+                          <span>0</span>
+                        </div>
+                        <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+                          <span>Success Rate</span>
+                          <span>--</span>
+                        </div>
+                      </div>
+                      
                       <Button 
                         size="sm" 
                         className="w-full bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900 mt-auto"
@@ -5309,25 +5340,32 @@ Prepare 2-3 different examples for this question type to demonstrate breadth of 
                       </Button>
                     </div>
 
-                    {/* 5. Salary Negotiation */}
+                    {/* 5. Salary Negotiation - Enhanced Professional */}
                     <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl p-6 border border-gray-200/40 dark:border-gray-700/40 h-full flex flex-col">
                       <div className="flex items-center gap-3 mb-4">
-                        <div className="w-10 h-10 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
-                          <DollarSign className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+                        <div className="w-10 h-10 bg-gradient-to-br from-green-100 to-emerald-100 dark:from-green-900/40 dark:to-emerald-900/40 rounded-lg flex items-center justify-center">
+                          <DollarSign className="w-5 h-5 text-green-600 dark:text-green-400" />
                         </div>
                         <h4 className="font-bold text-gray-900 dark:text-white">Salary Negotiation</h4>
                       </div>
                       <p className="text-sm text-gray-600 dark:text-gray-400 mb-4 flex-grow">
                         Data-driven negotiation strategies and market benchmarks
                       </p>
-                      <div className="space-y-2 mb-6">
+                      <div className="space-y-3 mb-6">
                         <div className="flex items-center justify-between">
                           <span className="text-sm text-gray-600 dark:text-gray-400">Your Level</span>
-                          <Badge className="bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">Mid-Level</Badge>
+                          <Badge className="bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-300 px-2 py-1">Mid-Level</Badge>
                         </div>
                         <div className="flex items-center justify-between">
                           <span className="text-sm text-gray-600 dark:text-gray-400">Market Rate</span>
-                          <span className="text-gray-900 dark:text-gray-100 font-medium">$85-120K</span>
+                          <span className="text-gray-900 dark:text-gray-100 font-semibold">$85-120K</span>
+                        </div>
+                        <div className="pt-2 border-t border-gray-200/60 dark:border-gray-700/60">
+                          <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+                            <span>Negotiation Score</span>
+                            <span className="text-green-600 dark:text-green-400 font-medium">85%</span>
+                          </div>
+                          <Progress value={85} className="h-1.5 mt-1" />
                         </div>
                       </div>
                       <Button 
@@ -5339,25 +5377,35 @@ Prepare 2-3 different examples for this question type to demonstrate breadth of 
                       </Button>
                     </div>
 
-                    {/* 6. Interview Analytics */}
+                    {/* 6. Performance Analytics - Enhanced Professional */}
                     <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl p-6 border border-gray-200/40 dark:border-gray-700/40 h-full flex flex-col">
                       <div className="flex items-center gap-3 mb-4">
-                        <div className="w-10 h-10 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
-                          <BarChart className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+                        <div className="w-10 h-10 bg-gradient-to-br from-purple-100 to-violet-100 dark:from-purple-900/40 dark:to-violet-900/40 rounded-lg flex items-center justify-center">
+                          <BarChart3 className="w-5 h-5 text-purple-600 dark:text-purple-400" />
                         </div>
                         <h4 className="font-bold text-gray-900 dark:text-white">Performance Analytics</h4>
                       </div>
                       <p className="text-sm text-gray-600 dark:text-gray-400 mb-4 flex-grow">
                         Track your progress and identify areas for improvement
                       </p>
-                      <div className="space-y-2 mb-6">
+                      <div className="space-y-3 mb-6">
                         <div className="flex items-center justify-between">
                           <span className="text-sm text-gray-600 dark:text-gray-400">Mock Interviews</span>
-                          <span className="text-gray-900 dark:text-gray-100 font-medium">0</span>
+                          <span className="text-gray-900 dark:text-gray-100 font-semibold">0</span>
                         </div>
                         <div className="flex items-center justify-between">
-                          <span className="text-gray-600 dark:text-gray-400">Success Rate</span>
-                          <span className="text-gray-900 dark:text-gray-100 font-medium">--</span>
+                          <span className="text-sm text-gray-600 dark:text-gray-400">Success Rate</span>
+                          <span className="text-gray-900 dark:text-gray-100 font-semibold">--</span>
+                        </div>
+                        <div className="pt-2 border-t border-gray-200/60 dark:border-gray-700/60">
+                          <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400">
+                            <span>Overall Score</span>
+                            <span className="text-purple-600 dark:text-purple-400 font-medium">Pending</span>
+                          </div>
+                          <div className="flex items-center justify-between text-xs text-gray-500 dark:text-gray-400 mt-1">
+                            <span>Skill Level</span>
+                            <Badge variant="outline" className="text-xs px-2 py-0.5">Beginner</Badge>
+                          </div>
                         </div>
                       </div>
                       <Button 
