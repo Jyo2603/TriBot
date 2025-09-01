@@ -4772,6 +4772,27 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Generate AI feedback for interview answers
+  app.post('/api/interview/feedback', authenticateToken, async (req, res) => {
+    try {
+      const { question, answer, type } = req.body;
+
+      if (!question || !answer || !type) {
+        return res.status(400).json({ message: 'Question, answer, and type are required' });
+      }
+
+      if (!['technical', 'behavioral'].includes(type)) {
+        return res.status(400).json({ message: 'Valid interview type (technical/behavioral) is required' });
+      }
+
+      const feedback = await openaiService.generateInterviewFeedback(question, answer, type);
+      res.json(feedback);
+    } catch (error) {
+      console.error('Error generating interview feedback:', error);
+      res.status(500).json({ message: 'Failed to generate feedback' });
+    }
+  });
+
   const httpServer = createServer(app);
 
   // WebSocket server for real-time tutoring sessions

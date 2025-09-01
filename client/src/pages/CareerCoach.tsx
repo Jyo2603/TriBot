@@ -71,6 +71,8 @@ export default function CareerCoach() {
     index: number;
   } | null>(null);
   const [interviewAnswers, setInterviewAnswers] = useState<{ [key: number]: string }>({});
+  const [feedbackResults, setFeedbackResults] = useState<{ [key: number]: any }>({});
+  const [loadingFeedback, setLoadingFeedback] = useState<{ [key: number]: boolean }>({});
   const [resumeData, setResumeData] = useState<{
     personalInfo: {
       fullName: string;
@@ -267,16 +269,90 @@ export default function CareerCoach() {
     }
   });
 
+  // AI Feedback mutation
+  const generateFeedbackMutation = useMutation({
+    mutationFn: async (data: { 
+      question: string; 
+      answer: string; 
+      type: 'technical' | 'behavioral';
+      questionIndex: number;
+    }) => {
+      return apiRequest('/api/interview/feedback', {
+        method: 'POST',
+        body: JSON.stringify(data)
+      });
+    },
+    onSuccess: (result, variables) => {
+      setFeedbackResults(prev => ({
+        ...prev,
+        [variables.questionIndex]: result
+      }));
+      setLoadingFeedback(prev => ({
+        ...prev,
+        [variables.questionIndex]: false
+      }));
+    },
+    onError: (error: any, variables) => {
+      console.error('Feedback generation error:', error);
+      setLoadingFeedback(prev => ({
+        ...prev,
+        [variables.questionIndex]: false
+      }));
+    }
+  });
+
   // Generate new questions when interview type changes or when starting interview
   const generateNewQuestions = async (type: 'technical' | 'behavioral') => {
     setIsLoadingQuestions(true);
-    // Reset answers and current question when generating new questions
+    // Reset answers, feedback, and current question when generating new questions
     setInterviewAnswers({});
+    setFeedbackResults({});
+    setLoadingFeedback({});
     setCurrentQuestion(0);
     try {
       await generateQuestionsMutation.mutateAsync({ type, count: 5 });
     } finally {
       setIsLoadingQuestions(false);
+    }
+  };
+
+  // Generate AI feedback for current answer
+  const generateFeedback = async () => {
+    const currentAnswer = interviewAnswers[currentQuestion];
+    const currentQuestionText = interviewQuestions[currentQuestion]?.question;
+    
+    if (!currentAnswer || !currentAnswer.trim() || !currentQuestionText) {
+      toast({
+        title: "No answer provided",
+        description: "Please write an answer before requesting feedback.",
+        variant: "destructive"
+      });
+      return;
+    }
+
+    setLoadingFeedback(prev => ({
+      ...prev,
+      [currentQuestion]: true
+    }));
+
+    try {
+      await generateFeedbackMutation.mutateAsync({
+        question: currentQuestionText,
+        answer: currentAnswer,
+        type: interviewType,
+        questionIndex: currentQuestion
+      });
+      
+      toast({
+        title: "✅ Feedback generated",
+        description: "Your answer has been analyzed by AI!"
+      });
+    } catch (error) {
+      toast({
+        title: "Feedback generation failed",
+        description: "Please try again in a moment.",
+        variant: "destructive"
+      });
     }
   };
 
@@ -5591,11 +5667,103 @@ Prepare 2-3 different examples for this question type to demonstrate breadth of 
                     <ArrowRight className="w-4 h-4 ml-2" />
                   </Button>
                   <div className="ml-auto">
-                    <Button variant="default">
-                      Get AI Feedback
+                    <Button 
+                      variant="default"
+                      onClick={generateFeedback}
+                      disabled={loadingFeedback[currentQuestion] || !interviewAnswers[currentQuestion]?.trim()}
+                      className="bg-black hover:bg-gray-800 text-white"
+                    >
+                      {loadingFeedback[currentQuestion] ? (
+                        <>
+                          <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                          Analyzing...
+                        </>
+                      ) : (
+                        "Get AI Feedback"
+                      )}
                     </Button>
                   </div>
                 </div>
+
+                {/* AI Feedback Results */}
+                {feedbackResults[currentQuestion] && (
+                  <div className="mt-6 p-4 bg-gray-50 dark:bg-gray-800 rounded-lg border">
+                    <h4 className="font-semibold text-gray-900 dark:text-white mb-3 flex items-center">
+                      <span className="w-2 h-2 bg-green-500 rounded-full mr-2"></span>
+                      AI Analysis & Feedback
+                    </h4>
+                    
+                    <div className="space-y-4">
+                      {/* Overall Score */}
+                      {feedbackResults[currentQuestion].overallScore && (
+                        <div>
+                          <div className="flex items-center justify-between mb-2">
+                            <span className="text-sm font-medium text-gray-700 dark:text-gray-300">Overall Score</span>
+                            <span className="text-lg font-bold text-blue-600 dark:text-blue-400">
+                              {feedbackResults[currentQuestion].overallScore}/10
+                            </span>
+                          </div>
+                          <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                            <div 
+                              className="bg-blue-600 h-2 rounded-full transition-all duration-300"
+                              style={{ 
+                                width: `${(feedbackResults[currentQuestion].overallScore / 10) * 100}%` 
+                              }}
+                            ></div>
+                          </div>
+                        </div>
+                      )}
+
+                      {/* Detailed Analysis */}
+                      {feedbackResults[currentQuestion].analysis && (
+                        <div>
+                          <h5 className="font-medium text-gray-900 dark:text-white mb-2">Detailed Analysis</h5>
+                          <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
+                            {feedbackResults[currentQuestion].analysis}
+                          </p>
+                        </div>
+                      )}
+
+                      {/* Strengths */}
+                      {feedbackResults[currentQuestion].strengths && feedbackResults[currentQuestion].strengths.length > 0 && (
+                        <div>
+                          <h5 className="font-medium text-green-700 dark:text-green-400 mb-2">✓ Strengths</h5>
+                          <ul className="list-disc list-inside space-y-1">
+                            {feedbackResults[currentQuestion].strengths.map((strength: string, index: number) => (
+                              <li key={index} className="text-sm text-gray-700 dark:text-gray-300">
+                                {strength}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {/* Areas for Improvement */}
+                      {feedbackResults[currentQuestion].improvements && feedbackResults[currentQuestion].improvements.length > 0 && (
+                        <div>
+                          <h5 className="font-medium text-orange-700 dark:text-orange-400 mb-2">⚡ Areas for Improvement</h5>
+                          <ul className="list-disc list-inside space-y-1">
+                            {feedbackResults[currentQuestion].improvements.map((improvement: string, index: number) => (
+                              <li key={index} className="text-sm text-gray-700 dark:text-gray-300">
+                                {improvement}
+                              </li>
+                            ))}
+                          </ul>
+                        </div>
+                      )}
+
+                      {/* Suggestions */}
+                      {feedbackResults[currentQuestion].suggestions && (
+                        <div>
+                          <h5 className="font-medium text-blue-700 dark:text-blue-400 mb-2">💡 Suggestions</h5>
+                          <p className="text-sm text-gray-700 dark:text-gray-300 leading-relaxed">
+                            {feedbackResults[currentQuestion].suggestions}
+                          </p>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
               </div>
             </div>
 

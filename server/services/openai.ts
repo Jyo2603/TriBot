@@ -2343,6 +2343,73 @@ Make the plan specific, actionable, and fully personalized to my resume content.
       throw new Error('Failed to generate question bank');
     }
   }
+
+  async generateInterviewFeedback(question: string, answer: string, type: 'technical' | 'behavioral') {
+    try {
+      const systemPrompt = type === 'technical' 
+        ? `You are a senior technical interviewer and career coach. Analyze the candidate's answer to this technical question and provide comprehensive feedback.
+
+Focus on:
+- Technical accuracy and depth
+- Problem-solving approach 
+- Code quality and best practices (if applicable)
+- Communication clarity
+- Areas for improvement
+- Specific suggestions for better answers
+
+Provide detailed, actionable feedback that helps the candidate improve their technical interview performance.`
+        : `You are an experienced HR manager and behavioral interviewer. Analyze the candidate's answer to this behavioral question and provide comprehensive feedback.
+
+Focus on:
+- Use of STAR method (Situation, Task, Action, Result)
+- Clarity and structure of the response
+- Demonstration of relevant skills and competencies
+- Specific examples and measurable outcomes
+- Communication effectiveness
+- Areas for improvement
+
+Provide detailed, actionable feedback that helps the candidate improve their behavioral interview performance.`;
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released August 7, 2025. do not change this unless explicitly requested by the user
+        messages: [
+          {
+            role: "system",
+            content: systemPrompt
+          },
+          {
+            role: "user",
+            content: `Question: ${question}
+
+Candidate's Answer: ${answer}
+
+Please provide comprehensive feedback in JSON format with:
+- overallScore: number (1-10)
+- analysis: string (detailed analysis of the answer)
+- strengths: array of strings (what the candidate did well)
+- improvements: array of strings (specific areas for improvement)
+- suggestions: string (actionable suggestions for better answers)`
+          }
+        ],
+        response_format: { type: "json_object" },
+        temperature: 0.3
+      });
+
+      const result = JSON.parse(response.choices[0].message.content || '{}');
+      
+      // Ensure all required fields exist with defaults
+      return {
+        overallScore: result.overallScore || 5,
+        analysis: result.analysis || "Analysis could not be generated at this time.",
+        strengths: Array.isArray(result.strengths) ? result.strengths : [],
+        improvements: Array.isArray(result.improvements) ? result.improvements : [],
+        suggestions: result.suggestions || "Consider practicing your answer structure and providing more specific examples."
+      };
+    } catch (error) {
+      console.error("Error generating interview feedback:", error);
+      throw new Error("Failed to generate interview feedback");
+    }
+  }
 }
 
 export const openaiService = new OpenAIService();
