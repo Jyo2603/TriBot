@@ -89,7 +89,7 @@ export default function Home() {
       <div className="absolute inset-0 z-0">
         <svg 
           className="absolute inset-0 w-full h-full" 
-          viewBox="0 0 1400 900" 
+          viewBox="0 0 1800 1200" 
           preserveAspectRatio="xMidYMid slice"
           xmlns="http://www.w3.org/2000/svg"
         >
@@ -123,7 +123,7 @@ export default function Home() {
           </defs>
           
           <path
-            d="M0,300 C150,180 300,420 450,300 C600,180 750,420 900,300 C1050,180 1200,420 1400,300 L1400,0 L0,0 Z"
+            d="M0,550 C200,400 400,700 600,550 C800,400 1000,700 1200,550 C1400,400 1600,700 1800,550 L1800,0 L0,0 Z"
             fill="url(#homeFlowGradient1)"
             filter="url(#homeGlow)"
             opacity="0.7"
@@ -131,13 +131,13 @@ export default function Home() {
             <animateTransform
               attributeName="transform"
               type="translate"
-              values="0,0;50,0;0,0"
+              values="0,0;60,0;0,0"
               dur="20s"
               repeatCount="indefinite"
             />
           </path>
           <path
-            d="M0,180 C200,80 400,280 600,180 C800,80 1000,280 1200,180 C1300,80 1350,180 1400,150 L1400,0 L0,0 Z"
+            d="M0,450 C250,320 500,580 750,450 C1000,320 1250,580 1500,450 C1650,320 1720,450 1800,420 L1800,0 L0,0 Z"
             fill="url(#homeFlowGradient2)"
             filter="url(#homeGlow)"
             opacity="0.6"
@@ -145,13 +145,13 @@ export default function Home() {
             <animateTransform
               attributeName="transform"
               type="translate"
-              values="0,0;-30,0;0,0"
+              values="0,0;-40,0;0,0"
               dur="25s"
               repeatCount="indefinite"
             />
           </path>
           <path
-            d="M0,400 C250,250 500,550 750,400 C1000,250 1150,450 1400,380 L1400,0 L0,0 Z"
+            d="M0,650 C300,480 600,820 900,650 C1200,480 1500,820 1800,650 L1800,0 L0,0 Z"
             fill="url(#homeFlowGradient3)"
             filter="url(#homeGlow)"
             opacity="0.5"
@@ -159,13 +159,13 @@ export default function Home() {
             <animateTransform
               attributeName="transform"
               type="translate"
-              values="0,0;40,0;0,0"
+              values="0,0;50,0;0,0"
               dur="30s"
               repeatCount="indefinite"
             />
           </path>
           <path
-            d="M0,120 C180,20 360,220 540,120 C720,20 900,220 1080,120 C1200,20 1300,120 1400,100 L1400,0 L0,0 Z"
+            d="M0,380 C220,250 440,510 660,380 C880,250 1100,510 1320,380 C1520,250 1660,380 1800,350 L1800,0 L0,0 Z"
             fill="url(#homeFlowGradient1)"
             filter="url(#homeGlow)"
             opacity="0.4"
@@ -173,7 +173,7 @@ export default function Home() {
             <animateTransform
               attributeName="transform"
               type="translate"
-              values="0,0;-20,0;0,0"
+              values="0,0;-30,0;0,0"
               dur="35s"
               repeatCount="indefinite"
             />
