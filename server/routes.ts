@@ -587,6 +587,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post('/api/career/generate-company-analysis', authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const { resumeId } = req.body;
+
+      if (!resumeId) {
+        return res.status(400).json({ message: 'Resume ID is required' });
+      }
+
+      const resume = await storage.getResume(resumeId);
+      if (!resume || resume.userId !== userId) {
+        return res.status(404).json({ message: 'Resume not found' });
+      }
+
+      console.log('Company Analysis Generation - Resume content length:', resume.content?.length || 0);
+      
+      if (!resume.content || resume.content.length < 50) {
+        return res.status(400).json({ 
+          message: 'Resume content not properly extracted. Please try uploading your resume again.',
+          debug: { contentLength: resume.content?.length || 0, hasContent: !!resume.content }
+        });
+      }
+      
+      const companyAnalysis = await openaiService.generateCompanyAnalysis(resume.content);
+      
+      // Save company analysis to resume
+      await storage.updateResume(resumeId, {
+        companyAnalysis,
+      });
+
+      res.json({ success: true, companyAnalysis });
+    } catch (error) {
+      console.error('Error generating company analysis:', error);
+      res.status(500).json({ message: 'Failed to generate company analysis' });
+    }
+  });
+
   app.post('/api/career/ats-check', authenticateToken, async (req: any, res) => {
     try {
       const userId = req.user.id;

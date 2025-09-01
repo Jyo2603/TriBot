@@ -858,6 +858,113 @@ Make all salary figures market-accurate and specific to their actual role, exper
     }
   }
 
+  async generateCompanyAnalysis(resumeContent: string) {
+    try {
+      console.log('Generating comprehensive company analysis for resume length:', resumeContent.length);
+      
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o", // the newest OpenAI model is "gpt-4o" which was released May 13, 2024. do not change this unless explicitly requested by the user
+        messages: [
+          {
+            role: "system",
+            content: `You are a senior career strategist and company research expert with 15+ years of experience in talent acquisition, company culture analysis, and career coaching. Analyze the resume and provide a comprehensive company intelligence report tailored to their profile.
+
+ANALYSIS REQUIREMENTS:
+- Extract specific details from resume (role, experience, skills, industry, career level)
+- Identify top companies that match their profile and career goals
+- Analyze company cultures, compensation, and hiring trends
+- Provide actionable application strategies and networking insights
+- Consider industry dynamics, company growth stages, and cultural fit
+
+COMPANY ANALYSIS STRUCTURE:
+1. Top Companies Analysis: Best-fit companies with match scores
+2. Salary Benchmarks: Company-specific compensation data
+3. Hiring Trends: Live job openings and hiring patterns
+4. Culture & Values: Work environment and company values analysis
+5. Interview Intelligence: Company-specific interview processes
+6. Application Strategy: Timing, networking, and optimization tips
+7. Progress Tracker: Application tracking and next actions
+
+RESPONSE FORMAT: JSON with exact fields:
+- "topCompanies": array of {
+    "name": string,
+    "industry": string,
+    "matchScore": number,
+    "growth": string,
+    "culture": string,
+    "location": string,
+    "openings": string
+  }
+- "salaryBenchmarks": array of {
+    "company": string,
+    "salary": number,
+    "benefits": string,
+    "rating": string
+  }
+- "hiringTrends": array of {
+    "company": string,
+    "status": string,
+    "openings": string,
+    "hiringRate": string,
+    "competition": string,
+    "skillsInDemand": array of skills
+  }
+- "cultureAnalysis": array of {
+    "company": string,
+    "overallRating": string,
+    "workLifeBalance": number (1-5),
+    "diversity": number (1-5),
+    "careerGrowth": number (1-5),
+    "remotePolicy": string
+  }
+- "interviewIntelligence": array of {
+    "company": string,
+    "processLength": string,
+    "difficulty": string,
+    "process": array of interview steps,
+    "commonQuestions": array of typical questions,
+    "successRate": string,
+    "timeline": string
+  }
+- "applicationStrategy": {
+    "optimalTiming": array of { "company": string, "bestTime": string, "reason": string },
+    "referralNetwork": array of { "platform": string, "connections": string, "strength": string },
+    "optimizationTips": array of actionable tips
+  }
+- "progressTracker": array of {
+    "company": string,
+    "position": string,
+    "status": string ("applied" | "interviewing" | "offer" | "target"),
+    "appliedDate": string,
+    "currentStage": string,
+    "nextAction": string,
+    "feedback": string (optional)
+  }
+
+Make all company data realistic and specific to their actual industry, experience level, and career goals.`
+          },
+          {
+            role: "user",
+            content: `RESUME TO ANALYZE FOR COMPANY INTELLIGENCE:\n\n${resumeContent}\n\nGenerate a comprehensive company analysis with realistic company data, culture insights, and strategic application guidance.`
+          }
+        ],
+        response_format: { type: "json_object" },
+        temperature: 0.2
+      });
+
+      const result = JSON.parse(response.choices[0].message.content || '{}');
+      console.log('Company analysis generated successfully:', { 
+        topCompaniesCount: result.topCompanies?.length || 0, 
+        hiringTrendsCount: result.hiringTrends?.length || 0,
+        cultureAnalysisCount: result.cultureAnalysis?.length || 0
+      });
+      return result;
+    } catch (error) {
+      console.error("Error generating company analysis:", error);
+      throw new Error("Failed to generate company analysis");
+    }
+  }
+
   async analyzeSkillGap(resumeContent: string, jobRequirements: string, jobTitle?: string) {
     try {
       console.log('Skill Gap Analysis - Analyzing skills for:', jobTitle || 'position');

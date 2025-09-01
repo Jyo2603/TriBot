@@ -190,6 +190,30 @@ export default function CareerCoach() {
     }
   });
 
+  // Company Analysis Generation Mutation
+  const companyAnalysisMutation = useMutation({
+    mutationFn: async ({ resumeId }: any) => {
+      return apiRequest('/api/career/generate-company-analysis', {
+        method: 'POST',
+        body: JSON.stringify({ resumeId })
+      });
+    },
+    onSuccess: (data) => {
+      setCurrentResume((prev: any) => ({ ...prev, companyAnalysis: data.companyAnalysis }));
+      toast({
+        title: "Company analysis generated",
+        description: "Your comprehensive company intelligence report is ready!"
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Company analysis generation failed",
+        description: error.message,
+        variant: "destructive"
+      });
+    }
+  });
+
   // Job Search Mutation
   const jobSearchMutation = useMutation({
     mutationFn: async ({ query, location, remote }: any) => {
@@ -3219,28 +3243,432 @@ export default function CareerCoach() {
                   </Card>
                 </TabsContent>
 
-                {/* COMPANIES TAB */}
+                {/* COMPANIES TAB - Beautiful & Professional */}
                 <TabsContent value="companies" className="space-y-6 mt-0">
-                  <Card className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-cyan-200/40 dark:border-cyan-700/40">
-                    <CardContent className="p-6">
-                      <div className="flex items-center justify-between mb-6">
-                        <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                          <Building className="w-5 h-5" />
-                          Company Research & Culture
+                  {/* Generate Company Analysis Header */}
+                  <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-violet-500 via-purple-600 to-indigo-700 p-8 text-white">
+                    <div className="absolute inset-0 bg-black/20"></div>
+                    <div className="relative z-10 flex items-center justify-between">
+                      <div>
+                        <h3 className="text-2xl font-bold mb-2 flex items-center gap-3">
+                          <Building className="w-8 h-8" />
+                          Company Intelligence Hub
                         </h3>
-                      </div>
-                      
-                      <div className="text-center space-y-4 py-8">
-                        <Building className="w-16 h-16 text-gray-400 mx-auto" />
-                        <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
-                          Company Intelligence Coming Soon
-                        </h3>
-                        <p className="text-gray-600 dark:text-gray-300 max-w-md mx-auto">
-                          Research companies, understand their culture, growth trajectory, and find the perfect fit for your career goals.
+                        <p className="text-violet-100 text-lg">
+                          Research target companies, analyze culture fit, and track opportunities
                         </p>
                       </div>
-                    </CardContent>
-                  </Card>
+                      {currentResume && (
+                        <Button
+                          onClick={() => companyAnalysisMutation.mutate({ resumeId: currentResume.id })}
+                          disabled={companyAnalysisMutation.isPending}
+                          className="bg-white/20 hover:bg-white/30 text-white border border-white/30 backdrop-blur-sm px-6 py-3 text-lg"
+                          data-testid="button-generate-company-analysis"
+                        >
+                          <Building className="w-5 h-5 mr-2" />
+                          {companyAnalysisMutation.isPending ? "Analyzing..." : "Generate Analysis"}
+                        </Button>
+                      )}
+                    </div>
+                    {/* Decorative background elements */}
+                    <div className="absolute -top-4 -right-4 w-32 h-32 bg-white/10 rounded-full"></div>
+                    <div className="absolute -bottom-8 -left-8 w-24 h-24 bg-white/10 rounded-full"></div>
+                  </div>
+
+                  {currentResume?.companyAnalysis ? (
+                    <div className="space-y-8">
+                      {/* 1. Top Companies Grid - Hexagon Layout */}
+                      <div className="relative">
+                        <h4 className="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center gap-3">
+                          <Star className="w-6 h-6 text-yellow-500" />
+                          1. Top Companies for Your Profile
+                        </h4>
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                          {(currentResume.companyAnalysis.topCompanies || []).map((company: any, idx: number) => (
+                            <div key={idx} className="group relative">
+                              <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl blur opacity-20 group-hover:opacity-40 transition-opacity"></div>
+                              <div className="relative bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl p-6 border border-blue-200/50 dark:border-blue-700/50 hover:transform hover:scale-105 transition-all duration-300">
+                                <div className="flex items-start justify-between mb-4">
+                                  <div>
+                                    <h5 className="text-xl font-bold text-gray-900 dark:text-white">{company.name}</h5>
+                                    <p className="text-blue-600 dark:text-blue-400 font-medium">{company.industry}</p>
+                                  </div>
+                                  <div className="text-right">
+                                    <div className="bg-gradient-to-r from-green-500 to-emerald-500 text-white px-3 py-1 rounded-full text-sm font-medium">
+                                      {company.matchScore}% Match
+                                    </div>
+                                  </div>
+                                </div>
+                                <div className="space-y-3">
+                                  <div className="flex items-center gap-2">
+                                    <TrendingUp className="w-4 h-4 text-green-500" />
+                                    <span className="text-sm text-gray-700 dark:text-gray-300">Growth: {company.growth}</span>
+                                  </div>
+                                  <div className="flex items-center gap-2">
+                                    <Users className="w-4 h-4 text-blue-500" />
+                                    <span className="text-sm text-gray-700 dark:text-gray-300">Culture: {company.culture}</span>
+                                  </div>
+                                  <div className="flex items-center gap-2">
+                                    <MapPin className="w-4 h-4 text-purple-500" />
+                                    <span className="text-sm text-gray-700 dark:text-gray-300">{company.location}</span>
+                                  </div>
+                                </div>
+                                <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+                                  <div className="flex items-center justify-between">
+                                    <span className="text-xs text-gray-500 dark:text-gray-400">Open Positions:</span>
+                                    <span className="text-sm font-semibold text-green-600 dark:text-green-400">{company.openings}</span>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* 2. Salary Benchmarks - Interactive Dashboard */}
+                      <div className="bg-gradient-to-br from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 rounded-3xl p-8 border border-emerald-200/60 dark:border-emerald-700/60">
+                        <h4 className="text-2xl font-bold text-emerald-800 dark:text-emerald-200 mb-6 flex items-center gap-3">
+                          <DollarSign className="w-6 h-6" />
+                          2. Company Salary Benchmarks & Compensation
+                        </h4>
+                        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                          {(currentResume.companyAnalysis.salaryBenchmarks || []).map((benchmark: any, idx: number) => (
+                            <div key={idx} className="text-center">
+                              <div className="relative mx-auto w-24 h-24 mb-4">
+                                <div className="absolute inset-0 bg-gradient-to-r from-emerald-400 to-green-500 rounded-full"></div>
+                                <div className="absolute inset-2 bg-white dark:bg-gray-800 rounded-full flex items-center justify-center">
+                                  <span className="text-lg font-bold text-emerald-600 dark:text-emerald-400">#{idx + 1}</span>
+                                </div>
+                              </div>
+                              <h5 className="font-bold text-gray-900 dark:text-white mb-2">{benchmark.company}</h5>
+                              <div className="space-y-1">
+                                <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+                                  ${benchmark.salary?.toLocaleString()}
+                                </p>
+                                <p className="text-sm text-gray-600 dark:text-gray-400">{benchmark.benefits}</p>
+                                <div className="flex items-center justify-center gap-1 mt-2">
+                                  <Star className="w-4 h-4 text-yellow-500" />
+                                  <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{benchmark.rating}</span>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* 3. Hiring Trends - Timeline View */}
+                      <div className="bg-gradient-to-r from-orange-50 to-red-50 dark:from-orange-900/20 dark:to-red-900/20 rounded-3xl p-8 border border-orange-200/60 dark:border-orange-700/60">
+                        <h4 className="text-2xl font-bold text-orange-800 dark:text-orange-200 mb-6 flex items-center gap-3">
+                          <TrendingUp className="w-6 h-6" />
+                          3. Live Hiring Trends & Job Openings
+                        </h4>
+                        <div className="space-y-6">
+                          {(currentResume.companyAnalysis.hiringTrends || []).map((trend: any, idx: number) => (
+                            <div key={idx} className="relative">
+                              <div className="flex items-start gap-6">
+                                <div className="flex-shrink-0">
+                                  <div className="w-12 h-12 bg-gradient-to-r from-orange-500 to-red-500 rounded-full flex items-center justify-center text-white font-bold">
+                                    {idx + 1}
+                                  </div>
+                                </div>
+                                <div className="flex-1 bg-white/60 dark:bg-gray-800/60 rounded-xl p-6 border border-orange-200/40 dark:border-orange-700/40">
+                                  <div className="flex items-center justify-between mb-4">
+                                    <h5 className="text-xl font-bold text-gray-900 dark:text-white">{trend.company}</h5>
+                                    <Badge className="bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300">
+                                      {trend.status}
+                                    </Badge>
+                                  </div>
+                                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div className="text-center p-3 bg-white/60 dark:bg-gray-700/60 rounded-lg">
+                                      <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{trend.openings}</p>
+                                      <p className="text-sm text-gray-600 dark:text-gray-400">Open Roles</p>
+                                    </div>
+                                    <div className="text-center p-3 bg-white/60 dark:bg-gray-700/60 rounded-lg">
+                                      <p className="text-2xl font-bold text-green-600 dark:text-green-400">{trend.hiringRate}</p>
+                                      <p className="text-sm text-gray-600 dark:text-gray-400">Hiring Rate</p>
+                                    </div>
+                                    <div className="text-center p-3 bg-white/60 dark:bg-gray-700/60 rounded-lg">
+                                      <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">{trend.competition}</p>
+                                      <p className="text-sm text-gray-600 dark:text-gray-400">Competition</p>
+                                    </div>
+                                  </div>
+                                  <div className="mt-4 flex flex-wrap gap-2">
+                                    {(trend.skillsInDemand || []).map((skill: string, skillIdx: number) => (
+                                      <Badge key={skillIdx} variant="outline" className="text-xs">
+                                        {skill}
+                                      </Badge>
+                                    ))}
+                                  </div>
+                                </div>
+                              </div>
+                              {idx < (currentResume.companyAnalysis.hiringTrends?.length || 0) - 1 && (
+                                <div className="absolute left-6 top-16 w-0.5 h-8 bg-gradient-to-b from-orange-300 to-transparent"></div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* 4. Culture & Values - Modern Card Grid */}
+                      <div>
+                        <h4 className="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center gap-3">
+                          <Users className="w-6 h-6 text-indigo-500" />
+                          4. Company Culture & Values Analysis
+                        </h4>
+                        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                          {(currentResume.companyAnalysis.cultureAnalysis || []).map((culture: any, idx: number) => (
+                            <div key={idx} className="relative group">
+                              <div className="absolute inset-0 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl transform rotate-1 group-hover:rotate-2 transition-transform opacity-10"></div>
+                              <div className="relative bg-white dark:bg-gray-800 rounded-2xl p-8 border border-indigo-200 dark:border-indigo-700 shadow-xl">
+                                <div className="flex items-center gap-4 mb-6">
+                                  <div className="w-16 h-16 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-2xl flex items-center justify-center text-white text-2xl font-bold">
+                                    {culture.company?.[0] || 'C'}
+                                  </div>
+                                  <div>
+                                    <h5 className="text-xl font-bold text-gray-900 dark:text-white">{culture.company}</h5>
+                                    <p className="text-indigo-600 dark:text-indigo-400 font-medium">{culture.overallRating} Culture Score</p>
+                                  </div>
+                                </div>
+                                <div className="space-y-4">
+                                  <div className="flex items-center justify-between">
+                                    <span className="text-sm text-gray-600 dark:text-gray-400">Work-Life Balance</span>
+                                    <div className="flex gap-1">
+                                      {[...Array(5)].map((_, i) => (
+                                        <Star key={i} className={`w-4 h-4 ${i < (culture.workLifeBalance || 0) ? 'text-yellow-500 fill-current' : 'text-gray-300'}`} />
+                                      ))}
+                                    </div>
+                                  </div>
+                                  <div className="flex items-center justify-between">
+                                    <span className="text-sm text-gray-600 dark:text-gray-400">Diversity & Inclusion</span>
+                                    <div className="flex gap-1">
+                                      {[...Array(5)].map((_, i) => (
+                                        <Star key={i} className={`w-4 h-4 ${i < (culture.diversity || 0) ? 'text-yellow-500 fill-current' : 'text-gray-300'}`} />
+                                      ))}
+                                    </div>
+                                  </div>
+                                  <div className="flex items-center justify-between">
+                                    <span className="text-sm text-gray-600 dark:text-gray-400">Career Growth</span>
+                                    <div className="flex gap-1">
+                                      {[...Array(5)].map((_, i) => (
+                                        <Star key={i} className={`w-4 h-4 ${i < (culture.careerGrowth || 0) ? 'text-yellow-500 fill-current' : 'text-gray-300'}`} />
+                                      ))}
+                                    </div>
+                                  </div>
+                                  <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
+                                    <p className="text-sm text-gray-700 dark:text-gray-300">
+                                      <span className="font-medium">Remote Policy:</span> {culture.remotePolicy}
+                                    </p>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* 5. Interview Intelligence - Interactive Process Flow */}
+                      <div className="bg-gradient-to-br from-teal-50 to-cyan-50 dark:from-teal-900/20 dark:to-cyan-900/20 rounded-3xl p-8 border border-teal-200/60 dark:border-teal-700/60">
+                        <h4 className="text-2xl font-bold text-teal-800 dark:text-teal-200 mb-6 flex items-center gap-3">
+                          <Users className="w-6 h-6" />
+                          5. Interview Intelligence & Process Insights
+                        </h4>
+                        <div className="space-y-8">
+                          {(currentResume.companyAnalysis.interviewIntelligence || []).map((intel: any, idx: number) => (
+                            <div key={idx} className="relative">
+                              <div className="bg-white/60 dark:bg-gray-800/60 rounded-2xl p-6 border border-teal-200/40 dark:border-teal-700/40">
+                                <div className="flex items-center gap-4 mb-6">
+                                  <div className="w-12 h-12 bg-gradient-to-r from-teal-500 to-cyan-500 rounded-xl flex items-center justify-center text-white font-bold text-lg">
+                                    {idx + 1}
+                                  </div>
+                                  <div>
+                                    <h5 className="text-xl font-bold text-gray-900 dark:text-white">{intel.company}</h5>
+                                    <p className="text-teal-600 dark:text-teal-400">{intel.processLength} • {intel.difficulty}</p>
+                                  </div>
+                                </div>
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                  <div>
+                                    <h6 className="font-semibold text-gray-900 dark:text-white mb-3">Interview Process</h6>
+                                    <div className="space-y-2">
+                                      {(intel.process || []).map((step: string, stepIdx: number) => (
+                                        <div key={stepIdx} className="flex items-center gap-3">
+                                          <div className="w-6 h-6 bg-teal-500 text-white rounded-full flex items-center justify-center text-xs font-bold">
+                                            {stepIdx + 1}
+                                          </div>
+                                          <span className="text-sm text-gray-700 dark:text-gray-300">{step}</span>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  </div>
+                                  <div>
+                                    <h6 className="font-semibold text-gray-900 dark:text-white mb-3">Common Questions</h6>
+                                    <div className="space-y-2">
+                                      {(intel.commonQuestions || []).slice(0, 3).map((question: string, qIdx: number) => (
+                                        <div key={qIdx} className="bg-white/60 dark:bg-gray-700/60 p-3 rounded-lg">
+                                          <p className="text-sm text-gray-700 dark:text-gray-300">"{question}"</p>
+                                        </div>
+                                      ))}
+                                    </div>
+                                  </div>
+                                </div>
+                                <div className="mt-6 pt-6 border-t border-gray-200 dark:border-gray-700">
+                                  <div className="flex items-center gap-4">
+                                    <Badge className="bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300">
+                                      Success Rate: {intel.successRate}
+                                    </Badge>
+                                    <span className="text-sm text-gray-600 dark:text-gray-400">
+                                      Average Timeline: {intel.timeline}
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+
+                      {/* 6. Application Strategy - Action Dashboard */}
+                      <div className="bg-gradient-to-br from-rose-50 to-pink-50 dark:from-rose-900/20 dark:to-pink-900/20 rounded-3xl p-8 border border-rose-200/60 dark:border-rose-700/60">
+                        <h4 className="text-2xl font-bold text-rose-800 dark:text-rose-200 mb-6 flex items-center gap-3">
+                          <Target className="w-6 h-6" />
+                          6. Strategic Application & Networking Plan
+                        </h4>
+                        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                          <div>
+                            <h5 className="font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                              <Clock className="w-5 h-5 text-rose-500" />
+                              Optimal Timing
+                            </h5>
+                            <div className="space-y-3">
+                              {(currentResume.companyAnalysis.applicationStrategy?.optimalTiming || []).map((timing: any, idx: number) => (
+                                <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-4 rounded-xl border border-rose-200/40 dark:border-rose-700/40">
+                                  <h6 className="font-medium text-gray-900 dark:text-white">{timing.company}</h6>
+                                  <p className="text-sm text-rose-600 dark:text-rose-400 font-medium">{timing.bestTime}</p>
+                                  <p className="text-xs text-gray-600 dark:text-gray-400 mt-1">{timing.reason}</p>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                          <div>
+                            <h5 className="font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                              <Users className="w-5 h-5 text-rose-500" />
+                              Referral Network
+                            </h5>
+                            <div className="space-y-3">
+                              {(currentResume.companyAnalysis.applicationStrategy?.referralNetwork || []).map((referral: any, idx: number) => (
+                                <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-4 rounded-xl border border-rose-200/40 dark:border-rose-700/40">
+                                  <h6 className="font-medium text-gray-900 dark:text-white">{referral.platform}</h6>
+                                  <p className="text-sm text-gray-700 dark:text-gray-300">{referral.connections} connections</p>
+                                  <div className="flex items-center gap-1 mt-2">
+                                    <Star className="w-4 h-4 text-yellow-500" />
+                                    <span className="text-xs text-gray-600 dark:text-gray-400">{referral.strength} strength</span>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                          <div>
+                            <h5 className="font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                              <Zap className="w-5 h-5 text-rose-500" />
+                              Optimization Tips
+                            </h5>
+                            <div className="space-y-3">
+                              {(currentResume.companyAnalysis.applicationStrategy?.optimizationTips || []).map((tip: string, idx: number) => (
+                                <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-4 rounded-xl border border-rose-200/40 dark:border-rose-700/40">
+                                  <div className="flex items-start gap-2">
+                                    <div className="w-2 h-2 bg-rose-500 rounded-full mt-1.5 flex-shrink-0"></div>
+                                    <p className="text-sm text-gray-700 dark:text-gray-300">{tip}</p>
+                                  </div>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* 7. Company Progression Tracker - Interactive Timeline */}
+                      <div className="bg-gradient-to-br from-amber-50 to-yellow-50 dark:from-amber-900/20 dark:to-yellow-900/20 rounded-3xl p-8 border border-amber-200/60 dark:border-amber-700/60">
+                        <h4 className="text-2xl font-bold text-amber-800 dark:text-amber-200 mb-6 flex items-center gap-3">
+                          <BarChart3 className="w-6 h-6" />
+                          7. Your Company Application Progress Tracker
+                        </h4>
+                        <div className="space-y-6">
+                          {(currentResume.companyAnalysis.progressTracker || []).map((progress: any, idx: number) => (
+                            <div key={idx} className="relative">
+                              <div className="flex items-center gap-6">
+                                <div className="flex-shrink-0">
+                                  <div className={`w-16 h-16 rounded-2xl flex items-center justify-center text-white font-bold text-lg ${
+                                    progress.status === 'applied' ? 'bg-gradient-to-r from-blue-500 to-blue-600' :
+                                    progress.status === 'interviewing' ? 'bg-gradient-to-r from-yellow-500 to-yellow-600' :
+                                    progress.status === 'offer' ? 'bg-gradient-to-r from-green-500 to-green-600' :
+                                    'bg-gradient-to-r from-gray-400 to-gray-500'
+                                  }`}>
+                                    {progress.company?.[0] || 'C'}
+                                  </div>
+                                </div>
+                                <div className="flex-1 bg-white/60 dark:bg-gray-800/60 rounded-xl p-6 border border-amber-200/40 dark:border-amber-700/40">
+                                  <div className="flex items-center justify-between mb-4">
+                                    <div>
+                                      <h5 className="text-xl font-bold text-gray-900 dark:text-white">{progress.company}</h5>
+                                      <p className="text-amber-600 dark:text-amber-400 font-medium">{progress.position}</p>
+                                    </div>
+                                    <Badge className={`${
+                                      progress.status === 'applied' ? 'bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300' :
+                                      progress.status === 'interviewing' ? 'bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300' :
+                                      progress.status === 'offer' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' :
+                                      'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300'
+                                    }`}>
+                                      {progress.status}
+                                    </Badge>
+                                  </div>
+                                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                    <div className="text-center p-3 bg-white/60 dark:bg-gray-700/60 rounded-lg">
+                                      <p className="text-sm text-gray-600 dark:text-gray-400">Applied</p>
+                                      <p className="text-lg font-bold text-gray-900 dark:text-white">{progress.appliedDate}</p>
+                                    </div>
+                                    <div className="text-center p-3 bg-white/60 dark:bg-gray-700/60 rounded-lg">
+                                      <p className="text-sm text-gray-600 dark:text-gray-400">Stage</p>
+                                      <p className="text-lg font-bold text-gray-900 dark:text-white">{progress.currentStage}</p>
+                                    </div>
+                                    <div className="text-center p-3 bg-white/60 dark:bg-gray-700/60 rounded-lg">
+                                      <p className="text-sm text-gray-600 dark:text-gray-400">Next Action</p>
+                                      <p className="text-lg font-bold text-amber-600 dark:text-amber-400">{progress.nextAction}</p>
+                                    </div>
+                                  </div>
+                                  {progress.feedback && (
+                                    <div className="mt-4 p-3 bg-amber-100/60 dark:bg-amber-900/20 rounded-lg">
+                                      <p className="text-sm text-amber-800 dark:text-amber-200">
+                                        <span className="font-medium">Feedback:</span> {progress.feedback}
+                                      </p>
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                              {idx < (currentResume.companyAnalysis.progressTracker?.length || 0) - 1 && (
+                                <div className="absolute left-8 top-20 w-0.5 h-8 bg-gradient-to-b from-amber-300 to-transparent"></div>
+                              )}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="text-center space-y-6 py-16">
+                      <div className="relative mx-auto w-32 h-32">
+                        <div className="absolute inset-0 bg-gradient-to-r from-violet-500 to-purple-600 rounded-full opacity-20 animate-pulse"></div>
+                        <div className="absolute inset-4 bg-gradient-to-r from-violet-500 to-purple-600 rounded-full flex items-center justify-center">
+                          <Building className="w-12 h-12 text-white" />
+                        </div>
+                      </div>
+                      <div>
+                        <h3 className="text-3xl font-bold text-gray-900 dark:text-white mb-3">
+                          Generate Your Company Intelligence Report
+                        </h3>
+                        <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
+                          Click "Generate Analysis" above to create your comprehensive company research dashboard with culture insights, salary benchmarks, and application strategies.
+                        </p>
+                      </div>
+                    </div>
+                  )}
                 </TabsContent>
 
                 {/* INTERVIEW TAB */}
