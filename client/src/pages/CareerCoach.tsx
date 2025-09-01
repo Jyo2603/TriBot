@@ -4502,25 +4502,48 @@ export default function CareerCoach() {
                     <div>
                       <h5 className="font-medium mb-2">Interview Stages</h5>
                       <div className="space-y-2">
-                        {selectedCompany === 'google' ? [
-                          "1. Phone/Video Screen (45 min)",
-                          "2. Technical Phone Interview (45 min)", 
-                          "3. Onsite: 4-5 rounds (45 min each)",
-                          "4. Hiring Committee Review",
-                          "5. Team Matching"
+                        {(selectedCompany === 'google' ? [
+                          "1. Resume Screening (ATS + Human Review)",
+                          "2. Recruiter Screen (30-45 min)",
+                          "3. Technical Phone Screen (45-60 min)",
+                          "4. Onsite Loop: 4-6 rounds (45 min each)",
+                          "5. Hiring Committee Review",
+                          "6. Team Matching (Fit Calls)",
+                          "7. Executive Review & Offer"
                         ] : selectedCompany === 'meta' ? [
-                          "1. Recruiter Screen (30 min)",
+                          "1. Recruiter Screen (Initial Assessment)",
                           "2. Technical Phone Screen (45 min)",
                           "3. Virtual Onsite: 4 rounds (45 min each)",
-                          "4. Hiring Committee",
-                          "5. Final Review"
+                          "4. Coding Rounds (2x 45 min)",
+                          "5. System/Product Design (45 min)",
+                          "6. Behavioral Interview (45 min)"
+                        ] : selectedCompany === 'amazon' ? [
+                          "1. Application & Resume Screening",
+                          "2. Online Assessment (2 hours)",
+                          "3. Technical Phone Screen (optional)",
+                          "4. Final Interview Loop (4-5 rounds)",
+                          "5. Bar Raiser Evaluation",
+                          "6. Final Decision"
+                        ] : selectedCompany === 'apple' ? [
+                          "1. Resume Screening & Application",
+                          "2. Recruiter Phone Screen",
+                          "3. Technical Phone Screens (2 rounds)",
+                          "4. Take-home Assignment (alternative)",
+                          "5. On-Site: Half to Full Day",
+                          "6. Team-Based Decision"
+                        ] : selectedCompany === 'microsoft' ? [
+                          "1. Application & Resume Review",
+                          "2. Recruiter Phone Screen (30 min)",
+                          "3. Online Assessment (90 min)",
+                          "4. Technical Rounds (3-5 interviews)",
+                          "5. Final Executive Round (As-App)"
                         ] : [
-                          "1. Recruiter Call (30 min)",
-                          "2. Technical Assessment",
-                          "3. Technical Interview (60 min)",
-                          "4. Onsite/Virtual Onsite",
-                          "5. Final Decision"
-                        ].map((stage, idx) => (
+                          "1. Recruiter Screen (30 min)",
+                          "2. Technical Phone Screen (60 min)",
+                          "3. Onsite: Coding Round",
+                          "4. System Design Round",
+                          "5. Behavioral/Culture Fit"
+                        ]).map((stage, idx) => (
                           <div key={idx} className="flex items-center gap-2">
                             <CheckCircle className="w-4 h-4 text-green-500" />
                             <span className="text-sm">{stage}</span>
@@ -4531,26 +4554,47 @@ export default function CareerCoach() {
                     
                     <div>
                       <h5 className="font-medium mb-2">Key Focus Areas</h5>
-                      <div className="space-y-1">
-                        {selectedCompany === 'google' ? [
-                          "• Coding & Algorithms",
-                          "• System Design", 
-                          "• Googleyness & Leadership",
-                          "• Role-related Knowledge"
+                      <div className="space-y-2">
+                        {(selectedCompany === 'google' ? [
+                          "Data Structures & Algorithms",
+                          "System Design (L5+ Senior)",
+                          "General Cognitive Ability (GCA)",
+                          "Googleyness & Leadership",
+                          "Role-Related Knowledge (RRK)"
                         ] : selectedCompany === 'meta' ? [
-                          "• Coding (Data Structures & Algorithms)",
-                          "• System Design",
-                          "• Behavioral (Meta Values)",
-                          "• Product Sense"
+                          "Array & String Problems",
+                          "System/Product Design",
+                          "Cross-functional Leadership",
+                          "Meta's Core Values",
+                          "Scalability Architecture"
+                        ] : selectedCompany === 'amazon' ? [
+                          "Amazon's 16 Leadership Principles",
+                          "Data Structures & Algorithms",
+                          "System Design (SDE II+)",
+                          "Object-Oriented Programming",
+                          "Behavioral (STAR Method)"
+                        ] : selectedCompany === 'apple' ? [
+                          "Team-Specific Technical Skills",
+                          "Product-Focused Engineering",
+                          "Innovation & Minimalism",
+                          "Long-term Product Impact",
+                          "User Experience Focus"
+                        ] : selectedCompany === 'microsoft' ? [
+                          "Growth Mindset Philosophy",
+                          "One Microsoft Collaboration",
+                          "Clean, Bug-free Code",
+                          "Distributed Systems (L61+)",
+                          "STAR(R) Behavioral Framework"
                         ] : [
-                          "• Technical Expertise",
-                          "• Problem Solving",
-                          "• Leadership Principles",
-                          "• Cultural Fit"
-                        ].map((focus, idx) => (
-                          <div key={idx} className="text-sm text-gray-600 dark:text-gray-400">
-                            {focus}
-                          </div>
+                          "High Performance Standards",
+                          "Freedom & Responsibility",
+                          "Practical Engineering",
+                          "Scalability & Reliability",
+                          "Netflix Culture Alignment"
+                        ]).map((area, idx) => (
+                          <Badge key={idx} variant="outline" className="mr-2 mb-2 text-xs">
+                            {area}
+                          </Badge>
                         ))}
                       </div>
                     </div>
@@ -4561,22 +4605,61 @@ export default function CareerCoach() {
                 <div className="space-y-4">
                   <h5 className="font-medium">Common Questions for {selectedCompany.charAt(0).toUpperCase() + selectedCompany.slice(1)}</h5>
                   <div className="grid gap-3">
-                    {selectedCompany === 'google' ? [
-                      "How would you design Google Search?",
-                      "Tell me about a time you disagreed with your team.",
-                      "Implement a function to reverse a linked list.",
-                      "How do you stay updated with technology trends?"
+                    {(selectedCompany === 'google' ? [
+                      "How would you design Google Search autocomplete?",
+                      "Tell me about a time you disagreed with your manager.",
+                      "Implement a function to find the first non-repeating character.",
+                      "How would you improve Google Maps performance?",
+                      "Describe a project where you showed leadership.",
+                      "What's your greatest technical achievement?",
+                      "How would you design a distributed cache system?",
+                      "Tell me about a time you had to learn something quickly."
                     ] : selectedCompany === 'meta' ? [
-                      "Design a news feed system.",
-                      "Tell me about a time you took initiative.",
-                      "Implement a function to detect cycles in a graph.",
-                      "How would you improve Facebook's user engagement?"
+                      "Design a news feed ranking system for Facebook.",
+                      "Tell me about a time you took initiative without being asked.",
+                      "Implement a function to detect cycles in an undirected graph.",
+                      "How would you improve Instagram Stories engagement?",
+                      "Describe a time you had to make a difficult technical decision.",
+                      "How would you design WhatsApp's message delivery system?",
+                      "Tell me about a project you're most proud of.",
+                      "How would you handle conflicting priorities?"
+                    ] : selectedCompany === 'amazon' ? [
+                      "Tell me about a time you failed and what you learned (Failure).",
+                      "Design Amazon's recommendation system.",
+                      "Describe a time you had to dive deep into a problem (Dive Deep).",
+                      "How would you optimize Amazon's warehouse routing?",
+                      "Tell me about a time you took ownership of a project (Ownership).",
+                      "How would you handle a disagreement with your team (Have Backbone).",
+                      "Design a system like Amazon Prime Video.",
+                      "Describe when you had to think big (Think Big)."
+                    ] : selectedCompany === 'apple' ? [
+                      "How would you improve the iPhone's camera app?",
+                      "Tell me about a time you simplified a complex problem.",
+                      "Design a system for iOS app recommendations.",
+                      "Describe a project where attention to detail was crucial.",
+                      "How would you optimize battery life for iOS?",
+                      "Tell me about a time you had to make a trade-off decision.",
+                      "How would you design Apple Music's recommendation engine?",
+                      "Describe when you had to innovate within constraints."
+                    ] : selectedCompany === 'microsoft' ? [
+                      "How would you design Microsoft Teams' video calling feature?",
+                      "Tell me about a time you showed a growth mindset.",
+                      "Design a system for Azure's auto-scaling.",
+                      "Describe a project where you collaborated across teams.",
+                      "How would you improve Xbox Live's multiplayer experience?",
+                      "Tell me about a time you had to adapt to change.",
+                      "How would you design Office 365's real-time collaboration?",
+                      "Describe when you had to make a customer-focused decision."
                     ] : [
-                      "Tell me about a time you failed.",
-                      "Design a scalable chat system.",
-                      "Implement a caching mechanism.",
-                      "How do you prioritize features?"
-                    ].map((question, idx) => (
+                      "How would you design Netflix's content recommendation algorithm?",
+                      "Tell me about a time you had to make a high-impact decision quickly.",
+                      "Design a system for Netflix's global content delivery.",
+                      "Describe a project where you demonstrated high performance standards.",
+                      "How would you optimize Netflix's video streaming quality?",
+                      "Tell me about a time you took on significant responsibility.",
+                      "How would you design Netflix's A/B testing platform?",
+                      "Describe when you had to challenge conventional thinking."
+                    ]).map((question, idx) => (
                       <div key={idx} className="bg-white dark:bg-gray-700 p-3 rounded border">
                         <p className="text-sm font-medium">{question}</p>
                         <Button variant="link" className="p-0 h-auto text-xs mt-1">
@@ -4584,6 +4667,111 @@ export default function CareerCoach() {
                         </Button>
                       </div>
                     ))}
+                  </div>
+                </div>
+
+                {/* Timeline & Compensation */}
+                <div className="grid md:grid-cols-2 gap-6">
+                  <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4">
+                    <h5 className="font-medium mb-3 flex items-center gap-2">
+                      <Clock className="w-4 h-4" />
+                      Interview Timeline
+                    </h5>
+                    <div className="space-y-2 text-sm">
+                      {(selectedCompany === 'google' ? [
+                        "Total Duration: 6-8 weeks average",
+                        "Phone Screen: 45-60 minutes",
+                        "Onsite: 4-6 rounds, 45 min each",
+                        "Decision: Within 1-2 weeks",
+                        "Pass Rate: ~20% for Software Engineer"
+                      ] : selectedCompany === 'meta' ? [
+                        "Total Duration: 4-6 weeks average",
+                        "Technical Screen: 45 minutes",
+                        "Virtual Onsite: 4 rounds",
+                        "Decision: Within 1-2 weeks",
+                        "Confidence scoring affects weighting"
+                      ] : selectedCompany === 'amazon' ? [
+                        "Total Duration: 4-8 weeks",
+                        "Online Assessment: Up to 2 hours",
+                        "Final Loop: 4-5 rounds, 55-60 min each",
+                        "Bar Raiser included in evaluation",
+                        "Decision follows '2&5' promise"
+                      ] : selectedCompany === 'apple' ? [
+                        "Total Duration: 4-8 weeks (up to 2 months)",
+                        "Pass Rate: Only 1-2%",
+                        "Technical Screens: 2 rounds, 45 min",
+                        "Onsite: Half to full day",
+                        "Team-specific variations"
+                      ] : selectedCompany === 'microsoft' ? [
+                        "Total Duration: Up to 90 days",
+                        "Online Assessment: 60-90 minutes",
+                        "Technical Rounds: 3-5 interviews",
+                        "Feedback: Within 24 hours per round",
+                        "Process: Partially eliminative"
+                      ] : [
+                        "Total Duration: 3-6 weeks",
+                        "Unanimous decision required",
+                        "Pass Rate: Only ~20%",
+                        "Binary evaluation: Yes/No only",
+                        "Culture memo knowledge essential"
+                      ]).map((detail, idx) => (
+                        <div key={idx} className="flex items-center gap-2">
+                          <div className="w-1 h-1 bg-blue-500 rounded-full"></div>
+                          <span>{detail}</span>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="bg-green-50 dark:bg-green-900/20 rounded-lg p-4">
+                    <h5 className="font-medium mb-3 flex items-center gap-2">
+                      <DollarSign className="w-4 h-4" />
+                      2025 Compensation (Software Engineer)
+                    </h5>
+                    <div className="space-y-2 text-sm">
+                      {(selectedCompany === 'google' ? [
+                        "L3 (Entry): ~$133K base average",
+                        "L4 (Mid): $180K - $250K base",
+                        "L5 (Senior): $250K - $350K base",
+                        "Total comp: 44% above US average",
+                        "Stock refreshers: Annual grants"
+                      ] : selectedCompany === 'meta' ? [
+                        "E3 (Entry): $140K - $200K base",
+                        "E4 (Mid): $200K - $270K base",
+                        "E5 (Senior): $270K - $380K base",
+                        "Total comp includes RSUs",
+                        "Performance bonuses available"
+                      ] : selectedCompany === 'amazon' ? [
+                        "SDE I: $115K - $166K base",
+                        "SDE II: $150K - $220K base",
+                        "SDE III: $200K - $300K base",
+                        "Sign-on bonuses common",
+                        "RSUs: 4-year vesting schedule"
+                      ] : selectedCompany === 'apple' ? [
+                        "ICT2 (Entry): ~$176K base average",
+                        "ICT3 (Mid): $200K - $250K base",
+                        "ICT4 (Senior): $250K - $318K base",
+                        "Bonuses up to $200K for top talent",
+                        "Comprehensive benefits package"
+                      ] : selectedCompany === 'microsoft' ? [
+                        "L59-60 (Entry): $120K - $180K base",
+                        "L61-62 (Mid): $150K - $220K base",
+                        "L63+ (Senior): $200K - $300K+ base",
+                        "Stock awards: Annual refreshers",
+                        "Performance-based bonuses"
+                      ] : [
+                        "L3 (Entry): $221K - $340K total",
+                        "L4-5 (Mid): $340K - $540K total",
+                        "L6 (Senior): $540K - $800K total",
+                        "L7 (Principal): $800K - $1.15M+",
+                        "Median: $540K total compensation"
+                      ]).map((detail, idx) => (
+                        <div key={idx} className="flex items-center gap-2">
+                          <div className="w-1 h-1 bg-green-500 rounded-full"></div>
+                          <span>{detail}</span>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
               </div>
