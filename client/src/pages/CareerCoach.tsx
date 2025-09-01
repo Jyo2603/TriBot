@@ -5272,7 +5272,7 @@ Prepare 2-3 different examples for this question type to demonstrate breadth of 
                     <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl p-6 border border-gray-200/40 dark:border-gray-700/40 h-full flex flex-col">
                       <div className="flex items-center gap-3 mb-4">
                         <div className="w-10 h-10 bg-gradient-to-br from-blue-100 to-indigo-100 dark:from-blue-900/40 dark:to-indigo-900/40 rounded-lg flex items-center justify-center">
-                          <Camera className="w-5 h-5 text-blue-600 dark:text-blue-400" />
+                          <Users className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                         </div>
                         <h4 className="font-bold text-gray-900 dark:text-white">Mock Interview Simulator</h4>
                       </div>
