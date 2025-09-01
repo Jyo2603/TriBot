@@ -1130,15 +1130,12 @@ export default function CareerCoach() {
           <div className="flex-1 overflow-hidden">
             <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col">
               <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm px-6 border-b border-cyan-200/40 dark:border-cyan-700/40">
-                <TabsList className="grid w-full grid-cols-8 bg-gradient-to-r from-cyan-50/80 to-blue-50/80 dark:from-cyan-900/30 dark:to-blue-900/30">
+                <TabsList className="grid w-full grid-cols-7 bg-gradient-to-r from-cyan-50/80 to-blue-50/80 dark:from-cyan-900/30 dark:to-blue-900/30">
                   <TabsTrigger value="analyze" className="text-xs" data-testid="tab-analyze">
                     <BarChart3 className="w-4 h-4 mr-2" />
                     Analyze
                   </TabsTrigger>
-                  <TabsTrigger value="skills" className="text-xs" data-testid="tab-skills">
-                    <Target className="w-4 h-4 mr-2" />
-                    Skills
-                  </TabsTrigger>
+
                   <TabsTrigger value="jobs" className="text-xs" data-testid="tab-jobs">
                     <Search className="w-4 h-4 mr-2" />
                     Jobs
@@ -1270,13 +1267,16 @@ export default function CareerCoach() {
                           </div>
 
                           {atsResults && (
-                            <div className="mt-6">
+                            <div className="mt-6 space-y-4">
+                              {/* Overall Score */}
                               <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
-                                <div className="flex items-center space-x-2 mb-3">
-                                  <div className={`w-3 h-3 rounded-full ${atsResults.matchScore >= 70 ? 'bg-green-500' : atsResults.matchScore >= 50 ? 'bg-yellow-500' : 'bg-red-500'}`}></div>
-                                  <span className="font-medium text-gray-900 dark:text-white text-sm" data-testid="text-match-score">
-                                    {atsResults.matchScore}% Match
-                                  </span>
+                                <div className="flex items-center justify-between mb-3">
+                                  <div className="flex items-center space-x-2">
+                                    <div className={`w-3 h-3 rounded-full ${atsResults.matchScore >= 70 ? 'bg-green-500' : atsResults.matchScore >= 50 ? 'bg-yellow-500' : 'bg-red-500'}`}></div>
+                                    <span className="font-medium text-gray-900 dark:text-white text-sm" data-testid="text-match-score">
+                                      {atsResults.matchScore}% Overall Match
+                                    </span>
+                                  </div>
                                   {atsResults.industryInsights && (
                                     <Badge variant="secondary" className="text-xs">
                                       <TrendingUp className="w-3 h-3 mr-1" />
@@ -1285,39 +1285,200 @@ export default function CareerCoach() {
                                   )}
                                 </div>
 
-                                {/* Section Scores */}
-                                {atsResults.sectionScores && (
-                                  <div className="mt-4">
-                                    <h4 className="text-sm font-medium text-gray-900 dark:text-white mb-2">Section Scores</h4>
-                                    <div className="grid grid-cols-2 gap-2 text-xs">
-                                      {Object.entries(atsResults.sectionScores).map(([section, score]: [string, any]) => (
-                                        <div key={section} className="flex items-center justify-between">
-                                          <span className="text-gray-600 dark:text-gray-400 capitalize">{section}</span>
-                                          <div className="flex items-center space-x-2">
-                                            <Progress value={score * 10} className="w-12 h-2" />
-                                            <span className="text-gray-900 dark:text-white font-medium">{score}/10</span>
-                                          </div>
+                                {/* Enhanced Section Scores */}
+                                <div className="grid grid-cols-2 gap-4">
+                                  <div>
+                                    <h4 className="text-sm font-medium text-gray-900 dark:text-white mb-2">Core Sections</h4>
+                                    <div className="space-y-2 text-xs">
+                                      <div className="flex items-center justify-between">
+                                        <span className="text-gray-600 dark:text-gray-400">Experience</span>
+                                        <div className="flex items-center space-x-2">
+                                          <Progress value={(atsResults.sectionScores?.experience || 0) * 10} className="w-12 h-2" />
+                                          <span className="text-gray-900 dark:text-white font-medium">{atsResults.sectionScores?.experience || 0}/10</span>
                                         </div>
-                                      ))}
+                                      </div>
+                                      <div className="flex items-center justify-between">
+                                        <span className="text-gray-600 dark:text-gray-400">Skills</span>
+                                        <div className="flex items-center space-x-2">
+                                          <Progress value={(atsResults.sectionScores?.skills || 0) * 10} className="w-12 h-2" />
+                                          <span className="text-gray-900 dark:text-white font-medium">{atsResults.sectionScores?.skills || 0}/10</span>
+                                        </div>
+                                      </div>
+                                      <div className="flex items-center justify-between">
+                                        <span className="text-gray-600 dark:text-gray-400">Education</span>
+                                        <div className="flex items-center space-x-2">
+                                          <Progress value={(atsResults.sectionScores?.education || 0) * 10} className="w-12 h-2" />
+                                          <span className="text-gray-900 dark:text-white font-medium">{atsResults.sectionScores?.education || 0}/10</span>
+                                        </div>
+                                      </div>
                                     </div>
                                   </div>
-                                )}
-
-                                {/* Improvement Areas */}
-                                {atsResults.improvementAreas?.length > 0 && (
-                                  <div className="mt-4">
-                                    <h4 className="text-sm font-medium text-gray-900 dark:text-white mb-2">Priority Improvements</h4>
-                                    <div className="space-y-1">
-                                      {atsResults.improvementAreas.slice(0, 3).map((area: string, index: number) => (
-                                        <div key={index} className="flex items-center space-x-2 text-xs">
-                                          <Target className="w-3 h-3 text-orange-600" />
-                                          <span className="text-gray-600 dark:text-gray-400">{area}</span>
+                                  <div>
+                                    <h4 className="text-sm font-medium text-gray-900 dark:text-white mb-2">Enhanced Scoring</h4>
+                                    <div className="space-y-2 text-xs">
+                                      <div className="flex items-center justify-between">
+                                        <span className="text-gray-600 dark:text-gray-400">Certifications</span>
+                                        <div className="flex items-center space-x-2">
+                                          <Progress value={(atsResults.sectionScores?.certifications || 0) * 10} className="w-12 h-2" />
+                                          <span className="text-gray-900 dark:text-white font-medium">{atsResults.sectionScores?.certifications || 0}/10</span>
                                         </div>
-                                      ))}
+                                      </div>
+                                      <div className="flex items-center justify-between">
+                                        <span className="text-gray-600 dark:text-gray-400">Expertise Area</span>
+                                        <div className="flex items-center space-x-2">
+                                          <Progress value={(atsResults.sectionScores?.areaOfExpertise || 0) * 10} className="w-12 h-2" />
+                                          <span className="text-gray-900 dark:text-white font-medium">{atsResults.sectionScores?.areaOfExpertise || 0}/10</span>
+                                        </div>
+                                      </div>
+                                      <div className="flex items-center justify-between">
+                                        <span className="text-gray-600 dark:text-gray-400">Keywords</span>
+                                        <div className="flex items-center space-x-2">
+                                          <Progress value={(atsResults.sectionScores?.keywords || 0) * 10} className="w-12 h-2" />
+                                          <span className="text-gray-900 dark:text-white font-medium">{atsResults.sectionScores?.keywords || 0}/10</span>
+                                        </div>
+                                      </div>
                                     </div>
                                   </div>
-                                )}
+                                </div>
                               </div>
+
+                              {/* Area of Expertise Match */}
+                              {atsResults.expertiseAnalysis && (
+                                <div className="bg-blue-50 dark:bg-blue-900/20 rounded-lg p-4 border border-blue-200 dark:border-blue-700/50">
+                                  <h4 className="text-sm font-medium text-blue-800 dark:text-blue-200 mb-2 flex items-center gap-2">
+                                    <Star className="w-4 h-4" />
+                                    Area of Expertise Analysis
+                                  </h4>
+                                  <div className="space-y-2 text-xs">
+                                    <p className="text-blue-700 dark:text-blue-300">
+                                      <strong>Your Expertise:</strong> {atsResults.expertiseAnalysis.userExpertise || "General IT/Tech"}
+                                    </p>
+                                    <p className="text-blue-700 dark:text-blue-300">
+                                      <strong>Job Requirements:</strong> {atsResults.expertiseAnalysis.jobExpertise || "Not specified"}
+                                    </p>
+                                    <p className="text-blue-700 dark:text-blue-300">
+                                      <strong>Match Level:</strong> {atsResults.expertiseAnalysis.matchLevel || "Partial"} 
+                                      ({atsResults.expertiseAnalysis.matchPercentage || 0}%)
+                                    </p>
+                                  </div>
+                                </div>
+                              )}
+
+                              {/* Improvement Suggestions */}
+                              <div className="bg-orange-50 dark:bg-orange-900/20 rounded-lg p-4 border border-orange-200 dark:border-orange-700/50">
+                                <h4 className="text-sm font-medium text-orange-800 dark:text-orange-200 mb-3 flex items-center gap-2">
+                                  <Target className="w-4 h-4" />
+                                  Improvement Suggestions Based on Score
+                                </h4>
+                                <div className="space-y-3">
+                                  {atsResults.improvementSuggestions?.map((suggestion: any, index: number) => (
+                                    <div key={index} className="border-l-2 border-orange-400 pl-3">
+                                      <div className="flex items-center justify-between mb-1">
+                                        <span className="text-xs font-medium text-orange-800 dark:text-orange-200">{suggestion.category}</span>
+                                        <Badge variant="outline" className="text-xs border-orange-300 text-orange-700 dark:text-orange-300">
+                                          Score: {suggestion.currentScore}/10
+                                        </Badge>
+                                      </div>
+                                      <p className="text-xs text-orange-700 dark:text-orange-300 mb-1">{suggestion.suggestion}</p>
+                                      <p className="text-xs text-orange-600 dark:text-orange-400 italic">
+                                        Impact: +{suggestion.potentialImprovement} points
+                                      </p>
+                                    </div>
+                                  )) || (
+                                    <div className="text-xs text-orange-700 dark:text-orange-300">
+                                      • Add relevant certifications for your field
+                                      • Strengthen area of expertise alignment with job requirements
+                                      • Include more industry-specific keywords
+                                      • Quantify achievements with specific metrics
+                                    </div>
+                                  )}
+                                </div>
+                              </div>
+                            </div>
+                          )}
+                        </CardContent>
+                      </Card>
+
+                      {/* Skills Gap Analysis - Moved from Skills Tab */}
+                      <Card className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-cyan-200/40 dark:border-cyan-700/40">
+                        <CardContent className="p-6">
+                          <div className="flex items-center justify-between mb-4">
+                            <h3 className="font-semibold text-gray-900 dark:text-white">Skills Gap Analysis</h3>
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={handleSkillGapAnalysis}
+                              disabled={skillGapMutation.isPending || !jobDescription.trim()}
+                              className="border-cyan-300 dark:border-cyan-600 hover:bg-cyan-50 dark:hover:bg-cyan-900/30"
+                            >
+                              <Target className="w-4 h-4 mr-2" />
+                              {skillGapMutation.isPending ? "Analyzing..." : "Analyze Skills"}
+                            </Button>
+                          </div>
+
+                          <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                            Use the job description above to analyze skill gaps and get personalized learning recommendations.
+                          </p>
+
+                          {skillGapResults && (
+                            <div className="mt-6 space-y-4">
+                              <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
+                                <div className="flex items-center justify-between mb-4">
+                                  <h4 className="font-medium text-gray-900 dark:text-white">Skills Match</h4>
+                                  <span className="text-2xl font-bold text-green-600 dark:text-green-400">
+                                    {skillGapResults.overallMatch}%
+                                  </span>
+                                </div>
+                                <Progress value={skillGapResults.overallMatch} className="mb-4" />
+
+                                <div className="grid grid-cols-2 gap-4">
+                                  <div>
+                                    <h5 className="text-sm font-medium text-gray-900 dark:text-white mb-2">✅ Matched Skills</h5>
+                                    <div className="space-y-1">
+                                      {skillGapResults.matchedSkills?.slice(0, 4).map((skill: string, index: number) => (
+                                        <Badge key={index} variant="secondary" className="mr-1 mb-1 text-xs">
+                                          {skill}
+                                        </Badge>
+                                      ))}
+                                    </div>
+                                  </div>
+                                  <div>
+                                    <h5 className="text-sm font-medium text-gray-900 dark:text-white mb-2">🎯 Missing Skills</h5>
+                                    <div className="space-y-1">
+                                      {skillGapResults.missingSkills?.slice(0, 4).map((skill: string, index: number) => (
+                                        <Badge key={index} variant="destructive" className="mr-1 mb-1 text-xs">
+                                          {skill}
+                                        </Badge>
+                                      ))}
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+
+                              {/* Learning Paths */}
+                              {skillGapResults.learningPaths?.length > 0 && (
+                                <div className="space-y-3">
+                                  <h4 className="font-medium text-gray-900 dark:text-white">📚 Recommended Learning Paths</h4>
+                                  {skillGapResults.learningPaths.slice(0, 3).map((path: any, index: number) => (
+                                    <Card key={index} className="cursor-pointer hover:shadow-md transition-shadow">
+                                      <CardContent className="p-4">
+                                        <div className="flex items-center justify-between">
+                                          <div className="flex items-center space-x-3">
+                                            <div className="w-8 h-8 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center">
+                                              <BookOpen className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                                            </div>
+                                            <div>
+                                              <h5 className="font-medium text-gray-900 dark:text-white text-sm">{path.skill || path}</h5>
+                                              <p className="text-gray-500 dark:text-gray-400 text-xs">Online course • 2-4 weeks</p>
+                                            </div>
+                                          </div>
+                                          <ChevronRight className="w-4 h-4 text-gray-400" />
+                                        </div>
+                                      </CardContent>
+                                    </Card>
+                                  ))}
+                                </div>
+                              )}
                             </div>
                           )}
                         </CardContent>
@@ -1431,111 +1592,7 @@ export default function CareerCoach() {
                 </TabsContent>
 
 
-                {/* SKILLS TAB - Enhanced */}
-                <TabsContent value="skills" className="space-y-6 mt-0">
 
-
-                  {currentResume ? (
-                    <>
-                      <Card className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-cyan-200/40 dark:border-cyan-700/40">
-                        <CardContent className="p-6">
-                          <div className="flex items-center justify-between mb-4">
-                            <h3 className="font-semibold text-gray-900 dark:text-white">Job Requirements</h3>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              onClick={handleSkillGapAnalysis}
-                              disabled={skillGapMutation.isPending || !jobDescription.trim()}
-                              className="border-cyan-300 dark:border-cyan-600 hover:bg-cyan-50 dark:hover:bg-cyan-900/30"
-                            >
-                              <Target className="w-4 h-4 mr-2" />
-                              {skillGapMutation.isPending ? "Analyzing..." : "Analyze Skills"}
-                            </Button>
-                          </div>
-
-                          <Textarea
-                            placeholder="Paste job requirements or job description to analyze skill gaps..."
-                            value={jobDescription}
-                            onChange={(e) => setJobDescription(e.target.value)}
-                            rows={4}
-                          />
-
-                          {skillGapResults && (
-                            <div className="mt-6 space-y-4">
-                              <div className="bg-gray-50 dark:bg-gray-700 rounded-lg p-4">
-                                <div className="flex items-center justify-between mb-4">
-                                  <h4 className="font-medium text-gray-900 dark:text-white">Skills Match</h4>
-                                  <span className="text-2xl font-bold text-green-600 dark:text-green-400">
-                                    {skillGapResults.overallMatch}%
-                                  </span>
-                                </div>
-                                <Progress value={skillGapResults.overallMatch} className="mb-4" />
-
-                                <div className="grid grid-cols-2 gap-4">
-                                  <div>
-                                    <h5 className="text-sm font-medium text-gray-900 dark:text-white mb-2">✅ Matched Skills</h5>
-                                    <div className="space-y-1">
-                                      {skillGapResults.matchedSkills?.slice(0, 3).map((skill: string, index: number) => (
-                                        <Badge key={index} variant="secondary" className="mr-1 mb-1 text-xs">
-                                          {skill}
-                                        </Badge>
-                                      ))}
-                                    </div>
-                                  </div>
-                                  <div>
-                                    <h5 className="text-sm font-medium text-gray-900 dark:text-white mb-2">🎯 Missing Skills</h5>
-                                    <div className="space-y-1">
-                                      {skillGapResults.missingSkills?.slice(0, 3).map((skill: string, index: number) => (
-                                        <Badge key={index} variant="destructive" className="mr-1 mb-1 text-xs">
-                                          {skill}
-                                        </Badge>
-                                      ))}
-                                    </div>
-                                  </div>
-                                </div>
-                              </div>
-
-                              {/* Learning Paths */}
-                              {skillGapResults.learningPaths?.length > 0 && (
-                                <div className="space-y-3">
-                                  <h4 className="font-medium text-gray-900 dark:text-white">📚 Recommended Learning Paths</h4>
-                                  {skillGapResults.learningPaths.slice(0, 3).map((path: any, index: number) => (
-                                    <Card key={index} className="cursor-pointer hover:shadow-md transition-shadow">
-                                      <CardContent className="p-4">
-                                        <div className="flex items-center justify-between">
-                                          <div className="flex items-center space-x-3">
-                                            <div className="w-8 h-8 bg-blue-100 dark:bg-blue-900/30 rounded-lg flex items-center justify-center">
-                                              <BookOpen className="w-4 h-4 text-blue-600 dark:text-blue-400" />
-                                            </div>
-                                            <div>
-                                              <h5 className="font-medium text-gray-900 dark:text-white text-sm">{path.skill || path}</h5>
-                                              <p className="text-gray-500 dark:text-gray-400 text-xs">Online course • 2-4 weeks</p>
-                                            </div>
-                                          </div>
-                                          <ChevronRight className="w-4 h-4 text-gray-400" />
-                                        </div>
-                                      </CardContent>
-                                    </Card>
-                                  ))}
-                                </div>
-                              )}
-                            </div>
-                          )}
-                        </CardContent>
-                      </Card>
-                    </>
-                  ) : (
-                    <div className="text-center py-12">
-                      <Target className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                      <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">No Resume Uploaded</h3>
-                      <p className="text-gray-600 dark:text-gray-400 mb-6">Upload your resume in the Analyze tab first to analyze skill gaps against job requirements.</p>
-                      <Button variant="outline" onClick={() => setActiveTab("analyze")}>
-                        <BarChart3 className="w-4 h-4 mr-2" />
-                        Go to Analyze Tab
-                      </Button>
-                    </div>
-                  )}
-                </TabsContent>
 
                 {/* CAREER PLAN TAB - Comprehensive 8-Section Analysis */}
                 <TabsContent value="career-plan" className="space-y-6 mt-0">

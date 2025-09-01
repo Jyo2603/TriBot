@@ -31,9 +31,13 @@ Authentication uses Replit's OpenID Connect (OIDC) through Passport.js strategie
 The application features glass morphism styling with cyan-purple gradients and flowing wave backgrounds for visual consistency. It avoids card-based UI elements, prioritizing a clean, modern aesthetic. The landing page includes enhanced hero sections, interactive background icons, 3D flip animations for feature sections, and a consistent crown/trident icon system throughout the application for AI-powered features and branding.
 
 ### Feature Specifications
-- **Study Companion:** Document analysis, summarization, key idea extraction, flashcard generation, quiz creation. Enhanced with "Courses," "Study Groups," and "Mind Maps" tabs for comprehensive learning support.
+- **Study Companion:** Document analysis, summarization, key idea extraction, flashcard generation, quiz creation. Enhanced with "Courses," "Study Groups," and "Concept Maps" tabs for comprehensive learning support.
 - **Real-Time Expert Tutoring System:** Comprehensive database of 14 authentic tutors covering all 12 subjects (DSA, OS, CNS, Python, Engineering Math, Robotics, Biology, Anatomy, Physiology, Cloud Computing, DevOps, Quantum Computing) with verified pricing from platforms like Coding Ninjas ($60/hr), Scaler Academy ($300/hr), SANS Institute ($400/hr), Varsity Tutors ($90/hr), Wyzant ($70-85/hr), Great Learning ($125/hr), Edureka ($45/hr), and IBM Quantum (FREE-$200). Includes live interactive sessions, 1:1 mentorship, group classes, and real-world certifications.
-- **Career Coach:** Resume analysis with consistent scoring, skills assessment, real-time job search, manual resume building, and "Career Plan," "Salary," "Companies," and "Interview" tabs.
+- **Career Coach:** Streamlined 4-tab system with enhanced functionality:
+  - **Analyze Tab:** Comprehensive resume analysis, enhanced ATS analysis with certification scoring and area of expertise analysis, integrated skills gap analysis with learning path recommendations
+  - **Jobs Tab:** Real-time job search with location-based filtering
+  - **Builder Tab:** Manual resume building and editing
+  - **Additional Tabs:** Career Plan (8-section analysis), Salary insights, Companies research, Interview preparation
 - **Focus Planner:** Task management, including adding new tasks and viewing "Today's tasks."
 - **Profile Section:** Account settings (personal info, profile picture, security), notification settings, connected apps, data & privacy management, and OTP-verified password reset.
 - **Authentication System:** Robust login, logout, and password reset flows with proper session and token handling.

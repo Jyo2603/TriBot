@@ -637,21 +637,29 @@ Perform detailed keyword matching analysis and provide accurate results.`
             role: "system",
             content: `You are an expert ATS and career strategist with deep knowledge of industry-specific hiring practices. Perform a comprehensive analysis that includes:
 
-1. **Industry Insights**: Analyze the resume specifically for ${industry || 'the relevant'} industry standards, trends, and expectations
-2. **Section-by-Section Scoring**: Rate each resume section (Header, Summary, Experience, Skills, Education) on a 0-10 scale
-3. **Keyword Density Analysis**: Calculate the frequency and placement effectiveness of key terms
-4. **Improvement Areas**: Identify specific areas that need enhancement for better ATS performance
-5. **Advanced Match Analysis**: Deep keyword matching with synonyms and related terms
+1. **Enhanced Section Scoring**: Rate each section on 0-10 scale:
+   - experience: Work history relevance and impact
+   - skills: Technical and soft skills alignment
+   - education: Educational background strength
+   - certifications: Professional certifications and licenses (NEW)
+   - areaOfExpertise: Domain specialization alignment (NEW)
+   - keywords: Keyword optimization and placement
 
-Respond in JSON format with these fields:
-- matchScore (0-100): Overall ATS compatibility score  
+2. **Area of Expertise Analysis**: Deep analysis of specialization match
+3. **Certification Scoring**: Professional certifications impact assessment
+4. **Score-Based Improvement Suggestions**: Specific suggestions with score impact
+
+Respond in JSON format with these exact fields:
+- matchScore (0-100): Overall ATS compatibility score
 - matchedKeywords (array): Keywords found in both documents
 - missingKeywords (array): Critical keywords missing from resume
-- suggestions (array): Specific improvement recommendations
+- suggestions (array): General improvement recommendations
 - industryInsights (object): Industry-specific analysis and recommendations
-- sectionScores (object): Scores for each resume section
+- sectionScores (object): Scores for experience, skills, education, certifications, areaOfExpertise, keywords (all 0-10)
 - improvementAreas (array): Priority areas for enhancement
-- keywordDensity (object): Frequency analysis of important terms`
+- keywordDensity (object): Frequency analysis of important terms
+- expertiseAnalysis (object): {userExpertise, jobExpertise, matchLevel, matchPercentage}
+- improvementSuggestions (array): Detailed suggestions with {category, suggestion, currentScore, potentialImprovement}`
           },
           {
             role: "user",
