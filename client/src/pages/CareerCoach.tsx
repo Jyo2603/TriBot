@@ -3625,41 +3625,54 @@ export default function CareerCoach() {
                 {/* INTERVIEW TAB */}
                 <TabsContent value="interview" className="space-y-6 mt-0">
                   {/* Interview Preparation Header */}
-                  <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-emerald-500 via-teal-600 to-cyan-700 p-4 text-white">
-                    <div className="absolute inset-0 bg-black/20"></div>
-                    <div className="relative z-10">
-                      <h3 className="text-lg font-bold mb-1 flex items-center gap-2">
-                        <Users className="w-5 h-5" />
-                        Interview Mastery Center
-                      </h3>
-                      <p className="text-emerald-100 text-sm">
-                        AI-powered interview preparation with personalized feedback and company-specific guides
-                      </p>
-                    </div>
-                    {/* Decorative background elements */}
-                    <div className="absolute -top-2 -right-2 w-16 h-16 bg-white/10 rounded-full"></div>
-                    <div className="absolute -bottom-4 -left-4 w-12 h-12 bg-white/10 rounded-full"></div>
+                  <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl p-4 border border-gray-200/40 dark:border-gray-700/40">
+                    <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1 flex items-center gap-2">
+                      <Users className="w-5 h-5 text-gray-700 dark:text-gray-300" />
+                      Interview Preparation Center
+                    </h3>
+                    <p className="text-gray-600 dark:text-gray-400 text-sm">
+                      Comprehensive interview preparation with AI-powered practice and expert guidance
+                    </p>
                   </div>
 
                   {/* Feature Grid */}
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                     {/* 1. Mock Interview Simulator */}
-                    <div className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 rounded-xl p-4 border border-blue-200/60 dark:border-blue-700/60">
+                    <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl p-4 border border-gray-200/40 dark:border-gray-700/40">
                       <div className="flex items-center gap-3 mb-3">
-                        <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-indigo-500 rounded-lg flex items-center justify-center">
-                          <Camera className="w-5 h-5 text-white" />
+                        <div className="w-10 h-10 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
+                          <Camera className="w-5 h-5 text-gray-600 dark:text-gray-400" />
                         </div>
-                        <h4 className="font-bold text-blue-800 dark:text-blue-200 text-sm">Mock Interview Simulator</h4>
+                        <h4 className="font-bold text-gray-900 dark:text-white text-sm">Mock Interview Simulator</h4>
                       </div>
-                      <p className="text-xs text-gray-700 dark:text-gray-300 mb-3">
+                      <p className="text-xs text-gray-600 dark:text-gray-400 mb-3">
                         Practice with AI interviewer and get real-time feedback on your responses
                       </p>
                       <div className="space-y-2">
-                        <Button size="sm" className="w-full bg-blue-500 hover:bg-blue-600 text-white text-xs">
+                        <Button 
+                          size="sm" 
+                          className="w-full bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900 text-xs"
+                          onClick={() => {
+                            toast({
+                              title: "Technical Interview Starting",
+                              description: "Launching AI interviewer with technical questions...",
+                            });
+                          }}
+                        >
                           <Play className="w-3 h-3 mr-2" />
                           Start Technical Interview
                         </Button>
-                        <Button size="sm" variant="outline" className="w-full text-xs border-blue-300">
+                        <Button 
+                          size="sm" 
+                          variant="outline" 
+                          className="w-full text-xs border-gray-300 dark:border-gray-600"
+                          onClick={() => {
+                            toast({
+                              title: "Behavioral Interview Starting",
+                              description: "Launching AI interviewer with behavioral questions...",
+                            });
+                          }}
+                        >
                           <MessageSquare className="w-3 h-3 mr-2" />
                           Behavioral Interview
                         </Button>
@@ -3667,63 +3680,81 @@ export default function CareerCoach() {
                     </div>
 
                     {/* 2. Question Bank */}
-                    <div className="bg-gradient-to-br from-purple-50 to-violet-50 dark:from-purple-900/20 dark:to-violet-900/20 rounded-xl p-4 border border-purple-200/60 dark:border-purple-700/60">
+                    <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl p-4 border border-gray-200/40 dark:border-gray-700/40">
                       <div className="flex items-center gap-3 mb-3">
-                        <div className="w-10 h-10 bg-gradient-to-r from-purple-500 to-violet-500 rounded-lg flex items-center justify-center">
-                          <BookOpen className="w-5 h-5 text-white" />
+                        <div className="w-10 h-10 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
+                          <BookOpen className="w-5 h-5 text-gray-600 dark:text-gray-400" />
                         </div>
-                        <h4 className="font-bold text-purple-800 dark:text-purple-200 text-sm">Question Bank & Answers</h4>
+                        <h4 className="font-bold text-gray-900 dark:text-white text-sm">Question Bank & Answers</h4>
                       </div>
-                      <p className="text-xs text-gray-700 dark:text-gray-300 mb-3">
+                      <p className="text-xs text-gray-600 dark:text-gray-400 mb-3">
                         Curated questions with expert sample responses for every skill level
                       </p>
                       <div className="space-y-1 mb-3">
                         <div className="flex items-center justify-between text-xs">
                           <span className="text-gray-600 dark:text-gray-400">Technical</span>
-                          <Badge className="bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300 text-xs">125+</Badge>
+                          <Badge className="bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300 text-xs">125+</Badge>
                         </div>
                         <div className="flex items-center justify-between text-xs">
                           <span className="text-gray-600 dark:text-gray-400">Behavioral</span>
-                          <Badge className="bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300 text-xs">85+</Badge>
+                          <Badge className="bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300 text-xs">85+</Badge>
                         </div>
                       </div>
-                      <Button size="sm" className="w-full bg-purple-500 hover:bg-purple-600 text-white text-xs">
+                      <Button 
+                        size="sm" 
+                        className="w-full bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900 text-xs"
+                        onClick={() => {
+                          toast({
+                            title: "Question Bank Opening",
+                            description: "Accessing curated interview questions and expert answers...",
+                          });
+                        }}
+                      >
                         Browse Questions
                       </Button>
                     </div>
 
                     {/* 3. Company Interview Guides */}
-                    <div className="bg-gradient-to-br from-orange-50 to-red-50 dark:from-orange-900/20 dark:to-red-900/20 rounded-xl p-4 border border-orange-200/60 dark:border-orange-700/60">
+                    <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl p-4 border border-gray-200/40 dark:border-gray-700/40">
                       <div className="flex items-center gap-3 mb-3">
-                        <div className="w-10 h-10 bg-gradient-to-r from-orange-500 to-red-500 rounded-lg flex items-center justify-center">
-                          <Building className="w-5 h-5 text-white" />
+                        <div className="w-10 h-10 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
+                          <Building className="w-5 h-5 text-gray-600 dark:text-gray-400" />
                         </div>
-                        <h4 className="font-bold text-orange-800 dark:text-red-200 text-sm">Company Guides</h4>
+                        <h4 className="font-bold text-gray-900 dark:text-white text-sm">Company Guides</h4>
                       </div>
-                      <p className="text-xs text-gray-700 dark:text-gray-300 mb-3">
+                      <p className="text-xs text-gray-600 dark:text-gray-400 mb-3">
                         Specific interview processes and tips for top tech companies
                       </p>
                       <div className="grid grid-cols-2 gap-1 mb-3">
                         {["Google", "Meta", "Amazon", "Apple"].map((company) => (
-                          <div key={company} className="bg-white/60 dark:bg-gray-700/60 p-2 rounded text-center">
+                          <div key={company} className="bg-gray-50 dark:bg-gray-700/60 p-2 rounded text-center">
                             <span className="text-xs font-medium text-gray-700 dark:text-gray-300">{company}</span>
                           </div>
                         ))}
                       </div>
-                      <Button size="sm" className="w-full bg-orange-500 hover:bg-orange-600 text-white text-xs">
+                      <Button 
+                        size="sm" 
+                        className="w-full bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900 text-xs"
+                        onClick={() => {
+                          toast({
+                            title: "Company Guides Loading",
+                            description: "Opening comprehensive interview guides for top companies...",
+                          });
+                        }}
+                      >
                         View All Guides
                       </Button>
                     </div>
 
                     {/* 4. Communication Skills */}
-                    <div className="bg-gradient-to-br from-green-50 to-emerald-50 dark:from-green-900/20 dark:to-emerald-900/20 rounded-xl p-4 border border-green-200/60 dark:border-green-700/60">
+                    <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl p-4 border border-gray-200/40 dark:border-gray-700/40">
                       <div className="flex items-center gap-3 mb-3">
-                        <div className="w-10 h-10 bg-gradient-to-r from-green-500 to-emerald-500 rounded-lg flex items-center justify-center">
-                          <Video className="w-5 h-5 text-white" />
+                        <div className="w-10 h-10 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
+                          <Video className="w-5 h-5 text-gray-600 dark:text-gray-400" />
                         </div>
-                        <h4 className="font-bold text-green-800 dark:text-green-200 text-sm">Communication Tips</h4>
+                        <h4 className="font-bold text-gray-900 dark:text-white text-sm">Communication Skills</h4>
                       </div>
-                      <p className="text-xs text-gray-700 dark:text-gray-300 mb-3">
+                      <p className="text-xs text-gray-600 dark:text-gray-400 mb-3">
                         Body language, voice modulation, and confidence building techniques
                       </p>
                       <div className="space-y-1 mb-3">
@@ -3731,84 +3762,145 @@ export default function CareerCoach() {
                         <div className="text-xs text-gray-600 dark:text-gray-400">• Body language analysis</div>
                         <div className="text-xs text-gray-600 dark:text-gray-400">• Confidence building</div>
                       </div>
-                      <Button size="sm" className="w-full bg-green-500 hover:bg-green-600 text-white text-xs">
+                      <Button 
+                        size="sm" 
+                        className="w-full bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900 text-xs"
+                        onClick={() => {
+                          toast({
+                            title: "Practice Sessions Starting",
+                            description: "Launching communication skills training modules...",
+                          });
+                        }}
+                      >
                         Practice Sessions
                       </Button>
                     </div>
 
                     {/* 5. Salary Negotiation */}
-                    <div className="bg-gradient-to-br from-yellow-50 to-amber-50 dark:from-yellow-900/20 dark:to-amber-900/20 rounded-xl p-4 border border-yellow-200/60 dark:border-yellow-700/60">
+                    <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl p-4 border border-gray-200/40 dark:border-gray-700/40">
                       <div className="flex items-center gap-3 mb-3">
-                        <div className="w-10 h-10 bg-gradient-to-r from-yellow-500 to-amber-500 rounded-lg flex items-center justify-center">
-                          <DollarSign className="w-5 h-5 text-white" />
+                        <div className="w-10 h-10 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
+                          <DollarSign className="w-5 h-5 text-gray-600 dark:text-gray-400" />
                         </div>
-                        <h4 className="font-bold text-yellow-800 dark:text-yellow-200 text-sm">Salary Negotiation</h4>
+                        <h4 className="font-bold text-gray-900 dark:text-white text-sm">Salary Negotiation</h4>
                       </div>
-                      <p className="text-xs text-gray-700 dark:text-gray-300 mb-3">
+                      <p className="text-xs text-gray-600 dark:text-gray-400 mb-3">
                         Data-driven negotiation strategies and market benchmarks
                       </p>
                       <div className="space-y-1 mb-3">
                         <div className="flex items-center justify-between text-xs">
                           <span className="text-gray-600 dark:text-gray-400">Your Level</span>
-                          <Badge className="bg-yellow-100 text-yellow-800 dark:bg-yellow-900/30 dark:text-yellow-300 text-xs">Mid-Level</Badge>
+                          <Badge className="bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300 text-xs">Mid-Level</Badge>
                         </div>
                         <div className="flex items-center justify-between text-xs">
                           <span className="text-gray-600 dark:text-gray-400">Market Rate</span>
-                          <span className="text-yellow-600 dark:text-yellow-400 font-medium">$85-120K</span>
+                          <span className="text-gray-900 dark:text-gray-100 font-medium">$85-120K</span>
                         </div>
                       </div>
-                      <Button size="sm" className="w-full bg-yellow-500 hover:bg-yellow-600 text-white text-xs">
+                      <Button 
+                        size="sm" 
+                        className="w-full bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900 text-xs"
+                        onClick={() => {
+                          toast({
+                            title: "Strategy Builder Opening",
+                            description: "Creating personalized salary negotiation strategy...",
+                          });
+                        }}
+                      >
                         Build Strategy
                       </Button>
                     </div>
 
                     {/* 6. Interview Analytics */}
-                    <div className="bg-gradient-to-br from-teal-50 to-cyan-50 dark:from-teal-900/20 dark:to-cyan-900/20 rounded-xl p-4 border border-teal-200/60 dark:border-teal-700/60">
+                    <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl p-4 border border-gray-200/40 dark:border-gray-700/40">
                       <div className="flex items-center gap-3 mb-3">
-                        <div className="w-10 h-10 bg-gradient-to-r from-teal-500 to-cyan-500 rounded-lg flex items-center justify-center">
-                          <BarChart className="w-5 h-5 text-white" />
+                        <div className="w-10 h-10 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
+                          <BarChart className="w-5 h-5 text-gray-600 dark:text-gray-400" />
                         </div>
-                        <h4 className="font-bold text-teal-800 dark:text-teal-200 text-sm">Performance Analytics</h4>
+                        <h4 className="font-bold text-gray-900 dark:text-white text-sm">Performance Analytics</h4>
                       </div>
-                      <p className="text-xs text-gray-700 dark:text-gray-300 mb-3">
+                      <p className="text-xs text-gray-600 dark:text-gray-400 mb-3">
                         Track your progress and identify areas for improvement
                       </p>
                       <div className="space-y-1 mb-3">
                         <div className="flex items-center justify-between text-xs">
                           <span className="text-gray-600 dark:text-gray-400">Mock Interviews</span>
-                          <span className="text-teal-600 dark:text-teal-400 font-medium">0</span>
+                          <span className="text-gray-900 dark:text-gray-100 font-medium">0</span>
                         </div>
                         <div className="flex items-center justify-between text-xs">
                           <span className="text-gray-600 dark:text-gray-400">Success Rate</span>
-                          <span className="text-teal-600 dark:text-teal-400 font-medium">--</span>
+                          <span className="text-gray-900 dark:text-gray-100 font-medium">--</span>
                         </div>
                       </div>
-                      <Button size="sm" className="w-full bg-teal-500 hover:bg-teal-600 text-white text-xs">
+                      <Button 
+                        size="sm" 
+                        className="w-full bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900 text-xs"
+                        onClick={() => {
+                          toast({
+                            title: "Analytics Dashboard Opening",
+                            description: "Loading your interview performance metrics and insights...",
+                          });
+                        }}
+                      >
                         View Progress
                       </Button>
                     </div>
                   </div>
 
-                  {/* Recent Practice Sessions */}
+                  {/* Quick Start Section */}
                   <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl p-4 border border-gray-200/40 dark:border-gray-700/40">
                     <h4 className="font-bold text-gray-900 dark:text-white mb-3 flex items-center gap-2">
-                      <Clock className="w-5 h-5 text-indigo-500" />
-                      Recent Practice Sessions
+                      <Clock className="w-5 h-5 text-gray-600 dark:text-gray-400" />
+                      Quick Start
                     </h4>
-                    <div className="text-center py-8">
-                      <div className="w-16 h-16 bg-gradient-to-r from-indigo-500 to-purple-500 rounded-full mx-auto mb-3 flex items-center justify-center">
-                        <Users className="w-8 h-8 text-white" />
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <div className="text-center p-4">
+                        <div className="w-12 h-12 bg-gray-100 dark:bg-gray-700 rounded-full mx-auto mb-3 flex items-center justify-center">
+                          <Play className="w-6 h-6 text-gray-600 dark:text-gray-400" />
+                        </div>
+                        <h5 className="font-semibold text-gray-900 dark:text-white mb-2">
+                          Start Mock Interview
+                        </h5>
+                        <p className="text-gray-600 dark:text-gray-400 mb-3 text-sm">
+                          Begin with AI-powered practice session
+                        </p>
+                        <Button 
+                          className="bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900"
+                          onClick={() => {
+                            toast({
+                              title: "Mock Interview Starting",
+                              description: "Launching comprehensive interview simulation...",
+                            });
+                          }}
+                        >
+                          <Play className="w-4 h-4 mr-2" />
+                          Start Now
+                        </Button>
                       </div>
-                      <h5 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
-                        Start Your First Mock Interview
-                      </h5>
-                      <p className="text-gray-600 dark:text-gray-300 mb-4 max-w-md mx-auto text-sm">
-                        Begin with our AI-powered interview simulator to practice and receive personalized feedback
-                      </p>
-                      <Button className="bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 text-white">
-                        <Play className="w-4 h-4 mr-2" />
-                        Start Mock Interview
-                      </Button>
+                      <div className="text-center p-4">
+                        <div className="w-12 h-12 bg-gray-100 dark:bg-gray-700 rounded-full mx-auto mb-3 flex items-center justify-center">
+                          <BookOpen className="w-6 h-6 text-gray-600 dark:text-gray-400" />
+                        </div>
+                        <h5 className="font-semibold text-gray-900 dark:text-white mb-2">
+                          Study Questions
+                        </h5>
+                        <p className="text-gray-600 dark:text-gray-400 mb-3 text-sm">
+                          Review common interview questions
+                        </p>
+                        <Button 
+                          variant="outline" 
+                          className="border-gray-300 dark:border-gray-600"
+                          onClick={() => {
+                            toast({
+                              title: "Question Library Opening",
+                              description: "Accessing interview question database...",
+                            });
+                          }}
+                        >
+                          <BookOpen className="w-4 h-4 mr-2" />
+                          Browse Now
+                        </Button>
+                      </div>
                     </div>
                   </div>
                 </TabsContent>
