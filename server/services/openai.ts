@@ -2048,6 +2048,58 @@ Make the plan specific, actionable, and fully personalized to my resume content.
       throw new Error('Failed to generate personalized career plan');
     }
   }
+
+  async searchStudyGroups(query: string): Promise<any[]> {
+    try {
+      const prompt = `Find real, active study groups for "${query}". Return a JSON array of study groups with this exact structure:
+      [
+        {
+          "name": "Study Group Name",
+          "platform": "Discord/Telegram/Slack/Reddit/etc",
+          "type": "Open Community/Cohort-based/Premium/Private",
+          "members": "Member count (e.g., '15,000+', '500 active')",
+          "description": "Brief description of what the group focuses on",
+          "schedule": "When they meet or are active (optional)",
+          "status": "LIVE/ACTIVE/SCHEDULED",
+          "link": "Real link to join the group"
+        }
+      ]
+      
+      Important requirements:
+      - Find REAL study groups that actually exist
+      - Include verified Discord servers, Telegram groups, Reddit communities, Slack workspaces
+      - Provide actual working links 
+      - Focus on active communities with good member engagement
+      - Include diverse platforms (Discord, Telegram, Reddit, Slack, etc.)
+      - For programming topics, include coding communities
+      - For academic subjects, include student study groups
+      - Return 3-6 relevant groups maximum
+      
+      Subject: ${query}`;
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+        messages: [
+          {
+            role: "system",
+            content: "You are an expert at finding real, active online study communities. Always provide authentic, working links to actual study groups."
+          },
+          {
+            role: "user",
+            content: prompt
+          }
+        ],
+        response_format: { type: "json_object" },
+        temperature: 0.3,
+      });
+
+      const result = JSON.parse(response.choices[0].message.content || '{"groups": []}');
+      return result.groups || result || [];
+    } catch (error) {
+      console.error('Error searching study groups:', error);
+      return [];
+    }
+  }
 }
 
 export const openaiService = new OpenAIService();

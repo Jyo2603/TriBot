@@ -52,6 +52,43 @@ export default function StudyCompanion() {
   
   // Study Groups search state
   const [groupsSearchQuery, setGroupsSearchQuery] = useState("");
+  const [searchedGroups, setSearchedGroups] = useState<any[]>([]);
+  const [isSearchingGroups, setIsSearchingGroups] = useState(false);
+
+  // Search for study groups based on query
+  const searchStudyGroups = async (query: string) => {
+    if (!query.trim()) {
+      setSearchedGroups([]);
+      return;
+    }
+
+    setIsSearchingGroups(true);
+    try {
+      const response = await apiRequest('/api/study/groups/search', {
+        method: 'POST',
+        body: JSON.stringify({ query })
+      });
+      setSearchedGroups(response.groups || []);
+    } catch (error) {
+      console.error('Error searching study groups:', error);
+      setSearchedGroups([]);
+    } finally {
+      setIsSearchingGroups(false);
+    }
+  };
+
+  // Search groups when query changes with debounce
+  React.useEffect(() => {
+    const timer = setTimeout(() => {
+      if (groupsSearchQuery.trim()) {
+        searchStudyGroups(groupsSearchQuery);
+      } else {
+        setSearchedGroups([]);
+      }
+    }, 500);
+
+    return () => clearTimeout(timer);
+  }, [groupsSearchQuery]);
 
 
 
@@ -1613,24 +1650,72 @@ export default function StudyCompanion() {
                           <div className="relative">
                             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                             <Input
-                              placeholder="Find study groups for [SUBJECT NAME]..."
+                              placeholder="Search for any subject (e.g., JavaScript, Machine Learning, Biology)..."
                               value={groupsSearchQuery}
                               onChange={(e) => setGroupsSearchQuery(e.target.value)}
                               className="pl-10 bg-white/70 dark:bg-gray-800/70 backdrop-blur-sm"
                             />
+                            {isSearchingGroups && (
+                              <div className="absolute right-3 top-1/2 transform -translate-y-1/2">
+                                <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-cyan-500"></div>
+                              </div>
+                            )}
                           </div>
                         </div>
 
-                        {/* Real-Time Study Groups List */}
-                        <div className="space-y-4">
+                        {/* Dynamic Search Results */}
+                        {groupsSearchQuery.trim() && searchedGroups.length > 0 ? (
+                          <div className="space-y-4">
+                            <h4 className="font-semibold text-gray-900 dark:text-white mb-4">
+                              Study Groups for "{groupsSearchQuery}" ({searchedGroups.length} found)
+                            </h4>
+                            {searchedGroups.map((group, index) => (
+                              <div key={index} className="bg-gradient-to-r from-cyan-50 to-blue-50 dark:from-cyan-900/20 dark:to-blue-900/20 p-4 rounded-lg border border-cyan-200/40 dark:border-cyan-700/40">
+                                <div className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border-l-4 border-cyan-500">
+                                  <div className="flex items-center justify-between mb-2">
+                                    <h5 className="font-semibold text-gray-900 dark:text-white">{group.name}</h5>
+                                    <Badge className={`${group.status === 'LIVE' ? 'bg-green-100 text-green-800 dark:bg-green-900/30 dark:text-green-300' : 
+                                                      group.status === 'ACTIVE' ? 'bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300' : 
+                                                      'bg-gray-100 text-gray-800 dark:bg-gray-900/30 dark:text-gray-300'}`}>
+                                      {group.status}
+                                    </Badge>
+                                  </div>
+                                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                    <strong>Platform:</strong> {group.platform} | <strong>Type:</strong> {group.type} | <strong>Members:</strong> {group.members}
+                                  </p>
+                                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                    <strong>Description:</strong> {group.description}
+                                  </p>
+                                  {group.schedule && (
+                                    <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                      <strong>Schedule:</strong> {group.schedule}
+                                    </p>
+                                  )}
+                                  <a href={group.link} target="_blank" rel="noopener noreferrer" 
+                                     className="inline-flex items-center text-cyan-600 dark:text-cyan-400 hover:underline text-sm font-medium">
+                                    <MessageCircle className="w-3 h-3 mr-1" />
+                                    Join {group.platform}
+                                  </a>
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        ) : groupsSearchQuery.trim() && searchedGroups.length === 0 && !isSearchingGroups ? (
+                          <div className="text-center py-12 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 to-gray-900 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600">
+                            <Users className="w-16 h-16 text-gray-400 mx-auto mb-4" />
+                            <h4 className="font-semibold text-gray-900 dark:text-white mb-2">No Study Groups Found</h4>
+                            <p className="text-gray-600 dark:text-gray-400 mb-4 max-w-md mx-auto">
+                              Try searching for a different subject or check the default groups below
+                            </p>
+                          </div>
+                        ) : (
+                          <div className="space-y-4">
+                            <h4 className="font-semibold text-gray-900 dark:text-white mb-4">
+                              Popular Study Groups
+                            </h4>
                           
                           {/* DSA Groups */}
-                          {(!groupsSearchQuery || 
-                            'dsa data structures algorithms leetcode codechef scaler programming competitive coding'.includes(groupsSearchQuery.toLowerCase()) ||
-                            groupsSearchQuery.toLowerCase().includes('dsa') ||
-                            groupsSearchQuery.toLowerCase().includes('algorithm') ||
-                            groupsSearchQuery.toLowerCase().includes('data structure')
-                          ) && (
+                          {(!groupsSearchQuery) && (
                           <div className="bg-gradient-to-r from-blue-50 to-cyan-50 dark:from-blue-900/20 dark:to-cyan-900/20 p-4 rounded-lg border border-blue-200/40 dark:border-blue-700/40">
                             <h4 className="font-semibold text-blue-800 dark:text-blue-300 mb-3 flex items-center gap-2">
                               <Users className="w-4 h-4" />
@@ -1952,7 +2037,8 @@ export default function StudyCompanion() {
                             </div>
                           </div>
                           )}
-                        </div>
+                          </div>
+                        )}
 
                         {/* No Results Message */}
                         {groupsSearchQuery && 

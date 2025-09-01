@@ -275,6 +275,23 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Study Groups Search endpoint
+  app.post('/api/study/groups/search', authenticateToken, async (req, res) => {
+    try {
+      const { query } = req.body;
+      
+      if (!query) {
+        return res.status(400).json({ error: 'Search query required' });
+      }
+
+      const groups = await openaiService.searchStudyGroups(query);
+      res.json({ groups });
+    } catch (error) {
+      console.error('Error searching study groups:', error);
+      res.status(500).json({ error: 'Internal server error' });
+    }
+  });
+
   app.delete('/api/study/sets/:id', authenticateToken, async (req, res) => {
     const authenticatedReq = req as AuthenticatedRequest;
     try {
