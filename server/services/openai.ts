@@ -2078,7 +2078,7 @@ Make the plan specific, actionable, and fully personalized to my resume content.
       Subject: ${query}`;
 
       const response = await openai.chat.completions.create({
-        model: "gpt-5", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+        model: "gpt-4o", // Using gpt-4o as gpt-5 doesn't support custom temperature
         messages: [
           {
             role: "system",

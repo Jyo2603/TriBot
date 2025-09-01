@@ -2040,27 +2040,7 @@ export default function StudyCompanion() {
                           </div>
                         )}
 
-                        {/* No Results Message */}
-                        {groupsSearchQuery && 
-                         !('dsa data structures algorithms leetcode codechef scaler programming competitive coding python freecodecamp discord development quantum computing qiskit ibm physics slack telegram research devops cloud aws docker kubernetes infrastructure deployment biology medical anatomy physiology med school mcat study together coursera general academic cross subject community'.includes(groupsSearchQuery.toLowerCase()) ||
-                           ['dsa', 'algorithm', 'data structure', 'python', 'programming', 'quantum', 'qiskit', 'devops', 'cloud', 'aws', 'biology', 'medical', 'anatomy', 'physiology', 'study', 'general', 'coursera'].some(term => groupsSearchQuery.toLowerCase().includes(term))
-                         ) && (
-                          <div className="text-center py-8 bg-gray-50 dark:bg-gray-800/50 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600">
-                            <Search className="w-12 h-12 text-gray-400 mx-auto mb-3" />
-                            <h4 className="font-semibold text-gray-700 dark:text-gray-300 mb-2">No study groups found</h4>
-                            <p className="text-gray-500 dark:text-gray-400 text-sm mb-4">
-                              Try searching for: DSA, Python, Quantum Computing, DevOps, Biology, or general study topics
-                            </p>
-                            <Button 
-                              variant="outline" 
-                              size="sm"
-                              onClick={() => setGroupsSearchQuery("")}
-                              className="text-xs"
-                            >
-                              Clear Search
-                            </Button>
-                          </div>
-                        )}
+
 
                         {/* Highlight Box */}
                         <div className="mt-6 bg-gradient-to-r from-cyan-50 to-blue-50 dark:from-cyan-900/20 dark:to-blue-900/20 p-4 rounded-lg border border-cyan-200/40 dark:border-cyan-700/40">
