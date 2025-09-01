@@ -3733,8 +3733,7 @@ export default function CareerCoach() {
                         </Button>
                         <Button 
                           size="sm" 
-                          variant="outline" 
-                          className="w-full border-gray-300 dark:border-gray-600"
+                          className="w-full bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900"
                           onClick={() => {
                             setInterviewType('behavioral');
                             setShowMockInterview(true);
@@ -3928,8 +3927,7 @@ export default function CareerCoach() {
                           Review common interview questions
                         </p>
                         <Button 
-                          variant="outline" 
-                          className="border-gray-300 dark:border-gray-600"
+                          className="bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900"
                           onClick={() => setShowQuestionBank(true)}
                         >
                           <BookOpen className="w-4 h-4 mr-2" />
