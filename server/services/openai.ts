@@ -2051,31 +2051,32 @@ Make the plan specific, actionable, and fully personalized to my resume content.
 
   async searchStudyGroups(query: string): Promise<any[]> {
     try {
-      const prompt = `Find real, active study groups for "${query}". Return a JSON array of study groups with this exact structure:
-      [
-        {
-          "name": "Study Group Name",
-          "platform": "Discord/Telegram/Slack/Reddit/etc",
-          "type": "Open Community/Cohort-based/Premium/Private",
-          "members": "Member count (e.g., '15,000+', '500 active')",
-          "description": "Brief description of what the group focuses on",
-          "schedule": "When they meet or are active (optional)",
-          "status": "LIVE/ACTIVE/SCHEDULED",
-          "link": "Real link to join the group"
-        }
-      ]
-      
-      Important requirements:
-      - Find REAL study groups that actually exist
-      - Include verified Discord servers, Telegram groups, Reddit communities, Slack workspaces
-      - Provide actual working links 
-      - Focus on active communities with good member engagement
-      - Include diverse platforms (Discord, Telegram, Reddit, Slack, etc.)
-      - For programming topics, include coding communities
-      - For academic subjects, include student study groups
-      - Return 3-6 relevant groups maximum
-      
-      Subject: ${query}`;
+      const prompt = `Find real, active study groups for "${query}". You must respond with JSON in this EXACT format:
+
+{
+  "groups": [
+    {
+      "name": "Study Group Name",
+      "platform": "Discord/Telegram/Slack/Reddit/etc",
+      "type": "Open Community/Cohort-based/Premium/Private",
+      "members": "Member count (e.g., '15,000+', '500 active')",
+      "description": "Brief description of what the group focuses on",
+      "schedule": "When they meet or are active",
+      "status": "LIVE/ACTIVE/SCHEDULED",
+      "link": "Real link to join the group"
+    }
+  ]
+}
+
+Requirements:
+- Find REAL study groups that actually exist
+- Include Discord servers, Telegram groups, Reddit communities, Slack workspaces
+- Provide actual working links to join
+- Focus on active communities with good engagement
+- Return 3-6 relevant groups maximum
+- Always use the exact JSON structure shown above
+
+Subject: ${query}`;
 
       const response = await openai.chat.completions.create({
         model: "gpt-4o", // Using gpt-4o as gpt-5 doesn't support custom temperature
@@ -2093,8 +2094,27 @@ Make the plan specific, actionable, and fully personalized to my resume content.
         temperature: 0.3,
       });
 
-      const result = JSON.parse(response.choices[0].message.content || '{"groups": []}');
-      return result.groups || result || [];
+      const content = response.choices[0].message.content || '{"groups": []}';
+      console.log('Raw AI response for study groups:', content);
+      
+      const result = JSON.parse(content);
+      console.log('Parsed study groups result:', result);
+      
+      // Handle different response formats
+      let groups = [];
+      if (result.groups) {
+        groups = Array.isArray(result.groups) ? result.groups : [];
+      } else if (result.studyGroups) {
+        groups = Array.isArray(result.studyGroups) ? result.studyGroups : [];
+      } else if (Array.isArray(result)) {
+        groups = result;
+      } else if (result.name && result.platform) {
+        // Single group object
+        groups = [result];
+      }
+      
+      console.log('Final groups array:', groups);
+      return groups;
     } catch (error) {
       console.error('Error searching study groups:', error);
       return [];
