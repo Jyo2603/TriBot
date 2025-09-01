@@ -2232,6 +2232,117 @@ Make the plan specific, actionable, and fully personalized to my resume content.
     // Default to programming groups if no specific match
     return realGroups.programming;
   }
+
+  // Generate interview questions dynamically
+  async generateInterviewQuestions(type: 'technical' | 'behavioral', count: number = 5) {
+    try {
+      const prompt = type === 'technical' 
+        ? `Generate ${count} diverse technical interview questions suitable for software developers. Include questions covering:
+           - Programming concepts and algorithms
+           - System design and architecture
+           - Database optimization and design
+           - API development and best practices
+           - Performance optimization
+           - Code review and debugging
+           
+           Make questions practical and realistic for actual interviews. Vary difficulty levels.
+           Return as JSON array: {"questions": [{"question": "...", "difficulty": "easy|medium|hard", "category": "..."}]}`
+        : `Generate ${count} diverse behavioral interview questions using the STAR method. Include questions covering:
+           - Teamwork and collaboration
+           - Leadership and initiative
+           - Problem-solving and adaptability
+           - Communication and conflict resolution
+           - Learning and growth mindset
+           - Project management and deadlines
+           
+           Make questions realistic for professional interviews.
+           Return as JSON array: {"questions": [{"question": "...", "focus_area": "...", "follow_up": "..."}]}`;
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "system",
+            content: "You are an expert interviewer who creates realistic, professional interview questions. Generate high-quality questions that would be asked in actual job interviews."
+          },
+          {
+            role: "user",
+            content: prompt
+          }
+        ],
+        response_format: { type: "json_object" },
+        temperature: 0.8
+      });
+
+      const result = JSON.parse(response.choices[0].message.content);
+      return result.questions || result;
+    } catch (error) {
+      console.error('Error generating interview questions:', error);
+      throw new Error('Failed to generate interview questions');
+    }
+  }
+
+  // Generate comprehensive question bank
+  async generateQuestionBank(type: 'technical' | 'behavioral') {
+    try {
+      const prompt = type === 'technical'
+        ? `Generate a comprehensive technical interview question bank with exactly 50 questions and detailed answers.
+
+           CATEGORIES TO COVER (10 questions each):
+           1. Data Structures & Algorithms
+           2. System Design & Architecture  
+           3. Database Design & Optimization
+           4. API Development & Web Services
+           5. Programming Languages & Frameworks
+
+           For each question, provide:
+           - Clear, practical question
+           - Detailed sample answer (2-3 paragraphs)
+           - Key points to cover
+           - Difficulty level (Junior/Mid/Senior)
+           - Technology tags
+
+           Return as JSON: {"questions": [{"id": 1, "question": "...", "answer": "...", "key_points": ["..."], "difficulty": "...", "category": "...", "tags": ["..."]}]}`
+        : `Generate a comprehensive behavioral interview question bank with exactly 50 questions and guidance.
+
+           CATEGORIES TO COVER (10 questions each):
+           1. Leadership & Initiative
+           2. Teamwork & Collaboration
+           3. Problem-Solving & Adaptability
+           4. Communication & Conflict Resolution
+           5. Learning & Professional Growth
+
+           For each question, provide:
+           - STAR-method question
+           - Sample response structure
+           - Key evaluation points
+           - Follow-up questions
+           - Common mistakes to avoid
+
+           Return as JSON: {"questions": [{"id": 1, "question": "...", "sample_structure": "...", "evaluation_points": ["..."], "follow_ups": ["..."], "category": "...", "tips": ["..."]}]}`;
+
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o",
+        messages: [
+          {
+            role: "system", 
+            content: "You are an expert interviewer and career coach who creates comprehensive interview preparation materials. Generate professional, realistic questions with detailed guidance."
+          },
+          {
+            role: "user",
+            content: prompt
+          }
+        ],
+        response_format: { type: "json_object" },
+        temperature: 0.7
+      });
+
+      return JSON.parse(response.choices[0].message.content);
+    } catch (error) {
+      console.error('Error generating question bank:', error);
+      throw new Error('Failed to generate question bank');
+    }
+  }
 }
 
 export const openaiService = new OpenAIService();

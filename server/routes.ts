@@ -4738,6 +4738,40 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  // Generate dynamic interview questions
+  app.post('/api/interview/generate-questions', authenticateToken, async (req, res) => {
+    try {
+      const { type, count = 5 } = req.body;
+
+      if (!type || !['technical', 'behavioral'].includes(type)) {
+        return res.status(400).json({ message: 'Valid interview type (technical/behavioral) is required' });
+      }
+
+      const questions = await openaiService.generateInterviewQuestions(type, count);
+      res.json({ questions });
+    } catch (error) {
+      console.error('Error generating interview questions:', error);
+      res.status(500).json({ message: 'Failed to generate interview questions' });
+    }
+  });
+
+  // Generate comprehensive question bank
+  app.post('/api/interview/question-bank', authenticateToken, async (req, res) => {
+    try {
+      const { type } = req.body;
+
+      if (!type || !['technical', 'behavioral'].includes(type)) {
+        return res.status(400).json({ message: 'Valid interview type (technical/behavioral) is required' });
+      }
+
+      const questionBank = await openaiService.generateQuestionBank(type);
+      res.json(questionBank);
+    } catch (error) {
+      console.error('Error generating question bank:', error);
+      res.status(500).json({ message: 'Failed to generate question bank' });
+    }
+  });
+
   const httpServer = createServer(app);
 
   // WebSocket server for real-time tutoring sessions

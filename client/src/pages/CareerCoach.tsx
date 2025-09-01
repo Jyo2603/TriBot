@@ -48,6 +48,9 @@ export default function CareerCoach() {
   const [showAnalytics, setShowAnalytics] = useState(false);
   const [interviewType, setInterviewType] = useState<'technical' | 'behavioral'>('technical');
   const [currentQuestion, setCurrentQuestion] = useState(0);
+  const [interviewQuestions, setInterviewQuestions] = useState<any[]>([]);
+  const [questionBank, setQuestionBank] = useState<any>(null);
+  const [isLoadingQuestions, setIsLoadingQuestions] = useState(false);
   const [selectedCompany, setSelectedCompany] = useState('');
   
   // New states for enhanced features
@@ -225,6 +228,53 @@ export default function CareerCoach() {
       });
     }
   });
+
+  // Interview questions generation mutations
+  const generateQuestionsMutation = useMutation({
+    mutationFn: async (data: { type: 'technical' | 'behavioral', count?: number }) => {
+      return apiRequest('/api/interview/generate-questions', {
+        method: 'POST',
+        body: JSON.stringify(data)
+      });
+    },
+    onSuccess: (result) => {
+      setInterviewQuestions(result.questions);
+      setCurrentQuestion(0);
+    },
+    onError: (error: any) => {
+      console.error('Question generation error:', error);
+    }
+  });
+
+  const generateQuestionBankMutation = useMutation({
+    mutationFn: async (data: { type: 'technical' | 'behavioral' }) => {
+      return apiRequest('/api/interview/question-bank', {
+        method: 'POST',
+        body: JSON.stringify(data)
+      });
+    },
+    onSuccess: (result) => {
+      setQuestionBank(result);
+    },
+    onError: (error: any) => {
+      console.error('Question bank generation error:', error);
+    }
+  });
+
+  // Generate new questions when interview type changes or when starting interview
+  const generateNewQuestions = async (type: 'technical' | 'behavioral') => {
+    setIsLoadingQuestions(true);
+    try {
+      await generateQuestionsMutation.mutateAsync({ type, count: 5 });
+    } finally {
+      setIsLoadingQuestions(false);
+    }
+  };
+
+  // Generate question bank for browsing
+  const generateQuestionBankData = async (type: 'technical' | 'behavioral') => {
+    await generateQuestionBankMutation.mutateAsync({ type });
+  };
 
   // Job Search Mutation
   const jobSearchMutation = useMutation({
@@ -3723,24 +3773,28 @@ export default function CareerCoach() {
                         <Button 
                           size="sm" 
                           className="w-full bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900"
-                          onClick={() => {
+                          onClick={async () => {
                             setInterviewType('technical');
+                            await generateNewQuestions('technical');
                             setShowMockInterview(true);
                           }}
+                          disabled={isLoadingQuestions}
                         >
                           <Play className="w-4 h-4 mr-2" />
-                          Start Technical Interview
+                          {isLoadingQuestions && interviewType === 'technical' ? 'Generating...' : 'Start Technical Interview'}
                         </Button>
                         <Button 
                           size="sm" 
                           className="w-full bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900"
-                          onClick={() => {
+                          onClick={async () => {
                             setInterviewType('behavioral');
+                            await generateNewQuestions('behavioral');
                             setShowMockInterview(true);
                           }}
+                          disabled={isLoadingQuestions}
                         >
                           <MessageSquare className="w-4 h-4 mr-2" />
-                          Behavioral Interview
+                          {isLoadingQuestions && interviewType === 'behavioral' ? 'Generating...' : 'Behavioral Interview'}
                         </Button>
                       </div>
                     </div>
@@ -3929,9 +3983,10 @@ export default function CareerCoach() {
                         <Button 
                           className="bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900"
                           onClick={() => setShowQuestionBank(true)}
+                          disabled={generateQuestionBankMutation.isPending}
                         >
                           <BookOpen className="w-4 h-4 mr-2" />
-                          Browse Now
+                          {generateQuestionBankMutation.isPending ? 'Loading...' : 'Browse Now'}
                         </Button>
                       </div>
                     </div>
@@ -3960,46 +4015,70 @@ export default function CareerCoach() {
             <div className="flex gap-4">
               <Button 
                 variant={interviewType === 'technical' ? 'default' : 'outline'}
-                onClick={() => setInterviewType('technical')}
+                onClick={async () => {
+                  setInterviewType('technical');
+                  await generateNewQuestions('technical');
+                }}
                 className="flex-1"
+                disabled={isLoadingQuestions}
               >
-                Technical Interview
+                {isLoadingQuestions && interviewType === 'technical' ? 'Generating...' : 'Technical Interview'}
               </Button>
               <Button 
                 variant={interviewType === 'behavioral' ? 'default' : 'outline'}
-                onClick={() => setInterviewType('behavioral')}
+                onClick={async () => {
+                  setInterviewType('behavioral');
+                  await generateNewQuestions('behavioral');
+                }}
                 className="flex-1"
+                disabled={isLoadingQuestions}
               >
-                Behavioral Interview
+                {isLoadingQuestions && interviewType === 'behavioral' ? 'Generating...' : 'Behavioral Interview'}
               </Button>
             </div>
 
             {/* Current Question Display */}
             <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
               <div className="flex items-center justify-between mb-4">
-                <h4 className="font-semibold">Question {currentQuestion + 1} of 5</h4>
-                <Badge variant="outline">{interviewType === 'technical' ? 'Technical' : 'Behavioral'}</Badge>
+                <h4 className="font-semibold">
+                  Question {currentQuestion + 1} of {interviewQuestions.length || 5}
+                </h4>
+                <div className="flex gap-2">
+                  <Badge variant="outline">{interviewType === 'technical' ? 'Technical' : 'Behavioral'}</Badge>
+                  <Button 
+                    size="sm" 
+                    variant="outline"
+                    onClick={() => generateNewQuestions(interviewType)}
+                    disabled={isLoadingQuestions}
+                  >
+                    <RotateCcw className="w-4 h-4 mr-1" />
+                    {isLoadingQuestions ? 'Generating...' : 'New Questions'}
+                  </Button>
+                </div>
               </div>
               
               <div className="mb-4">
-                <p className="text-lg font-medium mb-2">
-                  {interviewType === 'technical' ? 
-                    [
-                      "Explain the difference between synchronous and asynchronous programming. Provide examples.",
-                      "How would you optimize a database query that's running slowly?",
-                      "Describe the concept of Big O notation and its importance in algorithm analysis.",
-                      "What are the key principles of REST API design?",
-                      "Explain how you would implement a caching strategy for a web application."
-                    ][currentQuestion] :
-                    [
-                      "Tell me about a time when you had to work with a difficult team member. How did you handle it?",
-                      "Describe a situation where you had to learn a new technology quickly. What was your approach?",
-                      "Give me an example of a project where you had to meet a tight deadline. How did you manage it?",
-                      "Tell me about a time when you disagreed with your manager. How did you resolve it?",
-                      "Describe a situation where you had to give constructive feedback to a colleague."
-                    ][currentQuestion]
-                  }
-                </p>
+                {isLoadingQuestions ? (
+                  <div className="text-center py-8">
+                    <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto"></div>
+                    <p className="text-sm text-gray-600 mt-2">Generating new questions...</p>
+                  </div>
+                ) : interviewQuestions.length > 0 ? (
+                  <p className="text-lg font-medium mb-2">
+                    {interviewQuestions[currentQuestion]?.question || "Question not available"}
+                  </p>
+                ) : (
+                  <div className="text-center py-8">
+                    <p className="text-gray-600">Click "Generate Questions" above to start your interview</p>
+                    <Button 
+                      onClick={() => generateNewQuestions(interviewType)}
+                      className="mt-4"
+                      disabled={isLoadingQuestions}
+                    >
+                      Generate Questions
+                    </Button>
+                  </div>
+                )}
               </div>
 
               <div className="space-y-4">
@@ -4018,8 +4097,8 @@ export default function CareerCoach() {
                     Previous
                   </Button>
                   <Button 
-                    onClick={() => setCurrentQuestion(Math.min(4, currentQuestion + 1))}
-                    disabled={currentQuestion === 4}
+                    onClick={() => setCurrentQuestion(Math.min(interviewQuestions.length - 1, currentQuestion + 1))}
+                    disabled={currentQuestion === interviewQuestions.length - 1 || interviewQuestions.length === 0}
                   >
                     Next
                     <ArrowRight className="w-4 h-4 ml-2" />
@@ -4037,9 +4116,12 @@ export default function CareerCoach() {
             <div className="space-y-2">
               <div className="flex justify-between text-sm">
                 <span>Progress</span>
-                <span>{currentQuestion + 1}/5 questions</span>
+                <span>{currentQuestion + 1}/{interviewQuestions.length || 5} questions</span>
               </div>
-              <Progress value={(currentQuestion + 1) * 20} className="w-full" />
+              <Progress 
+                value={interviewQuestions.length > 0 ? ((currentQuestion + 1) / interviewQuestions.length) * 100 : 20} 
+                className="w-full" 
+              />
             </div>
           </div>
         </DialogContent>
@@ -4061,92 +4143,67 @@ export default function CareerCoach() {
               </TabsList>
               
               <TabsContent value="technical" className="space-y-4">
+                <div className="mb-4">
+                  <Button 
+                    onClick={() => generateQuestionBankData('technical')}
+                    disabled={generateQuestionBankMutation.isPending}
+                    className="bg-gray-900 hover:bg-gray-800 text-white"
+                  >
+                    <RotateCcw className="w-4 h-4 mr-2" />
+                    {generateQuestionBankMutation.isPending ? 'Generating...' : 'Generate Fresh Questions'}
+                  </Button>
+                </div>
                 <div className="grid gap-4">
-                  {[
-                    {
-                      category: "Data Structures & Algorithms",
-                      questions: [
-                        "Explain the difference between a stack and a queue.",
-                        "How would you implement a binary search tree?",
-                        "What is the time complexity of various sorting algorithms?"
-                      ]
-                    },
-                    {
-                      category: "System Design",
-                      questions: [
-                        "How would you design a URL shortener like bit.ly?",
-                        "Explain how you'd architect a chat application.",
-                        "Design a system to handle millions of users."
-                      ]
-                    },
-                    {
-                      category: "Programming Languages",
-                      questions: [
-                        "What are closures in JavaScript?",
-                        "Explain the difference between == and === in JavaScript.",
-                        "How does garbage collection work in Python?"
-                      ]
-                    }
-                  ].map((section, idx) => (
-                    <div key={idx} className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
-                      <h4 className="font-semibold mb-3">{section.category}</h4>
+                  {questionBank?.technical ? questionBank.technical.map((category: any, idx: number) => (
+                    <Card key={idx} className="p-4">
+                      <h4 className="font-semibold mb-3 text-gray-900 dark:text-gray-100">{category.category}</h4>
                       <div className="space-y-2">
-                        {section.questions.map((q, qIdx) => (
-                          <div key={qIdx} className="bg-white dark:bg-gray-700 p-3 rounded border">
-                            <p className="text-sm">{q}</p>
-                            <Button variant="link" className="p-0 h-auto text-xs mt-1">
-                              View Sample Answer →
-                            </Button>
+                        {category.questions.map((question: string, qIdx: number) => (
+                          <div key={qIdx} className="flex items-start gap-2">
+                            <div className="w-2 h-2 bg-gray-400 rounded-full mt-2 flex-shrink-0"></div>
+                            <p className="text-sm text-gray-700 dark:text-gray-300">{question}</p>
                           </div>
                         ))}
                       </div>
+                    </Card>
+                  )) : (
+                    <div className="text-center py-8">
+                      <p className="text-gray-600 mb-4">Click "Generate Fresh Questions" to view technical interview questions</p>
                     </div>
-                  ))}
+                  )}
                 </div>
               </TabsContent>
               
               <TabsContent value="behavioral" className="space-y-4">
+                <div className="mb-4">
+                  <Button 
+                    onClick={() => generateQuestionBankData('behavioral')}
+                    disabled={generateQuestionBankMutation.isPending}
+                    className="bg-gray-900 hover:bg-gray-800 text-white"
+                  >
+                    <RotateCcw className="w-4 h-4 mr-2" />
+                    {generateQuestionBankMutation.isPending ? 'Generating...' : 'Generate Fresh Questions'}
+                  </Button>
+                </div>
                 <div className="grid gap-4">
-                  {[
-                    {
-                      category: "Leadership & Teamwork",
-                      questions: [
-                        "Tell me about a time you led a project.",
-                        "Describe a situation where you had to motivate a team.",
-                        "How do you handle conflicts in a team setting?"
-                      ]
-                    },
-                    {
-                      category: "Problem Solving",
-                      questions: [
-                        "Describe a complex problem you solved at work.",
-                        "Tell me about a time when you had to think outside the box.",
-                        "How do you approach learning new technologies?"
-                      ]
-                    },
-                    {
-                      category: "Communication",
-                      questions: [
-                        "Tell me about a time you had to explain technical concepts to non-technical stakeholders.",
-                        "Describe a situation where you had to give difficult feedback.",
-                        "How do you handle disagreements with colleagues?"
-                      ]
-                    }
-                  ].map((section, idx) => (
-                    <div key={idx} className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
-                      <h4 className="font-semibold mb-3">{section.category}</h4>
+                  {questionBank?.behavioral ? questionBank.behavioral.map((category: any, idx: number) => (
+                    <Card key={idx} className="p-4">
+                      <h4 className="font-semibold mb-3 text-gray-900 dark:text-gray-100">{category.category}</h4>
                       <div className="space-y-2">
-                        {section.questions.map((q, qIdx) => (
-                          <div key={qIdx} className="bg-white dark:bg-gray-700 p-3 rounded border">
-                            <p className="text-sm">{q}</p>
-                            <Button variant="link" className="p-0 h-auto text-xs mt-1">
-                              View STAR Method Answer →
-                            </Button>
+                        {category.questions.map((question: string, qIdx: number) => (
+                          <div key={qIdx} className="flex items-start gap-2">
+                            <div className="w-2 h-2 bg-gray-400 rounded-full mt-2 flex-shrink-0"></div>
+                            <p className="text-sm text-gray-700 dark:text-gray-300">{question}</p>
                           </div>
                         ))}
                       </div>
+                    </Card>
+                  )) : (
+                    <div className="text-center py-8">
+                      <p className="text-gray-600 mb-4">Click "Generate Fresh Questions" to view behavioral interview questions</p>
                     </div>
-                  ))}
+                  )}
+
                 </div>
               </TabsContent>
             </Tabs>
