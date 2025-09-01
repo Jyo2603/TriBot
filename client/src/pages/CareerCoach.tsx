@@ -39,6 +39,17 @@ export default function CareerCoach() {
   const [messages, setMessages] = useState<any[]>([]);
   const [activeTab, setActiveTab] = useState("analyze");
   
+  // Interview feature states
+  const [showMockInterview, setShowMockInterview] = useState(false);
+  const [showQuestionBank, setShowQuestionBank] = useState(false);
+  const [showCompanyGuides, setShowCompanyGuides] = useState(false);
+  const [showPracticeSessions, setShowPracticeSessions] = useState(false);
+  const [showSalaryStrategy, setShowSalaryStrategy] = useState(false);
+  const [showAnalytics, setShowAnalytics] = useState(false);
+  const [interviewType, setInterviewType] = useState<'technical' | 'behavioral'>('technical');
+  const [currentQuestion, setCurrentQuestion] = useState(0);
+  const [selectedCompany, setSelectedCompany] = useState('');
+  
   // New states for enhanced features
   const [selectedIndustry, setSelectedIndustry] = useState("");
   const [jobSearchQuery, setJobSearchQuery] = useState("");
@@ -3653,10 +3664,8 @@ export default function CareerCoach() {
                           size="sm" 
                           className="w-full bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900 text-xs"
                           onClick={() => {
-                            toast({
-                              title: "Technical Interview Starting",
-                              description: "Launching AI interviewer with technical questions...",
-                            });
+                            setInterviewType('technical');
+                            setShowMockInterview(true);
                           }}
                         >
                           <Play className="w-3 h-3 mr-2" />
@@ -3667,10 +3676,8 @@ export default function CareerCoach() {
                           variant="outline" 
                           className="w-full text-xs border-gray-300 dark:border-gray-600"
                           onClick={() => {
-                            toast({
-                              title: "Behavioral Interview Starting",
-                              description: "Launching AI interviewer with behavioral questions...",
-                            });
+                            setInterviewType('behavioral');
+                            setShowMockInterview(true);
                           }}
                         >
                           <MessageSquare className="w-3 h-3 mr-2" />
@@ -3703,12 +3710,7 @@ export default function CareerCoach() {
                       <Button 
                         size="sm" 
                         className="w-full bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900 text-xs"
-                        onClick={() => {
-                          toast({
-                            title: "Question Bank Opening",
-                            description: "Accessing curated interview questions and expert answers...",
-                          });
-                        }}
+                        onClick={() => setShowQuestionBank(true)}
                       >
                         Browse Questions
                       </Button>
@@ -3735,12 +3737,7 @@ export default function CareerCoach() {
                       <Button 
                         size="sm" 
                         className="w-full bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900 text-xs"
-                        onClick={() => {
-                          toast({
-                            title: "Company Guides Loading",
-                            description: "Opening comprehensive interview guides for top companies...",
-                          });
-                        }}
+                        onClick={() => setShowCompanyGuides(true)}
                       >
                         View All Guides
                       </Button>
@@ -3765,12 +3762,7 @@ export default function CareerCoach() {
                       <Button 
                         size="sm" 
                         className="w-full bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900 text-xs"
-                        onClick={() => {
-                          toast({
-                            title: "Practice Sessions Starting",
-                            description: "Launching communication skills training modules...",
-                          });
-                        }}
+                        onClick={() => setShowPracticeSessions(true)}
                       >
                         Practice Sessions
                       </Button>
@@ -3800,12 +3792,7 @@ export default function CareerCoach() {
                       <Button 
                         size="sm" 
                         className="w-full bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900 text-xs"
-                        onClick={() => {
-                          toast({
-                            title: "Strategy Builder Opening",
-                            description: "Creating personalized salary negotiation strategy...",
-                          });
-                        }}
+                        onClick={() => setShowSalaryStrategy(true)}
                       >
                         Build Strategy
                       </Button>
@@ -3835,12 +3822,7 @@ export default function CareerCoach() {
                       <Button 
                         size="sm" 
                         className="w-full bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900 text-xs"
-                        onClick={() => {
-                          toast({
-                            title: "Analytics Dashboard Opening",
-                            description: "Loading your interview performance metrics and insights...",
-                          });
-                        }}
+                        onClick={() => setShowAnalytics(true)}
                       >
                         View Progress
                       </Button>
@@ -3867,10 +3849,8 @@ export default function CareerCoach() {
                         <Button 
                           className="bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900"
                           onClick={() => {
-                            toast({
-                              title: "Mock Interview Starting",
-                              description: "Launching comprehensive interview simulation...",
-                            });
+                            setInterviewType('technical');
+                            setShowMockInterview(true);
                           }}
                         >
                           <Play className="w-4 h-4 mr-2" />
@@ -3890,12 +3870,7 @@ export default function CareerCoach() {
                         <Button 
                           variant="outline" 
                           className="border-gray-300 dark:border-gray-600"
-                          onClick={() => {
-                            toast({
-                              title: "Question Library Opening",
-                              description: "Accessing interview question database...",
-                            });
-                          }}
+                          onClick={() => setShowQuestionBank(true)}
                         >
                           <BookOpen className="w-4 h-4 mr-2" />
                           Browse Now
@@ -3910,6 +3885,651 @@ export default function CareerCoach() {
         </div>
       </Layout>
       <BottomNavigation />
+
+      {/* Mock Interview Modal */}
+      <Dialog open={showMockInterview} onOpenChange={setShowMockInterview}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-semibold">
+              {interviewType === 'technical' ? 'Technical Interview Simulator' : 'Behavioral Interview Simulator'}
+            </DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-6">
+            {/* Interview Type Selector */}
+            <div className="flex gap-4">
+              <Button 
+                variant={interviewType === 'technical' ? 'default' : 'outline'}
+                onClick={() => setInterviewType('technical')}
+                className="flex-1"
+              >
+                Technical Interview
+              </Button>
+              <Button 
+                variant={interviewType === 'behavioral' ? 'default' : 'outline'}
+                onClick={() => setInterviewType('behavioral')}
+                className="flex-1"
+              >
+                Behavioral Interview
+              </Button>
+            </div>
+
+            {/* Current Question Display */}
+            <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
+              <div className="flex items-center justify-between mb-4">
+                <h4 className="font-semibold">Question {currentQuestion + 1} of 5</h4>
+                <Badge variant="outline">{interviewType === 'technical' ? 'Technical' : 'Behavioral'}</Badge>
+              </div>
+              
+              <div className="mb-4">
+                <p className="text-lg font-medium mb-2">
+                  {interviewType === 'technical' ? 
+                    [
+                      "Explain the difference between synchronous and asynchronous programming. Provide examples.",
+                      "How would you optimize a database query that's running slowly?",
+                      "Describe the concept of Big O notation and its importance in algorithm analysis.",
+                      "What are the key principles of REST API design?",
+                      "Explain how you would implement a caching strategy for a web application."
+                    ][currentQuestion] :
+                    [
+                      "Tell me about a time when you had to work with a difficult team member. How did you handle it?",
+                      "Describe a situation where you had to learn a new technology quickly. What was your approach?",
+                      "Give me an example of a project where you had to meet a tight deadline. How did you manage it?",
+                      "Tell me about a time when you disagreed with your manager. How did you resolve it?",
+                      "Describe a situation where you had to give constructive feedback to a colleague."
+                    ][currentQuestion]
+                  }
+                </p>
+              </div>
+
+              <div className="space-y-4">
+                <Textarea 
+                  placeholder="Type your answer here..."
+                  className="min-h-32"
+                />
+                
+                <div className="flex items-center gap-4">
+                  <Button 
+                    variant="outline" 
+                    onClick={() => setCurrentQuestion(Math.max(0, currentQuestion - 1))}
+                    disabled={currentQuestion === 0}
+                  >
+                    <ArrowLeft className="w-4 h-4 mr-2" />
+                    Previous
+                  </Button>
+                  <Button 
+                    onClick={() => setCurrentQuestion(Math.min(4, currentQuestion + 1))}
+                    disabled={currentQuestion === 4}
+                  >
+                    Next
+                    <ArrowRight className="w-4 h-4 ml-2" />
+                  </Button>
+                  <div className="ml-auto">
+                    <Button variant="default">
+                      Get AI Feedback
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Progress Indicator */}
+            <div className="space-y-2">
+              <div className="flex justify-between text-sm">
+                <span>Progress</span>
+                <span>{currentQuestion + 1}/5 questions</span>
+              </div>
+              <Progress value={(currentQuestion + 1) * 20} className="w-full" />
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Question Bank Modal */}
+      <Dialog open={showQuestionBank} onOpenChange={setShowQuestionBank}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-semibold">Interview Question Bank</DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-6">
+            {/* Category Tabs */}
+            <Tabs defaultValue="technical" className="w-full">
+              <TabsList className="grid w-full grid-cols-2">
+                <TabsTrigger value="technical">Technical Questions (125+)</TabsTrigger>
+                <TabsTrigger value="behavioral">Behavioral Questions (85+)</TabsTrigger>
+              </TabsList>
+              
+              <TabsContent value="technical" className="space-y-4">
+                <div className="grid gap-4">
+                  {[
+                    {
+                      category: "Data Structures & Algorithms",
+                      questions: [
+                        "Explain the difference between a stack and a queue.",
+                        "How would you implement a binary search tree?",
+                        "What is the time complexity of various sorting algorithms?"
+                      ]
+                    },
+                    {
+                      category: "System Design",
+                      questions: [
+                        "How would you design a URL shortener like bit.ly?",
+                        "Explain how you'd architect a chat application.",
+                        "Design a system to handle millions of users."
+                      ]
+                    },
+                    {
+                      category: "Programming Languages",
+                      questions: [
+                        "What are closures in JavaScript?",
+                        "Explain the difference between == and === in JavaScript.",
+                        "How does garbage collection work in Python?"
+                      ]
+                    }
+                  ].map((section, idx) => (
+                    <div key={idx} className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
+                      <h4 className="font-semibold mb-3">{section.category}</h4>
+                      <div className="space-y-2">
+                        {section.questions.map((q, qIdx) => (
+                          <div key={qIdx} className="bg-white dark:bg-gray-700 p-3 rounded border">
+                            <p className="text-sm">{q}</p>
+                            <Button variant="link" className="p-0 h-auto text-xs mt-1">
+                              View Sample Answer →
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </TabsContent>
+              
+              <TabsContent value="behavioral" className="space-y-4">
+                <div className="grid gap-4">
+                  {[
+                    {
+                      category: "Leadership & Teamwork",
+                      questions: [
+                        "Tell me about a time you led a project.",
+                        "Describe a situation where you had to motivate a team.",
+                        "How do you handle conflicts in a team setting?"
+                      ]
+                    },
+                    {
+                      category: "Problem Solving",
+                      questions: [
+                        "Describe a complex problem you solved at work.",
+                        "Tell me about a time when you had to think outside the box.",
+                        "How do you approach learning new technologies?"
+                      ]
+                    },
+                    {
+                      category: "Communication",
+                      questions: [
+                        "Tell me about a time you had to explain technical concepts to non-technical stakeholders.",
+                        "Describe a situation where you had to give difficult feedback.",
+                        "How do you handle disagreements with colleagues?"
+                      ]
+                    }
+                  ].map((section, idx) => (
+                    <div key={idx} className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4">
+                      <h4 className="font-semibold mb-3">{section.category}</h4>
+                      <div className="space-y-2">
+                        {section.questions.map((q, qIdx) => (
+                          <div key={qIdx} className="bg-white dark:bg-gray-700 p-3 rounded border">
+                            <p className="text-sm">{q}</p>
+                            <Button variant="link" className="p-0 h-auto text-xs mt-1">
+                              View STAR Method Answer →
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </TabsContent>
+            </Tabs>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Company Guides Modal */}
+      <Dialog open={showCompanyGuides} onOpenChange={setShowCompanyGuides}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-semibold">Company Interview Guides</DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-6">
+            {/* Company Selector */}
+            <Select value={selectedCompany} onValueChange={setSelectedCompany}>
+              <SelectTrigger>
+                <SelectValue placeholder="Select a company to view their interview process" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="google">Google</SelectItem>
+                <SelectItem value="meta">Meta (Facebook)</SelectItem>
+                <SelectItem value="amazon">Amazon</SelectItem>
+                <SelectItem value="apple">Apple</SelectItem>
+                <SelectItem value="microsoft">Microsoft</SelectItem>
+                <SelectItem value="netflix">Netflix</SelectItem>
+              </SelectContent>
+            </Select>
+
+            {selectedCompany && (
+              <div className="space-y-6">
+                {/* Company Overview */}
+                <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
+                  <h4 className="font-semibold mb-4">
+                    {selectedCompany === 'google' ? 'Google Interview Process' :
+                     selectedCompany === 'meta' ? 'Meta Interview Process' :
+                     selectedCompany === 'amazon' ? 'Amazon Interview Process' :
+                     selectedCompany === 'apple' ? 'Apple Interview Process' :
+                     selectedCompany === 'microsoft' ? 'Microsoft Interview Process' :
+                     'Netflix Interview Process'}
+                  </h4>
+                  
+                  <div className="grid md:grid-cols-2 gap-6">
+                    <div>
+                      <h5 className="font-medium mb-2">Interview Stages</h5>
+                      <div className="space-y-2">
+                        {selectedCompany === 'google' ? [
+                          "1. Phone/Video Screen (45 min)",
+                          "2. Technical Phone Interview (45 min)", 
+                          "3. Onsite: 4-5 rounds (45 min each)",
+                          "4. Hiring Committee Review",
+                          "5. Team Matching"
+                        ] : selectedCompany === 'meta' ? [
+                          "1. Recruiter Screen (30 min)",
+                          "2. Technical Phone Screen (45 min)",
+                          "3. Virtual Onsite: 4 rounds (45 min each)",
+                          "4. Hiring Committee",
+                          "5. Final Review"
+                        ] : [
+                          "1. Recruiter Call (30 min)",
+                          "2. Technical Assessment",
+                          "3. Technical Interview (60 min)",
+                          "4. Onsite/Virtual Onsite",
+                          "5. Final Decision"
+                        ].map((stage, idx) => (
+                          <div key={idx} className="flex items-center gap-2">
+                            <CheckCircle className="w-4 h-4 text-green-500" />
+                            <span className="text-sm">{stage}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                    
+                    <div>
+                      <h5 className="font-medium mb-2">Key Focus Areas</h5>
+                      <div className="space-y-1">
+                        {selectedCompany === 'google' ? [
+                          "• Coding & Algorithms",
+                          "• System Design", 
+                          "• Googleyness & Leadership",
+                          "• Role-related Knowledge"
+                        ] : selectedCompany === 'meta' ? [
+                          "• Coding (Data Structures & Algorithms)",
+                          "• System Design",
+                          "• Behavioral (Meta Values)",
+                          "• Product Sense"
+                        ] : [
+                          "• Technical Expertise",
+                          "• Problem Solving",
+                          "• Leadership Principles",
+                          "• Cultural Fit"
+                        ].map((focus, idx) => (
+                          <div key={idx} className="text-sm text-gray-600 dark:text-gray-400">
+                            {focus}
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Sample Questions */}
+                <div className="space-y-4">
+                  <h5 className="font-medium">Common Questions for {selectedCompany.charAt(0).toUpperCase() + selectedCompany.slice(1)}</h5>
+                  <div className="grid gap-3">
+                    {selectedCompany === 'google' ? [
+                      "How would you design Google Search?",
+                      "Tell me about a time you disagreed with your team.",
+                      "Implement a function to reverse a linked list.",
+                      "How do you stay updated with technology trends?"
+                    ] : selectedCompany === 'meta' ? [
+                      "Design a news feed system.",
+                      "Tell me about a time you took initiative.",
+                      "Implement a function to detect cycles in a graph.",
+                      "How would you improve Facebook's user engagement?"
+                    ] : [
+                      "Tell me about a time you failed.",
+                      "Design a scalable chat system.",
+                      "Implement a caching mechanism.",
+                      "How do you prioritize features?"
+                    ].map((question, idx) => (
+                      <div key={idx} className="bg-white dark:bg-gray-700 p-3 rounded border">
+                        <p className="text-sm font-medium">{question}</p>
+                        <Button variant="link" className="p-0 h-auto text-xs mt-1">
+                          View Detailed Answer Guide →
+                        </Button>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+            )}
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Practice Sessions Modal */}
+      <Dialog open={showPracticeSessions} onOpenChange={setShowPracticeSessions}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-semibold">Communication & Practice Sessions</DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-6">
+            <div className="grid md:grid-cols-2 gap-6">
+              {/* Video Interview Setup */}
+              <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
+                <h4 className="font-semibold mb-4 flex items-center gap-2">
+                  <Video className="w-5 h-5" />
+                  Video Interview Setup
+                </h4>
+                <div className="space-y-3">
+                  <div className="space-y-2">
+                    <h5 className="font-medium text-sm">Technical Setup</h5>
+                    <ul className="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+                      <li>• Test camera and microphone beforehand</li>
+                      <li>• Ensure stable internet connection</li>
+                      <li>• Use proper lighting (face well-lit)</li>
+                      <li>• Choose a quiet, professional background</li>
+                    </ul>
+                  </div>
+                  <div className="space-y-2">
+                    <h5 className="font-medium text-sm">Platform Familiarity</h5>
+                    <ul className="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+                      <li>• Practice with Zoom/Teams/Google Meet</li>
+                      <li>• Know how to share screen</li>
+                      <li>• Test screen sharing quality</li>
+                      <li>• Have backup communication method</li>
+                    </ul>
+                  </div>
+                  <Button className="w-full mt-4">
+                    Start Video Practice Session
+                  </Button>
+                </div>
+              </div>
+
+              {/* Body Language & Communication */}
+              <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
+                <h4 className="font-semibold mb-4 flex items-center gap-2">
+                  <Users className="w-5 h-5" />
+                  Body Language & Communication
+                </h4>
+                <div className="space-y-3">
+                  <div className="space-y-2">
+                    <h5 className="font-medium text-sm">Body Language Tips</h5>
+                    <ul className="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+                      <li>• Maintain eye contact with camera</li>
+                      <li>• Sit up straight, shoulders back</li>
+                      <li>• Use natural hand gestures</li>
+                      <li>• Smile genuinely when appropriate</li>
+                    </ul>
+                  </div>
+                  <div className="space-y-2">
+                    <h5 className="font-medium text-sm">Voice & Speech</h5>
+                    <ul className="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+                      <li>• Speak clearly and at moderate pace</li>
+                      <li>• Vary your tone to show engagement</li>
+                      <li>• Pause before answering complex questions</li>
+                      <li>• Practice articulation exercises</li>
+                    </ul>
+                  </div>
+                  <Button className="w-full mt-4">
+                    Practice Communication Skills
+                  </Button>
+                </div>
+              </div>
+            </div>
+
+            {/* Confidence Building Exercises */}
+            <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
+              <h4 className="font-semibold mb-4">Confidence Building Exercises</h4>
+              <div className="grid md:grid-cols-3 gap-4">
+                <div className="bg-white dark:bg-gray-700 p-4 rounded">
+                  <h5 className="font-medium mb-2">Power Posing</h5>
+                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                    Practice confident body postures for 2 minutes before interviews
+                  </p>
+                  <Button size="sm" className="w-full">Start Exercise</Button>
+                </div>
+                <div className="bg-white dark:bg-gray-700 p-4 rounded">
+                  <h5 className="font-medium mb-2">Breathing Techniques</h5>
+                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                    Learn breathing exercises to calm nerves and improve focus
+                  </p>
+                  <Button size="sm" className="w-full">Start Exercise</Button>
+                </div>
+                <div className="bg-white dark:bg-gray-700 p-4 rounded">
+                  <h5 className="font-medium mb-2">Positive Affirmations</h5>
+                  <p className="text-sm text-gray-600 dark:text-gray-400 mb-3">
+                    Build confidence with personalized affirmation practice
+                  </p>
+                  <Button size="sm" className="w-full">Start Exercise</Button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Salary Strategy Modal */}
+      <Dialog open={showSalaryStrategy} onOpenChange={setShowSalaryStrategy}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-semibold">Salary Negotiation Strategy Builder</DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-6">
+            {/* Market Research */}
+            <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
+              <h4 className="font-semibold mb-4">Market Research & Benchmarks</h4>
+              <div className="grid md:grid-cols-2 gap-6">
+                <div>
+                  <h5 className="font-medium mb-3">Your Profile Analysis</h5>
+                  <div className="space-y-2">
+                    <div className="flex justify-between">
+                      <span className="text-sm">Experience Level:</span>
+                      <Badge>Mid-Level (3-5 years)</Badge>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-sm">Location:</span>
+                      <span className="text-sm font-medium">San Francisco, CA</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-sm">Role Type:</span>
+                      <span className="text-sm font-medium">Software Engineer</span>
+                    </div>
+                  </div>
+                </div>
+                <div>
+                  <h5 className="font-medium mb-3">Market Data</h5>
+                  <div className="space-y-2">
+                    <div className="flex justify-between">
+                      <span className="text-sm">25th Percentile:</span>
+                      <span className="text-sm font-medium">$85,000</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-sm">Median:</span>
+                      <span className="text-sm font-medium">$105,000</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-sm">75th Percentile:</span>
+                      <span className="text-sm font-medium">$125,000</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="text-sm">Your Target:</span>
+                      <span className="text-sm font-bold text-green-600">$110,000</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Negotiation Strategy */}
+            <div className="space-y-4">
+              <h4 className="font-semibold">Your Personalized Negotiation Strategy</h4>
+              
+              <div className="grid gap-4">
+                <div className="bg-white dark:bg-gray-700 border rounded-lg p-4">
+                  <h5 className="font-medium mb-2">1. Research & Preparation</h5>
+                  <ul className="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+                    <li>• Know industry standards for your role and location</li>
+                    <li>• Research the company's typical compensation packages</li>
+                    <li>• Prepare a list of your achievements and quantifiable results</li>
+                    <li>• Consider total compensation: salary, equity, benefits, perks</li>
+                  </ul>
+                </div>
+                
+                <div className="bg-white dark:bg-gray-700 border rounded-lg p-4">
+                  <h5 className="font-medium mb-2">2. Timing & Approach</h5>
+                  <ul className="text-sm text-gray-600 dark:text-gray-400 space-y-1">
+                    <li>• Wait for an offer before discussing salary</li>
+                    <li>• Express enthusiasm for the role first</li>
+                    <li>• Ask for time to consider the offer</li>
+                    <li>• Schedule a follow-up conversation</li>
+                  </ul>
+                </div>
+                
+                <div className="bg-white dark:bg-gray-700 border rounded-lg p-4">
+                  <h5 className="font-medium mb-2">3. Negotiation Script Templates</h5>
+                  <div className="space-y-3">
+                    <div className="bg-gray-50 dark:bg-gray-800 p-3 rounded">
+                      <p className="text-sm font-medium mb-1">Opening Statement:</p>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">
+                        "I'm very excited about this opportunity and the team. Based on my research and experience, 
+                        I was hoping we could discuss the compensation package."
+                      </p>
+                    </div>
+                    <div className="bg-gray-50 dark:bg-gray-800 p-3 rounded">
+                      <p className="text-sm font-medium mb-1">Counteroffer Framework:</p>
+                      <p className="text-sm text-gray-600 dark:text-gray-400">
+                        "Based on my [X years] of experience and [specific achievements], 
+                        I was hoping for a salary in the range of $[target range]."
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Action Plan */}
+            <div className="bg-blue-50 dark:bg-blue-900/20 border border-blue-200 dark:border-blue-800 rounded-lg p-4">
+              <h5 className="font-medium mb-3">Your Action Plan</h5>
+              <div className="space-y-2">
+                <div className="flex items-center gap-2">
+                  <CheckCircle className="w-4 h-4 text-green-500" />
+                  <span className="text-sm">Research completed - Market rate: $85K-$125K</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-yellow-500" />
+                  <span className="text-sm">Prepare achievement list with quantifiable results</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-yellow-500" />
+                  <span className="text-sm">Practice negotiation conversation with sample scripts</span>
+                </div>
+                <div className="flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-yellow-500" />
+                  <span className="text-sm">Set target range: $105K-$115K</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* Analytics Modal */}
+      <Dialog open={showAnalytics} onOpenChange={setShowAnalytics}>
+        <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle className="text-xl font-semibold">Interview Performance Analytics</DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-6">
+            {/* Overview Stats */}
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+              <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 text-center">
+                <div className="text-2xl font-bold">0</div>
+                <div className="text-sm text-gray-600 dark:text-gray-400">Mock Interviews</div>
+              </div>
+              <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 text-center">
+                <div className="text-2xl font-bold">--</div>
+                <div className="text-sm text-gray-600 dark:text-gray-400">Success Rate</div>
+              </div>
+              <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 text-center">
+                <div className="text-2xl font-bold">0h</div>
+                <div className="text-sm text-gray-600 dark:text-gray-400">Practice Time</div>
+              </div>
+              <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-4 text-center">
+                <div className="text-2xl font-bold">--</div>
+                <div className="text-sm text-gray-600 dark:text-gray-400">Avg Score</div>
+              </div>
+            </div>
+
+            {/* Progress Chart Placeholder */}
+            <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
+              <h4 className="font-semibold mb-4">Performance Trends</h4>
+              <div className="h-48 flex items-center justify-center text-gray-500">
+                <div className="text-center">
+                  <BarChart className="w-12 h-12 mx-auto mb-2 text-gray-400" />
+                  <p>Complete your first mock interview to see progress charts</p>
+                </div>
+              </div>
+            </div>
+
+            {/* Skill Breakdown */}
+            <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
+              <h4 className="font-semibold mb-4">Skill Assessment</h4>
+              <div className="space-y-4">
+                {[
+                  { skill: "Technical Knowledge", score: 0, max: 100 },
+                  { skill: "Communication", score: 0, max: 100 },
+                  { skill: "Problem Solving", score: 0, max: 100 },
+                  { skill: "Confidence", score: 0, max: 100 }
+                ].map((item, idx) => (
+                  <div key={idx}>
+                    <div className="flex justify-between mb-1">
+                      <span className="text-sm font-medium">{item.skill}</span>
+                      <span className="text-sm text-gray-600 dark:text-gray-400">{item.score}/{item.max}</span>
+                    </div>
+                    <Progress value={item.score} className="h-2" />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Recent Sessions */}
+            <div className="bg-gray-50 dark:bg-gray-800 rounded-lg p-6">
+              <h4 className="font-semibold mb-4">Recent Practice Sessions</h4>
+              <div className="text-center py-8">
+                <Users className="w-12 h-12 mx-auto mb-3 text-gray-400" />
+                <p className="text-gray-500 mb-4">No practice sessions yet</p>
+                <Button onClick={() => {
+                  setShowAnalytics(false);
+                  setShowMockInterview(true);
+                }}>
+                  Start Your First Mock Interview
+                </Button>
+              </div>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
 
       {/* Job Details Modal */}
       <Dialog open={!!selectedJobForView} onOpenChange={() => setSelectedJobForView(null)}>
