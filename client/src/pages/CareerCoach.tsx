@@ -166,6 +166,30 @@ export default function CareerCoach() {
     }
   });
 
+  // Salary Analysis Generation Mutation
+  const salaryAnalysisMutation = useMutation({
+    mutationFn: async ({ resumeId }: any) => {
+      return apiRequest('/api/career/generate-salary-analysis', {
+        method: 'POST',
+        body: JSON.stringify({ resumeId })
+      });
+    },
+    onSuccess: (data) => {
+      setCurrentResume((prev: any) => ({ ...prev, salaryAnalysis: data.salaryAnalysis }));
+      toast({
+        title: "Salary analysis generated",
+        description: "Your comprehensive compensation intelligence report is ready!"
+      });
+    },
+    onError: (error: Error) => {
+      toast({
+        title: "Salary analysis generation failed",
+        description: error.message,
+        variant: "destructive"
+      });
+    }
+  });
+
   // Job Search Mutation
   const jobSearchMutation = useMutation({
     mutationFn: async ({ query, location, remote }: any) => {
@@ -2768,26 +2792,421 @@ export default function CareerCoach() {
                   )}
                 </TabsContent>
 
-                {/* SALARY TAB */}
+                {/* SALARY TAB - Comprehensive */}
                 <TabsContent value="salary" className="space-y-6 mt-0">
+                  {/* Generate Salary Analysis Button */}
                   <Card className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-cyan-200/40 dark:border-cyan-700/40">
                     <CardContent className="p-6">
                       <div className="flex items-center justify-between mb-6">
                         <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
                           <DollarSign className="w-5 h-5" />
-                          Salary Insights & Negotiation
+                          Comprehensive Salary Intelligence
                         </h3>
+                        {currentResume && (
+                          <Button
+                            onClick={() => salaryAnalysisMutation.mutate({ resumeId: currentResume.id })}
+                            disabled={salaryAnalysisMutation.isPending}
+                            className="bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white"
+                            data-testid="button-generate-salary-analysis"
+                          >
+                            <DollarSign className="w-4 h-4 mr-2" />
+                            {salaryAnalysisMutation.isPending ? "Analyzing..." : "Generate Salary Analysis"}
+                          </Button>
+                        )}
                       </div>
-                      
-                      <div className="text-center space-y-4 py-8">
-                        <DollarSign className="w-16 h-16 text-gray-400 mx-auto" />
-                        <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
-                          Salary Analysis Coming Soon
-                        </h3>
-                        <p className="text-gray-600 dark:text-gray-300 max-w-md mx-auto">
-                          Get market salary data, compensation benchmarks, and negotiation strategies based on your experience and location.
-                        </p>
-                      </div>
+
+                      {currentResume?.salaryAnalysis ? (
+                        <div className="space-y-6">
+                          {/* 1. Current Role Salary Analysis */}
+                          <Card className="bg-gradient-to-br from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 border border-emerald-200/60 dark:border-emerald-700/60">
+                            <CardContent className="p-6">
+                              <h4 className="font-semibold text-emerald-800 dark:text-emerald-200 mb-4 flex items-center gap-2">
+                                <TrendingUp className="w-5 h-5" />
+                                1. Current Role Salary Analysis
+                              </h4>
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div className="bg-white/60 dark:bg-gray-800/60 p-4 rounded-lg border border-emerald-200/40 dark:border-emerald-700/40">
+                                  <h5 className="font-medium text-gray-900 dark:text-white mb-3">{currentResume.salaryAnalysis.currentRole?.title}</h5>
+                                  <div className="space-y-2">
+                                    <div className="flex justify-between">
+                                      <span className="text-sm text-gray-600 dark:text-gray-400">Salary Range:</span>
+                                      <span className="text-sm font-medium text-gray-900 dark:text-white">
+                                        ${currentResume.salaryAnalysis.currentRole?.salaryRange?.min?.toLocaleString()} - ${currentResume.salaryAnalysis.currentRole?.salaryRange?.max?.toLocaleString()}
+                                      </span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                      <span className="text-sm text-gray-600 dark:text-gray-400">Market Median:</span>
+                                      <span className="text-sm font-medium text-emerald-600 dark:text-emerald-400">
+                                        ${currentResume.salaryAnalysis.currentRole?.salaryRange?.median?.toLocaleString()}
+                                      </span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                      <span className="text-sm text-gray-600 dark:text-gray-400">Market Percentile:</span>
+                                      <span className="text-sm font-medium">
+                                        {currentResume.salaryAnalysis.currentRole?.marketPercentile}th percentile
+                                      </span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                      <span className="text-sm text-gray-600 dark:text-gray-400">Experience Level:</span>
+                                      <span className="text-sm text-gray-900 dark:text-white">
+                                        {currentResume.salaryAnalysis.currentRole?.experienceLevel}
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+                                <div className="bg-white/60 dark:bg-gray-800/60 p-4 rounded-lg border border-emerald-200/40 dark:border-emerald-700/40">
+                                  <h5 className="font-medium text-gray-900 dark:text-white mb-3">Location & Industry</h5>
+                                  <div className="space-y-2">
+                                    <div className="flex justify-between">
+                                      <span className="text-sm text-gray-600 dark:text-gray-400">Location:</span>
+                                      <span className="text-sm text-gray-900 dark:text-white">
+                                        {currentResume.salaryAnalysis.currentRole?.location}
+                                      </span>
+                                    </div>
+                                    <div className="flex justify-between">
+                                      <span className="text-sm text-gray-600 dark:text-gray-400">Industry Average:</span>
+                                      <span className="text-sm font-medium text-gray-900 dark:text-white">
+                                        ${currentResume.salaryAnalysis.currentRole?.industryAverage?.toLocaleString()}
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+
+                          {/* 2. Career Progression Salary Tracker */}
+                          <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-blue-900/20 dark:to-indigo-900/20 border border-blue-200/60 dark:border-blue-700/60">
+                            <CardContent className="p-6">
+                              <h4 className="font-semibold text-blue-800 dark:text-blue-200 mb-4 flex items-center gap-2">
+                                <TrendingUp className="w-5 h-5" />
+                                2. Career Progression Salary Tracker (5-10 Years)
+                              </h4>
+                              <div className="space-y-4">
+                                {currentResume.salaryAnalysis.careerProgression?.map((step: any, idx: number) => (
+                                  <div key={idx} className="flex items-center gap-4 p-4 bg-white/60 dark:bg-gray-800/60 rounded-lg border border-blue-200/40 dark:border-blue-700/40">
+                                    <div className="flex-shrink-0 w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm font-medium">
+                                      {idx + 1}
+                                    </div>
+                                    <div className="flex-1">
+                                      <div className="flex items-center justify-between mb-1">
+                                        <h5 className="font-medium text-gray-900 dark:text-white">{step.title}</h5>
+                                        <span className="text-lg font-bold text-green-600 dark:text-green-400">
+                                          ${step.salaryRange?.min?.toLocaleString()} - ${step.salaryRange?.max?.toLocaleString()}
+                                        </span>
+                                      </div>
+                                      <p className="text-sm text-gray-600 dark:text-gray-400 mb-2">
+                                        Timeline: {step.yearsToReach} years • Median: ${step.salaryRange?.median?.toLocaleString()}
+                                      </p>
+                                      <div className="flex flex-wrap gap-1">
+                                        {step.requirements?.map((req: string, reqIdx: number) => (
+                                          <Badge key={reqIdx} variant="outline" className="text-xs">
+                                            {req}
+                                          </Badge>
+                                        ))}
+                                      </div>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </CardContent>
+                          </Card>
+
+                          {/* 3. Skills-Based Salary Impact */}
+                          <Card className="bg-gradient-to-br from-purple-50 to-violet-50 dark:from-purple-900/20 dark:to-violet-900/20 border border-purple-200/60 dark:border-purple-700/60">
+                            <CardContent className="p-6">
+                              <h4 className="font-semibold text-purple-800 dark:text-purple-200 mb-4 flex items-center gap-2">
+                                <Star className="w-5 h-5" />
+                                3. Skills-Based Salary Impact Analysis
+                              </h4>
+                              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                                <div>
+                                  <h5 className="font-medium text-gray-900 dark:text-white mb-3">Premium Skills</h5>
+                                  <div className="space-y-2">
+                                    {currentResume.salaryAnalysis.skillsImpact?.premiumSkills?.map((skill: any, idx: number) => (
+                                      <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border border-purple-200/40 dark:border-purple-700/40">
+                                        <div className="flex items-center justify-between mb-1">
+                                          <span className="font-medium text-sm text-gray-900 dark:text-white">{skill.skill}</span>
+                                          <Badge className="bg-purple-100 text-purple-800 dark:bg-purple-900/30 dark:text-purple-300 text-xs">
+                                            {skill.demandLevel}
+                                          </Badge>
+                                        </div>
+                                        <p className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">
+                                          Salary boost: {skill.salaryIncrease}
+                                        </p>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </div>
+                                <div>
+                                  <h5 className="font-medium text-gray-900 dark:text-white mb-3">Certification ROI</h5>
+                                  <div className="space-y-2">
+                                    {currentResume.salaryAnalysis.skillsImpact?.certificationROI?.map((cert: any, idx: number) => (
+                                      <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border border-purple-200/40 dark:border-purple-700/40">
+                                        <h6 className="font-medium text-sm text-gray-900 dark:text-white mb-1">{cert.certification}</h6>
+                                        <div className="space-y-1 text-xs">
+                                          <p className="text-gray-600 dark:text-gray-400">Cost: {cert.costRange}</p>
+                                          <p className="text-emerald-600 dark:text-emerald-400 font-medium">ROI: {cert.salaryBoost}</p>
+                                          <p className="text-gray-500 dark:text-gray-500">Time: {cert.timeframe}</p>
+                                        </div>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </div>
+                                <div>
+                                  <h5 className="font-medium text-gray-900 dark:text-white mb-3">Skills Gap Impact</h5>
+                                  <div className="space-y-2">
+                                    {currentResume.salaryAnalysis.skillsImpact?.skillsGapImpact?.map((gap: any, idx: number) => (
+                                      <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border border-purple-200/40 dark:border-purple-700/40">
+                                        <div className="flex items-center justify-between mb-1">
+                                          <span className="font-medium text-sm text-gray-900 dark:text-white">{gap.missingSkill}</span>
+                                          <Badge variant="destructive" className="text-xs">Missing</Badge>
+                                        </div>
+                                        <p className="text-xs text-amber-600 dark:text-amber-400">
+                                          Potential increase: {gap.potentialIncrease}
+                                        </p>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+
+                          {/* 4. Market Intelligence */}
+                          <Card className="bg-gradient-to-br from-orange-50 to-red-50 dark:from-orange-900/20 dark:to-red-900/20 border border-orange-200/60 dark:border-orange-700/60">
+                            <CardContent className="p-6">
+                              <h4 className="font-semibold text-orange-800 dark:text-orange-200 mb-4 flex items-center gap-2">
+                                <BarChart3 className="w-5 h-5" />
+                                4. Market Intelligence & Trends
+                              </h4>
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                                <div>
+                                  <h5 className="font-medium text-gray-900 dark:text-white mb-3">Industry Trends</h5>
+                                  <div className="space-y-2">
+                                    {currentResume.salaryAnalysis.marketIntelligence?.industryTrends?.map((trend: any, idx: number) => (
+                                      <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border border-orange-200/40 dark:border-orange-700/40">
+                                        <h6 className="font-medium text-sm text-gray-900 dark:text-white">{trend.trend || trend}</h6>
+                                        {trend.impact && <p className="text-xs text-gray-600 dark:text-gray-400">{trend.impact}</p>}
+                                      </div>
+                                    ))}
+                                  </div>
+                                </div>
+                                <div>
+                                  <h5 className="font-medium text-gray-900 dark:text-white mb-3">Company Size Impact</h5>
+                                  <div className="space-y-2">
+                                    {currentResume.salaryAnalysis.marketIntelligence?.companySizeImpact?.map((size: any, idx: number) => (
+                                      <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border border-orange-200/40 dark:border-orange-700/40">
+                                        <div className="flex items-center justify-between">
+                                          <span className="font-medium text-sm text-gray-900 dark:text-white">{size.size || size}</span>
+                                          <span className="text-sm text-emerald-600 dark:text-emerald-400">{size.salaryPremium || size.impact}</span>
+                                        </div>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </div>
+                              </div>
+                              <div className="mt-4 p-4 bg-white/60 dark:bg-gray-800/60 rounded-lg border border-orange-200/40 dark:border-orange-700/40">
+                                <h5 className="font-medium text-gray-900 dark:text-white mb-3">Remote vs On-site Analysis</h5>
+                                <div className="flex justify-between items-center">
+                                  <div className="text-sm">
+                                    <span className="text-gray-600 dark:text-gray-400">Remote Premium: </span>
+                                    <span className="font-medium text-blue-600 dark:text-blue-400">
+                                      {currentResume.salaryAnalysis.marketIntelligence?.remoteVsOnsite?.remotePremium}
+                                    </span>
+                                  </div>
+                                  <div className="text-sm">
+                                    <span className="text-gray-600 dark:text-gray-400">On-site Bonus: </span>
+                                    <span className="font-medium text-green-600 dark:text-green-400">
+                                      {currentResume.salaryAnalysis.marketIntelligence?.remoteVsOnsite?.onsiteBonus}
+                                    </span>
+                                  </div>
+                                </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+
+                          {/* 5. Negotiation Tools */}
+                          <Card className="bg-gradient-to-br from-teal-50 to-cyan-50 dark:from-teal-900/20 dark:to-cyan-900/20 border border-teal-200/60 dark:border-teal-700/60">
+                            <CardContent className="p-6">
+                              <h4 className="font-semibold text-teal-800 dark:text-teal-200 mb-4 flex items-center gap-2">
+                                <Users className="w-5 h-5" />
+                                5. Salary Negotiation Tools & Strategy
+                              </h4>
+                              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                                <div>
+                                  <h5 className="font-medium text-gray-900 dark:text-white mb-3">Negotiation Strategy</h5>
+                                  <div className="bg-white/60 dark:bg-gray-800/60 p-4 rounded-lg border border-teal-200/40 dark:border-teal-700/40">
+                                    <p className="text-sm text-gray-700 dark:text-gray-300">
+                                      {currentResume.salaryAnalysis.negotiationTools?.strategy}
+                                    </p>
+                                  </div>
+                                  <h5 className="font-medium text-gray-900 dark:text-white mb-3 mt-4">Total Compensation Breakdown</h5>
+                                  <div className="grid grid-cols-2 gap-2">
+                                    <div className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border border-teal-200/40 dark:border-teal-700/40">
+                                      <p className="text-xs text-gray-600 dark:text-gray-400">Base Salary</p>
+                                      <p className="text-sm font-medium text-gray-900 dark:text-white">
+                                        {currentResume.salaryAnalysis.negotiationTools?.totalCompensation?.base}
+                                      </p>
+                                    </div>
+                                    <div className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border border-teal-200/40 dark:border-teal-700/40">
+                                      <p className="text-xs text-gray-600 dark:text-gray-400">Bonus</p>
+                                      <p className="text-sm font-medium text-gray-900 dark:text-white">
+                                        {currentResume.salaryAnalysis.negotiationTools?.totalCompensation?.bonus}
+                                      </p>
+                                    </div>
+                                    <div className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border border-teal-200/40 dark:border-teal-700/40">
+                                      <p className="text-xs text-gray-600 dark:text-gray-400">Equity</p>
+                                      <p className="text-sm font-medium text-gray-900 dark:text-white">
+                                        {currentResume.salaryAnalysis.negotiationTools?.totalCompensation?.equity}
+                                      </p>
+                                    </div>
+                                    <div className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border border-teal-200/40 dark:border-teal-700/40">
+                                      <p className="text-xs text-gray-600 dark:text-gray-400">Benefits</p>
+                                      <p className="text-sm font-medium text-gray-900 dark:text-white">
+                                        {currentResume.salaryAnalysis.negotiationTools?.totalCompensation?.benefits}
+                                      </p>
+                                    </div>
+                                  </div>
+                                </div>
+                                <div>
+                                  <h5 className="font-medium text-gray-900 dark:text-white mb-3">Market Research Data</h5>
+                                  <div className="space-y-2">
+                                    {currentResume.salaryAnalysis.negotiationTools?.marketResearch?.map((data: any, idx: number) => (
+                                      <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border border-teal-200/40 dark:border-teal-700/40">
+                                        <p className="text-sm text-gray-700 dark:text-gray-300">{data}</p>
+                                      </div>
+                                    ))}
+                                  </div>
+                                  <h5 className="font-medium text-gray-900 dark:text-white mb-3 mt-4">Key Negotiation Points</h5>
+                                  <div className="space-y-2">
+                                    {currentResume.salaryAnalysis.negotiationTools?.negotiationPoints?.map((point: string, idx: number) => (
+                                      <div key={idx} className="flex items-start gap-2">
+                                        <div className="w-1.5 h-1.5 bg-teal-500 rounded-full mt-1.5 flex-shrink-0"></div>
+                                        <span className="text-sm text-gray-700 dark:text-gray-300">{point}</span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+
+                          {/* 6. Geographic Salary Comparison */}
+                          <Card className="bg-gradient-to-br from-rose-50 to-pink-50 dark:from-rose-900/20 dark:to-pink-900/20 border border-rose-200/60 dark:border-rose-700/60">
+                            <CardContent className="p-6">
+                              <h4 className="font-semibold text-rose-800 dark:text-rose-200 mb-4 flex items-center gap-2">
+                                <MapPin className="w-5 h-5" />
+                                6. Geographic Salary Comparison & Relocation Analysis
+                              </h4>
+                              <div className="space-y-3">
+                                {currentResume.salaryAnalysis.geographicComparison?.map((location: any, idx: number) => (
+                                  <div key={idx} className="flex items-center justify-between p-4 bg-white/60 dark:bg-gray-800/60 rounded-lg border border-rose-200/40 dark:border-rose-700/40">
+                                    <div>
+                                      <h5 className="font-medium text-gray-900 dark:text-white">{location.location}</h5>
+                                      <p className="text-sm text-gray-600 dark:text-gray-400">
+                                        Cost of Living Index: {location.costOfLiving}
+                                      </p>
+                                    </div>
+                                    <div className="text-right">
+                                      <p className="text-lg font-bold text-gray-900 dark:text-white">
+                                        ${location.adjustedSalary?.toLocaleString()}
+                                      </p>
+                                      <p className={`text-sm font-medium ${location.netGain >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}`}>
+                                        {location.netGain >= 0 ? '+' : ''}${location.netGain?.toLocaleString()} net
+                                      </p>
+                                    </div>
+                                  </div>
+                                ))}
+                              </div>
+                            </CardContent>
+                          </Card>
+
+                          {/* 7. Personalized Salary Roadmap */}
+                          <Card className="bg-gradient-to-br from-amber-50 to-yellow-50 dark:from-amber-900/20 dark:to-yellow-900/20 border border-amber-200/60 dark:border-amber-700/60">
+                            <CardContent className="p-6">
+                              <h4 className="font-semibold text-amber-800 dark:text-amber-200 mb-4 flex items-center gap-2">
+                                <Target className="w-5 h-5" />
+                                7. Your Personalized Salary Growth Roadmap
+                              </h4>
+                              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+                                <div>
+                                  <h5 className="font-medium text-gray-900 dark:text-white mb-3">Immediate Actions (Next 6 Months)</h5>
+                                  <div className="space-y-2">
+                                    {currentResume.salaryAnalysis.salaryRoadmap?.immediateActions?.map((action: string, idx: number) => (
+                                      <div key={idx} className="flex items-start gap-2">
+                                        <div className="w-1.5 h-1.5 bg-amber-500 rounded-full mt-1.5 flex-shrink-0"></div>
+                                        <span className="text-sm text-gray-700 dark:text-gray-300">{action}</span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </div>
+                                <div>
+                                  <h5 className="font-medium text-gray-900 dark:text-white mb-3">Short-term Goals (1 Year)</h5>
+                                  <div className="space-y-2">
+                                    {currentResume.salaryAnalysis.salaryRoadmap?.shortTermGoals?.map((goal: string, idx: number) => (
+                                      <div key={idx} className="flex items-start gap-2">
+                                        <div className="w-1.5 h-1.5 bg-amber-500 rounded-full mt-1.5 flex-shrink-0"></div>
+                                        <span className="text-sm text-gray-700 dark:text-gray-300">{goal}</span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </div>
+                                <div>
+                                  <h5 className="font-medium text-gray-900 dark:text-white mb-3">Long-term Strategy (3-5 Years)</h5>
+                                  <div className="space-y-2">
+                                    {currentResume.salaryAnalysis.salaryRoadmap?.longTermStrategy?.map((strategy: string, idx: number) => (
+                                      <div key={idx} className="flex items-start gap-2">
+                                        <div className="w-1.5 h-1.5 bg-amber-500 rounded-full mt-1.5 flex-shrink-0"></div>
+                                        <span className="text-sm text-gray-700 dark:text-gray-300">{strategy}</span>
+                                      </div>
+                                    ))}
+                                  </div>
+                                </div>
+                              </div>
+                              
+                              {/* Salary Milestones */}
+                              <div>
+                                <h5 className="font-medium text-gray-900 dark:text-white mb-3">Salary Milestones Timeline</h5>
+                                <div className="space-y-3">
+                                  {currentResume.salaryAnalysis.salaryRoadmap?.salaryMilestones?.map((milestone: any, idx: number) => (
+                                    <div key={idx} className="flex items-center gap-4 p-3 bg-white/60 dark:bg-gray-800/60 rounded-lg border border-amber-200/40 dark:border-amber-700/40">
+                                      <div className="flex-shrink-0 w-8 h-8 bg-amber-600 text-white rounded-full flex items-center justify-center text-sm font-medium">
+                                        {idx + 1}
+                                      </div>
+                                      <div className="flex-1">
+                                        <div className="flex items-center justify-between mb-1">
+                                          <span className="font-medium text-gray-900 dark:text-white">{milestone.timeline}</span>
+                                          <span className="text-lg font-bold text-emerald-600 dark:text-emerald-400">
+                                            ${milestone.targetSalary?.toLocaleString()}
+                                          </span>
+                                        </div>
+                                        <div className="flex flex-wrap gap-1">
+                                          {milestone.requirements?.map((req: string, reqIdx: number) => (
+                                            <Badge key={reqIdx} variant="outline" className="text-xs">
+                                              {req}
+                                            </Badge>
+                                          ))}
+                                        </div>
+                                      </div>
+                                    </div>
+                                  ))}
+                                </div>
+                              </div>
+                            </CardContent>
+                          </Card>
+                        </div>
+                      ) : (
+                        <div className="text-center space-y-4 py-8">
+                          <DollarSign className="w-16 h-16 text-gray-400 mx-auto" />
+                          <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
+                            Generate Your Salary Intelligence Report
+                          </h3>
+                          <p className="text-gray-600 dark:text-gray-300 max-w-md mx-auto">
+                            Click "Generate Salary Analysis" above to create a comprehensive compensation report with market data, negotiation tools, and career progression insights.
+                          </p>
+                        </div>
+                      )}
                     </CardContent>
                   </Card>
                 </TabsContent>

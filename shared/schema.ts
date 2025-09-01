@@ -96,6 +96,8 @@ export const resumes = pgTable("resumes", {
   content: text("content"),
   analysis: jsonb("analysis"),
   score: integer("score"),
+  careerPlan: jsonb("career_plan"),
+  salaryAnalysis: jsonb("salary_analysis"),
   createdAt: timestamp("created_at").defaultNow(),
   updatedAt: timestamp("updated_at").defaultNow(),
 });

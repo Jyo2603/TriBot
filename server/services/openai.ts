@@ -767,6 +767,97 @@ Make everything specific to their actual background, experience level, and field
     }
   }
 
+  async generateSalaryAnalysis(resumeContent: string) {
+    try {
+      console.log('Generating comprehensive salary analysis for resume length:', resumeContent.length);
+      
+      const response = await openai.chat.completions.create({
+        model: "gpt-4o", // the newest OpenAI model is "gpt-5" which was released August 7, 2025. do not change this unless explicitly requested by the user
+        messages: [
+          {
+            role: "system",
+            content: `You are a senior compensation analyst with 15+ years of experience in salary benchmarking and career progression analysis. Analyze the resume and provide a comprehensive salary intelligence report.
+
+ANALYSIS REQUIREMENTS:
+- Extract specific details from resume (role, experience, skills, location, education)
+- Provide current market-accurate salary data
+- Analyze career progression potential with salary projections
+- Identify high-impact skills for salary growth
+- Consider geographic, industry, and company size factors
+
+SALARY ANALYSIS STRUCTURE:
+1. Current Role Salary Analysis: Current position market rates
+2. Career Progression Salary Tracker: 5-10 year salary projection
+3. Skills-Based Salary Impact: How skills affect compensation
+4. Market Intelligence: Location/industry salary trends
+5. Negotiation Tools: Strategy and market research
+6. Geographic Comparison: Cost of living adjusted salaries
+7. Personalized Salary Roadmap: Action plan for salary growth
+
+RESPONSE FORMAT: JSON with exact fields:
+- "currentRole": {
+    "title": string,
+    "experienceLevel": string,
+    "salaryRange": { "min": number, "max": number, "median": number },
+    "marketPercentile": number,
+    "location": string,
+    "industryAverage": number
+  }
+- "careerProgression": array of progression steps with {
+    "title": string,
+    "yearsToReach": number,
+    "salaryRange": { "min": number, "max": number, "median": number },
+    "requirements": array of requirements
+  }
+- "skillsImpact": {
+    "premiumSkills": array of { "skill": string, "salaryIncrease": string, "demandLevel": string },
+    "certificationROI": array of { "certification": string, "costRange": string, "salaryBoost": string, "timeframe": string },
+    "skillsGapImpact": array of { "missingSkill": string, "potentialIncrease": string }
+  }
+- "marketIntelligence": {
+    "industryTrends": array of trend objects,
+    "companySizeImpact": array of company size impacts,
+    "remoteVsOnsite": { "remotePremium": string, "onsiteBonus": string },
+    "demandLevel": string
+  }
+- "negotiationTools": {
+    "strategy": string,
+    "marketResearch": array of data points,
+    "totalCompensation": { "base": string, "bonus": string, "equity": string, "benefits": string },
+    "negotiationPoints": array of talking points
+  }
+- "geographicComparison": array of { "location": string, "adjustedSalary": number, "costOfLiving": number, "netGain": number }
+- "salaryRoadmap": {
+    "immediateActions": array of actions for next 6 months,
+    "shortTermGoals": array of 1-year goals,
+    "longTermStrategy": array of 3-5 year strategies,
+    "salaryMilestones": array of { "timeline": string, "targetSalary": number, "requirements": array }
+  }
+
+Make all salary figures market-accurate and specific to their actual role, experience, and location.`
+          },
+          {
+            role: "user",
+            content: `RESUME TO ANALYZE FOR SALARY INTELLIGENCE:\n\n${resumeContent}\n\nGenerate a comprehensive salary analysis with market-accurate compensation data.`
+          }
+        ],
+        response_format: { type: "json_object" },
+        temperature: 0.2
+      });
+
+      const result = JSON.parse(response.choices[0].message.content || '{}');
+      console.log('Salary analysis generated successfully:', { 
+        currentRole: result.currentRole?.title, 
+        salaryRange: result.currentRole?.salaryRange,
+        progressionSteps: result.careerProgression?.length || 0
+      });
+      return result;
+    } catch (error) {
+      console.error("Error generating salary analysis:", error);
+      throw new Error("Failed to generate salary analysis");
+    }
+  }
+
   async analyzeSkillGap(resumeContent: string, jobRequirements: string, jobTitle?: string) {
     try {
       console.log('Skill Gap Analysis - Analyzing skills for:', jobTitle || 'position');

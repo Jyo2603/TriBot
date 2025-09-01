@@ -550,6 +550,43 @@ export async function registerRoutes(app: Express): Promise<Server> {
     }
   });
 
+  app.post('/api/career/generate-salary-analysis', authenticateToken, async (req: any, res) => {
+    try {
+      const userId = req.user.id;
+      const { resumeId } = req.body;
+
+      if (!resumeId) {
+        return res.status(400).json({ message: 'Resume ID is required' });
+      }
+
+      const resume = await storage.getResume(resumeId);
+      if (!resume || resume.userId !== userId) {
+        return res.status(404).json({ message: 'Resume not found' });
+      }
+
+      console.log('Salary Analysis Generation - Resume content length:', resume.content?.length || 0);
+      
+      if (!resume.content || resume.content.length < 50) {
+        return res.status(400).json({ 
+          message: 'Resume content not properly extracted. Please try uploading your resume again.',
+          debug: { contentLength: resume.content?.length || 0, hasContent: !!resume.content }
+        });
+      }
+      
+      const salaryAnalysis = await openaiService.generateSalaryAnalysis(resume.content);
+      
+      // Save salary analysis to resume
+      await storage.updateResume(resumeId, {
+        salaryAnalysis,
+      });
+
+      res.json({ success: true, salaryAnalysis });
+    } catch (error) {
+      console.error('Error generating salary analysis:', error);
+      res.status(500).json({ message: 'Failed to generate salary analysis' });
+    }
+  });
+
   app.post('/api/career/ats-check', authenticateToken, async (req: any, res) => {
     try {
       const userId = req.user.id;
