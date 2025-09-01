@@ -3707,69 +3707,69 @@ export default function CareerCoach() {
                       </div>
 
                   {/* Feature Grid */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {/* 1. Mock Interview Simulator */}
-                    <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl p-4 border border-gray-200/40 dark:border-gray-700/40">
-                      <div className="flex items-center gap-3 mb-3">
+                    <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl p-6 border border-gray-200/40 dark:border-gray-700/40 h-full flex flex-col">
+                      <div className="flex items-center gap-3 mb-4">
                         <div className="w-10 h-10 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
                           <Camera className="w-5 h-5 text-gray-600 dark:text-gray-400" />
                         </div>
-                        <h4 className="font-bold text-gray-900 dark:text-white text-sm">Mock Interview Simulator</h4>
+                        <h4 className="font-bold text-gray-900 dark:text-white">Mock Interview Simulator</h4>
                       </div>
-                      <p className="text-xs text-gray-600 dark:text-gray-400 mb-3">
+                      <p className="text-sm text-gray-600 dark:text-gray-400 mb-6 flex-grow">
                         Practice with AI interviewer and get real-time feedback on your responses
                       </p>
-                      <div className="space-y-2">
+                      <div className="space-y-3 mt-auto">
                         <Button 
                           size="sm" 
-                          className="w-full bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900 text-xs"
+                          className="w-full bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900"
                           onClick={() => {
                             setInterviewType('technical');
                             setShowMockInterview(true);
                           }}
                         >
-                          <Play className="w-3 h-3 mr-2" />
+                          <Play className="w-4 h-4 mr-2" />
                           Start Technical Interview
                         </Button>
                         <Button 
                           size="sm" 
                           variant="outline" 
-                          className="w-full text-xs border-gray-300 dark:border-gray-600"
+                          className="w-full border-gray-300 dark:border-gray-600"
                           onClick={() => {
                             setInterviewType('behavioral');
                             setShowMockInterview(true);
                           }}
                         >
-                          <MessageSquare className="w-3 h-3 mr-2" />
+                          <MessageSquare className="w-4 h-4 mr-2" />
                           Behavioral Interview
                         </Button>
                       </div>
                     </div>
 
                     {/* 2. Question Bank */}
-                    <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl p-4 border border-gray-200/40 dark:border-gray-700/40">
-                      <div className="flex items-center gap-3 mb-3">
+                    <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl p-6 border border-gray-200/40 dark:border-gray-700/40 h-full flex flex-col">
+                      <div className="flex items-center gap-3 mb-4">
                         <div className="w-10 h-10 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
                           <BookOpen className="w-5 h-5 text-gray-600 dark:text-gray-400" />
                         </div>
-                        <h4 className="font-bold text-gray-900 dark:text-white text-sm">Question Bank & Answers</h4>
+                        <h4 className="font-bold text-gray-900 dark:text-white">Question Bank & Answers</h4>
                       </div>
-                      <p className="text-xs text-gray-600 dark:text-gray-400 mb-3">
+                      <p className="text-sm text-gray-600 dark:text-gray-400 mb-4 flex-grow">
                         Curated questions with expert sample responses for every skill level
                       </p>
-                      <div className="space-y-1 mb-3">
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="text-gray-600 dark:text-gray-400">Technical</span>
-                          <Badge className="bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300 text-xs">125+</Badge>
+                      <div className="space-y-2 mb-6">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm text-gray-600 dark:text-gray-400">Technical</span>
+                          <Badge className="bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">125+</Badge>
                         </div>
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="text-gray-600 dark:text-gray-400">Behavioral</span>
-                          <Badge className="bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300 text-xs">85+</Badge>
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm text-gray-600 dark:text-gray-400">Behavioral</span>
+                          <Badge className="bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">85+</Badge>
                         </div>
                       </div>
                       <Button 
                         size="sm" 
-                        className="w-full bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900 text-xs"
+                        className="w-full bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900 mt-auto"
                         onClick={() => setShowQuestionBank(true)}
                       >
                         Browse Questions
@@ -3777,26 +3777,26 @@ export default function CareerCoach() {
                     </div>
 
                     {/* 3. Company Interview Guides */}
-                    <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl p-4 border border-gray-200/40 dark:border-gray-700/40">
-                      <div className="flex items-center gap-3 mb-3">
+                    <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl p-6 border border-gray-200/40 dark:border-gray-700/40 h-full flex flex-col">
+                      <div className="flex items-center gap-3 mb-4">
                         <div className="w-10 h-10 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
                           <Building className="w-5 h-5 text-gray-600 dark:text-gray-400" />
                         </div>
-                        <h4 className="font-bold text-gray-900 dark:text-white text-sm">Company Guides</h4>
+                        <h4 className="font-bold text-gray-900 dark:text-white">Company Guides</h4>
                       </div>
-                      <p className="text-xs text-gray-600 dark:text-gray-400 mb-3">
+                      <p className="text-sm text-gray-600 dark:text-gray-400 mb-4 flex-grow">
                         Specific interview processes and tips for top tech companies
                       </p>
-                      <div className="grid grid-cols-2 gap-1 mb-3">
+                      <div className="grid grid-cols-2 gap-2 mb-6">
                         {["Google", "Meta", "Amazon", "Apple"].map((company) => (
-                          <div key={company} className="bg-gray-50 dark:bg-gray-700/60 p-2 rounded text-center">
-                            <span className="text-xs font-medium text-gray-700 dark:text-gray-300">{company}</span>
+                          <div key={company} className="bg-gray-50 dark:bg-gray-700/60 p-3 rounded text-center">
+                            <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{company}</span>
                           </div>
                         ))}
                       </div>
                       <Button 
                         size="sm" 
-                        className="w-full bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900 text-xs"
+                        className="w-full bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900 mt-auto"
                         onClick={() => setShowCompanyGuides(true)}
                       >
                         View All Guides
@@ -3804,24 +3804,24 @@ export default function CareerCoach() {
                     </div>
 
                     {/* 4. Communication Skills */}
-                    <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl p-4 border border-gray-200/40 dark:border-gray-700/40">
-                      <div className="flex items-center gap-3 mb-3">
+                    <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl p-6 border border-gray-200/40 dark:border-gray-700/40 h-full flex flex-col">
+                      <div className="flex items-center gap-3 mb-4">
                         <div className="w-10 h-10 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
                           <Video className="w-5 h-5 text-gray-600 dark:text-gray-400" />
                         </div>
-                        <h4 className="font-bold text-gray-900 dark:text-white text-sm">Communication Skills</h4>
+                        <h4 className="font-bold text-gray-900 dark:text-white">Communication Skills</h4>
                       </div>
-                      <p className="text-xs text-gray-600 dark:text-gray-400 mb-3">
+                      <p className="text-sm text-gray-600 dark:text-gray-400 mb-4 flex-grow">
                         Body language, voice modulation, and confidence building techniques
                       </p>
-                      <div className="space-y-1 mb-3">
-                        <div className="text-xs text-gray-600 dark:text-gray-400">• Video interview setup</div>
-                        <div className="text-xs text-gray-600 dark:text-gray-400">• Body language analysis</div>
-                        <div className="text-xs text-gray-600 dark:text-gray-400">• Confidence building</div>
+                      <div className="space-y-2 mb-6">
+                        <div className="text-sm text-gray-600 dark:text-gray-400">• Video interview setup</div>
+                        <div className="text-sm text-gray-600 dark:text-gray-400">• Body language analysis</div>
+                        <div className="text-sm text-gray-600 dark:text-gray-400">• Confidence building</div>
                       </div>
                       <Button 
                         size="sm" 
-                        className="w-full bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900 text-xs"
+                        className="w-full bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900 mt-auto"
                         onClick={() => setShowPracticeSessions(true)}
                       >
                         Practice Sessions
@@ -3829,29 +3829,29 @@ export default function CareerCoach() {
                     </div>
 
                     {/* 5. Salary Negotiation */}
-                    <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl p-4 border border-gray-200/40 dark:border-gray-700/40">
-                      <div className="flex items-center gap-3 mb-3">
+                    <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl p-6 border border-gray-200/40 dark:border-gray-700/40 h-full flex flex-col">
+                      <div className="flex items-center gap-3 mb-4">
                         <div className="w-10 h-10 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
                           <DollarSign className="w-5 h-5 text-gray-600 dark:text-gray-400" />
                         </div>
-                        <h4 className="font-bold text-gray-900 dark:text-white text-sm">Salary Negotiation</h4>
+                        <h4 className="font-bold text-gray-900 dark:text-white">Salary Negotiation</h4>
                       </div>
-                      <p className="text-xs text-gray-600 dark:text-gray-400 mb-3">
+                      <p className="text-sm text-gray-600 dark:text-gray-400 mb-4 flex-grow">
                         Data-driven negotiation strategies and market benchmarks
                       </p>
-                      <div className="space-y-1 mb-3">
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="text-gray-600 dark:text-gray-400">Your Level</span>
-                          <Badge className="bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300 text-xs">Mid-Level</Badge>
+                      <div className="space-y-2 mb-6">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm text-gray-600 dark:text-gray-400">Your Level</span>
+                          <Badge className="bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">Mid-Level</Badge>
                         </div>
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="text-gray-600 dark:text-gray-400">Market Rate</span>
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm text-gray-600 dark:text-gray-400">Market Rate</span>
                           <span className="text-gray-900 dark:text-gray-100 font-medium">$85-120K</span>
                         </div>
                       </div>
                       <Button 
                         size="sm" 
-                        className="w-full bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900 text-xs"
+                        className="w-full bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900 mt-auto"
                         onClick={() => setShowSalaryStrategy(true)}
                       >
                         Build Strategy
@@ -3859,29 +3859,29 @@ export default function CareerCoach() {
                     </div>
 
                     {/* 6. Interview Analytics */}
-                    <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl p-4 border border-gray-200/40 dark:border-gray-700/40">
-                      <div className="flex items-center gap-3 mb-3">
+                    <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl p-6 border border-gray-200/40 dark:border-gray-700/40 h-full flex flex-col">
+                      <div className="flex items-center gap-3 mb-4">
                         <div className="w-10 h-10 bg-gray-100 dark:bg-gray-700 rounded-lg flex items-center justify-center">
                           <BarChart className="w-5 h-5 text-gray-600 dark:text-gray-400" />
                         </div>
-                        <h4 className="font-bold text-gray-900 dark:text-white text-sm">Performance Analytics</h4>
+                        <h4 className="font-bold text-gray-900 dark:text-white">Performance Analytics</h4>
                       </div>
-                      <p className="text-xs text-gray-600 dark:text-gray-400 mb-3">
+                      <p className="text-sm text-gray-600 dark:text-gray-400 mb-4 flex-grow">
                         Track your progress and identify areas for improvement
                       </p>
-                      <div className="space-y-1 mb-3">
-                        <div className="flex items-center justify-between text-xs">
-                          <span className="text-gray-600 dark:text-gray-400">Mock Interviews</span>
+                      <div className="space-y-2 mb-6">
+                        <div className="flex items-center justify-between">
+                          <span className="text-sm text-gray-600 dark:text-gray-400">Mock Interviews</span>
                           <span className="text-gray-900 dark:text-gray-100 font-medium">0</span>
                         </div>
-                        <div className="flex items-center justify-between text-xs">
+                        <div className="flex items-center justify-between">
                           <span className="text-gray-600 dark:text-gray-400">Success Rate</span>
                           <span className="text-gray-900 dark:text-gray-100 font-medium">--</span>
                         </div>
                       </div>
                       <Button 
                         size="sm" 
-                        className="w-full bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900 text-xs"
+                        className="w-full bg-gray-900 hover:bg-gray-800 dark:bg-gray-100 dark:hover:bg-gray-200 text-white dark:text-gray-900 mt-auto"
                         onClick={() => setShowAnalytics(true)}
                       >
                         View Progress
