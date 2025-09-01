@@ -3314,10 +3314,20 @@ export default function CareerCoach() {
                                   </div>
                                 </div>
                                 <div className="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
-                                  <div className="flex items-center justify-between">
+                                  <div className="flex items-center justify-between mb-2">
                                     <span className="text-xs text-gray-500 dark:text-gray-400">Open Positions:</span>
                                     <span className="text-sm font-semibold text-green-600 dark:text-green-400">{company.openings}</span>
                                   </div>
+                                  <a
+                                    href={company.careersUrl || `https://www.google.com/search?q=${encodeURIComponent(company.name + ' careers jobs')}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="w-full mt-2 bg-gradient-to-r from-blue-600 to-purple-600 hover:from-blue-700 hover:to-purple-700 text-white text-xs font-medium py-2 px-3 rounded-lg transition-all duration-200 flex items-center justify-center gap-2"
+                                    data-testid={`link-careers-${company.name?.toLowerCase().replace(/\s+/g, '-')}`}
+                                  >
+                                    <Briefcase className="w-3 h-3" />
+                                    View Open Positions
+                                  </a>
                                 </div>
                               </div>
                             </div>

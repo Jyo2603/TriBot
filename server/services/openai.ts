@@ -893,7 +893,8 @@ RESPONSE FORMAT: JSON with exact fields:
     "growth": string,
     "culture": string,
     "location": string,
-    "openings": string
+    "openings": string,
+    "careersUrl": string (direct link to company's careers/jobs page)
   }
 - "salaryBenchmarks": array of {
     "company": string,
