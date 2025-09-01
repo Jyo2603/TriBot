@@ -3245,35 +3245,39 @@ export default function CareerCoach() {
 
                 {/* COMPANIES TAB - Beautiful & Professional */}
                 <TabsContent value="companies" className="space-y-6 mt-0">
-                  {/* Generate Company Analysis Header */}
-                  <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-violet-500 via-purple-600 to-indigo-700 p-4 text-white">
-                    <div className="absolute inset-0 bg-black/20"></div>
-                    <div className="relative z-10 flex items-center justify-between">
-                      <div>
-                        <h3 className="text-lg font-bold mb-1 flex items-center gap-2">
-                          <Building className="w-5 h-5" />
-                          Company Intelligence Hub
-                        </h3>
-                        <p className="text-violet-100 text-sm">
-                          Research target companies, analyze culture fit, and track opportunities
-                        </p>
+                  {!currentResume?.companyAnalysis && (
+                    <>
+                      {/* Generate Company Analysis Header */}
+                      <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-violet-500 via-purple-600 to-indigo-700 p-4 text-white">
+                        <div className="absolute inset-0 bg-black/20"></div>
+                        <div className="relative z-10 flex items-center justify-between">
+                          <div>
+                            <h3 className="text-lg font-bold mb-1 flex items-center gap-2">
+                              <Building className="w-5 h-5" />
+                              Company Intelligence Hub
+                            </h3>
+                            <p className="text-violet-100 text-sm">
+                              Research target companies, analyze culture fit, and track opportunities
+                            </p>
+                          </div>
+                          {currentResume && (
+                            <Button
+                              onClick={() => companyAnalysisMutation.mutate({ resumeId: currentResume.id })}
+                              disabled={companyAnalysisMutation.isPending}
+                              className="bg-white/20 hover:bg-white/30 text-white border border-white/30 backdrop-blur-sm px-4 py-2"
+                              data-testid="button-generate-company-analysis"
+                            >
+                              <Building className="w-4 h-4 mr-2" />
+                              {companyAnalysisMutation.isPending ? "Analyzing..." : "Generate Analysis"}
+                            </Button>
+                          )}
+                        </div>
+                        {/* Decorative background elements */}
+                        <div className="absolute -top-2 -right-2 w-16 h-16 bg-white/10 rounded-full"></div>
+                        <div className="absolute -bottom-4 -left-4 w-12 h-12 bg-white/10 rounded-full"></div>
                       </div>
-                      {currentResume && (
-                        <Button
-                          onClick={() => companyAnalysisMutation.mutate({ resumeId: currentResume.id })}
-                          disabled={companyAnalysisMutation.isPending}
-                          className="bg-white/20 hover:bg-white/30 text-white border border-white/30 backdrop-blur-sm px-4 py-2"
-                          data-testid="button-generate-company-analysis"
-                        >
-                          <Building className="w-4 h-4 mr-2" />
-                          {companyAnalysisMutation.isPending ? "Analyzing..." : "Generate Analysis"}
-                        </Button>
-                      )}
-                    </div>
-                    {/* Decorative background elements */}
-                    <div className="absolute -top-2 -right-2 w-16 h-16 bg-white/10 rounded-full"></div>
-                    <div className="absolute -bottom-4 -left-4 w-12 h-12 bg-white/10 rounded-full"></div>
-                  </div>
+                    </>
+                  )}
 
                   {currentResume?.companyAnalysis ? (
                     <div className="space-y-4">
