@@ -123,10 +123,10 @@ export default function Home() {
           </defs>
           
           <path
-            d="M0,1000 C200,900 400,1100 600,1000 C800,900 1000,1100 1200,1000 C1400,900 1600,1100 1800,1000 L1800,1200 L0,1200 Z"
+            d="M0,600 C200,450 400,750 600,600 C800,450 1000,750 1200,600 C1400,450 1600,750 1800,600 L1800,1200 L0,1200 Z"
             fill="url(#homeFlowGradient1)"
             filter="url(#homeGlow)"
-            opacity="0.7"
+            opacity="0.06"
           >
             <animateTransform
               attributeName="transform"
@@ -137,10 +137,10 @@ export default function Home() {
             />
           </path>
           <path
-            d="M0,950 C250,850 500,1050 750,950 C1000,850 1250,1050 1500,950 C1650,850 1720,950 1800,920 L1800,1200 L0,1200 Z"
+            d="M0,350 C250,200 500,500 750,350 C1000,200 1250,500 1500,350 C1650,200 1720,350 1800,320 L1800,1200 L0,1200 Z"
             fill="url(#homeFlowGradient2)"
             filter="url(#homeGlow)"
-            opacity="0.6"
+            opacity="0.05"
           >
             <animateTransform
               attributeName="transform"
@@ -151,10 +151,10 @@ export default function Home() {
             />
           </path>
           <path
-            d="M0,1100 C300,980 600,1150 900,1100 C1200,980 1500,1150 1800,1100 L1800,1200 L0,1200 Z"
+            d="M0,800 C300,600 600,1000 900,800 C1200,600 1500,1000 1800,800 L1800,1200 L0,1200 Z"
             fill="url(#homeFlowGradient3)"
             filter="url(#homeGlow)"
-            opacity="0.5"
+            opacity="0.04"
           >
             <animateTransform
               attributeName="transform"
@@ -165,16 +165,30 @@ export default function Home() {
             />
           </path>
           <path
-            d="M0,880 C220,800 440,960 660,880 C880,800 1100,960 1320,880 C1520,800 1660,880 1800,850 L1800,1200 L0,1200 Z"
+            d="M0,150 C220,50 440,250 660,150 C880,50 1100,250 1320,150 C1520,50 1660,150 1800,120 L1800,1200 L0,1200 Z"
             fill="url(#homeFlowGradient1)"
             filter="url(#homeGlow)"
-            opacity="0.4"
+            opacity="0.03"
           >
             <animateTransform
               attributeName="transform"
               type="translate"
               values="0,0;-30,0;0,0"
               dur="35s"
+              repeatCount="indefinite"
+            />
+          </path>
+          <path
+            d="M0,1000 C200,900 400,1100 600,1000 C800,900 1000,1100 1200,1000 C1400,900 1600,1100 1800,1000 L1800,1200 L0,1200 Z"
+            fill="url(#homeFlowGradient2)"
+            filter="url(#homeGlow)"
+            opacity="0.08"
+          >
+            <animateTransform
+              attributeName="transform"
+              type="translate"
+              values="0,0;45,0;0,0"
+              dur="22s"
               repeatCount="indefinite"
             />
           </path>
