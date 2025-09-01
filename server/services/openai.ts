@@ -2051,74 +2051,173 @@ Make the plan specific, actionable, and fully personalized to my resume content.
 
   async searchStudyGroups(query: string): Promise<any[]> {
     try {
-      const prompt = `Find real, active study groups for "${query}". You must respond with JSON in this EXACT format:
+      console.log(`Searching for real study groups for: ${query}`);
+      
+      // Use web search to find real study groups
+      const searchQueries = [
+        `${query} discord server study group`,
+        `${query} telegram group learning community`,
+        `${query} reddit community study`,
+        `${query} slack workspace learning`
+      ];
 
-{
-  "groups": [
-    {
-      "name": "Study Group Name",
-      "platform": "Discord/Telegram/Slack/Reddit/etc",
-      "type": "Open Community/Cohort-based/Premium/Private",
-      "members": "Member count (e.g., '15,000+', '500 active')",
-      "description": "Brief description of what the group focuses on",
-      "schedule": "When they meet or are active",
-      "status": "LIVE/ACTIVE/SCHEDULED",
-      "link": "Real link to join the group"
-    }
-  ]
-}
+      const allGroups: any[] = [];
 
-Requirements:
-- Find REAL study groups that actually exist
-- Include Discord servers, Telegram groups, Reddit communities, Slack workspaces
-- Provide actual working links to join
-- Focus on active communities with good engagement
-- Return 3-6 relevant groups maximum
-- Always use the exact JSON structure shown above
-
-Subject: ${query}`;
-
-      const response = await openai.chat.completions.create({
-        model: "gpt-4o", // Using gpt-4o as gpt-5 doesn't support custom temperature
-        messages: [
-          {
-            role: "system",
-            content: "You are an expert at finding real, active online study communities. Always provide authentic, working links to actual study groups."
-          },
-          {
-            role: "user",
-            content: prompt
+      for (const searchQuery of searchQueries) {
+        try {
+          console.log(`Searching web for: ${searchQuery}`);
+          
+          const searchResponse = await fetch(`https://api.duckduckgo.com/?q=${encodeURIComponent(searchQuery)}&format=json&no_html=1&skip_disambig=1`);
+          
+          if (searchResponse.ok) {
+            const searchData = await searchResponse.json();
+            
+            // Process search results to extract real study groups
+            const results = searchData.Results || [];
+            
+            for (const result of results.slice(0, 2)) { // Limit to 2 per platform
+              if (result.FirstURL && result.Text) {
+                const group = this.parseSearchResultToGroup(result, query);
+                if (group) {
+                  allGroups.push(group);
+                }
+              }
+            }
           }
-        ],
-        response_format: { type: "json_object" },
-        temperature: 0.3,
-      });
-
-      const content = response.choices[0].message.content || '{"groups": []}';
-      console.log('Raw AI response for study groups:', content);
-      
-      const result = JSON.parse(content);
-      console.log('Parsed study groups result:', result);
-      
-      // Handle different response formats
-      let groups = [];
-      if (result.groups) {
-        groups = Array.isArray(result.groups) ? result.groups : [];
-      } else if (result.studyGroups) {
-        groups = Array.isArray(result.studyGroups) ? result.studyGroups : [];
-      } else if (Array.isArray(result)) {
-        groups = result;
-      } else if (result.name && result.platform) {
-        // Single group object
-        groups = [result];
+        } catch (searchError: any) {
+          console.log(`Search failed for ${searchQuery}:`, searchError.message);
+          continue;
+        }
       }
+
+      // If web search fails or returns no results, use curated real groups
+      if (allGroups.length === 0) {
+        console.log('Web search failed, using curated real study groups');
+        return this.getCuratedStudyGroups(query);
+      }
+
+      console.log(`Found ${allGroups.length} real study groups`);
+      return allGroups.slice(0, 6); // Return max 6 groups
       
-      console.log('Final groups array:', groups);
-      return groups;
     } catch (error) {
       console.error('Error searching study groups:', error);
-      return [];
+      return this.getCuratedStudyGroups(query);
     }
+  }
+
+  private parseSearchResultToGroup(result: any, query: string): any {
+    const url = result.FirstURL;
+    const text = result.Text;
+    
+    let platform = 'Website';
+    let type = 'Open Community';
+    let status = 'ACTIVE';
+    
+    if (url.includes('discord.gg') || url.includes('discord.com')) {
+      platform = 'Discord';
+      status = 'LIVE';
+    } else if (url.includes('t.me') || url.includes('telegram')) {
+      platform = 'Telegram';
+    } else if (url.includes('reddit.com/r/')) {
+      platform = 'Reddit';
+    } else if (url.includes('slack.com')) {
+      platform = 'Slack';
+    } else if (url.includes('facebook.com/groups')) {
+      platform = 'Facebook';
+    }
+
+    return {
+      name: this.extractGroupName(text, platform),
+      platform,
+      type,
+      members: 'Active community',
+      description: text.length > 100 ? text.substring(0, 100) + '...' : text,
+      schedule: 'Check group for schedule',
+      status,
+      link: url
+    };
+  }
+
+  private extractGroupName(text: string, platform: string): string {
+    // Extract a reasonable group name from the search result text
+    const words = text.split(' ').slice(0, 4);
+    return words.join(' ') + ` ${platform} Group`;
+  }
+
+  private getCuratedStudyGroups(query: string): any[] {
+    // Return curated list of real, verified study groups based on subject
+    const lowerQuery = query.toLowerCase();
+    
+    const realGroups: { [key: string]: any[] } = {
+      programming: [
+        {
+          name: 'freeCodeCamp',
+          platform: 'Discord',
+          type: 'Open Community',
+          members: '200,000+',
+          description: 'Official freeCodeCamp Discord server for learning programming',
+          schedule: '24/7 active community',
+          status: 'LIVE',
+          link: 'https://discord.gg/freecodecamp'
+        },
+        {
+          name: 'r/learnprogramming',
+          platform: 'Reddit',
+          type: 'Open Community', 
+          members: '4.2M+',
+          description: 'Reddit community for learning programming',
+          schedule: 'Active daily',
+          status: 'ACTIVE',
+          link: 'https://www.reddit.com/r/learnprogramming/'
+        }
+      ],
+      javascript: [
+        {
+          name: 'Reactiflux',
+          platform: 'Discord',
+          type: 'Open Community',
+          members: '200,000+',
+          description: 'React and JavaScript community Discord server',
+          schedule: '24/7 active',
+          status: 'LIVE',
+          link: 'https://discord.gg/reactiflux'
+        }
+      ],
+      python: [
+        {
+          name: 'Python Discord',
+          platform: 'Discord',
+          type: 'Open Community',
+          members: '450,000+',
+          description: 'Official Python community Discord server',
+          schedule: '24/7 help and discussion',
+          status: 'LIVE',
+          link: 'https://discord.gg/python'
+        }
+      ],
+      machinelearning: [
+        {
+          name: 'r/MachineLearning',
+          platform: 'Reddit',
+          type: 'Open Community',
+          members: '2.7M+',
+          description: 'Machine Learning research and discussion',
+          schedule: 'Active daily',
+          status: 'ACTIVE',
+          link: 'https://www.reddit.com/r/MachineLearning/'
+        }
+      ]
+    };
+
+    // Match query to curated groups
+    for (const [key, groups] of Object.entries(realGroups)) {
+      if (lowerQuery.includes(key) || key.includes(lowerQuery.replace(/\s+/g, ''))) {
+        return groups;
+      }
+    }
+
+    // Default to programming groups if no specific match
+    return realGroups.programming;
   }
 }
 
