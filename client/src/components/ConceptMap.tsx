@@ -136,9 +136,9 @@ export function ConceptMap({ conceptMapData, isLoading }: ConceptMapProps) {
     
     // Create nodes with improved hierarchical positioning
     const newNodes: Node[] = [];
-    const levelHeight = 180; // Increased spacing
-    const nodeSpacing = 220; // Increased horizontal spacing
-    const containerWidth = 1200; // Wider container
+    const levelHeight = 160; // Reduced for better fit
+    const nodeSpacing = 180; // Reduced for better fit
+    const containerWidth = 900; // Adjusted to fit better in UI
     
     levels.forEach((level, levelIndex) => {
       const y = 80 + levelIndex * levelHeight;
@@ -284,7 +284,7 @@ export function ConceptMap({ conceptMapData, isLoading }: ConceptMapProps) {
       {/* Concept Map */}
       <div 
         ref={reactFlowWrapper}
-        className="w-full h-[700px] bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700 overflow-hidden"
+        className="w-full h-[700px] bg-white dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-700"
       >
         <ReactFlow
           nodes={nodes}
@@ -294,7 +294,13 @@ export function ConceptMap({ conceptMapData, isLoading }: ConceptMapProps) {
           onConnect={onConnect}
           nodeTypes={nodeTypes}
           fitView
-          fitViewOptions={{ padding: 50 }}
+          fitViewOptions={{ 
+            padding: 20,
+            includeHiddenNodes: false,
+            minZoom: 0.3,
+            maxZoom: 1.2
+          }}
+          defaultViewport={{ x: 0, y: 0, zoom: 0.6 }}
           attributionPosition="bottom-left"
         >
           <Controls className="!bg-white dark:!bg-gray-800 !border-gray-200 dark:!border-gray-700" />

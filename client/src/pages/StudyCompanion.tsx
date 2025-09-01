@@ -972,9 +972,9 @@ export default function StudyCompanion() {
                       <Share2 className="w-4 h-4 mr-1" />
                       Groups
                     </TabsTrigger>
-                    <TabsTrigger value="mind-maps" className="text-xs whitespace-nowrap" data-testid="tab-mind-maps">
+                    <TabsTrigger value="mind-maps" className="text-xs whitespace-nowrap" data-testid="tab-concept-maps">
                       <Network className="w-4 h-4 mr-1" />
-                      Mind Maps
+                      Concept Maps
                     </TabsTrigger>
                   </TabsList>
                 </div>
@@ -2073,62 +2073,47 @@ export default function StudyCompanion() {
                   </TabsContent>
 
                   <TabsContent value="mind-maps" className="space-y-6 mt-0">
-                    <Card className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-cyan-200/40 dark:border-cyan-700/40">
-                      <CardContent className="p-6">
-                        <div className="flex items-center justify-between mb-4">
-                          <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                            <Network className="w-5 h-5" />
-                            Concept Maps & Visual Learning
-                          </h3>
-                          <Button 
-                            variant="outline" 
-                            size="sm" 
-                            className="border-cyan-300 dark:border-cyan-600 hover:bg-cyan-50 dark:hover:bg-cyan-900/30"
-                            onClick={() => handleAnalyze('mind_map')}
-                            disabled={!currentStudySet || analyzeContentMutation.isPending}
-                          >
-                            <Wand2 className="w-4 h-4 mr-2" />
-                            Generate Concept Map
-                          </Button>
-                        </div>
-                        
-                        {analyzeContentMutation.isPending ? (
-                          <div className="text-center py-12">
-                            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-                            <p className="text-gray-600 dark:text-gray-400">Creating visual mind map...</p>
-                          </div>
-                        ) : mindMapData ? (
-                          <div className="bg-gradient-to-br from-cyan-50 to-blue-50 dark:from-cyan-900/20 dark:to-blue-900/20 rounded-lg p-6 border border-cyan-200/40 dark:border-cyan-700/40">
-                            <div className="text-center mb-6">
-                              <h4 className="font-semibold text-gray-900 dark:text-white mb-2">Document Concept Map</h4>
-                              <p className="text-sm text-gray-600 dark:text-gray-400">Visual representation of key concepts and relationships</p>
-                            </div>
-                            {/* React Flow Concept Map */}
-                            <ConceptMap 
-                              conceptMapData={mindMapData}
-                              isLoading={analyzeContentMutation.isPending}
-                            />
-
-                          </div>
-                        ) : (
-                          <div className="text-center py-12 bg-gradient-to-br from-gray-50 to-gray-100 dark:from-gray-800 to-gray-900 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600">
-                            <Network className="w-16 h-16 text-gray-400 mx-auto mb-4" />
-                            <h4 className="font-semibold text-gray-900 dark:text-white mb-2">Create Visual Mind Maps</h4>
-                            <p className="text-gray-600 dark:text-gray-400 mb-4 max-w-md mx-auto">
-                              Transform your document into an interactive mind map to visualize concepts, relationships, and key ideas
-                            </p>
-                            <Button 
-                              className="bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-700 hover:to-blue-700"
-                              onClick={() => handleAnalyze('mind_map')}
-                              disabled={!currentStudySet}
-                            >
-                              <Wand2 className="w-4 h-4 mr-2" />
-                              Generate Mind Map
-                            </Button>
-                          </div>
-                        )}
-                      </CardContent>
-                    </Card>
+                    {/* Minimal Header */}
+                    <div className="flex items-center justify-between mb-6">
+                      <div className="flex items-center gap-2">
+                        <Network className="w-5 h-5 text-blue-600" />
+                        <h3 className="font-semibold text-gray-900 dark:text-white">Concept Maps</h3>
+                      </div>
+                      {!mindMapData && (
+                        <Button 
+                          size="sm" 
+                          className="bg-blue-600 hover:bg-blue-700"
+                          onClick={() => handleAnalyze('mind_map')}
+                          disabled={!currentStudySet || analyzeContentMutation.isPending}
+                        >
+                          <Wand2 className="w-4 h-4 mr-2" />
+                          Generate
+                        </Button>
+                      )}
+                    </div>
+                    
+                    {/* Content */}
+                    {analyzeContentMutation.isPending ? (
+                      <div className="text-center py-12">
+                        <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 mx-auto mb-4"></div>
+                        <p className="text-gray-600 dark:text-gray-400">Generating concept map...</p>
+                      </div>
+                    ) : mindMapData ? (
+                      <div className="w-full overflow-hidden rounded-lg border border-gray-200 dark:border-gray-700">
+                        <ConceptMap 
+                          conceptMapData={mindMapData}
+                          isLoading={analyzeContentMutation.isPending}
+                        />
+                      </div>
+                    ) : (
+                      <div className="text-center py-20 bg-gray-50 dark:bg-gray-800/50 rounded-lg border-2 border-dashed border-gray-300 dark:border-gray-600">
+                        <Network className="w-12 h-12 text-gray-400 mx-auto mb-4" />
+                        <h4 className="font-medium text-gray-700 dark:text-gray-300 mb-2">Create Visual Concept Map</h4>
+                        <p className="text-sm text-gray-500 dark:text-gray-400 mb-4">
+                          Transform your document into an interactive visualization
+                        </p>
+                      </div>
+                    )}
                   </TabsContent>
                 </div>
               </Tabs>
