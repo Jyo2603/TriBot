@@ -2883,7 +2883,7 @@ export default function CareerCoach() {
                                 2. Career Progression Salary Tracker (5-10 Years)
                               </h4>
                               <div className="space-y-4">
-                                {currentResume.salaryAnalysis.careerProgression?.map((step: any, idx: number) => (
+                                {(currentResume.salaryAnalysis.careerProgression || []).map((step: any, idx: number) => (
                                   <div key={idx} className="flex items-center gap-4 p-4 bg-white/60 dark:bg-gray-800/60 rounded-lg border border-blue-200/40 dark:border-blue-700/40">
                                     <div className="flex-shrink-0 w-8 h-8 bg-blue-600 text-white rounded-full flex items-center justify-center text-sm font-medium">
                                       {idx + 1}
@@ -2899,7 +2899,7 @@ export default function CareerCoach() {
                                         Timeline: {step.yearsToReach} years • Median: ${step.salaryRange?.median?.toLocaleString()}
                                       </p>
                                       <div className="flex flex-wrap gap-1">
-                                        {step.requirements?.map((req: string, reqIdx: number) => (
+                                        {(step.requirements || []).map((req: string, reqIdx: number) => (
                                           <Badge key={reqIdx} variant="outline" className="text-xs">
                                             {req}
                                           </Badge>
@@ -2923,7 +2923,7 @@ export default function CareerCoach() {
                                 <div>
                                   <h5 className="font-medium text-gray-900 dark:text-white mb-3">Premium Skills</h5>
                                   <div className="space-y-2">
-                                    {currentResume.salaryAnalysis.skillsImpact?.premiumSkills?.map((skill: any, idx: number) => (
+                                    {(currentResume.salaryAnalysis.skillsImpact?.premiumSkills || []).map((skill: any, idx: number) => (
                                       <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border border-purple-200/40 dark:border-purple-700/40">
                                         <div className="flex items-center justify-between mb-1">
                                           <span className="font-medium text-sm text-gray-900 dark:text-white">{skill.skill}</span>
@@ -2941,7 +2941,7 @@ export default function CareerCoach() {
                                 <div>
                                   <h5 className="font-medium text-gray-900 dark:text-white mb-3">Certification ROI</h5>
                                   <div className="space-y-2">
-                                    {currentResume.salaryAnalysis.skillsImpact?.certificationROI?.map((cert: any, idx: number) => (
+                                    {(currentResume.salaryAnalysis.skillsImpact?.certificationROI || []).map((cert: any, idx: number) => (
                                       <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border border-purple-200/40 dark:border-purple-700/40">
                                         <h6 className="font-medium text-sm text-gray-900 dark:text-white mb-1">{cert.certification}</h6>
                                         <div className="space-y-1 text-xs">
@@ -2956,7 +2956,7 @@ export default function CareerCoach() {
                                 <div>
                                   <h5 className="font-medium text-gray-900 dark:text-white mb-3">Skills Gap Impact</h5>
                                   <div className="space-y-2">
-                                    {currentResume.salaryAnalysis.skillsImpact?.skillsGapImpact?.map((gap: any, idx: number) => (
+                                    {(currentResume.salaryAnalysis.skillsImpact?.skillsGapImpact || []).map((gap: any, idx: number) => (
                                       <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border border-purple-200/40 dark:border-purple-700/40">
                                         <div className="flex items-center justify-between mb-1">
                                           <span className="font-medium text-sm text-gray-900 dark:text-white">{gap.missingSkill}</span>
@@ -2984,10 +2984,12 @@ export default function CareerCoach() {
                                 <div>
                                   <h5 className="font-medium text-gray-900 dark:text-white mb-3">Industry Trends</h5>
                                   <div className="space-y-2">
-                                    {currentResume.salaryAnalysis.marketIntelligence?.industryTrends?.map((trend: any, idx: number) => (
+                                    {(currentResume.salaryAnalysis.marketIntelligence?.industryTrends || []).map((trend: any, idx: number) => (
                                       <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border border-orange-200/40 dark:border-orange-700/40">
-                                        <h6 className="font-medium text-sm text-gray-900 dark:text-white">{trend.trend || trend}</h6>
-                                        {trend.impact && <p className="text-xs text-gray-600 dark:text-gray-400">{trend.impact}</p>}
+                                        <h6 className="font-medium text-sm text-gray-900 dark:text-white">
+                                          {typeof trend === 'string' ? trend : trend?.trend || trend?.title || 'Industry Trend'}
+                                        </h6>
+                                        {trend?.impact && <p className="text-xs text-gray-600 dark:text-gray-400">{trend.impact}</p>}
                                       </div>
                                     ))}
                                   </div>
@@ -2995,11 +2997,15 @@ export default function CareerCoach() {
                                 <div>
                                   <h5 className="font-medium text-gray-900 dark:text-white mb-3">Company Size Impact</h5>
                                   <div className="space-y-2">
-                                    {currentResume.salaryAnalysis.marketIntelligence?.companySizeImpact?.map((size: any, idx: number) => (
+                                    {(currentResume.salaryAnalysis.marketIntelligence?.companySizeImpact || []).map((size: any, idx: number) => (
                                       <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border border-orange-200/40 dark:border-orange-700/40">
                                         <div className="flex items-center justify-between">
-                                          <span className="font-medium text-sm text-gray-900 dark:text-white">{size.size || size}</span>
-                                          <span className="text-sm text-emerald-600 dark:text-emerald-400">{size.salaryPremium || size.impact}</span>
+                                          <span className="font-medium text-sm text-gray-900 dark:text-white">
+                                            {typeof size === 'string' ? size : size?.size || size?.companySize || 'Company Size'}
+                                          </span>
+                                          <span className="text-sm text-emerald-600 dark:text-emerald-400">
+                                            {typeof size === 'string' ? '' : size?.salaryPremium || size?.impact || ''}
+                                          </span>
                                         </div>
                                       </div>
                                     ))}
@@ -3072,15 +3078,17 @@ export default function CareerCoach() {
                                 <div>
                                   <h5 className="font-medium text-gray-900 dark:text-white mb-3">Market Research Data</h5>
                                   <div className="space-y-2">
-                                    {currentResume.salaryAnalysis.negotiationTools?.marketResearch?.map((data: any, idx: number) => (
+                                    {(currentResume.salaryAnalysis.negotiationTools?.marketResearch || []).map((data: any, idx: number) => (
                                       <div key={idx} className="bg-white/60 dark:bg-gray-800/60 p-3 rounded border border-teal-200/40 dark:border-teal-700/40">
-                                        <p className="text-sm text-gray-700 dark:text-gray-300">{data}</p>
+                                        <p className="text-sm text-gray-700 dark:text-gray-300">
+                                          {typeof data === 'string' ? data : data?.dataPoint || data?.point || JSON.stringify(data)}
+                                        </p>
                                       </div>
                                     ))}
                                   </div>
                                   <h5 className="font-medium text-gray-900 dark:text-white mb-3 mt-4">Key Negotiation Points</h5>
                                   <div className="space-y-2">
-                                    {currentResume.salaryAnalysis.negotiationTools?.negotiationPoints?.map((point: string, idx: number) => (
+                                    {(currentResume.salaryAnalysis.negotiationTools?.negotiationPoints || []).map((point: string, idx: number) => (
                                       <div key={idx} className="flex items-start gap-2">
                                         <div className="w-1.5 h-1.5 bg-teal-500 rounded-full mt-1.5 flex-shrink-0"></div>
                                         <span className="text-sm text-gray-700 dark:text-gray-300">{point}</span>
@@ -3100,7 +3108,7 @@ export default function CareerCoach() {
                                 6. Geographic Salary Comparison & Relocation Analysis
                               </h4>
                               <div className="space-y-3">
-                                {currentResume.salaryAnalysis.geographicComparison?.map((location: any, idx: number) => (
+                                {(currentResume.salaryAnalysis.geographicComparison || []).map((location: any, idx: number) => (
                                   <div key={idx} className="flex items-center justify-between p-4 bg-white/60 dark:bg-gray-800/60 rounded-lg border border-rose-200/40 dark:border-rose-700/40">
                                     <div>
                                       <h5 className="font-medium text-gray-900 dark:text-white">{location.location}</h5>
@@ -3133,7 +3141,7 @@ export default function CareerCoach() {
                                 <div>
                                   <h5 className="font-medium text-gray-900 dark:text-white mb-3">Immediate Actions (Next 6 Months)</h5>
                                   <div className="space-y-2">
-                                    {currentResume.salaryAnalysis.salaryRoadmap?.immediateActions?.map((action: string, idx: number) => (
+                                    {(currentResume.salaryAnalysis.salaryRoadmap?.immediateActions || []).map((action: string, idx: number) => (
                                       <div key={idx} className="flex items-start gap-2">
                                         <div className="w-1.5 h-1.5 bg-amber-500 rounded-full mt-1.5 flex-shrink-0"></div>
                                         <span className="text-sm text-gray-700 dark:text-gray-300">{action}</span>
@@ -3144,7 +3152,7 @@ export default function CareerCoach() {
                                 <div>
                                   <h5 className="font-medium text-gray-900 dark:text-white mb-3">Short-term Goals (1 Year)</h5>
                                   <div className="space-y-2">
-                                    {currentResume.salaryAnalysis.salaryRoadmap?.shortTermGoals?.map((goal: string, idx: number) => (
+                                    {(currentResume.salaryAnalysis.salaryRoadmap?.shortTermGoals || []).map((goal: string, idx: number) => (
                                       <div key={idx} className="flex items-start gap-2">
                                         <div className="w-1.5 h-1.5 bg-amber-500 rounded-full mt-1.5 flex-shrink-0"></div>
                                         <span className="text-sm text-gray-700 dark:text-gray-300">{goal}</span>
@@ -3155,7 +3163,7 @@ export default function CareerCoach() {
                                 <div>
                                   <h5 className="font-medium text-gray-900 dark:text-white mb-3">Long-term Strategy (3-5 Years)</h5>
                                   <div className="space-y-2">
-                                    {currentResume.salaryAnalysis.salaryRoadmap?.longTermStrategy?.map((strategy: string, idx: number) => (
+                                    {(currentResume.salaryAnalysis.salaryRoadmap?.longTermStrategy || []).map((strategy: string, idx: number) => (
                                       <div key={idx} className="flex items-start gap-2">
                                         <div className="w-1.5 h-1.5 bg-amber-500 rounded-full mt-1.5 flex-shrink-0"></div>
                                         <span className="text-sm text-gray-700 dark:text-gray-300">{strategy}</span>
@@ -3169,7 +3177,7 @@ export default function CareerCoach() {
                               <div>
                                 <h5 className="font-medium text-gray-900 dark:text-white mb-3">Salary Milestones Timeline</h5>
                                 <div className="space-y-3">
-                                  {currentResume.salaryAnalysis.salaryRoadmap?.salaryMilestones?.map((milestone: any, idx: number) => (
+                                  {(currentResume.salaryAnalysis.salaryRoadmap?.salaryMilestones || []).map((milestone: any, idx: number) => (
                                     <div key={idx} className="flex items-center gap-4 p-3 bg-white/60 dark:bg-gray-800/60 rounded-lg border border-amber-200/40 dark:border-amber-700/40">
                                       <div className="flex-shrink-0 w-8 h-8 bg-amber-600 text-white rounded-full flex items-center justify-center text-sm font-medium">
                                         {idx + 1}
@@ -3182,7 +3190,7 @@ export default function CareerCoach() {
                                           </span>
                                         </div>
                                         <div className="flex flex-wrap gap-1">
-                                          {milestone.requirements?.map((req: string, reqIdx: number) => (
+                                          {(milestone.requirements || []).map((req: string, reqIdx: number) => (
                                             <Badge key={reqIdx} variant="outline" className="text-xs">
                                               {req}
                                             </Badge>
