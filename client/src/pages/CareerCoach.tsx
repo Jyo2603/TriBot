@@ -3246,15 +3246,15 @@ export default function CareerCoach() {
                 {/* COMPANIES TAB - Beautiful & Professional */}
                 <TabsContent value="companies" className="space-y-6 mt-0">
                   {/* Generate Company Analysis Header */}
-                  <div className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-violet-500 via-purple-600 to-indigo-700 p-8 text-white">
+                  <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-violet-500 via-purple-600 to-indigo-700 p-4 text-white">
                     <div className="absolute inset-0 bg-black/20"></div>
                     <div className="relative z-10 flex items-center justify-between">
                       <div>
-                        <h3 className="text-2xl font-bold mb-2 flex items-center gap-3">
-                          <Building className="w-8 h-8" />
+                        <h3 className="text-lg font-bold mb-1 flex items-center gap-2">
+                          <Building className="w-5 h-5" />
                           Company Intelligence Hub
                         </h3>
-                        <p className="text-violet-100 text-lg">
+                        <p className="text-violet-100 text-sm">
                           Research target companies, analyze culture fit, and track opportunities
                         </p>
                       </div>
@@ -3262,58 +3262,58 @@ export default function CareerCoach() {
                         <Button
                           onClick={() => companyAnalysisMutation.mutate({ resumeId: currentResume.id })}
                           disabled={companyAnalysisMutation.isPending}
-                          className="bg-white/20 hover:bg-white/30 text-white border border-white/30 backdrop-blur-sm px-6 py-3 text-lg"
+                          className="bg-white/20 hover:bg-white/30 text-white border border-white/30 backdrop-blur-sm px-4 py-2"
                           data-testid="button-generate-company-analysis"
                         >
-                          <Building className="w-5 h-5 mr-2" />
+                          <Building className="w-4 h-4 mr-2" />
                           {companyAnalysisMutation.isPending ? "Analyzing..." : "Generate Analysis"}
                         </Button>
                       )}
                     </div>
                     {/* Decorative background elements */}
-                    <div className="absolute -top-4 -right-4 w-32 h-32 bg-white/10 rounded-full"></div>
-                    <div className="absolute -bottom-8 -left-8 w-24 h-24 bg-white/10 rounded-full"></div>
+                    <div className="absolute -top-2 -right-2 w-16 h-16 bg-white/10 rounded-full"></div>
+                    <div className="absolute -bottom-4 -left-4 w-12 h-12 bg-white/10 rounded-full"></div>
                   </div>
 
                   {currentResume?.companyAnalysis ? (
-                    <div className="space-y-8">
+                    <div className="space-y-4">
                       {/* 1. Top Companies Grid - Hexagon Layout */}
                       <div className="relative">
-                        <h4 className="text-2xl font-bold text-gray-900 dark:text-white mb-6 flex items-center gap-3">
-                          <Star className="w-6 h-6 text-yellow-500" />
+                        <h4 className="text-lg font-bold text-gray-900 dark:text-white mb-4 flex items-center gap-2">
+                          <Star className="w-5 h-5 text-yellow-500" />
                           1. Top Companies for Your Profile
                         </h4>
-                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                           {(currentResume.companyAnalysis.topCompanies || []).map((company: any, idx: number) => (
                             <div key={idx} className="group relative">
-                              <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 rounded-2xl blur opacity-20 group-hover:opacity-40 transition-opacity"></div>
-                              <div className="relative bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-2xl p-6 border border-blue-200/50 dark:border-blue-700/50 hover:transform hover:scale-105 transition-all duration-300">
-                                <div className="flex items-start justify-between mb-4">
+                              <div className="absolute inset-0 bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl blur opacity-20 group-hover:opacity-40 transition-opacity"></div>
+                              <div className="relative bg-white/80 dark:bg-gray-800/80 backdrop-blur-sm rounded-xl p-4 border border-blue-200/50 dark:border-blue-700/50 hover:transform hover:scale-105 transition-all duration-300">
+                                <div className="flex items-start justify-between mb-3">
                                   <div>
-                                    <h5 className="text-xl font-bold text-gray-900 dark:text-white">{company.name}</h5>
-                                    <p className="text-blue-600 dark:text-blue-400 font-medium">{company.industry}</p>
+                                    <h5 className="text-lg font-bold text-gray-900 dark:text-white">{company.name}</h5>
+                                    <p className="text-blue-600 dark:text-blue-400 font-medium text-sm">{company.industry}</p>
                                   </div>
                                   <div className="text-right">
-                                    <div className="bg-gradient-to-r from-green-500 to-emerald-500 text-white px-3 py-1 rounded-full text-sm font-medium">
+                                    <div className="bg-gradient-to-r from-green-500 to-emerald-500 text-white px-2 py-1 rounded-full text-xs font-medium">
                                       {company.matchScore}% Match
                                     </div>
                                   </div>
                                 </div>
-                                <div className="space-y-3">
+                                <div className="space-y-2">
                                   <div className="flex items-center gap-2">
-                                    <TrendingUp className="w-4 h-4 text-green-500" />
-                                    <span className="text-sm text-gray-700 dark:text-gray-300">Growth: {company.growth}</span>
+                                    <TrendingUp className="w-3 h-3 text-green-500" />
+                                    <span className="text-xs text-gray-700 dark:text-gray-300">Growth: {company.growth}</span>
                                   </div>
                                   <div className="flex items-center gap-2">
-                                    <Users className="w-4 h-4 text-blue-500" />
-                                    <span className="text-sm text-gray-700 dark:text-gray-300">Culture: {company.culture}</span>
+                                    <Users className="w-3 h-3 text-blue-500" />
+                                    <span className="text-xs text-gray-700 dark:text-gray-300">Culture: {company.culture}</span>
                                   </div>
                                   <div className="flex items-center gap-2">
-                                    <MapPin className="w-4 h-4 text-purple-500" />
-                                    <span className="text-sm text-gray-700 dark:text-gray-300">{company.location}</span>
+                                    <MapPin className="w-3 h-3 text-purple-500" />
+                                    <span className="text-xs text-gray-700 dark:text-gray-300">{company.location}</span>
                                   </div>
                                 </div>
-                                <div className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700">
+                                <div className="mt-3 pt-3 border-t border-gray-200 dark:border-gray-700">
                                   <div className="flex items-center justify-between">
                                     <span className="text-xs text-gray-500 dark:text-gray-400">Open Positions:</span>
                                     <span className="text-sm font-semibold text-green-600 dark:text-green-400">{company.openings}</span>
@@ -3326,29 +3326,29 @@ export default function CareerCoach() {
                       </div>
 
                       {/* 2. Salary Benchmarks - Interactive Dashboard */}
-                      <div className="bg-gradient-to-br from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 rounded-3xl p-8 border border-emerald-200/60 dark:border-emerald-700/60">
-                        <h4 className="text-2xl font-bold text-emerald-800 dark:text-emerald-200 mb-6 flex items-center gap-3">
-                          <DollarSign className="w-6 h-6" />
+                      <div className="bg-gradient-to-br from-emerald-50 to-green-50 dark:from-emerald-900/20 dark:to-green-900/20 rounded-xl p-4 border border-emerald-200/60 dark:border-emerald-700/60">
+                        <h4 className="text-lg font-bold text-emerald-800 dark:text-emerald-200 mb-4 flex items-center gap-2">
+                          <DollarSign className="w-5 h-5" />
                           2. Company Salary Benchmarks & Compensation
                         </h4>
-                        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+                        <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
                           {(currentResume.companyAnalysis.salaryBenchmarks || []).map((benchmark: any, idx: number) => (
                             <div key={idx} className="text-center">
-                              <div className="relative mx-auto w-24 h-24 mb-4">
+                              <div className="relative mx-auto w-16 h-16 mb-3">
                                 <div className="absolute inset-0 bg-gradient-to-r from-emerald-400 to-green-500 rounded-full"></div>
-                                <div className="absolute inset-2 bg-white dark:bg-gray-800 rounded-full flex items-center justify-center">
-                                  <span className="text-lg font-bold text-emerald-600 dark:text-emerald-400">#{idx + 1}</span>
+                                <div className="absolute inset-1 bg-white dark:bg-gray-800 rounded-full flex items-center justify-center">
+                                  <span className="text-sm font-bold text-emerald-600 dark:text-emerald-400">#{idx + 1}</span>
                                 </div>
                               </div>
-                              <h5 className="font-bold text-gray-900 dark:text-white mb-2">{benchmark.company}</h5>
+                              <h5 className="font-bold text-gray-900 dark:text-white mb-2 text-sm">{benchmark.company}</h5>
                               <div className="space-y-1">
-                                <p className="text-2xl font-bold text-emerald-600 dark:text-emerald-400">
+                                <p className="text-lg font-bold text-emerald-600 dark:text-emerald-400">
                                   ${benchmark.salary?.toLocaleString()}
                                 </p>
-                                <p className="text-sm text-gray-600 dark:text-gray-400">{benchmark.benefits}</p>
+                                <p className="text-xs text-gray-600 dark:text-gray-400">{benchmark.benefits}</p>
                                 <div className="flex items-center justify-center gap-1 mt-2">
-                                  <Star className="w-4 h-4 text-yellow-500" />
-                                  <span className="text-sm font-medium text-gray-700 dark:text-gray-300">{benchmark.rating}</span>
+                                  <Star className="w-3 h-3 text-yellow-500" />
+                                  <span className="text-xs font-medium text-gray-700 dark:text-gray-300">{benchmark.rating}</span>
                                 </div>
                               </div>
                             </div>
@@ -3357,12 +3357,12 @@ export default function CareerCoach() {
                       </div>
 
                       {/* 3. Hiring Trends - Timeline View */}
-                      <div className="bg-gradient-to-r from-orange-50 to-red-50 dark:from-orange-900/20 dark:to-red-900/20 rounded-3xl p-8 border border-orange-200/60 dark:border-orange-700/60">
-                        <h4 className="text-2xl font-bold text-orange-800 dark:text-orange-200 mb-6 flex items-center gap-3">
-                          <TrendingUp className="w-6 h-6" />
+                      <div className="bg-gradient-to-r from-orange-50 to-red-50 dark:from-orange-900/20 dark:to-red-900/20 rounded-xl p-4 border border-orange-200/60 dark:border-orange-700/60">
+                        <h4 className="text-lg font-bold text-orange-800 dark:text-orange-200 mb-4 flex items-center gap-2">
+                          <TrendingUp className="w-5 h-5" />
                           3. Live Hiring Trends & Job Openings
                         </h4>
-                        <div className="space-y-6">
+                        <div className="space-y-4">
                           {(currentResume.companyAnalysis.hiringTrends || []).map((trend: any, idx: number) => (
                             <div key={idx} className="relative">
                               <div className="flex items-start gap-6">
@@ -3371,25 +3371,25 @@ export default function CareerCoach() {
                                     {idx + 1}
                                   </div>
                                 </div>
-                                <div className="flex-1 bg-white/60 dark:bg-gray-800/60 rounded-xl p-6 border border-orange-200/40 dark:border-orange-700/40">
-                                  <div className="flex items-center justify-between mb-4">
-                                    <h5 className="text-xl font-bold text-gray-900 dark:text-white">{trend.company}</h5>
-                                    <Badge className="bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300">
+                                <div className="flex-1 bg-white/60 dark:bg-gray-800/60 rounded-xl p-4 border border-orange-200/40 dark:border-orange-700/40">
+                                  <div className="flex items-center justify-between mb-3">
+                                    <h5 className="text-lg font-bold text-gray-900 dark:text-white">{trend.company}</h5>
+                                    <Badge className="bg-orange-100 text-orange-800 dark:bg-orange-900/30 dark:text-orange-300 text-xs">
                                       {trend.status}
                                     </Badge>
                                   </div>
-                                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                                    <div className="text-center p-3 bg-white/60 dark:bg-gray-700/60 rounded-lg">
-                                      <p className="text-2xl font-bold text-blue-600 dark:text-blue-400">{trend.openings}</p>
-                                      <p className="text-sm text-gray-600 dark:text-gray-400">Open Roles</p>
+                                  <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+                                    <div className="text-center p-2 bg-white/60 dark:bg-gray-700/60 rounded-lg">
+                                      <p className="text-lg font-bold text-blue-600 dark:text-blue-400">{trend.openings}</p>
+                                      <p className="text-xs text-gray-600 dark:text-gray-400">Open Roles</p>
                                     </div>
-                                    <div className="text-center p-3 bg-white/60 dark:bg-gray-700/60 rounded-lg">
-                                      <p className="text-2xl font-bold text-green-600 dark:text-green-400">{trend.hiringRate}</p>
-                                      <p className="text-sm text-gray-600 dark:text-gray-400">Hiring Rate</p>
+                                    <div className="text-center p-2 bg-white/60 dark:bg-gray-700/60 rounded-lg">
+                                      <p className="text-lg font-bold text-green-600 dark:text-green-400">{trend.hiringRate}</p>
+                                      <p className="text-xs text-gray-600 dark:text-gray-400">Hiring Rate</p>
                                     </div>
-                                    <div className="text-center p-3 bg-white/60 dark:bg-gray-700/60 rounded-lg">
-                                      <p className="text-2xl font-bold text-purple-600 dark:text-purple-400">{trend.competition}</p>
-                                      <p className="text-sm text-gray-600 dark:text-gray-400">Competition</p>
+                                    <div className="text-center p-2 bg-white/60 dark:bg-gray-700/60 rounded-lg">
+                                      <p className="text-lg font-bold text-purple-600 dark:text-purple-400">{trend.competition}</p>
+                                      <p className="text-xs text-gray-600 dark:text-gray-400">Competition</p>
                                     </div>
                                   </div>
                                   <div className="mt-4 flex flex-wrap gap-2">
