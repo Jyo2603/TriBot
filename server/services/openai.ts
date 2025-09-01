@@ -1775,9 +1775,9 @@ Return ONLY valid JSON, no additional text.`
     }
   }
 
-  async generateMindMap(text: string) {
+  async generateConceptMap(text: string) {
     try {
-      console.log('Generating comprehensive mind map from full document text:', text.substring(0, 200) + '...');
+      console.log('Generating concept map from full document text:', text.substring(0, 200) + '...');
       console.log('Full document length:', text.length);
       
       const response = await openai.chat.completions.create({
@@ -1785,181 +1785,105 @@ Return ONLY valid JSON, no additional text.`
         messages: [
           {
             role: "system",
-            content: `You are an expert educational content analyst and mind map creator. Your task is to create a comprehensive, detailed mind map from the provided educational content.
+            content: `Extract a concept map from the following text. Return JSON with two keys: "concepts" (list of strings) and "relationships" (list of {from, to, type}). Keep it concise and only include the most important ideas.
 
-MIND MAP REQUIREMENTS:
-1. **Deep Analysis**: Read through the ENTIRE document carefully and extract ALL major concepts
-2. **Comprehensive Coverage**: Include 6-10 main branches covering all key sections/topics
-3. **Rich Detail**: Each branch should have 3-6 subtopics with specific details
-4. **Hierarchical Structure**: Show clear relationships between concepts
-5. **Educational Value**: Focus on what students need to learn and understand
+CONCEPT MAP REQUIREMENTS:
+1. **Identify Core Concepts**: Extract 8-15 key concepts, terms, or ideas from the text
+2. **Relationship Mapping**: Show how concepts connect with specific relationship types
+3. **Educational Focus**: Prioritize concepts students need to understand
 
-CONTENT EXTRACTION GUIDELINES:
-- Identify ALL major sections, chapters, or topic areas
-- Extract key concepts, definitions, formulas, processes, and examples
-- Include practical applications and real-world connections
-- Capture important terminology and technical details
-- Note cause-and-effect relationships and dependencies
+CONCEPT EXTRACTION:
+- Main topics and subtopics
+- Key definitions and terminology
+- Important processes or methods
+- Core principles and rules
+- Examples and applications
 
-JSON STRUCTURE REQUIRED:
+RELATIONSHIP TYPES:
+- "is a type of"
+- "leads to" 
+- "requires"
+- "is part of"
+- "causes"
+- "enables"
+- "depends on"
+- "includes"
+- "results in"
+
+JSON FORMAT:
 {
-  "centralTopic": "Main subject/title of the document",
-  "branches": [
-    {
-      "title": "Major Topic/Section Name",
-      "color": "blue",
-      "subtopics": [
-        {
-          "title": "Specific Subtopic",
-          "details": [
-            "Key concept or definition",
-            "Important formula or process",
-            "Practical example or application",
-            "Technical detail or specification"
-          ]
-        }
-      ]
-    }
+  "concepts": [
+    "HTML",
+    "Web Pages", 
+    "Tags",
+    "Attributes",
+    "Elements"
   ],
-  "connections": [
-    {
-      "from": "Branch/Topic A",
-      "to": "Branch/Topic B",
-      "relationship": "builds upon" // or "leads to", "depends on", "connects with", etc.
-    }
+  "relationships": [
+    {"from": "HTML", "to": "Web Pages", "type": "creates"},
+    {"from": "Tags", "to": "HTML", "type": "is part of"},
+    {"from": "Attributes", "to": "Tags", "type": "modify"}
   ]
 }
 
-COLOR ASSIGNMENT:
-- Use: blue, green, purple, orange, red, teal, yellow, pink
-- Assign logically (e.g., fundamentals=blue, advanced=red, practical=green)
-
-DETAIL REQUIREMENTS:
-- Each subtopic must have 2-6 meaningful details
-- Details should include: definitions, processes, examples, formulas, key points
-- Make details specific and informative, not generic
-- Include numbers, specifications, and concrete information when available
-
-RELATIONSHIP MAPPING:
-- Create 3-8 connections showing how topics relate
-- Use relationship types: "builds upon", "leads to", "depends on", "supports", "connects with", "enables"
-- Focus on logical learning progressions and conceptual dependencies`
+Keep concepts concise (1-3 words each) and focus on the most important relationships.`
           },
           {
             role: "user", 
-            content: `Create a comprehensive, detailed mind map from this educational content. Analyze the FULL text and extract ALL key concepts, sections, and details:
+            content: `Extract a concept map from this educational content:
 
-CONTENT TO ANALYZE:
 ${text}
 
-Requirements:
-- Read through the ENTIRE document carefully
-- Extract ALL major topics and sections
-- Include rich details for each subtopic (formulas, examples, processes, definitions)
-- Create meaningful connections between related concepts
-- Make it comprehensive and educational - students should learn the complete subject from this mind map
-- Include specific terminology, technical details, and practical applications`
+Focus on the most important concepts and their relationships. Be concise but comprehensive.`
           }
         ],
-        response_format: { type: "json_object" },
-        temperature: 0.4
+        response_format: { type: "json_object" }
       });
 
       let content = response.choices[0].message.content || '{}';
-      console.log('Raw mind map response length:', content.length);
+      console.log('Raw concept map response length:', content.length);
       
       // Remove markdown code blocks if present
       content = content.replace(/^```(json)?\s*\n?/gm, '').replace(/\n?```\s*$/gm, '').trim();
       
-      const mindMap = JSON.parse(content);
+      const conceptMap = JSON.parse(content);
       
-      // Validate and enrich the mind map structure
-      if (!mindMap.centralTopic) {
-        mindMap.centralTopic = "Document Overview";
+      // Validate structure
+      if (!conceptMap.concepts || !Array.isArray(conceptMap.concepts)) {
+        conceptMap.concepts = ["Main Topic", "Key Concept", "Important Idea"];
       }
       
-      if (!mindMap.branches || mindMap.branches.length === 0) {
-        // If AI failed to generate branches, create basic structure from text
-        mindMap.branches = [
-          {
-            title: "Key Concepts",
-            color: "blue",
-            subtopics: [
-              {
-                title: "Main Ideas",
-                details: ["Core concepts from the document", "Fundamental principles"]
-              }
-            ]
-          }
+      if (!conceptMap.relationships || !Array.isArray(conceptMap.relationships)) {
+        conceptMap.relationships = [
+          {"from": "Main Topic", "to": "Key Concept", "type": "includes"},
+          {"from": "Key Concept", "to": "Important Idea", "type": "leads to"}
         ];
       }
       
-      // Ensure each branch has proper structure and rich details
-      mindMap.branches = mindMap.branches.map((branch: any, index: number) => {
-        const colors = ['blue', 'green', 'purple', 'orange', 'red', 'teal', 'yellow', 'pink'];
-        
-        return {
-          title: branch.title || `Topic ${index + 1}`,
-          color: branch.color || colors[index % colors.length],
-          subtopics: (branch.subtopics || []).map((subtopic: any) => ({
-            title: subtopic.title || "Subtopic",
-            details: Array.isArray(subtopic.details) && subtopic.details.length > 0 
-              ? subtopic.details 
-              : ["Key information", "Important concepts", "Relevant details"]
-          }))
-        };
+      console.log('Generated concept map:', {
+        conceptCount: conceptMap.concepts.length,
+        relationshipCount: conceptMap.relationships.length
       });
       
-      if (!mindMap.connections) {
-        mindMap.connections = [];
-      }
-      
-      console.log('Generated comprehensive mind map:', {
-        centralTopic: mindMap.centralTopic,
-        branchCount: mindMap.branches.length,
-        totalSubtopics: mindMap.branches.reduce((sum: number, branch: any) => sum + (branch.subtopics?.length || 0), 0),
-        totalDetails: mindMap.branches.reduce((sum: number, branch: any) => 
-          sum + (branch.subtopics?.reduce((subSum: number, subtopic: any) => 
-            subSum + (subtopic.details?.length || 0), 0) || 0), 0),
-        connectionCount: mindMap.connections.length
-      });
-      
-      return mindMap;
+      return conceptMap;
       
     } catch (error) {
-      console.error('Error generating mind map:', error);
+      console.error('Error generating concept map:', error);
       
-      // Return a basic fallback structure instead of throwing
+      // Return a basic fallback structure
       return {
-        centralTopic: "Document Analysis",
-        branches: [
-          {
-            title: "Main Content",
-            color: "blue",
-            subtopics: [
-              {
-                title: "Key Information",
-                details: ["Content from the uploaded document", "Important concepts and ideas", "Core learning objectives"]
-              }
-            ]
-          },
-          {
-            title: "Important Topics",
-            color: "green", 
-            subtopics: [
-              {
-                title: "Core Concepts",
-                details: ["Fundamental principles", "Essential knowledge", "Key definitions"]
-              }
-            ]
-          }
+        concepts: [
+          "Document Content",
+          "Main Topics", 
+          "Key Ideas",
+          "Important Concepts",
+          "Learning Objectives"
         ],
-        connections: [
-          {
-            from: "Main Content",
-            to: "Important Topics",
-            relationship: "supports understanding of"
-          }
+        relationships: [
+          {"from": "Document Content", "to": "Main Topics", "type": "contains"},
+          {"from": "Main Topics", "to": "Key Ideas", "type": "includes"},
+          {"from": "Key Ideas", "to": "Important Concepts", "type": "leads to"},
+          {"from": "Important Concepts", "to": "Learning Objectives", "type": "supports"}
         ]
       };
     }

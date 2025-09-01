@@ -237,9 +237,9 @@ export async function registerRoutes(app: Express): Promise<Server> {
           result = { advancedQuiz, questions: result.questions };
           break;
         case 'mind_map':
-          result = await openaiService.generateMindMap(text);
-          console.log("Generated mind map:", JSON.stringify(result, null, 2));
-          // Store mind map data in study set
+          result = await openaiService.generateConceptMap(text);
+          console.log("Generated concept map:", JSON.stringify(result, null, 2));
+          // Store concept map data in study set
           await storage.updateStudySet(studySetId, {
             mindMap: result,
           });
