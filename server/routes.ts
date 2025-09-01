@@ -4819,5 +4819,98 @@ export async function registerRoutes(app: Express): Promise<Server> {
     });
   });
 
+  // Chat conversation routes
+  app.post('/api/chat/conversation', authenticateToken, async (req, res) => {
+    const authenticatedReq = req as AuthenticatedRequest;
+    try {
+      const userId = authenticatedReq.user.id;
+      const { message, studySetId } = req.body;
+
+      if (!message || !studySetId) {
+        return res.status(400).json({ message: 'Message and study set ID are required' });
+      }
+
+      // Get the study set to ensure it belongs to the user
+      const studySet = await storage.getStudySet(studySetId);
+      if (!studySet || studySet.userId !== userId) {
+        return res.status(404).json({ message: 'Study set not found' });
+      }
+
+      // Check if conversation already exists for this study set  
+      let conversation = await storage.getConversation(`study-${studySetId}`);
+      
+      if (!conversation) {
+        // Create new conversation
+        const conversationData = {
+          id: `study-${studySetId}`,
+          userId,
+          brainType: 'study',
+          title: `Chat about ${studySet.title}`,
+        };
+        
+        conversation = await storage.createConversation(conversationData);
+      }
+
+      // Add user message
+      const userMessageData = {
+        conversationId: conversation.id,
+        role: 'user' as const,
+        content: message,
+      };
+      
+      await storage.createMessage(userMessageData);
+
+      // Generate AI response based on study set content
+      const studySetText = studySet.summary || '';
+      const prompt = `You are a helpful study assistant. A student is asking about their study material. Here's the context from their study set:
+
+Study Set: ${studySet.title}
+Content: ${studySetText}
+
+Student Question: ${message}
+
+Provide a helpful, educational response that relates to their study material. Be encouraging and supportive.`;
+
+      const aiResponse = await openaiService.generateChatResponse(prompt);
+
+      // Add AI response
+      const aiMessageData = {
+        conversationId: conversation.id,
+        role: 'assistant' as const,
+        content: aiResponse,
+      };
+      
+      await storage.createMessage(aiMessageData);
+
+      res.json({
+        conversationId: conversation.id,
+        message: aiResponse,
+      });
+    } catch (error) {
+      console.error('Error in chat conversation:', error);
+      res.status(500).json({ message: 'Failed to process chat message' });
+    }
+  });
+
+  app.get('/api/chat/conversations/:conversationId/messages', authenticateToken, async (req, res) => {
+    const authenticatedReq = req as AuthenticatedRequest;
+    try {
+      const userId = authenticatedReq.user.id;
+      const { conversationId } = req.params;
+
+      // Verify conversation belongs to user
+      const conversation = await storage.getConversation(conversationId);
+      if (!conversation || conversation.userId !== userId) {
+        return res.status(404).json({ message: 'Conversation not found' });
+      }
+
+      const messages = await storage.getConversationMessages(conversationId);
+      res.json(messages);
+    } catch (error) {
+      console.error('Error fetching messages:', error);
+      res.status(500).json({ message: 'Failed to fetch messages' });
+    }
+  });
+
   return httpServer;
 }
