@@ -1594,15 +1594,20 @@ export default function CareerCoach() {
 
 
 
-                {/* CAREER PLAN TAB - Comprehensive 8-Section Analysis */}
+                {/* CAREER PLAN TAB - Comprehensive Career Development */}
                 <TabsContent value="career-plan" className="space-y-6 mt-0">
                   <Card className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-cyan-200/40 dark:border-cyan-700/40">
                     <CardContent className="p-6">
                       <div className="flex items-center justify-between mb-6">
-                        <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                          <TrendingUp className="w-5 h-5" />
-                          Comprehensive Career Development Plan
-                        </h3>
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 bg-gradient-to-br from-purple-100 to-indigo-100 dark:from-purple-900/40 dark:to-indigo-900/40 rounded-lg flex items-center justify-center">
+                            <TrendingUp className="w-5 h-5 text-purple-600 dark:text-purple-400" />
+                          </div>
+                          <div>
+                            <h3 className="font-semibold text-gray-900 dark:text-white">Career Development Plan</h3>
+                            <p className="text-sm text-gray-600 dark:text-gray-400">AI-powered career roadmap and progression analysis</p>
+                          </div>
+                        </div>
                         <Button 
                           variant="outline" 
                           size="sm" 
@@ -1711,7 +1716,7 @@ export default function CareerCoach() {
                                                 </div>
                                                 <div className="flex-1">
                                                   <div className="flex items-center justify-between mb-1">
-                                                    <h7 className="font-medium text-gray-900 dark:text-white">{step.title}</h7>
+                                                    <h5 className="font-medium text-gray-900 dark:text-white">{step.title}</h5>
                                                     <span className="text-sm font-medium text-green-600 dark:text-green-400">{step.salary}</span>
                                                   </div>
                                                   <p className="text-xs text-gray-500 dark:text-gray-400 mb-2">Experience needed: {step.experience}</p>
@@ -2891,19 +2896,26 @@ export default function CareerCoach() {
                   <Card className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-cyan-200/40 dark:border-cyan-700/40">
                     <CardContent className="p-6">
                       <div className="flex items-center justify-between mb-6">
-                        <h3 className="font-semibold text-gray-900 dark:text-white flex items-center gap-2">
-                          <DollarSign className="w-5 h-5" />
-                          Comprehensive Salary Intelligence
-                        </h3>
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 bg-gradient-to-br from-green-100 to-emerald-100 dark:from-green-900/40 dark:to-emerald-900/40 rounded-lg flex items-center justify-center">
+                            <DollarSign className="w-5 h-5 text-green-600 dark:text-green-400" />
+                          </div>
+                          <div>
+                            <h3 className="font-semibold text-gray-900 dark:text-white">Salary Intelligence</h3>
+                            <p className="text-sm text-gray-600 dark:text-gray-400">Market analysis and compensation insights</p>
+                          </div>
+                        </div>
                         {currentResume && (
                           <Button
                             onClick={() => salaryAnalysisMutation.mutate({ resumeId: currentResume.id })}
                             disabled={salaryAnalysisMutation.isPending}
-                            className="bg-gradient-to-r from-emerald-600 to-green-600 hover:from-emerald-700 hover:to-green-700 text-white"
+                            variant="outline" 
+                            size="sm" 
+                            className="border-cyan-300 dark:border-cyan-600 hover:bg-cyan-50 dark:hover:bg-cyan-900/30"
                             data-testid="button-generate-salary-analysis"
                           >
-                            <DollarSign className="w-4 h-4 mr-2" />
-                            {salaryAnalysisMutation.isPending ? "Analyzing..." : "Generate Salary Analysis"}
+                            <Sparkles className="w-4 h-4 mr-2" />
+                            {salaryAnalysisMutation.isPending ? "Analyzing..." : "Generate Analysis"}
                           </Button>
                         )}
                       </div>
@@ -3312,41 +3324,34 @@ export default function CareerCoach() {
                   </Card>
                 </TabsContent>
 
-                {/* COMPANIES TAB - Beautiful & Professional */}
+                {/* COMPANIES TAB - Company Intelligence */}
                 <TabsContent value="companies" className="space-y-6 mt-0">
-                  {!currentResume?.companyAnalysis && (
-                    <>
-                      {/* Generate Company Analysis Header */}
-                      <div className="relative overflow-hidden rounded-xl bg-gradient-to-br from-violet-500 via-purple-600 to-indigo-700 p-4 text-white">
-                        <div className="absolute inset-0 bg-black/20"></div>
-                        <div className="relative z-10 flex items-center justify-between">
-                          <div>
-                            <h3 className="text-lg font-bold mb-1 flex items-center gap-2">
-                              <Building className="w-5 h-5" />
-                              Company Intelligence Hub
-                            </h3>
-                            <p className="text-violet-100 text-sm">
-                              Research target companies, analyze culture fit, and track opportunities
-                            </p>
+                  <Card className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-cyan-200/40 dark:border-cyan-700/40">
+                    <CardContent className="p-6">
+                      <div className="flex items-center justify-between mb-6">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 bg-gradient-to-br from-blue-100 to-indigo-100 dark:from-blue-900/40 dark:to-indigo-900/40 rounded-lg flex items-center justify-center">
+                            <Building className="w-5 h-5 text-blue-600 dark:text-blue-400" />
                           </div>
-                          {currentResume && (
-                            <Button
-                              onClick={() => companyAnalysisMutation.mutate({ resumeId: currentResume.id })}
-                              disabled={companyAnalysisMutation.isPending}
-                              className="bg-white/20 hover:bg-white/30 text-white border border-white/30 backdrop-blur-sm px-4 py-2"
-                              data-testid="button-generate-company-analysis"
-                            >
-                              <Building className="w-4 h-4 mr-2" />
-                              {companyAnalysisMutation.isPending ? "Analyzing..." : "Generate Analysis"}
-                            </Button>
-                          )}
+                          <div>
+                            <h3 className="font-semibold text-gray-900 dark:text-white">Company Intelligence</h3>
+                            <p className="text-sm text-gray-600 dark:text-gray-400">Research target companies and culture fit analysis</p>
+                          </div>
                         </div>
-                        {/* Decorative background elements */}
-                        <div className="absolute -top-2 -right-2 w-16 h-16 bg-white/10 rounded-full"></div>
-                        <div className="absolute -bottom-4 -left-4 w-12 h-12 bg-white/10 rounded-full"></div>
+                        {currentResume && (
+                          <Button
+                            onClick={() => companyAnalysisMutation.mutate({ resumeId: currentResume.id })}
+                            disabled={companyAnalysisMutation.isPending}
+                            variant="outline" 
+                            size="sm" 
+                            className="border-cyan-300 dark:border-cyan-600 hover:bg-cyan-50 dark:hover:bg-cyan-900/30"
+                            data-testid="button-generate-company-analysis"
+                          >
+                            <Sparkles className="w-4 h-4 mr-2" />
+                            {companyAnalysisMutation.isPending ? "Analyzing..." : "Generate Analysis"}
+                          </Button>
+                        )}
                       </div>
-                    </>
-                  )}
 
                   {currentResume?.companyAnalysis ? (
                     <div className="space-y-4">
@@ -3688,20 +3693,25 @@ export default function CareerCoach() {
                       </div>
                     </div>
                   )}
+                    </CardContent>
+                  </Card>
                 </TabsContent>
 
-                {/* INTERVIEW TAB */}
+                {/* INTERVIEW TAB - Interview Preparation */}
                 <TabsContent value="interview" className="space-y-6 mt-0">
-                  {/* Interview Preparation Header */}
-                  <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm rounded-xl p-4 border border-gray-200/40 dark:border-gray-700/40">
-                    <h3 className="text-lg font-bold text-gray-900 dark:text-white mb-1 flex items-center gap-2">
-                      <Users className="w-5 h-5 text-gray-700 dark:text-gray-300" />
-                      Interview Preparation Center
-                    </h3>
-                    <p className="text-gray-600 dark:text-gray-400 text-sm">
-                      Comprehensive interview preparation with AI-powered practice and expert guidance
-                    </p>
-                  </div>
+                  <Card className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm border border-cyan-200/40 dark:border-cyan-700/40">
+                    <CardContent className="p-6">
+                      <div className="flex items-center justify-between mb-6">
+                        <div className="flex items-center gap-3">
+                          <div className="w-10 h-10 bg-gradient-to-br from-orange-100 to-red-100 dark:from-orange-900/40 dark:to-red-900/40 rounded-lg flex items-center justify-center">
+                            <Users className="w-5 h-5 text-orange-600 dark:text-orange-400" />
+                          </div>
+                          <div>
+                            <h3 className="font-semibold text-gray-900 dark:text-white">Interview Preparation</h3>
+                            <p className="text-sm text-gray-600 dark:text-gray-400">AI-powered practice and expert guidance</p>
+                          </div>
+                        </div>
+                      </div>
 
                   {/* Feature Grid */}
                   <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -3935,6 +3945,8 @@ export default function CareerCoach() {
                       </div>
                     </div>
                   </div>
+                    </CardContent>
+                  </Card>
                 </TabsContent>
               </div>
             </Tabs>
