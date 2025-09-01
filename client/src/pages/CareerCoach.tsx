@@ -3781,7 +3781,7 @@ export default function CareerCoach() {
                           disabled={isLoadingQuestions}
                         >
                           <Play className="w-4 h-4 mr-2" />
-                          {isLoadingQuestions && interviewType === 'technical' ? 'Generating...' : 'Start Technical Interview'}
+                          {isLoadingQuestions && interviewType === 'technical' ? 'Generating...' : 'Technical Interview'}
                         </Button>
                         <Button 
                           size="sm" 
@@ -3812,12 +3812,10 @@ export default function CareerCoach() {
                       </p>
                       <div className="space-y-2 mb-6">
                         <div className="flex items-center justify-between">
-                          <span className="text-sm text-gray-600 dark:text-gray-400">Technical</span>
-                          <Badge className="bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">125+</Badge>
+                          <span className="text-sm text-gray-600 dark:text-gray-400">Technical Questions</span>
                         </div>
                         <div className="flex items-center justify-between">
-                          <span className="text-sm text-gray-600 dark:text-gray-400">Behavioral</span>
-                          <Badge className="bg-gray-100 text-gray-800 dark:bg-gray-700 dark:text-gray-300">85+</Badge>
+                          <span className="text-sm text-gray-600 dark:text-gray-400">Behavioral Questions</span>
                         </div>
                       </div>
                       <Button 
