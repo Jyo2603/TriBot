@@ -126,7 +126,7 @@ export default function Home() {
             d="M0,600 C200,450 400,750 600,600 C800,450 1000,750 1200,600 C1400,450 1600,750 1800,600 L1800,1200 L0,1200 Z"
             fill="url(#homeFlowGradient1)"
             filter="url(#homeGlow)"
-            opacity="0.06"
+            opacity="0.15"
           >
             <animateTransform
               attributeName="transform"
@@ -140,7 +140,7 @@ export default function Home() {
             d="M0,350 C250,200 500,500 750,350 C1000,200 1250,500 1500,350 C1650,200 1720,350 1800,320 L1800,1200 L0,1200 Z"
             fill="url(#homeFlowGradient2)"
             filter="url(#homeGlow)"
-            opacity="0.05"
+            opacity="0.12"
           >
             <animateTransform
               attributeName="transform"
@@ -154,7 +154,7 @@ export default function Home() {
             d="M0,800 C300,600 600,1000 900,800 C1200,600 1500,1000 1800,800 L1800,1200 L0,1200 Z"
             fill="url(#homeFlowGradient3)"
             filter="url(#homeGlow)"
-            opacity="0.04"
+            opacity="0.18"
           >
             <animateTransform
               attributeName="transform"
@@ -168,7 +168,7 @@ export default function Home() {
             d="M0,150 C220,50 440,250 660,150 C880,50 1100,250 1320,150 C1520,50 1660,150 1800,120 L1800,1200 L0,1200 Z"
             fill="url(#homeFlowGradient1)"
             filter="url(#homeGlow)"
-            opacity="0.03"
+            opacity="0.10"
           >
             <animateTransform
               attributeName="transform"
@@ -182,7 +182,7 @@ export default function Home() {
             d="M0,1000 C200,900 400,1100 600,1000 C800,900 1000,1100 1200,1000 C1400,900 1600,1100 1800,1000 L1800,1200 L0,1200 Z"
             fill="url(#homeFlowGradient2)"
             filter="url(#homeGlow)"
-            opacity="0.08"
+            opacity="0.20"
           >
             <animateTransform
               attributeName="transform"
