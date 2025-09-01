@@ -3676,21 +3676,14 @@ export default function CareerCoach() {
 
                     </div>
                   ) : (
-                    <div className="text-center space-y-6 py-16">
-                      <div className="relative mx-auto w-32 h-32">
-                        <div className="absolute inset-0 bg-gradient-to-r from-violet-500 to-purple-600 rounded-full opacity-20 animate-pulse"></div>
-                        <div className="absolute inset-4 bg-gradient-to-r from-violet-500 to-purple-600 rounded-full flex items-center justify-center">
-                          <Building className="w-12 h-12 text-white" />
-                        </div>
-                      </div>
-                      <div>
-                        <h3 className="text-3xl font-bold text-gray-900 dark:text-white mb-3">
-                          Generate Your Company Intelligence Report
-                        </h3>
-                        <p className="text-lg text-gray-600 dark:text-gray-300 max-w-2xl mx-auto">
-                          Click "Generate Analysis" above to create your comprehensive company research dashboard with culture insights, salary benchmarks, and application strategies.
-                        </p>
-                      </div>
+                    <div className="text-center space-y-4 py-8">
+                      <Building className="w-16 h-16 text-gray-400 mx-auto" />
+                      <h3 className="text-xl font-semibold text-gray-900 dark:text-white">
+                        Generate Your Company Intelligence Report
+                      </h3>
+                      <p className="text-gray-600 dark:text-gray-300 max-w-md mx-auto">
+                        Click "Generate Analysis" above to create your comprehensive company research dashboard with culture insights, salary benchmarks, and application strategies.
+                      </p>
                     </div>
                   )}
                     </CardContent>
