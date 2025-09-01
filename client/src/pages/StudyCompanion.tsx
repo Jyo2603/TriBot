@@ -908,7 +908,7 @@ export default function StudyCompanion() {
               {/* Tabs - Enhanced */}
               <Tabs value={activeTab} onValueChange={setActiveTab} className="flex-1 flex flex-col">
                 <div className="bg-white/60 dark:bg-gray-800/60 backdrop-blur-sm px-6 border-b border-cyan-200/40 dark:border-cyan-700/40">
-                  <TabsList className="grid w-full grid-cols-4 lg:grid-cols-8 bg-gradient-to-r from-cyan-50/80 to-blue-50/80 dark:from-cyan-900/30 dark:to-blue-900/30 overflow-x-auto">
+                  <TabsList className="grid w-full grid-cols-4 lg:grid-cols-7 bg-gradient-to-r from-cyan-50/80 to-blue-50/80 dark:from-cyan-900/30 dark:to-blue-900/30 overflow-x-auto">
                     <TabsTrigger value="summary" className="text-xs whitespace-nowrap" data-testid="tab-summary">
                       <FileText className="w-4 h-4 mr-1" />
                       Summary
