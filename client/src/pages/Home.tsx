@@ -7,7 +7,7 @@ import { BottomNavigation } from "@/components/BottomNavigation";
 
 import { Button } from "@/components/ui/button";
 import { useLocation } from "wouter";
-import { BookOpen, Briefcase, Calendar, Upload, FileText, Plus, ArrowRight, Sparkles, Trophy, Clock, BarChart3, Zap, Brain } from "lucide-react";
+import { BookOpen, Briefcase, Calendar, Upload, FileText, Plus, ArrowRight, Clock, BarChart3, Brain, TrendingUp, Users, Zap } from "lucide-react";
 
 export default function Home() {
   const { user, isAuthenticated, isLoading } = useAuth();
@@ -48,31 +48,25 @@ export default function Home() {
       title: "Study Companion",
       description: "Transform documents into interactive learning with AI-powered summaries and quizzes",
       icon: BookOpen,
-      bgColor: "bg-gradient-to-br from-blue-50 to-indigo-100 dark:from-blue-900/30 dark:to-indigo-900/30",
-      iconColor: "text-blue-600 dark:text-blue-400",
       path: "/study",
       testId: "card-study",
-      gradient: "from-blue-500 to-indigo-600"
+      color: { primary: 'blue-600', bg: 'blue-50', hover: 'blue-100', border: 'blue-200' }
     },
     {
       title: "Career Coach", 
       description: "Accelerate your career with intelligent resume optimization and job matching",
       icon: Briefcase,
-      bgColor: "bg-gradient-to-br from-emerald-50 to-green-100 dark:from-emerald-900/30 dark:to-green-900/30",
-      iconColor: "text-emerald-600 dark:text-emerald-400",
       path: "/career-coach",
       testId: "card-career",
-      gradient: "from-emerald-500 to-green-600"
+      color: { primary: 'emerald-600', bg: 'emerald-50', hover: 'emerald-100', border: 'emerald-200' }
     },
     {
       title: "Focus Planner",
       description: "Master productivity with natural language planning and smart scheduling",
       icon: Calendar,
-      bgColor: "bg-gradient-to-br from-violet-50 to-purple-100 dark:from-violet-900/30 dark:to-purple-900/30",
-      iconColor: "text-violet-600 dark:text-violet-400",
       path: "/planner",
       testId: "card-planner",
-      gradient: "from-violet-500 to-purple-600"
+      color: { primary: 'purple-600', bg: 'purple-50', hover: 'purple-100', border: 'purple-200' }
     }
   ];
 
@@ -112,285 +106,246 @@ export default function Home() {
   };
 
   return (
-    <div className="flex-1 flex flex-col relative overflow-hidden bg-gradient-to-br from-slate-50 via-blue-50 to-cyan-50 dark:from-gray-900 dark:via-blue-950 dark:to-cyan-950">
-      {/* Enhanced Flowing Wave Background - Same as Landing */}
-      <div className="absolute inset-0 z-0">
-        <svg 
-          className="absolute inset-0 w-full h-full" 
-          viewBox="0 0 1400 900" 
-          preserveAspectRatio="xMidYMid slice"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          <defs>
-            <linearGradient id="homeFlowGradient1" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="rgb(20, 184, 166)" stopOpacity="0.12" />
-              <stop offset="30%" stopColor="rgb(6, 182, 212)" stopOpacity="0.10" />
-              <stop offset="70%" stopColor="rgb(59, 130, 246)" stopOpacity="0.08" />
-              <stop offset="100%" stopColor="rgb(147, 51, 234)" stopOpacity="0.06" />
-            </linearGradient>
-            <linearGradient id="homeFlowGradient2" x1="100%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="rgb(6, 182, 212)" stopOpacity="0.10" />
-              <stop offset="40%" stopColor="rgb(59, 130, 246)" stopOpacity="0.08" />
-              <stop offset="60%" stopColor="rgb(139, 69, 219)" stopOpacity="0.07" />
-              <stop offset="80%" stopColor="rgb(16, 185, 129)" stopOpacity="0.06" />
-              <stop offset="100%" stopColor="rgb(20, 184, 166)" stopOpacity="0.04" />
-            </linearGradient>
-            <linearGradient id="homeFlowGradient3" x1="50%" y1="0%" x2="50%" y2="100%">
-              <stop offset="0%" stopColor="rgb(16, 185, 129)" stopOpacity="0.08" />
-              <stop offset="30%" stopColor="rgb(139, 69, 219)" stopOpacity="0.07" />
-              <stop offset="70%" stopColor="rgb(6, 182, 212)" stopOpacity="0.06" />
-              <stop offset="100%" stopColor="rgb(59, 130, 246)" stopOpacity="0.04" />
-            </linearGradient>
-            <filter id="homeGlow">
-              <feGaussianBlur stdDeviation="3" result="coloredBlur"/>
-              <feMerge> 
-                <feMergeNode in="coloredBlur"/>
-                <feMergeNode in="SourceGraphic"/>
-              </feMerge>
-            </filter>
-          </defs>
-          
-          <path
-            d="M0,300 C150,180 300,420 450,300 C600,180 750,420 900,300 C1050,180 1200,420 1400,300 L1400,0 L0,0 Z"
-            fill="url(#homeFlowGradient1)"
-            filter="url(#homeGlow)"
-            opacity="0.7"
-          >
-            <animateTransform
-              attributeName="transform"
-              type="translate"
-              values="0,0;50,0;0,0"
-              dur="20s"
-              repeatCount="indefinite"
-            />
-          </path>
-          <path
-            d="M0,180 C200,80 400,280 600,180 C800,80 1000,280 1200,180 C1300,80 1350,180 1400,150 L1400,0 L0,0 Z"
-            fill="url(#homeFlowGradient2)"
-            filter="url(#homeGlow)"
-            opacity="0.6"
-          >
-            <animateTransform
-              attributeName="transform"
-              type="translate"
-              values="0,0;-30,0;0,0"
-              dur="25s"
-              repeatCount="indefinite"
-            />
-          </path>
-          <path
-            d="M0,400 C250,250 500,550 750,400 C1000,250 1150,450 1400,380 L1400,0 L0,0 Z"
-            fill="url(#homeFlowGradient3)"
-            filter="url(#homeGlow)"
-            opacity="0.5"
-          >
-            <animateTransform
-              attributeName="transform"
-              type="translate"
-              values="0,0;40,0;0,0"
-              dur="30s"
-              repeatCount="indefinite"
-            />
-          </path>
-          <path
-            d="M0,120 C180,20 360,220 540,120 C720,20 900,220 1080,120 C1200,20 1300,120 1400,100 L1400,0 L0,0 Z"
-            fill="url(#homeFlowGradient1)"
-            filter="url(#homeGlow)"
-            opacity="0.4"
-          >
-            <animateTransform
-              attributeName="transform"
-              type="translate"
-              values="0,0;-20,0;0,0"
-              dur="35s"
-              repeatCount="indefinite"
-            />
-          </path>
-        </svg>
-        
-        <div className="absolute top-20 left-10 w-3 h-3 bg-cyan-400/25 dark:bg-cyan-400/15 rounded-full animate-pulse">
-          <div className="absolute inset-0 bg-cyan-400/40 rounded-full animate-ping" />
-        </div>
-        <div className="absolute top-40 right-20 w-2 h-2 bg-purple-400/30 dark:bg-purple-400/20 rounded-full animate-pulse animation-delay-1000">
-          <div className="absolute inset-0 bg-purple-400/50 rounded-full animate-ping animation-delay-1000" />
-        </div>
-        <div className="absolute bottom-32 left-16 w-4 h-4 bg-teal-400/20 dark:bg-teal-400/15 rounded-full animate-pulse animation-delay-2000">
-          <div className="absolute inset-0 bg-teal-400/35 rounded-full animate-ping animation-delay-2000" />
+    <div className="flex-1 flex flex-col bg-gray-50 dark:bg-gray-900">
+      {/* Clean Dashboard Background */}
+      <div className="absolute inset-0 bg-gradient-to-br from-gray-50 via-white to-gray-100 dark:from-gray-900 dark:via-gray-800 dark:to-gray-900">
+        {/* Subtle Grid Pattern */}
+        <div className="absolute inset-0 opacity-[0.03] dark:opacity-[0.05]" 
+             style={{
+               backgroundImage: `radial-gradient(circle at 1px 1px, rgba(0,0,0,0.3) 1px, transparent 0)`,
+               backgroundSize: '20px 20px'
+             }}>
         </div>
       </div>
       
       <Layout
         title={`${getTimeOfDay()}, ${user?.firstName || 'there'}`}
       >
-        <div className="flex-1 px-6 py-8 overflow-auto relative z-10">
-          <div className="max-w-6xl mx-auto">
-            {/* Enhanced Welcome Section */}
-            <div className="mb-10 text-center">
-              <div className="text-center mb-6">
-                <h2 className="text-4xl font-bold bg-gradient-to-r from-cyan-800 via-cyan-600 via-blue-600 to-purple-600 dark:from-cyan-300 dark:via-cyan-200 dark:via-blue-200 dark:to-purple-300 bg-clip-text text-transparent">
-                  Welcome to TriBot
-                </h2>
-              </div>
-
-            </div>
-
-            {/* Quick Start Guide - No Cards */}
-            <div className="mb-12 max-w-4xl mx-auto">
-              <div className="grid gap-8 md:grid-cols-2">
-                {/* Getting Started Section */}
-                <div className="text-center space-y-4">
-                  <div className="w-16 h-16 bg-gradient-to-br from-cyan-500 to-blue-600 rounded-3xl mx-auto flex items-center justify-center">
-                    <Sparkles className="w-8 h-8 text-white" />
-                  </div>
-                  <h4 className="text-xl font-bold bg-gradient-to-r from-cyan-700 to-blue-700 dark:from-cyan-300 dark:to-blue-300 bg-clip-text text-transparent">Ready to get started?</h4>
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-center gap-3 text-gray-700 dark:text-gray-300">
-                      <BookOpen className="w-5 h-5 text-cyan-500" />
-                      <span>Upload documents for analysis</span>
-                    </div>
-                    <div className="flex items-center justify-center gap-3 text-gray-700 dark:text-gray-300">
-                      <Briefcase className="w-5 h-5 text-emerald-500" />
-                      <span>Build and optimize resume</span>
-                    </div>
-                    <div className="flex items-center justify-center gap-3 text-gray-700 dark:text-gray-300">
-                      <Calendar className="w-5 h-5 text-purple-500" />
-                      <span>Plan your daily schedule</span>
-                    </div>
-                  </div>
-                </div>
-                
-                {/* Pro Tips Section */}
-                <div className="text-center space-y-4">
-                  <div className="w-16 h-16 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-3xl mx-auto flex items-center justify-center">
-                    <Trophy className="w-8 h-8 text-white" />
-                  </div>
-                  <h4 className="text-xl font-bold bg-gradient-to-r from-emerald-700 to-teal-700 dark:from-emerald-300 dark:to-teal-300 bg-clip-text text-transparent">Pro Tips</h4>
-                  <div className="space-y-3 text-gray-700 dark:text-gray-300">
-                    <div className="flex items-center justify-center gap-3">
-                      <div className="w-2 h-2 bg-emerald-500 rounded-full"></div>
-                      <span>Start with document analysis</span>
-                    </div>
-                    <div className="flex items-center justify-center gap-3">
-                      <div className="w-2 h-2 bg-emerald-500 rounded-full"></div>
-                      <span>Optimize resume for specific jobs</span>
-                    </div>
-                    <div className="flex items-center justify-center gap-3">
-                      <div className="w-2 h-2 bg-emerald-500 rounded-full"></div>
-                      <span>Use natural language planning</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-          {/* AI Brains - Modern Non-Card Design */}
-          <div className="mb-12">
-            <div className="text-center mb-10">
-              <h3 className="text-2xl font-bold bg-gradient-to-r from-cyan-700 via-blue-600 to-purple-600 dark:from-cyan-300 dark:via-blue-200 dark:to-purple-300 bg-clip-text text-transparent mb-3">
-                Choose Your AI Specialist
-              </h3>
-              <div className="flex items-center justify-center gap-2">
-                <div className="h-1 w-12 bg-gradient-to-r from-cyan-500 to-blue-600 rounded-full"></div>
-                <Sparkles className="w-4 h-4 text-yellow-500 animate-pulse" />
-                <div className="h-1 w-12 bg-gradient-to-r from-blue-600 to-purple-500 rounded-full"></div>
-              </div>
-            </div>
+        <div className="flex-1 px-4 py-6 overflow-auto relative z-10">
+          <div className="max-w-7xl mx-auto">
             
-            <div className="grid gap-6 md:grid-cols-1 lg:grid-cols-3 max-w-5xl mx-auto">
+            {/* Dashboard Header */}
+            <div className="mb-8">
+              <div className="flex items-center justify-between mb-6">
+                <div>
+                  <h1 className="text-3xl font-bold text-gray-900 dark:text-white mb-2">
+                    Dashboard
+                  </h1>
+                  <p className="text-gray-600 dark:text-gray-400">
+                    Choose an AI specialist to get started
+                  </p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="flex items-center gap-2">
+                    <div className="w-3 h-3 bg-green-500 rounded-full animate-pulse"></div>
+                    <span className="text-sm text-gray-600 dark:text-gray-400">AI Ready</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Quick Actions Bar */}
+            <div className="mb-8">
+              <div className="flex flex-wrap gap-3">
+                {quickActions.map((action, index) => {
+                  const Icon = action.icon;
+                  return (
+                    <Button
+                      key={index}
+                      variant="outline"
+                      size="sm"
+                      onClick={action.action}
+                      className="flex items-center gap-2 bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-700 hover:bg-gray-50 dark:hover:bg-gray-700"
+                      data-testid={action.testId}
+                    >
+                      <Icon className={`w-4 h-4 ${action.iconColor}`} />
+                      {action.title}
+                    </Button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* AI Specialists Grid - Dashboard Style */}
+            <div className="grid gap-6 lg:grid-cols-3 mb-8">
               {brainCards.map((brain, index) => {
                 const Icon = brain.icon;
-                const gradientColors = {
-                  0: { 
-                    bg: 'from-cyan-500/10 via-blue-500/8 to-cyan-400/6', 
-                    border: 'border-cyan-200/40 dark:border-cyan-600/30',
-                    iconBg: 'from-cyan-500 via-blue-600 to-cyan-600',
-                    textGrad: 'from-cyan-700 to-blue-700 dark:from-cyan-300 dark:to-blue-300'
-                  },
-                  1: { 
-                    bg: 'from-emerald-500/10 via-teal-500/8 to-emerald-400/6', 
-                    border: 'border-emerald-200/40 dark:border-emerald-600/30',
-                    iconBg: 'from-emerald-500 via-teal-600 to-emerald-600',
-                    textGrad: 'from-emerald-700 to-teal-700 dark:from-emerald-300 dark:to-teal-300'
-                  },
-                  2: { 
-                    bg: 'from-purple-500/10 via-violet-500/8 to-purple-400/6', 
-                    border: 'border-purple-200/40 dark:border-purple-600/30',
-                    iconBg: 'from-purple-500 via-violet-600 to-purple-600',
-                    textGrad: 'from-purple-700 to-violet-700 dark:from-purple-300 dark:to-violet-300'
-                  }
-                };
-                
-                const colors = gradientColors[index];
+                const color = brain.color;
                 
                 return (
                   <div
                     key={index}
-                    className={`group cursor-pointer transition-all duration-500 hover:scale-[1.03]`}
+                    className="group cursor-pointer transition-all duration-200 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 hover:shadow-lg hover:border-gray-300 dark:hover:border-gray-600 p-6"
                     onClick={() => setLocation(brain.path)}
                     data-testid={brain.testId}
                   >
-                    {/* Modern Gradient Section - No Card */}
-                    <div className={`
-                      relative p-6 rounded-3xl 
-                      bg-gradient-to-br ${colors.bg} 
-                      backdrop-blur-xl 
-                      transition-all duration-500
-                      overflow-hidden
-                    `}>
-                      {/* Floating Icon */}
-                      <div className="text-center mb-4">
-                        <div className={`
-                          relative w-16 h-16 mx-auto
-                          bg-gradient-to-br ${colors.iconBg}
-                          rounded-3xl flex items-center justify-center 
-                          transform group-hover:scale-110 transition-all duration-500
-                        `}>
-                          <div className={`absolute inset-0 bg-gradient-to-br ${colors.iconBg} rounded-3xl opacity-75 animate-pulse`}></div>
-                          <Icon className="w-8 h-8 text-white relative z-10" />
-                          <div className="absolute -top-1 -right-1">
-                            <Sparkles className="w-4 h-4 text-yellow-400 animate-bounce" />
-                          </div>
-                        </div>
+                    {/* Header */}
+                    <div className="flex items-start justify-between mb-4">
+                      <div className={`p-3 rounded-lg bg-${color.bg} dark:bg-gray-700 group-hover:bg-${color.hover} dark:group-hover:bg-gray-600 transition-colors`}>
+                        <Icon className={`w-6 h-6 text-${color.primary} dark:text-${color.primary}`} />
                       </div>
-                      
-                      {/* Content */}
-                      <div className="text-center space-y-3">
-                        <h3 className={`
-                          text-xl font-bold mb-2 
-                          bg-gradient-to-r ${colors.textGrad} 
-                          bg-clip-text text-transparent
-                        `} data-testid={`text-brain-title-${index}`}>
-                          {brain.title}
-                        </h3>
-                        <p className="text-gray-700 dark:text-gray-300 leading-relaxed text-base" data-testid={`text-brain-description-${index}`}>
-                          {brain.description}
-                        </p>
-                        
-                        {/* Enhanced Call to Action */}
-                        <div className="pt-4">
-                          <div className={`
-                            inline-flex items-center gap-2 px-5 py-2.5
-                            bg-gradient-to-r ${colors.iconBg} 
-                            rounded-2xl text-white font-medium text-sm
-                            transform group-hover:scale-105 transition-all duration-300
-                          `}>
-                            <span>Explore Now</span>
-                            <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                          </div>
-                        </div>
+                      <div className="flex items-center gap-1">
+                        <div className={`w-2 h-2 bg-${color.primary} rounded-full`}></div>
+                        <span className="text-xs text-gray-500 dark:text-gray-400">Ready</span>
                       </div>
+                    </div>
+                    
+                    {/* Content */}
+                    <div>
+                      <h3 className="text-lg font-semibold text-gray-900 dark:text-white mb-2">
+                        {brain.title}
+                      </h3>
+                      <p className="text-sm text-gray-600 dark:text-gray-400 mb-4 leading-relaxed">
+                        {brain.description}
+                      </p>
                       
-                      {/* Subtle Background Pattern */}
-                      <div className="absolute top-0 right-0 w-32 h-32 opacity-5">
-                        <div className="w-full h-full bg-gradient-to-br from-white to-transparent rounded-full transform rotate-12"></div>
+                      {/* Action */}
+                      <div className="flex items-center justify-between">
+                        <Button 
+                          size="sm" 
+                          className={`bg-${color.primary} hover:bg-${color.primary}/90 text-white text-xs px-4`}
+                        >
+                          Launch
+                        </Button>
+                        <ArrowRight className={`w-4 h-4 text-${color.primary} group-hover:translate-x-1 transition-transform`} />
                       </div>
                     </div>
                   </div>
                 );
               })}
             </div>
-          </div>
 
+            {/* Dashboard Widgets */}
+            <div className="grid gap-6 lg:grid-cols-4 mb-8">
+              {/* Recent Activity */}
+              <div className="lg:col-span-2 bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Recent Activity</h3>
+                  <Clock className="w-5 h-5 text-gray-400" />
+                </div>
+                <div className="space-y-3">
+                  <div className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                    <div className="w-2 h-2 bg-blue-500 rounded-full"></div>
+                    <span className="text-sm text-gray-600 dark:text-gray-300">Ready to start your first analysis</span>
+                  </div>
+                  <div className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                    <div className="w-2 h-2 bg-emerald-500 rounded-full"></div>
+                    <span className="text-sm text-gray-600 dark:text-gray-300">Career optimization tools available</span>
+                  </div>
+                  <div className="flex items-center gap-3 p-3 bg-gray-50 dark:bg-gray-700 rounded-lg">
+                    <div className="w-2 h-2 bg-purple-500 rounded-full"></div>
+                    <span className="text-sm text-gray-600 dark:text-gray-300">Planning system ready</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* Usage Stats */}
+              <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white">Usage</h3>
+                  <BarChart3 className="w-5 h-5 text-gray-400" />
+                </div>
+                <div className="space-y-4">
+                  <div>
+                    <div className="flex justify-between text-sm mb-1">
+                      <span className="text-gray-600 dark:text-gray-400">Documents</span>
+                      <span className="text-gray-900 dark:text-white font-medium">0</span>
+                    </div>
+                    <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                      <div className="bg-blue-500 h-2 rounded-full w-0"></div>
+                    </div>
+                  </div>
+                  <div>
+                    <div className="flex justify-between text-sm mb-1">
+                      <span className="text-gray-600 dark:text-gray-400">Resumes</span>
+                      <span className="text-gray-900 dark:text-white font-medium">0</span>
+                    </div>
+                    <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                      <div className="bg-emerald-500 h-2 rounded-full w-0"></div>
+                    </div>
+                  </div>
+                  <div>
+                    <div className="flex justify-between text-sm mb-1">
+                      <span className="text-gray-600 dark:text-gray-400">Tasks</span>
+                      <span className="text-gray-900 dark:text-white font-medium">0</span>
+                    </div>
+                    <div className="w-full bg-gray-200 dark:bg-gray-700 rounded-full h-2">
+                      <div className="bg-purple-500 h-2 rounded-full w-0"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* AI Status */}
+              <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
+                <div className="flex items-center justify-between mb-4">
+                  <h3 className="text-lg font-semibold text-gray-900 dark:text-white">AI Status</h3>
+                  <Brain className="w-5 h-5 text-gray-400" />
+                </div>
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-gray-600 dark:text-gray-400">OpenAI</span>
+                    <div className="flex items-center gap-2">
+                      <div className="w-2 h-2 bg-green-500 rounded-full"></div>
+                      <span className="text-xs text-green-600 dark:text-green-400">Online</span>
+                    </div>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-gray-600 dark:text-gray-400">Models</span>
+                    <span className="text-xs text-gray-500 dark:text-gray-400">GPT-5</span>
+                  </div>
+                  <div className="flex items-center justify-between">
+                    <span className="text-sm text-gray-600 dark:text-gray-400">Response</span>
+                    <span className="text-xs text-gray-500 dark:text-gray-400">~2s</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Performance Summary */}
+            <div className="grid gap-6 lg:grid-cols-3 mb-8">
+              <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="p-2 bg-blue-50 dark:bg-blue-900/20 rounded-lg">
+                    <TrendingUp className="w-5 h-5 text-blue-600" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-medium text-gray-900 dark:text-white">Learning Progress</h4>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">Documents analyzed</p>
+                  </div>
+                </div>
+                <div className="text-2xl font-bold text-gray-900 dark:text-white">0</div>
+                <p className="text-xs text-gray-500 dark:text-gray-400">Start by uploading your first document</p>
+              </div>
+
+              <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="p-2 bg-emerald-50 dark:bg-emerald-900/20 rounded-lg">
+                    <Briefcase className="w-5 h-5 text-emerald-600" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-medium text-gray-900 dark:text-white">Career Score</h4>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">Resume optimization</p>
+                  </div>
+                </div>
+                <div className="text-2xl font-bold text-gray-900 dark:text-white">--</div>
+                <p className="text-xs text-gray-500 dark:text-gray-400">Upload a resume to get started</p>
+              </div>
+
+              <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700 p-6">
+                <div className="flex items-center gap-3 mb-3">
+                  <div className="p-2 bg-purple-50 dark:bg-purple-900/20 rounded-lg">
+                    <Zap className="w-5 h-5 text-purple-600" />
+                  </div>
+                  <div>
+                    <h4 className="text-sm font-medium text-gray-900 dark:text-white">Productivity</h4>
+                    <p className="text-xs text-gray-500 dark:text-gray-400">Tasks completed</p>
+                  </div>
+                </div>
+                <div className="text-2xl font-bold text-gray-900 dark:text-white">0</div>
+                <p className="text-xs text-gray-500 dark:text-gray-400">Create your first task</p>
+              </div>
+            </div>
 
           </div>
         </div>
